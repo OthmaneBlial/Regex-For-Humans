@@ -89,7 +89,10 @@ test("selecting generated regex connects the structure while preserving the sele
   await editor.press("ControlOrMeta+A");
   await editor.press("ArrowLeft");
   await page.locator("#regex-output").evaluate((output) => {
-    const node = [...output.childNodes].find((child) => child.textContent.includes("\\d"));
+    // Fragments are colored spans, so select inside the text node that holds \d{3}.
+    const walker = document.createTreeWalker(output, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    while (node && !node.textContent.includes("\\d")) node = walker.nextNode();
     const text = node.textContent;
     const start = text.indexOf("\\d");
     const range = document.createRange();

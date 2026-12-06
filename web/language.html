@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#163f4b">
+  <meta name="theme-color" content="#0a0b10" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="description" content="A quick reference for the controlled-English rules supported by Regex For Humans.">
   <link rel="canonical" href="https://othmaneblial.github.io/Regex-For-Humans/workshop/web/language.html">
   <meta property="og:type" content="website">
@@ -22,9 +23,11 @@
   <meta name="twitter:description" content="A quick reference for the controlled-English rules supported by Regex For Humans.">
   <meta name="twitter:image" content="https://othmaneblial.github.io/Regex-For-Humans/assets/social-card.png">
   <meta name="twitter:image:alt" content="A colorful Regex For Humans card showing clear English rules turning into an explained JavaScript regex.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
   <title>Language guide — Regex For Humans</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preload" href="./assets/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./language.css">
 </head>
@@ -33,6 +36,7 @@
   <div class="app-shell">
     <aside class="sidebar" aria-label="Language guide navigation">
       <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9.5 23 13 9M19 23l3.5-14"/><circle cx="16" cy="16.5" r="2.2"/></svg>
         <div class="brand-name">Regex <i>for</i> Humans</div>
       </div>
       <p class="sidebar-intro">Small vocabulary.<br>Exact meaning.<br>Useful defaults.</p>

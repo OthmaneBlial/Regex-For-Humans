@@ -1,126 +1,86 @@
 ---
 name: Regex For Humans
-description: An interlinear gloss. Every regex fragment carries its plain-English meaning underneath, like a translation printed under a line of text.
+description: Rosetta — every controlled-English rule, the JavaScript regex fragment it compiles to, its plain-English explanation, and the characters it matches share one color.
 colors:
-  paper: "#ffffff"
-  paper-2: "#f5f6f8"
-  ink: "#15171c"
-  ink-2: "#4b505b"
-  ink-3: "#6b707b"
-  rule: "#dcdee3"
-  blue: "#2337c6"
-  blue-ink: "#1a2a9c"
-  wash: "#eceffd"
-  wash-2: "#d9defb"
-  miss: "#b0261b"
-  miss-wash: "#fbeceb"
-  dark-paper: "#111317"
-  dark-paper-2: "#181b21"
-  dark-ink: "#eceef2"
-  dark-ink-2: "#b4b9c4"
-  dark-ink-3: "#9096a2"
-  dark-rule: "#2c3039"
-  dark-blue: "#93a3ff"
-  dark-blue-ink: "#b7c2ff"
-  dark-wash: "#1c2142"
-  dark-wash-2: "#283063"
-  dark-miss: "#ff8a7e"
-  workshop-paper: "#f4f5f7"
-  workshop-shell: "#15171c"
-  workshop-accent: "#b9c3ff"
-  workshop-rule-mark: "#e3e7fc"
+  bg-dark: "#0a0b10"
+  bg-2-dark: "#0e1016"
+  panel-dark: "#12141c"
+  text-dark: "#eef0f6"
+  text-2-dark: "#b0b6c6"
+  accent-dark: "#9d8cff"
+  ok-dark: "#5fe0a2"
+  bad-dark: "#ff7f90"
+  bg-light: "#ffffff"
+  bg-2-light: "#f6f7fb"
+  panel-light: "#ffffff"
+  text-light: "#0c0e16"
+  text-2-light: "#444b5f"
+  accent-light: "#5a43ef"
+  ok-light: "#08633c"
+  bad-light: "#a91d36"
+  rosetta-dark:
+    r1: "#7db5ff"
+    r2: "#ffb26b"
+    r3: "#7fe3a9"
+    r4: "#ff93b8"
+    r5: "#f5d76e"
+    r6: "#6fe1ea"
+    r7: "#c8a6ff"
+    r8: "#ff9f80"
+    anchor: "#9d8cff"
+  rosetta-light:
+    r1: "#1a56bd"
+    r2: "#924600"
+    r3: "#0b693e"
+    r4: "#aa2059"
+    r5: "#745800"
+    r6: "#08626b"
+    r7: "#652ec4"
+    r8: "#a33208"
+    anchor: "#503ae0"
 typography:
-  display:
-    fontFamily: "Source Serif 4, Charter, Iowan Old Style, Georgia, serif"
-    fontSize: "clamp(40px, 5.4vw, 76px)"
-    fontWeight: 600
-    lineHeight: 1.02
-    letterSpacing: "-0.025em"
-  display-second-line:
-    fontFamily: "Source Serif 4, Charter, Iowan Old Style, Georgia, serif"
-    fontStyle: italic
-    fontWeight: 400
-  body:
-    fontFamily: "Source Serif 4, Charter, Iowan Old Style, Georgia, serif"
-    fontSize: "18px"
-    fontWeight: 400
-    lineHeight: 1.55
-  label:
-    fontFamily: "Source Serif 4, Charter, Iowan Old Style, Georgia, serif"
-    fontSize: "13-15px"
-    fontVariantCaps: all-small-caps
-    letterSpacing: "0.06em"
-  code:
-    fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+  sans: "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+  display-italic: "Instrument Serif, 'Iowan Old Style', Georgia, serif"
+  mono: "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 rounded:
-  hairline: "2px"
-  chip: "3px"
-  control: "4px"
-  card: "6px"
-spacing:
-  gutter: "clamp(16px, 4.5vw, 64px)"
-  measure: "64ch"
-components:
-  button:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
-    padding: "10px 20px"
-    height: "46px"
-  button-primary:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.control}"
-  take-chip:
-    backgroundColor: "{colors.wash}"
-    textColor: "{colors.blue-ink}"
-    rounded: "{rounded.chip}"
+  small: "6px"
+  control: "10px"
+  card: "16px"
+  panel: "22px"
+  pill: "999px"
 ---
 
-# Regex For Humans design
+# Regex For Humans design (`rewrite/v2` — Rosetta)
 
 ## Overview
 
-The world is the interlinear gloss: the way a scholarly edition prints a line of foreign text and, under each word, its translation. Here the foreign text is a real compiled regex. Under each fragment sits a brace, its meaning in plain English, the groups it belongs to and the characters it took from a sample. The homepage persuades by doing this live for six examples and for any regex the visitor pastes. The workshop is a tool and carries the same type and colour with more restraint.
-
-Print, not dashboard: white paper, near-black ink, one blue, a serif for language and a monospace for regex. The rejected directions are a transit or metro map and a cream-paper look (see PRODUCT.md).
+Regex For Humans uses the **Rosetta** visual language: every controlled-English rule, the regex fragment it writes, its plain-English breakdown, and the characters it consumes in a test string share one color. Visitors can work in **both directions** directly on the homepage (`English → Regex` and `Regex → English`) or open the full browser Workshop (`/workshop/`).
 
 ## Colors
 
-One accent, used for one job: **blue `#2337c6`** marks what the compiler produced or matched. It draws the braces under fragments, the taken characters (on the `wash` tint), links and the compiled regex. Everything else is ink on paper in three greys (`ink`, `ink-2`, `ink-3`) with `rule` hairlines. `miss` (red) appears only where a test stops or fails.
-
-Dark mode inverts paper and ink and lifts the blue to `#93a3ff`; tokens live in `site/styles.css` under `prefers-color-scheme: dark`. The workshop has its own token set in `web/styles.css` (light and `:root[data-theme="dark"]`): a grey page ground so its white panels separate, an ink sidebar (`workshop-shell`) with a pale-blue accent, and an editor line highlight (`workshop-rule-mark`) chosen so every syntax colour stays at 4.5:1.
+- **Surfaces**: Dark obsidian (`#0a0b10` / `#12141c`) is the default on the homepage; crisp white paper (`#ffffff` / `#f6f7fb`) is available via system preference or the persistent theme toggle (`theme.js`).
+- **Primary accent**: Violet-indigo (`#9d8cff` dark, `#5a43ef` light) marks focus states, active tabs, and brand identity.
+- **Rosetta 8-hue palette**: `--r1` through `--r8` cycle across rule fragments and matched spans; `--r-anchor` marks zero-width anchors and boundaries; `--r-structure` marks structural group/alternation delimiters. Every light-mode hue and tint is tuned for WCAG 2.1 AA (`>= 4.5:1`) contrast.
 
 ## Typography
 
-Source Serif 4 (self-hosted, variable, with its italic) carries the language: headings at weight 600 with slight negative tracking, the second line of the hero in italic 400, body at 18px. Grammatical words in a gloss (START, END, OR, CAPTURE, ONE OF) and row labels use all-small-caps with 0.06em tracking. JetBrains Mono (self-hosted) is for regex, rules and taken characters; regex is never set in the serif. Both fonts are OFL; their licences sit next to the files.
+Self-hosted WOFF2 fonts (all OFL-licensed in `site/assets/fonts/` and `web/assets/`):
+- **Inter** (variable): UI, navigation, body copy, and bold display headings.
+- **Instrument Serif** (italic): Editorial accent phrases (`like a human.`, `Both directions.`, `Read the regex.`).
+- **JetBrains Mono** (variable): Rules, compiled regexes, taken text slices, and exported source snippets (`font-variant-ligatures: none`).
 
-README and social art are SVG images, where web fonts cannot load: they use Charter/Cambria for the serif (lining figures, so `0` never reads as `o`) and the system monospace stack.
+## Homepage & Workshop Components
 
-## Layout
-
-A single column on a 64ch measure, centred in a `gutter`. The hero splits headline and summary on wide screens. The gloss is a `<table>`: row 1 regex fragments, row 2 meanings, then one row per group depth, then what each fragment took. Long glosses shrink in two tiers (more than 10 and more than 18 columns) and then scroll sideways; the scroller takes keyboard focus only when it overflows. Code blocks wrap instead of scrolling. Below 640px the alignment diagram switches to a stacked version.
-
-## Elevation & Depth
-
-Flat. No shadows. Separation comes from hairline rules and the `wash` tint.
-
-## Shapes
-
-Small radii only: 2–6px. Braces are drawn as open brackets under fragments; group spans are thinner grey brackets with a small-caps label.
-
-## Components
-
-- **Gloss** (`#demo-line`): built by `drawGloss()` in `site/app.js` from compiler segments. Regex cells carry `data-state` `taken`, `stop` or `idle`; the trace sentence explains where a test stops.
-- **Example reel**: six `data-recipe` buttons; the gloss cycles every 6.5s until the visitor hovers, focuses or clicks, and never under reduced motion.
-- **Alignment diagram** (`#how`): rules joined by lines to the fragments they compile to, with `compile()` and `regexToRules()` as the two directions.
-- **Recipe list**: numbered `(n)` entries with title, regex, example and the limit note.
-- **README art**: `scripts/build-readme-art.js` draws the banner, social card and animated reel from real compiler output in the same gloss style.
+- **Bidirectional Playground** (`site/index.html`, `site/app.js`): Live-painted rules editor (`#pg-rules` + `#pg-rules-paint`), regex fragment viewer (`#pg-regex`), clickable fragment breakdown (`#pg-fragments`), caret/hover cross-highlighting, live test tracer (`#pg-text` + `#pg-text-paint` + `#pg-trace`), and six curated example chips.
+- **Live 9-Language Export** (`#export-tabs`, `src/export.js`): Real-time export of the active playground rules to JavaScript, TypeScript, Python, Rust, Go, Java, C#, PHP, and Ruby with idiomatic readable patterns and explicit semantic requirements/refusals.
+- **Recipe Catalog & Vocabulary** (`scripts/build-site.js`): All 34 recipes compiled at build time into filterable cards (`IDs and codes`, `Dates, times, versions`, `Text, files, web`, `Captures and logs`) plus a 20-row compiler-verified vocabulary reference.
+- **Workshop & Language Guide** (`web/`): Unified Rosetta dark/light tokens, syntax-highlighted editor, step-by-step trace, interactive SVG structure diagram (`src/diagram.js`), test runner worker, capture explorer, group editor, pattern review, and 4-language UI (`EN`, `ZH-CN`, `ES`, `FR`).
+- **README & Social Art** (`scripts/build-readme-art.js`, `scripts/build-share-card.js`): Generates the Rosetta-colored README banner, 6-recipe animated SVG reel, and 1200×630 PNG social preview card from real compiler output.
 
 ## Do's and Don'ts
 
-- Do show real compiler output; never a hand-typed regex in a visual.
-- Do keep regex `dir="ltr"` in RTL contexts.
-- Do write limits next to claims ("shape only", "does not check").
-- Don't add a second accent colour, gradients, shadows, emoji as icons, eyebrow labels or numbered section labels on the homepage.
-- Don't animate under `prefers-reduced-motion`: the gloss entrance, the reel and the diagram lines all stop.
+- Do show real compiler output (`compile()`, `regexToRules()`, `exportRegex()`); never hand-type regexes in visuals.
+- Do keep regex and rule code blocks `dir="ltr"` inside RTL contexts.
+- Do state pattern limits honestly ("shape only", "does not check").
+- Don't animate when `prefers-reduced-motion: reduce` is active.
+- Don't claim AI, telemetry, or network features; everything runs locally and deterministically.

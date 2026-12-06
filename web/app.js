@@ -26,6 +26,7 @@ import { initializeLanguage, message, setAttribute, setText } from "./i18n.js";
 import { insertRule } from "./insert-rule.js";
 import { categories, filterRecipes, levels } from "./library.js";
 import { createMarkdownReport } from "./markdown-report.js";
+import { colorKeys } from "./rosetta.js";
 import { ruleCompletions } from "./rule-completions.js";
 import { initializeSyntaxEditor } from "./syntax.js";
 import { TestRunError, TestRunner } from "./test-runner.js";
@@ -187,6 +188,8 @@ const exactCaseText = new Set();
 let reverseErrorPosition = null;
 /** @type {ReturnType<typeof compile> | null} */
 let compiled = null;
+/** Rosetta color key per compiled segment, in segment order. @type {string[]} */
+let segmentColors = [];
 /** @type {string | null} */
 let renderedRules = null;
 let replacingRules = false;
@@ -443,6 +446,7 @@ function renderTrace(segments) {
   for (const [index, segment] of segments.entries()) {
     const button = make("button", "trace-item");
     button.type = "button";
+    if (segments === compiled?.segments) button.dataset.c = segmentColors[index] ?? "s";
     setAttribute(
       button,
       "aria-label",
@@ -618,6 +622,24 @@ function highlightSourceRow() {
   ui.rules.parentElement?.style.setProperty("--rule-highlight-bottom", `${bottom}px`);
 }
 
+/** Append compiled source [from, to) as Rosetta-colored fragment spans. @param {number} from @param {number} to */
+function appendColoredSource(from, to) {
+  if (!compiled || to <= from) return;
+  let cursor = from;
+  for (const [index, segment] of compiled.segments.entries()) {
+    const start = Math.max(segment.sourceStart, from);
+    const end = Math.min(segment.sourceEnd, to);
+    if (end <= start || start < cursor) continue;
+    if (start > cursor)
+      ui.output.append(document.createTextNode(compiled.source.slice(cursor, start)));
+    const part = make("span", "regex-part", compiled.source.slice(start, end));
+    part.dataset.c = segmentColors[index] ?? "s";
+    ui.output.append(part);
+    cursor = end;
+  }
+  if (cursor < to) ui.output.append(document.createTextNode(compiled.source.slice(cursor, to)));
+}
+
 /** @param {RuleFocus|null} rule */
 function showRule(rule) {
   visibleRule = rule;
@@ -625,17 +647,17 @@ function showRule(rule) {
   if (!compiled) return;
   ui.output.replaceChildren(document.createTextNode("/"));
   if (rule) {
-    ui.output.append(document.createTextNode(compiled.source.slice(0, rule.sourceStart)));
+    appendColoredSource(0, rule.sourceStart);
     ui.output.append(
       make("mark", "regex-focus", compiled.source.slice(rule.sourceStart, rule.sourceEnd)),
     );
-    ui.output.append(document.createTextNode(compiled.source.slice(rule.sourceEnd)));
+    appendColoredSource(rule.sourceEnd, compiled.source.length);
     const line = splitLines(ui.rules.value)[rule.line - 1] ?? "";
     setText(
       ui.ruleFocus,
       message("Line {line}: {text}", { line: rule.line, text: escapeControls(line).slice(0, 180) }),
     );
-  } else ui.output.append(document.createTextNode(compiled.source));
+  } else appendColoredSource(0, compiled.source.length);
   ui.output.append(document.createTextNode(`/${compiled.flags}`));
   for (const item of ui.trace.querySelectorAll("[data-source-start]")) {
     const meta = ruleFromElement(item);
@@ -1793,7 +1815,10 @@ function compileRules() {
   }
   try {
     compiled = compile(rules, { flags: currentFlags() });
-    ui.output.textContent = `/${compiled.source}/${compiled.flags}`;
+    segmentColors = colorKeys(compiled.segments);
+    ui.output.replaceChildren(document.createTextNode("/"));
+    appendColoredSource(0, compiled.source.length);
+    ui.output.append(document.createTextNode(`/${compiled.flags}`));
     setText(ui.flagsSummary, flagsDescription(compiled.flags));
     ui.copy.disabled = false;
     setCompileState("Compiled", "success");

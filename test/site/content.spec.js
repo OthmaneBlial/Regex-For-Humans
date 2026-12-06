@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { compile, toRegExp } from "../../index.js";
 
-test("capture and developer examples copy real source and expose all README languages", async ({
+test("capture, vocabulary, developer snippets copy cleanly and expose all README languages", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -28,6 +28,10 @@ test("capture and developer examples copy real source and expose all README lang
     await copy.click();
     await expect.poll(() => page.evaluate(() => window.copiedText)).toBe(text);
   }
+  await expect(page.locator(".vocab tbody tr")).toHaveCount(20);
+  await expect(page.locator(".vocab")).toContainText("between 2 and 4 letters");
+  await expect(page.locator(".vocab")).toContainText("6 hex digits");
+
   const languages = page.getByRole("navigation", { name: "README languages" }).getByRole("link");
   await expect(languages).toHaveCount(10);
   for (const locale of ["ar", "ur"]) {
