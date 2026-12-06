@@ -9,13 +9,24 @@ const recipes = JSON.parse(
 const recipe = (id) => recipes.find((item) => item.id === id);
 
 const SERIF = "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif";
-const MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace";
+const SANS = "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const MONO = "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
 const STYLE = `<style>
-.paper{fill:#fff}.edge{fill:none;stroke:#15171c;stroke-width:2}.ink{fill:#15171c}.ink2{fill:#4b505b}.ink3{fill:#6b707b}
-.blue{fill:#2337c6}.wash{fill:#eceffd}.brace{fill:none;stroke:#2337c6;stroke-width:1.5}.span{fill:none;stroke:#6b707b;stroke-width:1}
+.paper{fill:#fff}.edge{fill:none;stroke:#e3e5ee;stroke-width:2}.ink{fill:#0c0e16}.ink2{fill:#444b5f}.ink3{fill:#5f667a}
+.blue{fill:#5a43ef}.wash{fill:#eeebfe}.brace{fill:none;stroke:#5a43ef;stroke-width:1.6}.span{fill:none;stroke:#5f667a;stroke-width:1}
 .sc{letter-spacing:.08em}
-@media (prefers-color-scheme:dark){.paper{fill:#111317}.edge{stroke:#eceef2}.ink{fill:#eceef2}.ink2{fill:#b4b9c4}.ink3{fill:#9096a2}
-.blue{fill:#93a3ff}.wash{fill:#1c2142}.brace{stroke:#93a3ff}.span{stroke:#9096a2}}
+.c1{fill:#1a56bd;stroke:#1a56bd}.c2{fill:#924600;stroke:#924600}.c3{fill:#0b693e;stroke:#0b693e}.c4{fill:#aa2059;stroke:#aa2059}
+.c5{fill:#745800;stroke:#745800}.c6{fill:#08626b;stroke:#08626b}.c7{fill:#652ec4;stroke:#652ec4}.c8{fill:#a33208;stroke:#a33208}.ca{fill:#503ae0;stroke:#503ae0}
+.t-c1{fill:#1a56bd}.t-c2{fill:#924600}.t-c3{fill:#0b693e}.t-c4{fill:#aa2059}.t-c5{fill:#745800}.t-c6{fill:#08626b}.t-c7{fill:#652ec4}.t-c8{fill:#a33208}.t-ca{fill:#503ae0}
+.w-c1{fill:#e5edfc}.w-c2{fill:#faecdf}.w-c3{fill:#e2f3ea}.w-c4{fill:#f9e6ee}.w-c5{fill:#f5eed7}.w-c6{fill:#e1f2f4}.w-c7{fill:#eee7fa}.w-c8{fill:#fae9e2}.w-ca{fill:#ebe8fd}
+@media (prefers-color-scheme:dark){
+.paper{fill:#0a0b10}.edge{stroke:#242836}.ink{fill:#eef0f6}.ink2{fill:#b0b6c6}.ink3{fill:#8189a0}
+.blue{fill:#9d8cff}.wash{fill:#1f1c38}.brace{stroke:#9d8cff}.span{stroke:#5f667a}
+.c1{fill:#7db5ff;stroke:#7db5ff}.c2{fill:#ffb26b;stroke:#ffb26b}.c3{fill:#7fe3a9;stroke:#7fe3a9}.c4{fill:#ff93b8;stroke:#ff93b8}
+.c5{fill:#f5d76e;stroke:#f5d76e}.c6{fill:#6fe1ea;stroke:#6fe1ea}.c7{fill:#c8a6ff;stroke:#c8a6ff}.c8{fill:#ff9f80;stroke:#ff9f80}.ca{fill:#9d8cff;stroke:#9d8cff}
+.t-c1{fill:#7db5ff}.t-c2{fill:#ffb26b}.t-c3{fill:#7fe3a9}.t-c4{fill:#ff93b8}.t-c5{fill:#f5d76e}.t-c6{fill:#6fe1ea}.t-c7{fill:#c8a6ff}.t-c8{fill:#ff9f80}.t-ca{fill:#9d8cff}
+.w-c1{fill:#192338}.w-c2{fill:#2d2219}.w-c3{fill:#182a22}.w-c4{fill:#2e1c26}.w-c5{fill:#2b2718}.w-c6{fill:#16292d}.w-c7{fill:#231d36}.w-c8{fill:#2e1f1b}.w-ca{fill:#1f1c38}
+}
 </style>`;
 
 const xml = (text) =>
@@ -88,11 +99,11 @@ function gloss(id, sample, size) {
     throw new Error(`${id}: segments`);
   const R = size;
   const M = Math.round(R * 0.42);
-  const charW = R * 0.6;
   const gap = R * 0.42;
   const taken = sample ? takes(segments, compiled, sample) : new Map();
   const columns = [];
   let x = 0;
+  let hueIndex = 0;
   for (const [index, s] of segments.entries()) {
     if (!s.source) continue;
     const joint = opens(s) || closes(s);
@@ -101,7 +112,12 @@ function gloss(id, sample, size) {
     const m = meaning(s);
     const labelW = m.text.length * M * (m.caps ? 0.62 : 0.5);
     const width = joint ? codeW + gap * 0.5 : Math.max(codeW, labelW) + gap;
-    columns.push({ index, s, joint, fs, codeW, m, x, width, take: taken.get(index) });
+    const hue = joint
+      ? "ink3"
+      : s.kind === "anchor" || s.kind === "boundary"
+        ? "ca"
+        : `c${(hueIndex++ % 8) + 1}`;
+    columns.push({ index, s, joint, fs, codeW, m, x, width, hue, take: taken.get(index) });
     x += width;
   }
   const spans = [];
@@ -133,13 +149,13 @@ function gloss(id, sample, size) {
     const cx = c.x + (c.width - (c.joint ? gap * 0.5 : gap)) / 2;
     const left = cx - c.codeW / 2;
     out.push(
-      `<text x="${left.toFixed(1)}" y="${(c.joint ? yCode - R * 0.12 : yCode).toFixed(1)}" font-size="${c.fs.toFixed(1)}" textLength="${c.codeW.toFixed(1)}" lengthAdjust="spacingAndGlyphs" class="${c.joint ? "ink3" : "ink"}" font-family="${MONO}">${xml(c.s.source)}</text>`,
+      `<text x="${left.toFixed(1)}" y="${(c.joint ? yCode - R * 0.12 : yCode).toFixed(1)}" font-size="${c.fs.toFixed(1)}" textLength="${c.codeW.toFixed(1)}" lengthAdjust="spacingAndGlyphs" class="${c.joint ? "ink3" : `t-${c.hue}`}" font-family="${MONO}">${xml(c.s.source)}</text>`,
     );
     if (c.joint) continue;
     const b0 = left;
     const b1 = left + c.codeW;
     out.push(
-      `<path class="brace" d="M${b0.toFixed(1)} ${yBrace - 6} V${yBrace} H${b1.toFixed(1)} V${yBrace - 6}"/>`,
+      `<path class="brace ${c.hue}" fill="none" d="M${b0.toFixed(1)} ${yBrace - 6} V${yBrace} H${b1.toFixed(1)} V${yBrace - 6}"/>`,
     );
     if (c.m.text)
       out.push(
@@ -148,8 +164,8 @@ function gloss(id, sample, size) {
     if (c.take) {
       const w = c.take.length * M * 0.62 + M * 0.9;
       out.push(
-        `<rect class="wash" x="${(cx - w / 2).toFixed(1)}" y="${(yTake - M * 1.1).toFixed(1)}" width="${w.toFixed(1)}" height="${(M * 1.55).toFixed(1)}" rx="3"/>`,
-        `<text x="${cx.toFixed(1)}" y="${yTake.toFixed(1)}" font-size="${M}" text-anchor="middle" class="blue" font-family="${MONO}">${xml(c.take)}</text>`,
+        `<rect class="w-${c.hue}" x="${(cx - w / 2).toFixed(1)}" y="${(yTake - M * 1.1).toFixed(1)}" width="${w.toFixed(1)}" height="${(M * 1.55).toFixed(1)}" rx="3"/>`,
+        `<text x="${cx.toFixed(1)}" y="${yTake.toFixed(1)}" font-size="${M}" text-anchor="middle" class="t-${c.hue}" font-family="${MONO}">${xml(c.take)}</text>`,
       );
     }
   }
@@ -172,7 +188,7 @@ function placed(g, x, y, maxWidth, maxHeight) {
 }
 
 function title(x, y, size) {
-  return `<text x="${x}" y="${y}" font-size="${size}" font-weight="600" class="ink" font-family="${SERIF}">Regex <tspan font-style="italic" font-weight="400">for</tspan> Humans</text>`;
+  return `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" class="ink" font-family="${SANS}">Regex <tspan font-family="${SERIF}" font-style="italic" font-weight="400">for</tspan> Humans</text>`;
 }
 
 function card(width, height, sizes) {

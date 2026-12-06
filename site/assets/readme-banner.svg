@@ -2,35 +2,45 @@
 <title id="title">Regex For Humans</title>
 <desc id="desc">The rules start, "#", 6 hex digits, end compile to the JavaScript regex ^#[0-9A-Fa-f]{6}$. Under each fragment is its meaning in plain English and the part of #ff6b6b it matches.</desc>
 <style>
-.paper{fill:#fff}.edge{fill:none;stroke:#15171c;stroke-width:2}.ink{fill:#15171c}.ink2{fill:#4b505b}.ink3{fill:#6b707b}
-.blue{fill:#2337c6}.wash{fill:#eceffd}.brace{fill:none;stroke:#2337c6;stroke-width:1.5}.span{fill:none;stroke:#6b707b;stroke-width:1}
+.paper{fill:#fff}.edge{fill:none;stroke:#e3e5ee;stroke-width:2}.ink{fill:#0c0e16}.ink2{fill:#444b5f}.ink3{fill:#5f667a}
+.blue{fill:#5a43ef}.wash{fill:#eeebfe}.brace{fill:none;stroke:#5a43ef;stroke-width:1.6}.span{fill:none;stroke:#5f667a;stroke-width:1}
 .sc{letter-spacing:.08em}
-@media (prefers-color-scheme:dark){.paper{fill:#111317}.edge{stroke:#eceef2}.ink{fill:#eceef2}.ink2{fill:#b4b9c4}.ink3{fill:#9096a2}
-.blue{fill:#93a3ff}.wash{fill:#1c2142}.brace{stroke:#93a3ff}.span{stroke:#9096a2}}
+.c1{fill:#1a56bd;stroke:#1a56bd}.c2{fill:#924600;stroke:#924600}.c3{fill:#0b693e;stroke:#0b693e}.c4{fill:#aa2059;stroke:#aa2059}
+.c5{fill:#745800;stroke:#745800}.c6{fill:#08626b;stroke:#08626b}.c7{fill:#652ec4;stroke:#652ec4}.c8{fill:#a33208;stroke:#a33208}.ca{fill:#503ae0;stroke:#503ae0}
+.t-c1{fill:#1a56bd}.t-c2{fill:#924600}.t-c3{fill:#0b693e}.t-c4{fill:#aa2059}.t-c5{fill:#745800}.t-c6{fill:#08626b}.t-c7{fill:#652ec4}.t-c8{fill:#a33208}.t-ca{fill:#503ae0}
+.w-c1{fill:#e5edfc}.w-c2{fill:#faecdf}.w-c3{fill:#e2f3ea}.w-c4{fill:#f9e6ee}.w-c5{fill:#f5eed7}.w-c6{fill:#e1f2f4}.w-c7{fill:#eee7fa}.w-c8{fill:#fae9e2}.w-ca{fill:#ebe8fd}
+@media (prefers-color-scheme:dark){
+.paper{fill:#0a0b10}.edge{stroke:#242836}.ink{fill:#eef0f6}.ink2{fill:#b0b6c6}.ink3{fill:#8189a0}
+.blue{fill:#9d8cff}.wash{fill:#1f1c38}.brace{stroke:#9d8cff}.span{stroke:#5f667a}
+.c1{fill:#7db5ff;stroke:#7db5ff}.c2{fill:#ffb26b;stroke:#ffb26b}.c3{fill:#7fe3a9;stroke:#7fe3a9}.c4{fill:#ff93b8;stroke:#ff93b8}
+.c5{fill:#f5d76e;stroke:#f5d76e}.c6{fill:#6fe1ea;stroke:#6fe1ea}.c7{fill:#c8a6ff;stroke:#c8a6ff}.c8{fill:#ff9f80;stroke:#ff9f80}.ca{fill:#9d8cff;stroke:#9d8cff}
+.t-c1{fill:#7db5ff}.t-c2{fill:#ffb26b}.t-c3{fill:#7fe3a9}.t-c4{fill:#ff93b8}.t-c5{fill:#f5d76e}.t-c6{fill:#6fe1ea}.t-c7{fill:#c8a6ff}.t-c8{fill:#ff9f80}.t-ca{fill:#9d8cff}
+.w-c1{fill:#192338}.w-c2{fill:#2d2219}.w-c3{fill:#182a22}.w-c4{fill:#2e1c26}.w-c5{fill:#2b2718}.w-c6{fill:#16292d}.w-c7{fill:#231d36}.w-c8{fill:#2e1f1b}.w-ca{fill:#1f1c38}
+}
 </style>
 <rect class="paper" width="1200" height="470" rx="20"/>
 <rect class="edge" x="1" y="1" width="1198" height="468" rx="19"/>
-<text x="64" y="92" font-size="50" font-weight="600" class="ink" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif">Regex <tspan font-style="italic" font-weight="400">for</tspan> Humans</text>
+<text x="64" y="92" font-size="50" font-weight="700" class="ink" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Regex <tspan font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif" font-style="italic" font-weight="400">for</tspan> Humans</text>
 <text x="64" y="129.4" font-size="22" class="ink2" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif">Write regex in plain English. <tspan font-style="italic">Read any regex the same way.</tspan></text>
-<text x="64" y="196" font-size="18" class="ink" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">start &quot;#&quot;   ·   6 hex digits   ·   end</text>
-<text x="1136" y="196" font-size="16.2" text-anchor="end" class="blue" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">compile() ↓   ↑ regexToRules()</text>
+<text x="64" y="196" font-size="18" class="ink" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">start &quot;#&quot;   ·   6 hex digits   ·   end</text>
+<text x="1136" y="196" font-size="16.2" text-anchor="end" class="blue" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">compile() ↓   ↑ regexToRules()</text>
 <line x1="64" x2="1136" y1="218" y2="218" class="span"/>
 <g transform="translate(264.9 236) scale(1.000)">
-<text x="19.4" y="54.0" font-size="54.0" textLength="32.4" lengthAdjust="spacingAndGlyphs" class="ink" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">^</text>
-<path class="brace" d="M19.4 64.2 V70.2 H51.8 V64.2"/>
+<text x="19.4" y="54.0" font-size="54.0" textLength="32.4" lengthAdjust="spacingAndGlyphs" class="t-ca" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">^</text>
+<path class="brace ca" fill="none" d="M19.4 64.2 V70.2 H51.8 V64.2"/>
 <text x="35.6" y="109.3" font-size="17.94" text-anchor="middle" class="ink2 sc" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif">START</text>
-<text x="95.0" y="54.0" font-size="54.0" textLength="32.4" lengthAdjust="spacingAndGlyphs" class="ink" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">#</text>
-<path class="brace" d="M95.0 64.2 V70.2 H127.4 V64.2"/>
+<text x="95.0" y="54.0" font-size="54.0" textLength="32.4" lengthAdjust="spacingAndGlyphs" class="t-c1" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">#</text>
+<path class="brace c1" fill="none" d="M95.0 64.2 V70.2 H127.4 V64.2"/>
 <text x="111.2" y="109.3" font-size="23" text-anchor="middle" class="ink" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif">&quot;#&quot;</text>
-<rect class="wash" x="93.7" y="139.7" width="35.0" height="35.6" rx="3"/>
-<text x="111.2" y="165.0" font-size="23" text-anchor="middle" class="blue" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">#</text>
-<text x="151.2" y="54.0" font-size="54.0" textLength="453.6" lengthAdjust="spacingAndGlyphs" class="ink" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">[0-9A-Fa-f]{6}</text>
-<path class="brace" d="M151.2 64.2 V70.2 H604.8 V64.2"/>
+<rect class="w-c1" x="93.7" y="139.7" width="35.0" height="35.6" rx="3"/>
+<text x="111.2" y="165.0" font-size="23" text-anchor="middle" class="t-c1" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">#</text>
+<text x="151.2" y="54.0" font-size="54.0" textLength="453.6" lengthAdjust="spacingAndGlyphs" class="t-c2" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">[0-9A-Fa-f]{6}</text>
+<path class="brace c2" fill="none" d="M151.2 64.2 V70.2 H604.8 V64.2"/>
 <text x="378.0" y="109.3" font-size="23" text-anchor="middle" class="ink" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif">6 hex digits</text>
-<rect class="wash" x="324.8" y="139.7" width="106.3" height="35.6" rx="3"/>
-<text x="378.0" y="165.0" font-size="23" text-anchor="middle" class="blue" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">ff6b6b</text>
-<text x="632.6" y="54.0" font-size="54.0" textLength="32.4" lengthAdjust="spacingAndGlyphs" class="ink" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace">$</text>
-<path class="brace" d="M632.6 64.2 V70.2 H665.0 V64.2"/>
+<rect class="w-c2" x="324.8" y="139.7" width="106.3" height="35.6" rx="3"/>
+<text x="378.0" y="165.0" font-size="23" text-anchor="middle" class="t-c2" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">ff6b6b</text>
+<text x="632.6" y="54.0" font-size="54.0" textLength="32.4" lengthAdjust="spacingAndGlyphs" class="t-ca" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">$</text>
+<path class="brace ca" fill="none" d="M632.6 64.2 V70.2 H665.0 V64.2"/>
 <text x="648.8" y="109.3" font-size="17.94" text-anchor="middle" class="ink2 sc" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif">END</text>
 </g>
 </svg>
