@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Regex For Humans">
-  <rect width="64" height="64" rx="13" fill="#173e49"/>
-  <rect x="7" y="7" width="50" height="50" rx="10" fill="none" stroke="#f1bf39" stroke-width="2"/>
-  <text x="13" y="42" fill="#f1bf39" font-family="monospace" font-size="23" font-weight="700">^.*</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><title>Regex For Humans</title><rect width="32" height="32" rx="8" fill="#7c6cff"/><path d="M9.5 23 13 9M19 23l3.5-14" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="16.5" r="2.2" fill="#fff"/></svg>

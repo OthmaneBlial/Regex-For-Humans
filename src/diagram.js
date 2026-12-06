@@ -153,17 +153,17 @@ export function toSVG(source, options = {}) {
   const width = root.width + 112;
   const height = root.height + 88;
   const parts = [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Regex structure" data-flags="${compiled.flags}" font-family="IBM Plex Mono, monospace" font-size="13" fill="#172c29">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Regex structure" data-flags="${compiled.flags}" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#0c0e16">`,
     "<title>Regex structure</title>",
     `<desc>Structural paths of the readable rules. Flags: ${compiled.flags}. Choices are ordered from top to bottom. Assertions check their subpattern without consuming input. Loops show repetition bounds, not runtime backtracking steps.</desc>`,
-    `<rect width="${width}" height="${height}" fill="#fffdf5" rx="12"/>`,
-    `<text x="20" y="24" class="hint" font-size="11" fill="#45645a">PATTERN STRUCTURE · ${compiled.flags}</text>`,
+    `<rect width="${width}" height="${height}" fill="#ffffff" rx="14"/>`,
+    `<text x="20" y="24" class="hint" font-size="11" fill="#444b5f">PATTERN STRUCTURE · ${compiled.flags}</text>`,
   ];
 
   /** @param {number} x @param {number} y @param {string} value @param {string} [className] */
   function text(x, y, value, className = "") {
     const fill =
-      className === "hint" ? "#45645a" : className === "branch-number" ? "#785d18" : "#172c29";
+      className === "hint" ? "#444b5f" : className === "branch-number" ? "#5a43ef" : "#0c0e16";
     const size = className === "hint" ? 11 : className === "branch-number" ? 10 : 13;
     parts.push(
       `<text x="${x}" y="${y}" class="${className}" font-size="${size}" fill="${fill}" direction="ltr" unicode-bidi="plaintext">${xml(value)}</text>`,
@@ -173,14 +173,14 @@ export function toSVG(source, options = {}) {
   /** @param {string} path @param {boolean} [dashed] */
   function rail(path, dashed = false) {
     parts.push(
-      `<path class="rail" fill="none" stroke="#50776b" stroke-width="2" d="${path}"${dashed ? ' stroke-dasharray="4 4"' : ""}/>`,
+      `<path class="rail" fill="none" stroke="#5f667a" stroke-width="2" d="${path}"${dashed ? ' stroke-dasharray="4 4"' : ""}/>`,
     );
   }
 
   /** @param {number} x @param {number} y @param {number} direction */
   function arrow(x, y, direction) {
     parts.push(
-      `<path class="arrow" fill="#50776b" d="M ${x - direction * 5} ${y - 4} L ${x} ${y} L ${x - direction * 5} ${y + 4} Z"/>`,
+      `<path class="arrow" fill="#5a43ef" d="M ${x - direction * 5} ${y - 4} L ${x} ${y} L ${x - direction * 5} ${y + 4} Z"/>`,
     );
   }
 
@@ -263,9 +263,9 @@ export function toSVG(source, options = {}) {
             ? "scope choice"
             : "scope";
       const fill =
-        box.kind === "assertion" ? "#eff5fa" : box.kind === "alternation" ? "#fff9e0" : "#ffffff";
+        box.kind === "assertion" ? "#f4f0ff" : box.kind === "alternation" ? "#fff9eb" : "#f8f9fc";
       const stroke =
-        box.kind === "assertion" ? "#517992" : box.kind === "alternation" ? "#b89a46" : "#90aaa1";
+        box.kind === "assertion" ? "#5a43ef" : box.kind === "alternation" ? "#b87a00" : "#8b92a8";
       parts.push(
         `<rect class="${style}" fill="${fill}" stroke="${stroke}" stroke-width="1.5" rx="10"${box.kind === "assertion" ? ' stroke-dasharray="5 4"' : ""} x="${x}" y="${y}" width="${box.width}" height="${box.height}" ${attributes(box)}/>`,
       );
@@ -316,9 +316,10 @@ export function toSVG(source, options = {}) {
       : box.node.kind === "backreference"
         ? "tile reference"
         : "tile";
-    const fill = zero ? "#fff1bb" : box.node.kind === "backreference" ? "#e8f3ec" : "#ffffff";
+    const fill = zero ? "#f0ecff" : box.node.kind === "backreference" ? "#ebfaf3" : "#ffffff";
+    const tileStroke = zero ? "#5a43ef" : box.node.kind === "backreference" ? "#0b693e" : "#444b5f";
     parts.push(
-      `<g class="diagram-rule" ${attributes(box)}><title>${xml(explanation)}</title><rect class="${style}" fill="${fill}" stroke="#50776b" stroke-width="1.5" rx="7"${zero ? ' stroke-dasharray="4 3"' : ""} x="${x}" y="${y}" width="${box.width}" height="${box.height}"/>`,
+      `<g class="diagram-rule" ${attributes(box)}><title>${xml(explanation)}</title><rect class="${style}" fill="${fill}" stroke="${tileStroke}" stroke-width="1.5" rx="8"${zero ? ' stroke-dasharray="4 3"' : ""} x="${x}" y="${y}" width="${box.width}" height="${box.height}"/>`,
     );
     text(x + 12, y + 29, box.label);
     parts.push("</g>");
@@ -327,7 +328,7 @@ export function toSVG(source, options = {}) {
   const entry = 44 + root.entry;
   rail(`M 20 ${entry} H 56 M ${56 + root.width} ${entry} H ${width - 20}`);
   parts.push(
-    `<circle cx="20" cy="${entry}" r="5" fill="#172c29"/><circle cx="${width - 20}" cy="${entry}" r="5" fill="#172c29"/>`,
+    `<circle cx="20" cy="${entry}" r="5" fill="#5a43ef"/><circle cx="${width - 20}" cy="${entry}" r="5" fill="#5a43ef"/>`,
   );
   draw(root, 56, 44);
   parts.push("</svg>");
