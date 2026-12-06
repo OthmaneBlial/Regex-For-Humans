@@ -44,17 +44,19 @@
 
 ### 6. Tests, Commits, Pull Request & Outreach
 - [x] Rewrote `test/site/landing.spec.js` and `test/site/content.spec.js` for the Rosetta homepage.
-- [x] `npm run check` (`biome check .` + `tsc --noEmit` + `docs:check`) passed cleanly.
-- [x] `npm run test:site` passed (32/32 desktop + mobile tests, WCAG 2.1 AA, dark & light, 320px & 1280px).
+- [x] `npm run check` (`biome check .` + `tsc --noEmit` + `docs:check`) passed cleanly (0 errors; 435 links in 43 files).
+- [x] `npm test` passed (`447` pass, `0` fail, `4` skipped).
+- [x] `npm run build:pages` passed.
+- [x] `npm run test:site` passed (`32/32` desktop + mobile tests, WCAG 2.1 AA, dark & light, 320px & 1280px).
 - [x] `npm run test:package` passed (`regex-for-humans-0.1.0-dev.13.tgz` verified in clean consumer).
-- [/] Running final `npm test` (all 447+ Node tests) and `npm run test:browser` full sweep.
-- [/] Commit & push milestones cleanly to `origin/rewrite/v2`.
-- [ ] Open comprehensive Pull Request against `OthmaneBlial/Regex-For-Humans` (`main`) via `gh pr create`.
-- [ ] Draft outreach message to Othmane Blial (Note: check email tooling availability; no Gmail MCP/SMTP client is configured on this machine, so provide a ready-to-send Gmail draft + `mailto:` / message text if automated sending is unavailable).
+- [x] Selected `test/browser/` desktop checks (`accessibility`, `theme`, `syntax`, `exports`, `diagram`) passed (`41/41`).
+- [x] Committed & pushed 5 milestone commits + progress update to `origin/rewrite/v2`.
+- [x] Opened Pull Request against upstream: https://github.com/OthmaneBlial/Regex-For-Humans/pull/2
+- [ ] Send Gmail message to Othmane Blial (`blial.othmane@gmail.com`) — **Blocked in CLI/agent sandbox**: no Gmail MCP/SMTP integration is configured in this environment, so a ready-to-send draft has been prepared for the user to send from Gmail.
 
 ---
 
 ## Handoff Log
 
 - **2026-12-06 — Claude Code**: Created fork & `rewrite/v2`, ran baseline 447 tests, added self-hosted fonts (`Inter`, `Instrument Serif`, `JetBrains Mono`), rewrote `site/index.html`, `site/styles.css`, `site/theme.js`, `site/favicon.svg`. Hit 5-hour limit before writing `site/app.js` and fixing `src/export.js`.
-- **2026-12-06 — Antigravity**: Picked up relay. Created `AGENTS.md` & `PROGRESS.md`. Completed human-readable cross-language exports (`src/export.js`, verified 3,622 Python/Ruby/Go comparisons), completed `site/app.js` + `scripts/build-site.js` + `site/` fixes, redesigned `web/` Workshop & Language Guide + `src/diagram.js`, updated `scripts/build-readme-art.js` + artwork + `DESIGN.md`, and updated `test/site/`.
+- **2026-12-06 — Antigravity**: Picked up relay. Created `AGENTS.md` & `PROGRESS.md`. Completed human-readable cross-language exports (`src/export.js`, verified 3,622 Python/Ruby/Go comparisons), completed `site/app.js` + `scripts/build-site.js` + `site/` contrast/lint fixes, redesigned `web/` Workshop & Language Guide + `src/diagram.js`, updated `scripts/build-readme-art.js` + artwork + `DESIGN.md`, updated `test/site/` (32/32 pass), verified `npm test` (447 pass) & `npm run test:package` & `npm run check`, pushed `origin/rewrite/v2`, and opened PR #2 (`https://github.com/OthmaneBlial/Regex-For-Humans/pull/2`).
