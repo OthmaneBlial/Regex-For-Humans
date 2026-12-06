@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Write readable source in every engine export. Printable ASCII literals and classes are emitted as themselves (`#`, `INV-`, `[0-9A-Fa-f]`) instead of `#` or `\x{23}` escapes, single literals and classes lose their needless `(?:…)` wrappers, and each target gets its idiomatic literal: `r"…"` in Python, `r#"…"#` in Rust, backticks in Go, `@"…"` in C#, `'~…~u'` in PHP. Metacharacters, controls and direction marks stay escaped, and the exported patterns match the same spans and captures as before.
+
+- Redesign the homepage around a live playground. Write rules or paste a regex: each rule, the fragment it compiles to, its explanation and the characters it matched in the test text share one of eight colors, and moving the caret or the pointer over one lights up the others. An anchored pattern that fails names the rule where matching stopped. The same rules feed a live export panel for all nine targets. The 34 recipe cards and the vocabulary table are rendered from real compiler output by `scripts/build-site.js`, and `npm run check` fails when they drift.
+
+- Give the homepage and the workshop one design system: Inter for text, Instrument Serif for display accents and JetBrains Mono for regex, all self-hosted under the OFL; a dark default with a light theme that follows the system or a saved toggle, set before first paint. The workshop colors each fragment of the compiled regex and each "rule → fragment" row with the same hues as the homepage. Source Serif 4 and the static JetBrains Mono cut are removed.
+
+- Redraw the README banner, the animated recipe reel, the social card and the workshop screenshot in the new palette, still from real compiler output. The structure diagrams use the same palette.
+
 ## 0.1.0-dev.13 (21 November 2026)
 
 - Emit a numbered reference as `\1` instead of `(?:\1)` when nothing that could be a digit follows it, as in `(\w+)\s\1`. The `(?:\1)` boundary stays where a digit may follow, because `\10` would be a different reference.

@@ -1754,3 +1754,57 @@ a {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Rosetta: each consuming rule, its fragment and its trace row share one hue.
+   The result panel is dark in both themes, so it always uses the dark-panel hues. */
+.result-panel {
+  --r1: #7db5ff;
+  --r2: #ffb26b;
+  --r3: #7fe3a9;
+  --r4: #ff93b8;
+  --r5: #f5d76e;
+  --r6: #6fe1ea;
+  --r7: #c8a6ff;
+  --r8: #ff9f80;
+  --r-anchor: #b3a6ff;
+  --r-structure: #9aa2b8;
+}
+[data-c="1"] {
+  --c: var(--r1);
+}
+[data-c="2"] {
+  --c: var(--r2);
+}
+[data-c="3"] {
+  --c: var(--r3);
+}
+[data-c="4"] {
+  --c: var(--r4);
+}
+[data-c="5"] {
+  --c: var(--r5);
+}
+[data-c="6"] {
+  --c: var(--r6);
+}
+[data-c="7"] {
+  --c: var(--r7);
+}
+[data-c="8"] {
+  --c: var(--r8);
+}
+[data-c="a"] {
+  --c: var(--r-anchor);
+}
+[data-c="s"] {
+  --c: var(--r-structure);
+}
+.regex-part {
+  color: var(--c);
+}
+.trace-item[data-c] {
+  border-left-color: var(--c);
+}
+.trace-item[data-c] .trace-fragment {
+  color: var(--c);
+}
