@@ -1,41 +1,123 @@
 const assetSearch = new URL(import.meta.url).search;
 
-const input = document.getElementById("demo-input");
-const result = document.getElementById("demo-result");
-let pattern;
-result.textContent = "Loading…";
+const root = document.documentElement;
+const themeToggle = document.getElementById("theme-toggle");
 
-const sampleInputs = {
-  "hex-color": "#ff6b6b",
-  "prefixed-identifier": "ABC123",
-  "version-shape": "1.2.3",
-  "calendar-date": "2026-09-30",
-  "ipv4-address": "192.168.1.1",
-  "log-fields": "WARN code=404",
-};
+function updateThemeButton(theme) {
+  if (!themeToggle) return;
+  const next = theme === "dark" ? "light" : "dark";
+  themeToggle.setAttribute("aria-label", `Switch to ${next} theme`);
+  themeToggle.setAttribute("title", `Switch to ${next} theme`);
+  themeToggle.setAttribute("aria-pressed", String(theme === "light"));
+}
+
+updateThemeButton(root.dataset.theme === "light" ? "light" : "dark");
+themeToggle?.addEventListener("click", () => {
+  const next = root.dataset.theme === "light" ? "dark" : "light";
+  root.dataset.theme = next;
+  try {
+    localStorage.setItem("regex-for-humans-theme", next);
+  } catch {
+    // Storage can be unavailable in privacy mode.
+  }
+  updateThemeButton(next);
+});
+
+const header = document.querySelector(".site-header");
+function syncHeaderScroll() {
+  header?.classList.toggle("scrolled", window.scrollY > 8);
+}
+window.addEventListener("scroll", syncHeaderScroll, { passive: true });
+syncHeaderScroll();
+
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!reducedMotion && "IntersectionObserver" in window) {
+  const revealTargets = [...document.querySelectorAll(".section .wrap > *")];
+  if (revealTargets.length) {
+    root.classList.add("js-reveal");
+    for (const el of revealTargets) el.classList.add("reveal");
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("in");
+          revealObserver.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" },
+    );
+    for (const el of revealTargets) revealObserver.observe(el);
+  }
+
+  const flow = document.querySelector("#how .flow");
+  if (flow) {
+    const flowObserver = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        flow.classList.add("animate");
+        flowObserver.disconnect();
+      },
+      { threshold: 0.35 },
+    );
+    flowObserver.observe(flow);
+  }
+}
 
 let statusResetTimer;
 let copySequence = 0;
 const copyStatus = document.getElementById("copy-status");
-const copyControls = [...document.querySelectorAll("[data-copy]")].map((button) => ({
-  button,
-  label: button.textContent,
-  resetTimer: undefined,
-}));
+const copyControls = [...document.querySelectorAll("[data-copy]")].map((button) => {
+  const glyph = button.querySelector(".copy-glyph");
+  return {
+    button,
+    glyph,
+    label: glyph ? glyph.textContent : button.textContent,
+    resetTimer: undefined,
+  };
+});
+
+function showToast(text) {
+  if (!copyStatus) return;
+  copyStatus.textContent = text;
+  copyStatus.classList.add("show");
+  window.clearTimeout(statusResetTimer);
+  statusResetTimer = window.setTimeout(() => {
+    copyStatus.classList.remove("show");
+    copyStatus.textContent = "";
+  }, 1800);
+}
+
+function setCopyLabel(control, text) {
+  if (control.glyph) control.glyph.textContent = text;
+  else control.button.textContent = text;
+}
+
+function resetCopyButtons() {
+  copySequence += 1;
+  for (const control of copyControls) {
+    window.clearTimeout(control.resetTimer);
+    setCopyLabel(control, control.label);
+  }
+}
+
 for (const control of copyControls) {
-  const { button, label } = control;
+  const { button, glyph, label } = control;
   button.addEventListener("click", async () => {
-    const source = document.getElementById(button.dataset.copy);
+    const source = document.getElementById(button.dataset.copy ?? "");
+    if (!source) return;
+    const raw =
+      source instanceof HTMLTextAreaElement || source instanceof HTMLInputElement
+        ? source.value
+        : source.textContent;
+    const value = (raw ?? "").trim();
     const request = ++copySequence;
     const focused = document.activeElement;
     window.clearTimeout(control.resetTimer);
-    button.textContent = label;
-    window.clearTimeout(statusResetTimer);
-    copyStatus.textContent = "";
+    setCopyLabel(control, label);
     let requestTimer;
     try {
       await Promise.race([
-        navigator.clipboard.writeText(source.textContent.trim()),
+        navigator.clipboard.writeText(value),
         new Promise((_, reject) => {
           requestTimer = window.setTimeout(
             () => reject(new Error("Clipboard request timed out")),
@@ -44,23 +126,25 @@ for (const control of copyControls) {
         }),
       ]);
       if (request !== copySequence) return;
-      copyStatus.textContent = `${label.replace("Copy ", "")} copied. Ready to paste!`;
-      button.textContent = "Copied ✓";
+      const what = glyph ? "Install command" : label.replace(/^Copy\s*/u, "").trim() || "Text";
+      showToast(`${what} copied`);
+      setCopyLabel(control, glyph ? "✓" : "Copied ✓");
       control.resetTimer = window.setTimeout(() => {
-        button.textContent = label;
-      }, 1800);
-      statusResetTimer = window.setTimeout(() => {
-        copyStatus.textContent = "";
+        setCopyLabel(control, label);
       }, 1800);
     } catch {
       if (request !== copySequence) return;
-      const selection = window.getSelection();
-      if (selection && document.activeElement === focused) {
-        selection.selectAllChildren(source);
-        copyStatus.textContent =
-          "Clipboard access is unavailable. The text is selected; press your keyboard copy shortcut.";
+      if (source instanceof HTMLTextAreaElement || source instanceof HTMLInputElement) {
+        source.select();
+        showToast("Clipboard unavailable — text selected to copy");
       } else {
-        copyStatus.textContent = "Clipboard access is unavailable. Select the text to copy it.";
+        const selection = window.getSelection();
+        if (selection && document.activeElement === focused) {
+          selection.selectAllChildren(source);
+          showToast("Clipboard unavailable — text selected to copy");
+        } else {
+          showToast("Clipboard unavailable — select text to copy");
+        }
       }
     } finally {
       window.clearTimeout(requestTimer);
@@ -69,318 +153,726 @@ for (const control of copyControls) {
   button.disabled = false;
 }
 
-const line = document.getElementById("demo-line");
-const scroller = document.getElementById("gloss-scroll");
-const trace = document.getElementById("demo-trace");
-/** @type {{cell: HTMLTableCellElement, take: HTMLTableCellElement, index: number}[]} */
-let columns = [];
-/** @type {Map<number, HTMLElement>} */
-let spanLabels = new Map();
-let segments = [];
-let probe = null;
-
-function part(tag, className, text) {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text !== undefined) element.textContent = text;
-  return element;
+// Recipe category filter chips
+const filterButtons = [...document.querySelectorAll(".recipe-filter [data-group]")];
+const recipeItems = [...document.querySelectorAll("#recipe-grid > li")];
+for (const button of filterButtons) {
+  button.addEventListener("click", () => {
+    const group = button.dataset.group ?? "";
+    for (const item of filterButtons) {
+      item.setAttribute("aria-pressed", String(item === button));
+    }
+    for (const card of recipeItems) {
+      const groups = (card.dataset.group ?? "").split(/\s+/u).filter(Boolean);
+      card.hidden = Boolean(group) && !groups.includes(group);
+    }
+  });
 }
 
-const smallCaps = (text) => part("span", "sc", text);
-// Anchors also carry an edge; only groups, choices and lookarounds open and close a span.
+// Playground & Live Export
+const rulesTextarea = /** @type {HTMLTextAreaElement | null} */ (
+  document.getElementById("pg-rules")
+);
+const rulesPaint = document.getElementById("pg-rules-paint");
+const ruleCountEl = document.getElementById("pg-rule-count");
+const pgError = document.getElementById("pg-error");
+const modeWriteBtn = document.getElementById("mode-write");
+const modeReadBtn = document.getElementById("mode-read");
+const pgBody = document.getElementById("pg-body");
+const pgReadBox = document.getElementById("pg-read");
+const regexInput = /** @type {HTMLInputElement | null} */ (
+  document.getElementById("pg-regex-input")
+);
+const readStatus = document.getElementById("pg-read-status");
+const regexContainer = document.getElementById("pg-regex");
+const regexTextEl = document.getElementById("pg-regex-text");
+const flagsLabelEl = document.getElementById("pg-flags-label");
+const fragmentsList = document.getElementById("pg-fragments");
+const textTextarea = /** @type {HTMLTextAreaElement | null} */ (document.getElementById("pg-text"));
+const textPaint = document.getElementById("pg-text-paint");
+const verdictEl = document.getElementById("pg-verdict");
+const traceEl = document.getElementById("pg-trace");
+const samplesEl = document.getElementById("pg-samples");
+const openWorkshopLink = /** @type {HTMLAnchorElement | null} */ (
+  document.getElementById("pg-open")
+);
+const exampleButtons = [...document.querySelectorAll("[data-example]")];
+
+const exportTabs = [...document.querySelectorAll("#export-tabs [data-target]")];
+const exportEngineEl = document.getElementById("export-engine");
+const exportCodeEl = document.getElementById("export-code");
+const exportPreEl = exportCodeEl?.closest("pre");
+const exportNotesEl = document.getElementById("export-notes");
+
+const FALLBACK_SAMPLES = {
+  "hex-color": {
+    positive: ["#ff6b6b", "#000000"],
+    negative: ["#123", "#GGGGGG"],
+    rules: 'start "#"\n6 hex digits\nend',
+  },
+};
+
+const structuralEdges = new Set(["start", "end", "branch"]);
 const bracketKinds = new Set(["group", "alternation", "assertion"]);
 const opens = (segment) => segment.edge === "start" && bracketKinds.has(segment.kind);
 const closes = (segment) => segment.edge === "end" && bracketKinds.has(segment.kind);
-/** A plain group only orders rules; it gets no bracket of its own. */
-const structural = (segment) =>
-  segment.kind === "group" && !segment.capturing && !segment.modifiers && !segment.repetition;
 
-/** The plain-English gloss under one fragment; grammatical words are small caps. */
-function meaning(segment) {
-  if (segment.kind === "alternation" && segment.edge === "branch") return smallCaps("or");
-  if (segment.kind === "anchor" || segment.kind === "boundary") return smallCaps(segment.text);
-  if (opens(segment) || closes(segment)) return document.createTextNode("");
-  return document.createTextNode(segment.text);
-}
-
-/** "capture "year" {" → CAPTURE year. */
-function spanLabel(segment) {
-  const label = part("span");
-  const text = segment.text.replace(/\s*\{$/u, "");
-  const named = /^capture "(.+)"$/u.exec(text);
-  if (named) label.append(smallCaps("capture "), part("b", "", named[1]));
-  else if (segment.kind === "alternation") label.append(smallCaps("one of"));
-  else if (segment.repetition?.kind === "exact")
-    label.append(smallCaps(`${segment.repetition.min} times`));
-  else label.append(smallCaps(text));
-  return label;
-}
-
-/** A long gloss scrolls sideways; only then does it need to take keyboard focus. */
-function keyboardScroll() {
-  if (scroller.scrollWidth > scroller.clientWidth) scroller.tabIndex = 0;
-  else scroller.removeAttribute("tabindex");
-}
-window.addEventListener("resize", keyboardScroll);
-
-/** Set the regex as a source line with its gloss, group brackets and a row for matched text. */
-function drawGloss(compiled) {
-  segments = compiled.segments;
-  const regexRow = part("tr", "row-regex");
-  const meaningRow = part("tr", "row-meaning");
-  const takeRow = part("tr", "row-take");
-  regexRow.append(Object.assign(part("th", "", "regex"), { scope: "row" }));
-  meaningRow.append(Object.assign(part("th", "", "means"), { scope: "row" }));
-  takeRow.append(Object.assign(part("th", "", "takes"), { scope: "row" }));
-  columns = [];
-  const columnOf = new Map();
-  segments.forEach((segment, index) => {
-    if (!segment.source) return;
-    const joint = opens(segment) || closes(segment);
-    const cell = part("td", joint ? "joint" : "");
-    cell.style.setProperty("--i", String(columns.length));
-    cell.append(part("code", "", segment.source));
-    const gloss = part("td", joint ? "joint" : "");
-    gloss.style.setProperty("--i", String(columns.length));
-    gloss.append(meaning(segment));
-    const take = part("td");
-    take.style.setProperty("--i", String(columns.length));
-    regexRow.append(cell);
-    meaningRow.append(gloss);
-    takeRow.append(take);
-    columnOf.set(index, columns.length);
-    columns.push({ cell, take, index });
+function colorSegments(segments) {
+  let cursor = 0;
+  return segments.map((segment) => {
+    if (segment.kind === "anchor" || segment.kind === "boundary") return "a";
+    if (bracketKinds.has(segment.kind) && structuralEdges.has(segment.edge)) return "s";
+    const color = String((cursor % 8) + 1);
+    cursor += 1;
+    return color;
   });
-  // Brackets: one row per nesting depth, innermost nearest the gloss.
-  const spans = [];
-  const stack = [];
-  segments.forEach((segment, index) => {
-    if (opens(segment))
-      stack.push({ index, from: columns.findIndex((column) => column.index >= index) });
-    else if (closes(segment)) {
-      const open = stack.pop();
-      if (!open || structural(segments[open.index])) return;
-      let to = -1;
-      for (const [position, column] of columns.entries()) if (column.index <= index) to = position;
-      if (open.from >= 0 && to >= open.from)
-        spans.push({
-          index: open.index,
-          from: open.from,
-          to,
-          depth: stack.filter((item) => !structural(segments[item.index])).length,
-        });
-    }
-  });
-  const depth = spans.reduce((most, span) => Math.max(most, span.depth + 1), 0);
-  const groupRows = [];
-  spanLabels = new Map();
-  for (let level = depth - 1; level >= 0; level -= 1) {
-    const row = part("tr", "row-group");
-    row.append(
-      Object.assign(part("th", "", level === depth - 1 ? "groups" : ""), { scope: "row" }),
-    );
-    let position = 0;
-    for (const span of spans
-      .filter((item) => item.depth === level)
-      .sort((a, b) => a.from - b.from)) {
-      for (; position < span.from; position += 1) row.append(part("td"));
-      const cell = part("td");
-      cell.colSpan = span.to - span.from + 1;
-      const label = part("span", "span");
-      label.append(spanLabel(segments[span.index]));
-      cell.append(label);
-      row.append(cell);
-      spanLabels.set(span.index, label);
-      position = span.to + 1;
-    }
-    for (; position < columns.length; position += 1) row.append(part("td"));
-    groupRows.push(row);
-  }
-  const body = part("tbody");
-  body.append(regexRow, meaningRow, ...groupRows, takeRow);
-  line.replaceChildren(body);
-  line.classList.toggle("long", columns.length > 10);
-  line.classList.toggle("longer", columns.length > 18);
-  keyboardScroll();
-  line.classList.remove("drawing");
-  void line.offsetWidth;
-  line.classList.add("drawing");
-  probe = buildProbe(compiled);
 }
 
-/** Wrap every atom in its own capture so `d` indices say which characters it took. */
-function buildProbe(compiled) {
-  if (segments.map((segment) => segment.source).join("") !== compiled.source) return null;
-  const parts = [];
-  const cuts = [0];
-  const atoms = new Map();
-  const captures = new Map();
-  let count = 0;
-  let depth = 0;
-  for (const [index, segment] of segments.entries()) {
-    // Renumbering would break a numbered back reference.
-    if (segment.kind === "backreference" && typeof segment.reference !== "string") return null;
-    if (opens(segment)) {
-      if (segment.kind === "group" && segment.capturing) captures.set(index, ++count);
-      depth += 1;
-      parts.push(segment.source);
-    } else if (closes(segment)) {
-      depth -= 1;
-      parts.push(segment.source);
-    } else if (
-      segment.edge === "branch" ||
-      segment.kind === "anchor" ||
-      segment.kind === "boundary" ||
-      !segment.source
-    ) {
-      parts.push(segment.source);
-    } else {
-      atoms.set(index, ++count);
-      parts.push(`(${segment.source})`);
-    }
-    if (depth === 0) cuts.push(parts.length);
+function makeMark(text, color, segmentIndex, extraClass = "") {
+  const span = document.createElement("span");
+  span.className = extraClass ? `mark ${extraClass}` : "mark";
+  span.dataset.c = color;
+  if (segmentIndex !== null && segmentIndex !== undefined) {
+    span.dataset.seg = String(segmentIndex);
   }
-  try {
-    const flags = compiled.flags.replace(/[gy]/gu, "");
-    new RegExp(parts.join(""), flags.includes("d") ? flags : `${flags}d`);
-    return {
-      parts,
-      cuts,
-      atoms,
-      captures,
-      flags: flags.includes("d") ? flags : `${flags}d`,
-      anchored: segments[0]?.source.startsWith("^"),
-    };
-  } catch {
-    return null;
+  span.textContent = text;
+  return span;
+}
+
+function syncScroll(textarea, paint) {
+  if (!textarea || !paint) return;
+  paint.scrollTop = textarea.scrollTop;
+  paint.scrollLeft = textarea.scrollLeft;
+}
+
+function syncScrollFocus(element) {
+  if (!element) return;
+  if (element.scrollHeight > element.clientHeight || element.scrollWidth > element.clientWidth) {
+    element.tabIndex = 0;
+  } else {
+    element.removeAttribute("tabindex");
   }
 }
 
-/** Show which characters each fragment takes, or where an anchored pattern stops. */
-function ride(text, matched) {
-  for (const { cell, take } of columns) {
-    cell.dataset.state = !probe && matched ? "taken" : "idle";
-    take.replaceChildren();
-  }
-  for (const label of spanLabels.values()) label.querySelector(".value")?.remove();
-  trace.textContent = "";
-  if (!probe || text === null) return;
-  const run = (cut) => new RegExp(probe.parts.slice(0, cut).join(""), probe.flags).exec(text);
-  let reached = probe.cuts.length - 1;
-  let found = run(probe.cuts[reached]);
-  if (!found) {
-    if (!probe.anchored) return;
-    do found = run(probe.cuts[--reached]);
-    while (!found && reached > 1);
-    if (!found) return;
-  }
-  const done = probe.cuts[reached];
-  for (const { cell, take, index } of columns) {
-    if (index >= done) break;
-    cell.dataset.state = "taken";
-    const span = found.indices?.[probe.atoms.get(index)];
-    if (span) take.append(part("code", "", text.slice(span[0], span[1]) || "(empty)"));
-  }
-  for (const [index, label] of spanLabels) {
-    const span = found.indices?.[probe.captures.get(index)];
-    if (span && index < done)
-      label.append(part("span", "value", ` = ${text.slice(span[0], span[1])}`));
-  }
-  if (done === segments.length) return;
-  const stop = columns.find((column) => column.index >= done);
-  if (!stop) return;
-  const segment = segments[stop.index];
-  stop.cell.dataset.state = "stop";
-  stop.take.append(part("span", "stop", "stops here"));
-  const before = found[0] ? `take “${found[0]}”` : "take nothing";
-  // Literal rules already carry their own quotes ("ABC").
-  const name = segment.text.startsWith('"')
-    ? segment.text
-    : `“${segment.text.replace(/\s*\{$/u, "")}”`;
-  trace.textContent =
-    segment.source === "$"
-      ? `Stops at “end”: the rules before it ${before}, but the text does not end there.`
-      : `Stops at ${name}: the rules before it ${before}, then this rule cannot continue.`;
-}
+rulesTextarea?.addEventListener("scroll", () => syncScroll(rulesTextarea, rulesPaint));
+textTextarea?.addEventListener("scroll", () => syncScroll(textTextarea, textPaint));
+
+if (verdictEl) verdictEl.textContent = "Loading…";
 
 try {
-  const { compile, toRegExp, regexToRules } = await import(`./workshop/index.js${assetSearch}`);
-  const initial = compile(document.getElementById("rules-code").textContent);
-  // g and y make test() stateful; the demo checks each text from the start.
-  const testable = (compiled) => {
-    const regex = toRegExp(compiled);
-    return new RegExp(regex.source, regex.flags.replace(/[gy]/gu, ""));
-  };
-  pattern = testable(initial);
-  drawGloss(initial);
-  function testSample() {
-    const tooLong = input.value.length > 80;
-    input.setAttribute("aria-invalid", String(tooLong));
-    if (tooLong) {
-      result.textContent = "Too long";
-      result.setAttribute("aria-label", result.textContent);
-      result.dataset.match = "invalid";
-      ride(null);
-      return;
-    }
-    const matches = pattern.test(input.value);
-    result.textContent = matches ? "✓ Match" : "× No match";
-    result.setAttribute("aria-label", result.textContent);
-    result.dataset.match = String(matches);
-    ride(input.value, matches);
-  }
-  input.addEventListener("input", testSample);
-  input.disabled = false;
-  testSample();
-
-  /** Show a compiled pattern on the line, the boards and the workshop link; `samples` is [match, no match] or empty. */
-  function showPattern(compiled, rules, note, href, samples) {
-    pattern = testable(compiled);
-    drawGloss(compiled);
-    copySequence += 1;
-    window.clearTimeout(statusResetTimer);
-    copyStatus.textContent = "";
-    for (const control of copyControls) {
-      window.clearTimeout(control.resetTimer);
-      control.button.textContent = control.label;
-    }
-    document.getElementById("rules-code").textContent = rules;
-    document.getElementById("regex-code").textContent = `/${compiled.source}/${compiled.flags}`;
-    document.getElementById("demo-note").textContent = note;
-    document.getElementById("demo-open").href = href;
-    for (const button of document.querySelectorAll("[data-recipe]")) {
-      button.setAttribute(
-        "aria-pressed",
-        String(href === `./workshop/?example=${button.dataset.recipe}`),
-      );
-    }
-    const chips = document.getElementById("demo-samples");
-    chips.replaceChildren();
-    samples.forEach((value, index) => {
-      const chip = document.createElement("span");
-      const code = document.createElement("code");
-      chip.className = index === 0 ? "" : "no-match";
-      chip.append(index === 0 ? "matches " : "no match ");
-      code.textContent = value;
-      chip.append(code);
-      chips.append(chip);
-    });
-    chips.hidden = samples.length === 0;
-  }
-
-  const explainForm = document.getElementById("explain-form");
-  const explainInput = document.getElementById("explain-input");
-  const explainStatus = document.getElementById("explain-status");
+  const { compile, toRegExp, regexToRules, exportRegex } = await import(
+    `./workshop/index.js${assetSearch}`
+  );
   const { parseRegexLiteral, validateRegexLiteralLength } = await import(
     `./workshop/src/regex-literal.js${assetSearch}`
   );
   const { createFixtureLink } = await import(`./workshop/web/fixtures.js${assetSearch}`);
 
-  /** Accept `/source/flags` or a bare pattern; the rules always match in Unicode mode. */
-  function readRegex(text) {
+  let recipes = [];
+  try {
+    const recipeUrl = new URL("./workshop/test/fixtures/product-scenarios.json", import.meta.url);
+    recipeUrl.search = assetSearch;
+    const response = await fetch(recipeUrl);
+    if (response.ok) {
+      const parsed = await response.json();
+      if (Array.isArray(parsed)) recipes = parsed;
+    }
+  } catch {
+    // Keep built-in fallback samples if recipe JSON fails to load.
+  }
+
+  const recipeMap = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+
+  let mode = "write";
+  let currentRules = rulesTextarea?.value ?? FALLBACK_SAMPLES["hex-color"].rules;
+  let currentFlags = "u";
+  let currentCompiled = null;
+  let currentColors = [];
+  let currentProbe = null;
+  let currentExampleId = "hex-color";
+  let activeExportTarget = "javascript";
+  let activeSegments = new Set();
+
+  /** Build a capture probe using `d` flag indices so each regex atom reports its matched span. */
+  function buildProbe(compiled) {
+    const segs = compiled.segments;
+    if (segs.map((segment) => segment.source).join("") !== compiled.source) return null;
+    const parts = [];
+    const cuts = [0];
+    const atoms = new Map();
+    const captures = new Map();
+    let count = 0;
+    let depth = 0;
+    for (const [index, segment] of segs.entries()) {
+      if (segment.kind === "backreference" && typeof segment.reference !== "string") return null;
+      if (opens(segment)) {
+        if (segment.kind === "group" && segment.capturing) captures.set(index, ++count);
+        depth += 1;
+        parts.push(segment.source);
+      } else if (closes(segment)) {
+        depth -= 1;
+        parts.push(segment.source);
+      } else if (
+        segment.edge === "branch" ||
+        segment.kind === "anchor" ||
+        segment.kind === "boundary" ||
+        !segment.source
+      ) {
+        parts.push(segment.source);
+      } else {
+        atoms.set(index, ++count);
+        parts.push(`(${segment.source})`);
+      }
+      if (depth === 0) cuts.push(parts.length);
+    }
+    try {
+      const flags = compiled.flags.replace(/[gy]/gu, "");
+      const probeFlags = flags.includes("d") ? flags : `${flags}d`;
+      new RegExp(parts.join(""), probeFlags);
+      return {
+        parts,
+        cuts,
+        atoms,
+        captures,
+        flags: probeFlags,
+        anchored: segs[0]?.source.startsWith("^"),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function applyHighlight() {
+    for (const el of document.querySelectorAll("#playground .is-active[data-seg]")) {
+      el.classList.remove("is-active");
+    }
+    if (!activeSegments.size) return;
+    for (const segIndex of activeSegments) {
+      for (const el of document.querySelectorAll(`#playground [data-seg="${segIndex}"]`)) {
+        el.classList.add("is-active");
+      }
+    }
+  }
+
+  function setActiveSegments(indices) {
+    activeSegments = new Set(indices);
+    applyHighlight();
+  }
+
+  function renderRulesPaint(text, compiled, error) {
+    if (!rulesPaint) return;
+    const lines = text.split("\n");
+    const fragment = document.createDocumentFragment();
+    const errorLine = error && typeof error.line === "number" ? error.line : null;
+
+    lines.forEach((lineText, idx) => {
+      const lineNum = idx + 1;
+      if (idx > 0) fragment.append("\n");
+      if (errorLine === lineNum) {
+        const span = document.createElement("span");
+        span.className = "error-line";
+        span.textContent = lineText;
+        fragment.append(span);
+        return;
+      }
+      if (/^\s*#/u.test(lineText)) {
+        const span = document.createElement("span");
+        span.className = "comment";
+        span.textContent = lineText;
+        fragment.append(span);
+        return;
+      }
+      if (!compiled) {
+        fragment.append(lineText);
+        return;
+      }
+      const lineSegments = compiled.segments
+        .map((segment, segIndex) => ({ segment, segIndex }))
+        .filter(
+          ({ segment }) =>
+            segment.line === lineNum &&
+            segment.text &&
+            !(segment.kind === "alternation" && segment.edge === "branch"),
+        )
+        .sort((a, b) => a.segment.column - b.segment.column);
+
+      let cursor = 0;
+      for (const { segment, segIndex } of lineSegments) {
+        const start = Math.max(cursor, segment.column - 1);
+        const end = Math.min(lineText.length, start + segment.text.length);
+        if (start > cursor) fragment.append(lineText.slice(cursor, start));
+        if (end > start) {
+          fragment.append(
+            makeMark(lineText.slice(start, end), currentColors[segIndex] ?? "1", segIndex),
+          );
+          cursor = end;
+        }
+      }
+      if (cursor < lineText.length) fragment.append(lineText.slice(cursor));
+    });
+    if (text.endsWith("\n")) fragment.append("\n");
+    rulesPaint.replaceChildren(fragment);
+    syncScroll(rulesTextarea, rulesPaint);
+  }
+
+  function renderRegexAndFragments(compiled) {
+    if (!regexTextEl || !fragmentsList || !regexContainer) return;
+    regexContainer.classList.remove("is-error");
+    const slashEls = regexContainer.querySelectorAll(".slash");
+    if (slashEls[1]) slashEls[1].textContent = `/${compiled.flags}`;
+    if (flagsLabelEl) {
+      const code = flagsLabelEl.querySelector("code");
+      if (code) code.textContent = compiled.flags;
+    }
+
+    const regexFrag = document.createDocumentFragment();
+    const listFrag = document.createDocumentFragment();
+
+    compiled.segments.forEach((segment, segIndex) => {
+      const color = currentColors[segIndex] ?? "1";
+      if (segment.source) {
+        const mark = makeMark(segment.source, color, segIndex);
+        mark.addEventListener("pointerenter", () => setActiveSegments([segIndex]));
+        mark.addEventListener("pointerleave", () => setActiveSegments([]));
+        regexFrag.append(mark);
+      }
+
+      if (!segment.source && !segment.explanation) return;
+      const li = document.createElement("li");
+      li.dataset.seg = String(segIndex);
+      li.dataset.c = color;
+
+      const code = document.createElement("code");
+      code.className = "frag-code";
+      code.dataset.c = color;
+      code.textContent = segment.source || segment.text;
+
+      const desc = document.createElement("span");
+      desc.className = "frag-text";
+      desc.textContent = segment.explanation || segment.text;
+
+      const took = document.createElement("span");
+      took.className = "frag-took";
+
+      li.append(code, desc, took);
+      li.addEventListener("pointerenter", () => setActiveSegments([segIndex]));
+      li.addEventListener("pointerleave", () => setActiveSegments([]));
+      listFrag.append(li);
+    });
+
+    regexTextEl.replaceChildren(regexFrag);
+    fragmentsList.replaceChildren(listFrag);
+    syncScrollFocus(regexContainer);
+    syncScrollFocus(fragmentsList);
+  }
+
+  function renderTextPaint(text, spans, otherMatches) {
+    if (!textPaint) return;
+    if (!spans.length && !otherMatches.length) {
+      textPaint.textContent = text.endsWith("\n") ? `${text}\n` : text;
+      syncScroll(textTextarea, textPaint);
+      return;
+    }
+    const items = [
+      ...spans.map((s) => ({ ...s, other: false })),
+      ...otherMatches.map((s) => ({
+        start: s[0],
+        end: s[1],
+        color: "s",
+        segIndex: null,
+        other: true,
+      })),
+    ].sort((a, b) => a.start - b.start || a.end - b.end);
+
+    const frag = document.createDocumentFragment();
+    let cursor = 0;
+    for (const item of items) {
+      if (item.start < cursor || item.end <= item.start) continue;
+      if (item.start > cursor) frag.append(text.slice(cursor, item.start));
+      frag.append(
+        makeMark(
+          text.slice(item.start, item.end),
+          item.color,
+          item.segIndex,
+          item.other ? "match-other" : "",
+        ),
+      );
+      cursor = item.end;
+    }
+    if (cursor < text.length) frag.append(text.slice(cursor));
+    if (text.endsWith("\n")) frag.append("\n");
+    textPaint.replaceChildren(frag);
+    syncScroll(textTextarea, textPaint);
+  }
+
+  function runMatch() {
+    if (!textTextarea || !verdictEl || !traceEl) return;
+    for (const el of document.querySelectorAll("#playground .is-stop")) {
+      el.classList.remove("is-stop");
+    }
+    for (const el of document.querySelectorAll("#pg-fragments .frag-took")) {
+      el.textContent = "";
+      el.className = "frag-took";
+    }
+
+    const sample = textTextarea.value;
+    if (!currentCompiled) {
+      verdictEl.textContent = "Fix rule error";
+      verdictEl.dataset.match = "invalid";
+      traceEl.textContent = "";
+      renderTextPaint(sample, [], []);
+      return;
+    }
+    if (sample.length > 2000) {
+      textTextarea.setAttribute("aria-invalid", "true");
+      verdictEl.textContent = "Too long";
+      verdictEl.dataset.match = "invalid";
+      traceEl.textContent = "Keep test text under 2,000 characters in the preview.";
+      renderTextPaint(sample, [], []);
+      return;
+    }
+    textTextarea.setAttribute("aria-invalid", "false");
+
+    const baseRegex = toRegExp(currentCompiled);
+    const singleRegex = new RegExp(baseRegex.source, baseRegex.flags.replace(/[gy]/gu, ""));
+    const firstMatch = singleRegex.exec(sample);
+    const matched = Boolean(firstMatch);
+
+    verdictEl.textContent = matched ? "✓ Match" : "× No match";
+    verdictEl.dataset.match = String(matched);
+
+    const otherMatches = [];
+    if (matched && baseRegex.flags.includes("g")) {
+      const globalRegex = new RegExp(baseRegex.source, baseRegex.flags);
+      let next = globalRegex.exec(sample);
+      let guard = 0;
+      while (next && guard++ < 50) {
+        if (firstMatch && next.index !== firstMatch.index && next[0].length > 0) {
+          otherMatches.push([next.index, next.index + next[0].length]);
+        }
+        if (next[0].length === 0) globalRegex.lastIndex += 1;
+        next = globalRegex.exec(sample);
+      }
+    }
+
+    if (!currentProbe) {
+      traceEl.textContent =
+        matched && firstMatch ? `Matched “${firstMatch[0]}” at index ${firstMatch.index}.` : "";
+      const spans =
+        matched && firstMatch && firstMatch[0].length > 0
+          ? [
+              {
+                start: firstMatch.index,
+                end: firstMatch.index + firstMatch[0].length,
+                color: "1",
+                segIndex: null,
+              },
+            ]
+          : [];
+      renderTextPaint(sample, spans, otherMatches);
+      return;
+    }
+
+    const run = (cut) =>
+      new RegExp(currentProbe.parts.slice(0, cut).join(""), currentProbe.flags).exec(sample);
+    let reached = currentProbe.cuts.length - 1;
+    let found = run(currentProbe.cuts[reached]);
+    if (!found && currentProbe.anchored) {
+      do found = run(currentProbe.cuts[--reached]);
+      while (!found && reached > 1);
+    }
+
+    if (!found) {
+      traceEl.textContent = matched ? "" : "No part of the text matched from the start.";
+      renderTextPaint(sample, [], []);
+      return;
+    }
+
+    const done = currentProbe.cuts[reached];
+    const spans = [];
+    for (const [segIndex, groupIdx] of currentProbe.atoms) {
+      if (segIndex >= done) continue;
+      const span = found.indices?.[groupIdx];
+      const li = fragmentsList?.querySelector(`li[data-seg="${segIndex}"]`);
+      const tookEl = li?.querySelector(".frag-took");
+      if (span) {
+        const piece = sample.slice(span[0], span[1]);
+        if (tookEl) {
+          tookEl.textContent = piece || "(empty)";
+          tookEl.className = "frag-took took";
+        }
+        if (span[1] > span[0]) {
+          spans.push({
+            start: span[0],
+            end: span[1],
+            color: currentColors[segIndex] ?? "1",
+            segIndex,
+          });
+        }
+      }
+    }
+
+    if (done === currentCompiled.segments.length) {
+      if (matched && firstMatch) {
+        const groupEntries = firstMatch.groups
+          ? Object.entries(firstMatch.groups).filter(([, v]) => v !== undefined)
+          : [];
+        traceEl.textContent = groupEntries.length
+          ? `Captured ${groupEntries.map(([k, v]) => `${k} = “${v}”`).join(", ")}.`
+          : firstMatch[0]
+            ? `Matched “${firstMatch[0]}” cleanly across ${spans.length} ${spans.length === 1 ? "part" : "parts"}.`
+            : "Matched empty string.";
+      } else {
+        traceEl.textContent = "";
+      }
+      renderTextPaint(sample, spans, otherMatches);
+      applyHighlight();
+      return;
+    }
+
+    // Stopped partway on an anchored pattern
+    const stopIndex = currentCompiled.segments.findIndex((_, idx) => idx >= done);
+    if (stopIndex >= 0) {
+      const stopSeg = currentCompiled.segments[stopIndex];
+      const li = fragmentsList?.querySelector(`li[data-seg="${stopIndex}"]`);
+      li?.classList.add("is-stop");
+      const tookEl = li?.querySelector(".frag-took");
+      if (tookEl) {
+        tookEl.textContent = "stops here";
+        tookEl.className = "frag-took stop";
+      }
+      for (const el of regexTextEl?.querySelectorAll(`[data-seg="${stopIndex}"]`) ?? []) {
+        el.classList.add("is-stop");
+      }
+      const before = found[0] ? `matched “${found[0]}”` : "matched nothing";
+      const name = stopSeg.text.startsWith('"')
+        ? stopSeg.text
+        : `“${stopSeg.text.replace(/\s*\{$/u, "")}”`;
+      traceEl.textContent =
+        stopSeg.source === "$"
+          ? `Stopped at “end”: earlier rules ${before}, but the text continues past it.`
+          : `Stopped at ${name}: earlier rules ${before}, then this rule could not match.`;
+    }
+    renderTextPaint(sample, spans, otherMatches);
+    applyHighlight();
+  }
+
+  function renderExport() {
+    if (!exportCodeEl || !exportEngineEl || !exportNotesEl) return;
+    if (!currentCompiled) {
+      exportPreEl?.classList.add("is-error");
+      exportCodeEl.textContent = "Fix the rule error in the playground to export code.";
+      exportNotesEl.replaceChildren();
+      return;
+    }
+    try {
+      const exported = exportRegex(currentRules, {
+        target: activeExportTarget,
+        flags: currentFlags,
+      });
+      exportPreEl?.classList.remove("is-error");
+      exportEngineEl.textContent = exported.engine;
+      exportCodeEl.textContent = exported.code;
+      const items = exported.requirements.map((req) => {
+        const li = document.createElement("li");
+        li.textContent = req;
+        return li;
+      });
+      exportNotesEl.replaceChildren(...items);
+      syncScrollFocus(exportPreEl);
+    } catch (error) {
+      exportPreEl?.classList.add("is-error");
+      exportEngineEl.textContent = activeExportTarget.toUpperCase();
+      exportCodeEl.textContent = error instanceof Error ? error.message : String(error);
+      const hint = error && typeof error === "object" && "hint" in error ? error.hint : "";
+      if (hint) {
+        const li = document.createElement("li");
+        li.textContent = String(hint);
+        exportNotesEl.replaceChildren(li);
+      } else {
+        exportNotesEl.replaceChildren();
+      }
+    }
+  }
+
+  function updateWorkshopLink() {
+    if (!openWorkshopLink) return;
+    if (currentExampleId) {
+      openWorkshopLink.href = `./workshop/?example=${currentExampleId}`;
+      return;
+    }
+    try {
+      const testText = textTextarea?.value ?? "";
+      const cases =
+        testText.length > 0 && testText.length <= 2048
+          ? [{ text: testText, expected: verdictEl?.dataset.match === "true" }]
+          : [];
+      const fixture = JSON.stringify({
+        format: "regex-for-humans-tests",
+        version: 1,
+        rules: currentRules,
+        flags: currentCompiled?.flags ?? currentFlags,
+        mode: "search",
+        cases,
+      });
+      openWorkshopLink.href = createFixtureLink(
+        fixture,
+        new URL("./workshop/", window.location.href).href,
+      );
+    } catch {
+      openWorkshopLink.href = "./workshop/";
+    }
+  }
+
+  function compileAndRender(rules, flags = "u", exampleId = null) {
+    currentRules = rules;
+    currentFlags = flags;
+    currentExampleId = exampleId;
+    const count = rules.split("\n").filter((line) => line.trim() && !/^\s*#/u.test(line)).length;
+    if (ruleCountEl) ruleCountEl.textContent = `${count} ${count === 1 ? "rule" : "rules"}`;
+
+    try {
+      const compiled = compile(rules, { flags });
+      currentCompiled = compiled;
+      currentColors = colorSegments(compiled.segments);
+      currentProbe = buildProbe(compiled);
+
+      if (pgError) {
+        pgError.hidden = true;
+        pgError.replaceChildren();
+      }
+      rulesTextarea?.setAttribute("aria-invalid", "false");
+      renderRulesPaint(rules, compiled, null);
+      renderRegexAndFragments(compiled);
+      runMatch();
+      renderExport();
+      updateWorkshopLink();
+    } catch (error) {
+      currentCompiled = null;
+      currentColors = [];
+      currentProbe = null;
+      rulesTextarea?.setAttribute("aria-invalid", "true");
+      regexContainer?.classList.add("is-error");
+      renderRulesPaint(rules, null, error);
+      if (pgError) {
+        const strong = document.createElement("strong");
+        const lineInfo =
+          error && typeof error === "object" && "line" in error && error.line
+            ? `Line ${error.line}: `
+            : "";
+        strong.textContent = `${lineInfo}${error instanceof Error ? error.message : String(error)}`;
+        pgError.replaceChildren(strong);
+        if (error && typeof error === "object" && "hint" in error && error.hint) {
+          const hint = document.createElement("span");
+          hint.className = "hint";
+          hint.textContent = String(error.hint);
+          pgError.append(hint);
+        }
+        pgError.hidden = false;
+      }
+      fragmentsList?.replaceChildren();
+      runMatch();
+      renderExport();
+      updateWorkshopLink();
+    }
+  }
+
+  function syncCaretHighlight() {
+    if (!rulesTextarea || !currentCompiled) return;
+    const pos = rulesTextarea.selectionStart ?? 0;
+    const before = rulesTextarea.value.slice(0, pos);
+    const lineNum = before.split("\n").length;
+    const col = pos - before.lastIndexOf("\n");
+    const onLine = [];
+    let exact = null;
+    currentCompiled.segments.forEach((seg, idx) => {
+      if (seg.line !== lineNum) return;
+      onLine.push(idx);
+      if (seg.text && col >= seg.column && col <= seg.column + seg.text.length) {
+        exact = idx;
+      }
+    });
+    setActiveSegments(exact !== null ? [exact] : onLine);
+  }
+
+  for (const eventName of ["click", "keyup", "select"]) {
+    rulesTextarea?.addEventListener(eventName, syncCaretHighlight);
+  }
+  rulesTextarea?.addEventListener("blur", () => setActiveSegments([]));
+
+  rulesTextarea?.addEventListener("input", () => {
+    for (const btn of exampleButtons) btn.setAttribute("aria-pressed", "false");
+    resetCopyButtons();
+    compileAndRender(rulesTextarea.value, "u", null);
+  });
+
+  textTextarea?.addEventListener("input", () => {
+    runMatch();
+    updateWorkshopLink();
+  });
+
+  function renderSampleChips(positive, negative) {
+    if (!samplesEl) return;
+    const nodes = [];
+    for (const val of positive.slice(0, 2)) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sample";
+      const code = document.createElement("code");
+      code.textContent = val || "(empty)";
+      btn.append(code);
+      btn.addEventListener("click", () => {
+        if (!textTextarea) return;
+        textTextarea.value = val;
+        runMatch();
+      });
+      nodes.push(btn);
+    }
+    for (const val of negative.slice(0, 2)) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sample sample-no";
+      const code = document.createElement("code");
+      code.textContent = val || "(empty)";
+      btn.append(code);
+      btn.addEventListener("click", () => {
+        if (!textTextarea) return;
+        textTextarea.value = val;
+        runMatch();
+      });
+      nodes.push(btn);
+    }
+    samplesEl.replaceChildren(...nodes);
+  }
+
+  function loadExample(id) {
+    const recipe = recipeMap.get(id);
+    const rules = recipe?.rules ?? FALLBACK_SAMPLES["hex-color"].rules;
+    const flags = recipe?.flags ?? "u";
+    const positive = recipe?.positive ?? FALLBACK_SAMPLES["hex-color"].positive;
+    const negative = recipe?.negative ?? FALLBACK_SAMPLES["hex-color"].negative;
+    if (mode === "read") setMode("write");
+    for (const btn of exampleButtons) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.example === id));
+    }
+    if (rulesTextarea) rulesTextarea.value = rules;
+    if (textTextarea) textTextarea.value = positive[0] ?? "";
+    renderSampleChips(positive, negative);
+    resetCopyButtons();
+    compileAndRender(rules, flags, id);
+  }
+
+  for (const btn of exampleButtons) {
+    btn.disabled = false;
+    btn.addEventListener("click", () => {
+      if (btn.dataset.example) loadExample(btn.dataset.example);
+    });
+  }
+
+  function readUserRegex(text) {
     validateRegexLiteralLength(text);
     const value = text.trim();
-    if (!value) throw new Error("Paste a regex first, such as /^\\d{3}-\\d{4}$/.");
+    if (!value) throw new Error("Paste a regex first, such as /^[A-Z]{2}-\\d{4}$/u.");
     let regex;
     if (value.startsWith("/")) regex = parseRegexLiteral(value);
     else {
@@ -395,146 +887,76 @@ try {
       return { regex: new RegExp(regex.source, `${regex.flags}u`), unicodeAdded: true };
     } catch {
       throw new Error(
-        "This regex is only valid without the u flag, which the rules always use. Look for escapes that Unicode mode rejects, such as \\- outside [ ]; write - instead.",
+        "This regex is only valid without the u flag, which the rules always use. Check escapes like \\- outside [ ].",
       );
     }
   }
 
-  explainForm.addEventListener("submit", (event) => {
-    event.preventDefault();
+  function translateRegexInput() {
+    if (!regexInput || !readStatus || !rulesTextarea) return;
     try {
-      const { regex, unicodeAdded } = readRegex(explainInput.value);
+      const { regex, unicodeAdded } = readUserRegex(regexInput.value);
       const { rules, flags } = regexToRules(regex);
-      const compiled = compile(rules, { flags });
-      const count = rules.split("\n").filter((rule) => rule.trim()).length;
-      const fixture = JSON.stringify({
-        format: "regex-for-humans-tests",
-        version: 1,
-        rules,
-        flags: compiled.flags,
-        mode: "search",
-        cases: [],
-      });
-      let href = "./workshop/";
-      try {
-        href = createFixtureLink(fixture, new URL("./workshop/", window.location.href).href);
-      } catch {
-        // shortcut: a pattern too long for a share link opens the empty workshop.
-      }
-      showPattern(
-        compiled,
-        rules,
-        `Your regex, read as ${count} ${count === 1 ? "rule" : "rules"}.${
-          unicodeAdded
-            ? " It was read with the u flag, which the rules always use; for plain ASCII text the meaning is the same."
-            : ""
-        }`,
-        href,
-        [],
-      );
-      explainInput.setAttribute("aria-invalid", "false");
-      explainStatus.textContent = `Glossed as ${columns.length} fragments.`;
-      testSample();
+      regexInput.setAttribute("aria-invalid", "false");
+      rulesTextarea.value = rules;
+      for (const btn of exampleButtons) btn.setAttribute("aria-pressed", "false");
+      samplesEl?.replaceChildren();
+      compileAndRender(rules, flags, null);
+      readStatus.textContent = unicodeAdded
+        ? "Read with the u flag added (identical for ASCII). Edit in Write mode or test below."
+        : `Translated into ${rules.split("\n").filter((l) => l.trim()).length} rules.`;
     } catch (error) {
-      explainInput.setAttribute("aria-invalid", "true");
-      explainStatus.textContent = error instanceof Error ? error.message : String(error);
+      regexInput.setAttribute("aria-invalid", "true");
+      readStatus.textContent = error instanceof Error ? error.message : String(error);
     }
-  });
-  for (const control of explainForm.elements) control.disabled = false;
-
-  try {
-    const recipeUrl = new URL("./workshop/test/fixtures/product-scenarios.json", import.meta.url);
-    recipeUrl.search = assetSearch;
-    const response = await fetch(recipeUrl);
-    if (!response.ok) throw new Error("Recipes unavailable");
-    const recipes = await response.json();
-    if (!Array.isArray(recipes)) throw new Error("Recipes unavailable");
-    const demos = [...document.querySelectorAll("[data-recipe]")].map((button) => {
-      const recipe = recipes.find((item) => item?.id === button.dataset.recipe);
-      if (
-        typeof recipe?.note !== "string" ||
-        !Array.isArray(recipe.positive) ||
-        typeof recipe.positive[0] !== "string" ||
-        !Array.isArray(recipe.negative) ||
-        typeof recipe.negative[0] !== "string"
-      )
-        throw new Error("Recipes unavailable");
-      return { button, recipe, compiled: compile(recipe.rules) };
-    });
-    function select({ recipe, compiled }) {
-      showPattern(compiled, recipe.rules, recipe.note, `./workshop/?example=${recipe.id}`, [
-        recipe.positive[0],
-        recipe.negative[0],
-      ]);
-      explainInput.setAttribute("aria-invalid", "false");
-      explainStatus.textContent = "";
-      input.value = sampleInputs[recipe.id];
-      testSample();
-    }
-    for (const demo of demos) {
-      demo.button.disabled = false;
-      demo.button.addEventListener("click", () => {
-        pauseExamples();
-        select(demo);
-      });
-    }
-
-    // Walk through the examples like a slow reel until the visitor takes over.
-    const play = document.getElementById("demo-play");
-    const demoSection = play.closest("section");
-    let timer = 0;
-    function pauseExamples() {
-      window.clearInterval(timer);
-      timer = 0;
-      play.setAttribute("aria-pressed", "true");
-    }
-    function playExamples() {
-      play.setAttribute("aria-pressed", "false");
-      timer = window.setInterval(() => {
-        if (
-          document.hidden ||
-          demoSection.matches(":hover") ||
-          demoSection.contains(document.activeElement)
-        )
-          return;
-        const current = demos.findIndex(
-          ({ button }) => button.getAttribute("aria-pressed") === "true",
-        );
-        select(demos[(current + 1) % demos.length]);
-      }, 6500);
-    }
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      play.hidden = false;
-      play.addEventListener("click", () => (timer ? pauseExamples() : playExamples()));
-      for (const control of [input, explainInput]) control.addEventListener("focus", pauseExamples);
-      explainForm.addEventListener("submit", pauseExamples);
-      playExamples();
-    }
-  } catch {
-    document.getElementById("demo-note").textContent =
-      "Extra recipes couldn't load. You can still try this hex-color pattern or open the workshop.";
   }
-} catch {
-  keyboardScroll();
-  result.textContent = "Demo unavailable";
-  document.getElementById("demo-note").textContent =
-    "The demo couldn't load. You can still copy these rules and regex, or open the workshop.";
-}
 
-// Draw the alignment links once the diagram scrolls into view.
-const how = document.getElementById("how");
-if (
-  how &&
-  "IntersectionObserver" in window &&
-  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      how.classList.add("visible");
-      observer.disconnect();
-    },
-    { threshold: 0.4 },
-  );
-  observer.observe(how);
+  regexInput?.addEventListener("input", translateRegexInput);
+
+  function setMode(nextMode) {
+    mode = nextMode;
+    const isRead = mode === "read";
+    modeWriteBtn?.setAttribute("aria-selected", String(!isRead));
+    modeReadBtn?.setAttribute("aria-selected", String(isRead));
+    pgBody?.setAttribute("aria-labelledby", isRead ? "mode-read" : "mode-write");
+    if (pgReadBox) pgReadBox.hidden = !isRead;
+    if (rulesTextarea) rulesTextarea.readOnly = isRead;
+    if (isRead && regexInput) {
+      if (!regexInput.value.trim() && currentCompiled) {
+        regexInput.value = `/${currentCompiled.source}/${currentCompiled.flags}`;
+      }
+      regexInput.focus();
+    }
+  }
+
+  modeWriteBtn?.addEventListener("click", () => setMode("write"));
+  modeReadBtn?.addEventListener("click", () => setMode("read"));
+
+  for (const tab of exportTabs) {
+    tab.addEventListener("click", () => {
+      activeExportTarget = tab.dataset.target ?? "javascript";
+      for (const t of exportTabs) t.setAttribute("aria-selected", String(t === tab));
+      resetCopyButtons();
+      renderExport();
+    });
+  }
+
+  window.addEventListener("resize", () => {
+    syncScrollFocus(regexContainer);
+    syncScrollFocus(fragmentsList);
+    syncScrollFocus(exportPreEl);
+  });
+
+  if (rulesTextarea) rulesTextarea.disabled = false;
+  if (textTextarea) textTextarea.disabled = false;
+  loadExample("hex-color");
+} catch {
+  if (verdictEl) {
+    verdictEl.textContent = "Demo unavailable";
+    verdictEl.dataset.match = "invalid";
+  }
+  if (traceEl) {
+    traceEl.textContent =
+      "The live compiler could not load. You can still copy the patterns or open the workshop.";
+  }
 }
