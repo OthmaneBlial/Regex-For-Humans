@@ -62,6 +62,7 @@
           </form>
           <nav class="workspace-actions" aria-label="Workshop actions">
             <a href="#examples-title">Test and fix</a>
+            <a href="#replace-text">Replace</a>
             <a href="#extract-text">Extract</a>
             <a href="#pattern-review">Review</a>
             <a href="#language-export">Export</a>
@@ -227,6 +228,27 @@
           <section id="diagram-viewport" class="diagram-viewport" aria-label="Scrollable regex diagram" tabindex="0" data-scale="actual"></section>
           <p id="diagram-message" class="diagram-message" role="status">Compile valid rules to explore their structure.</p>
         </div>
+      </details>
+
+      <details id="replace-text" class="panel text-tool">
+        <summary>Find and replace</summary>
+        <form id="replace-form">
+          <div class="group-edit-actions"><label for="replace-preset">Start from a replacement</label><select id="replace-preset"><option value="">Current pattern</option></select></div>
+          <label for="replace-input">Text to change</label>
+          <textarea id="replace-input" rows="4" spellcheck="false" aria-describedby="replace-help"></textarea>
+          <label for="replace-template">Replace with</label>
+          <input id="replace-template" type="text" spellcheck="false" autocomplete="off" dir="ltr" aria-describedby="replace-help">
+          <p id="replace-help">Use a named capture such as {last} in the replacement. Text stays in this browser.</p>
+          <div class="group-edit-actions"><label class="text-tool-check"><input id="replace-all" type="checkbox" checked> <span>Replace all matches</span></label><button class="secondary-button" type="submit">Preview replacement</button></div>
+          <p role="status"></p>
+          <section aria-label="Replacement preview" hidden>
+            <div class="replace-preview"><div><h3>Before</h3><pre id="replace-before"></pre></div><div><h3>After</h3><pre id="replace-after"></pre></div></div>
+            <p><span>JavaScript pattern used</span> <code id="replace-pattern" dir="ltr"></code></p>
+            <div class="group-edit-actions"><label for="replace-format">Replacement format</label><select id="replace-format"><option value="javascript">JavaScript</option><option value="python">Python (same capture names)</option><option value="numbered">Numbered groups</option></select></div>
+            <pre id="replacement-code" dir="ltr"></pre>
+            <div class="group-edit-actions"><button class="secondary-button" id="replace-copy" type="button" disabled>Copy replacement</button><button class="secondary-button" id="replace-copy-result" type="button" disabled>Copy result</button></div>
+          </section>
+        </form>
       </details>
 
       <details id="extract-text" class="panel text-tool">

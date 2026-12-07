@@ -2000,3 +2000,54 @@ a {
   overflow-wrap: anywhere;
   border-bottom: 1px solid var(--line);
 }
+
+.text-tool input[type="text"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0.45rem 0;
+  font: 0.875rem var(--mono);
+  color: var(--ink);
+  background: var(--input-paper);
+  border: 1px solid var(--input-line);
+  border-radius: 0.4rem;
+  padding: 0.65rem;
+}
+.text-tool-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+}
+.replace-preview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.replace-preview h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.94rem;
+}
+.text-tool pre {
+  margin-block: 0 0.65rem;
+  padding: 0.7rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--row-paper);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+}
+.text-tool pre mark {
+  color: var(--ink);
+  background: var(--rule-mark);
+}
+.text-tool code {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 36rem) {
+  .replace-preview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+}

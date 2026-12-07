@@ -30,6 +30,7 @@ import { insertRule } from "./insert-rule.js";
 import { categories, filterRecipes, levels, recipeForPrompt } from "./library.js";
 import { createMarkdownReport, readingComment, readingMarkdown } from "./markdown-report.js";
 import { repairMatch } from "./match-diagnosis.js";
+import { initializeReplaceTool } from "./replace-tool.js";
 import { reviewExamples } from "./review-examples.js";
 import { colorKeys } from "./rosetta.js";
 import { ruleCompletions } from "./rule-completions.js";
@@ -240,6 +241,12 @@ const resetExtraction = initializeExtraction(
   requiredElement("extraction-form", HTMLFormElement),
   () => compiled,
   testRunner.factory,
+);
+const resetReplacement = initializeReplaceTool(
+  requiredElement("replace-form", HTMLFormElement),
+  () => compiled,
+  testRunner.factory,
+  loadPatternRules,
 );
 
 /**
@@ -2028,6 +2035,7 @@ function applyCompletion() {
 
 function compileRules() {
   resetExtraction();
+  resetReplacement();
   closeCompletions();
   ui.builderFeedback.textContent = "";
   diagramSVG = "";
@@ -2855,6 +2863,16 @@ ui.reverseError.addEventListener("click", () => {
   if (reverseErrorPosition !== null)
     selectText(ui.reverseRegex, reverseErrorPosition, reverseErrorPosition + 1);
 });
+/** @param {string} rules @param {string} flags */
+function loadPatternRules(rules, flags) {
+  replaceRules(rules);
+  for (const [flag, input] of Object.entries(flagInputs)) input.checked = flags.includes(flag);
+  ui.unicodeMode.value = flags.includes("v") ? "v" : "u";
+  setScenarioSelection(null);
+  hasEdits = true;
+  compileRules();
+}
+
 ui.reverseButton.addEventListener("click", () => {
   ui.reverseError.hidden = true;
   reverseErrorPosition = null;
@@ -2882,13 +2900,7 @@ ui.reverseButton.addEventListener("click", () => {
     ui.reverseFragments.replaceChildren(fragments);
     ui.reverseReading.hidden = false;
     const translated = regexToRules(regex);
-    replaceRules(translated.rules);
-    for (const [flag, input] of Object.entries(flagInputs))
-      input.checked = translated.flags.includes(flag);
-    ui.unicodeMode.value = translated.flags.includes("v") ? "v" : "u";
-    setScenarioSelection(null);
-    hasEdits = true;
-    compileRules();
+    loadPatternRules(translated.rules, translated.flags);
     ui.trace.scrollTop = 0;
     ui.output.parentElement?.scrollTo({ left: 0, behavior: "instant" });
     ui.reverseRegex.setAttribute("aria-invalid", "false");
