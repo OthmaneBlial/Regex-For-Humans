@@ -1,6 +1,6 @@
 # Read regexes in a pull request
 
-Copy the [example workflow](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/regex-review.yml) to `.github/workflows/regex-review.yml` in a repository with GitHub Actions enabled. For a fixed version, put a reviewed full commit SHA after `OthmaneBlial/Regex-For-Humans@` in the workflow.
+Copy the [example workflow](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/regex-review.yml) to `.github/workflows/regex-review.yml` in a repository with GitHub Actions enabled. It pins the reviewed action commit. Review and update that full SHA when you adopt a newer version.
 
 On an ordinary `pull_request` event, the action reads changed JavaScript and TypeScript files as text and finds regex literals with a TypeScript syntax tree. A new pattern gets a plain-English reading. When a hunk has a single clear replacement, the report also shows the previous reading and any generated example with a different result. Example tests use the original JavaScript flags and a worker deadline.
 

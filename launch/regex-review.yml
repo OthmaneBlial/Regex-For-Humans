@@ -21,4 +21,4 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - uses: OthmaneBlial/Regex-For-Humans@main
+      - uses: OthmaneBlial/Regex-For-Humans@884784a786a78dfff08429099e38afd67c2a51bb
