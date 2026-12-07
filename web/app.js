@@ -2528,7 +2528,10 @@ ui.reverseButton.addEventListener("click", () => {
     ui.output.parentElement?.scrollTo({ left: 0, behavior: "instant" });
     ui.reverseRegex.setAttribute("aria-invalid", "false");
     ui.reverseFeedback.dataset.state = "success";
-    setText(ui.reverseFeedback, message("Translated. Review the rules and test your examples."));
+    setText(
+      ui.reverseFeedback,
+      message(translated.warning ?? "Translated. Review the rules and test your examples."),
+    );
     ui.reverseFeedback.hidden = false;
     selectText(ui.rules, 0, 0);
   } catch (error) {

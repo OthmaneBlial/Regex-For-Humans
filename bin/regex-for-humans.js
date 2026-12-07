@@ -220,6 +220,7 @@ async function main() {
       if (json) stdout.write(`${escapeControls(JSON.stringify(translated))}\n`);
       else {
         stdout.write(`${translated.rules}\n`);
+        if (translated.warning) stderr.write(`${translated.warning}\n`);
         if (translated.flags) {
           const options = /^[is]+$/u.test(translated.flags)
             ? [...translated.flags]

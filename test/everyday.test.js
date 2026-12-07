@@ -6,7 +6,7 @@ import { parseRegexLiteral } from "../src/regex-literal.js";
 import { explainMismatch, failureRequirements } from "../web/failure-reasons.js";
 
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/everyday.json", import.meta.url)));
-const floors = { read: 0, write: 2, broken: 4 };
+const floors = { read: 42, write: 2, broken: 4 };
 
 function* probes(examples) {
   yield "";
@@ -48,7 +48,10 @@ function readCase(fixture) {
   const { rules, flags } = regexToRules(original);
   const result = compile(rules, { flags });
   const rebuilt = toRegExp(result);
-  assert.ok(result.explanation.length, "No fragment explanations");
+  assert.ok(
+    result.segments.length && result.segments.every(({ explanation }) => explanation),
+    "No fragment explanations",
+  );
   for (const text of probes(fixture.examples)) {
     assert.equal(
       observations(rebuilt, text),

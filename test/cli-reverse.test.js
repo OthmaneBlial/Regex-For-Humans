@@ -182,15 +182,9 @@ test("CLI reverse preserves positioned translator errors and reports literal syn
       6,
     ],
     [
-      "/^A$/",
+      String.raw`/\141/`,
       "UNICODE_FLAG_REQUIRED",
-      "Add the `u` or `v` flag before translating. The rule language always uses Unicode matching.",
-      1,
-    ],
-    [
-      "/a/g",
-      "UNICODE_FLAG_REQUIRED",
-      "Add the `u` or `v` flag before translating. The rule language always uses Unicode matching.",
+      "This regex uses legacy JavaScript syntax that cannot be translated to Unicode rules.",
       1,
     ],
     ["a", "CLI_ERROR", "Paste a slash-delimited JavaScript regex literal, such as `/\\d+/u`."],
@@ -293,4 +287,16 @@ test("CLI reverse exposes controls and preserves Unicode data through reusable r
     assert.equal(rebuilt.test(text), true);
     assert.equal(rebuilt.test(text.replace("\ud800", "\ufffd")), false);
   }
+});
+
+test("CLI reverse reads unflagged patterns and reports possible Unicode differences", () => {
+  const pin = run(["--reverse", "-"], String.raw`/^\d{4}$/`);
+  assert.equal(pin.status, 0);
+  assert.equal(pin.stdout, "start\n4 digit\nend\n");
+  assert.equal(pin.stderr, "");
+  const wildcard = run(["--reverse", "--json", "-"], "/^.$/");
+  assert.equal(wildcard.status, 0);
+  const translated = JSON.parse(wildcard.stdout);
+  assert.match(translated.warning, /emoji/u);
+  assert.equal(wildcard.stderr, "");
 });

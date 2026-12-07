@@ -602,7 +602,90 @@ function readDisjunction(source, start, multiline, depth, unicodeSets) {
   };
 }
 
-/** Convert a supported Unicode JavaScript RegExp into controlled-English rules.
+/** Legacy identity escapes and unpaired class/quantifier punctuation can be literal data.
+ * @param {string} original @param {string} flags
+ */
+function normalizeLegacy(original, flags) {
+  let source = "";
+  /** @type {number[]} */
+  const positions = [];
+  /** @param {string} text @param {number} index */
+  const append = (text, index) => {
+    source += text;
+    for (let unit = 0; unit < text.length; unit++) positions.push(index);
+  };
+  let inClass = false;
+  let astralSensitive = false;
+  let caseFoldSensitive = false;
+  const hasIgnoreCase = flags.includes("i") || /\(\?[ms]*i[ms-]*:/u.test(original);
+  for (let index = 0; index < original.length; index++) {
+    const character = original[index];
+    if (character === "\\") {
+      const escaped = original[index + 1];
+      if (escaped === "u" && original[index + 2] === "{") {
+        unsupported("This legacy escape can change meaning in Unicode mode.", index);
+      }
+      const keepEscape = inClass ? "\\[]^-/b" : "\\^$.*+?()[]{}|/bBk";
+      const identity =
+        /^[\x20-\x7e]$/u.test(escaped) &&
+        !keepEscape.includes(escaped) &&
+        !/[0-9dDwWsSfnrtvcux]/u.test(escaped);
+      if (identity) append(escaped, index);
+      else {
+        append(character, index);
+        append(escaped, index + 1);
+      }
+      astralSensitive ||=
+        /[DWS]/u.test(escaped) ||
+        (escaped === "u" && /^[dD][89a-f]/iu.test(original.slice(index + 2, index + 4)));
+      caseFoldSensitive ||= /[wWbBux]/u.test(escaped) || (identity && /[a-z]/iu.test(escaped));
+      index++;
+      continue;
+    }
+    astralSensitive ||= /[\ud800-\udfff]/u.test(character);
+    caseFoldSensitive ||= /[a-z\u0080-\uffff]/iu.test(character);
+    if (inClass) {
+      if (character === "]") inClass = false;
+    } else {
+      if (character === "." || original.startsWith("[^", index)) astralSensitive = true;
+      if (character === "[") inClass = true;
+      if (character === "{" || character === "}" || character === "]") {
+        const count = character === "{" && /^\{\d+(?:,\d*)?\}/u.exec(original.slice(index));
+        if (count) {
+          for (const digit of count[0]) append(digit, index++);
+          index--;
+        } else append(`\\${character}`, index);
+        continue;
+      }
+    }
+    append(character, index);
+  }
+  positions.push(original.length);
+  try {
+    new RegExp(source, `${flags}u`);
+  } catch {
+    fail(
+      "UNICODE_FLAG_REQUIRED",
+      "This regex uses legacy JavaScript syntax that cannot be translated to Unicode rules.",
+      { line: 1, column: 1 },
+    );
+  }
+  const caseWarning = hasIgnoreCase && caseFoldSensitive;
+  return {
+    source,
+    positions,
+    warning:
+      astralSensitive && caseWarning
+        ? "The editable rules use Unicode. Character counts and case-insensitive matches can differ from the original."
+        : astralSensitive
+          ? "The editable rules use Unicode. An emoji counts as one character there and can span two matching units in the original."
+          : caseWarning
+            ? "The editable rules use Unicode. Case-insensitive matching can differ for some non-ASCII letters."
+            : undefined,
+  };
+}
+
+/** Convert a supported JavaScript RegExp into controlled-English rules.
  * @param {RegExp} regex
  */
 export function regexToRules(regex) {
@@ -630,15 +713,6 @@ export function regexToRules(regex) {
       },
     );
   }
-  const unicodeSets = nativeValue("unicodeSets") === true;
-  if (!nativeValue("unicode") && !unicodeSets) {
-    fail(
-      "UNICODE_FLAG_REQUIRED",
-      "Add the `u` or `v` flag before translating. The rule language always uses Unicode matching.",
-      { line: 1, column: 1 },
-    );
-  }
-
   /** @type {string} */
   const source = nativeValue("source");
   if (source.length > LIMITS.sourceLength) {
@@ -649,7 +723,27 @@ export function regexToRules(regex) {
     );
   }
 
-  const multiline = nativeValue("multiline");
+  if (nativeFlags.includes("u") || nativeFlags.includes("v")) {
+    return translateSource(source, nativeFlags);
+  }
+  const normalized = normalizeLegacy(source, nativeFlags);
+  try {
+    const translated = translateSource(normalized.source, nativeFlags);
+    return normalized.warning ? { ...translated, warning: normalized.warning } : translated;
+  } catch (error) {
+    if (error instanceof CompileError && error.code === "UNSUPPORTED_REGEX") {
+      error.column = (normalized.positions[error.column - 1] ?? source.length) + 1;
+    }
+    throw error;
+  }
+}
+
+/** @param {string} source @param {string} nativeFlags
+ * @returns {import('../index.d.ts').ReverseTranslation}
+ */
+function translateSource(source, nativeFlags) {
+  const multiline = nativeFlags.includes("m");
+  const unicodeSets = nativeFlags.includes("v");
   const { atoms, end: cursor } = readDisjunction(source, 0, multiline, 0, unicodeSets);
 
   if (cursor !== source.length) unsupported("The regex contains unsupported syntax.", cursor);
@@ -657,7 +751,7 @@ export function regexToRules(regex) {
     unsupported("An empty regex matches zero characters anywhere and cannot be translated.", 0);
   }
 
-  const originalDotAll = nativeValue("dotAll");
+  const originalDotAll = nativeFlags.includes("s");
   /** @type {PositionedAtom[]} */
   const allAtoms = [];
   /** @param {PositionedAtom[]} list */

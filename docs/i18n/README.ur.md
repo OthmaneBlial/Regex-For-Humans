@@ -80,7 +80,7 @@ end
 
 </div>
 
-[ورکشاپ](https://othmaneblial.github.io/Regex-For-Humans/workshop/) معاونت یافتہ JavaScript پیٹرن کو `u` یا `v` فلیگ کے ساتھ قابلِ تدوین قواعد میں بدلتی ہے۔
+[ورکشاپ](https://othmaneblial.github.io/Regex-For-Humans/workshop/) معاونت یافتہ JavaScript پیٹرن کو <code dir="ltr">u</code> یا <code dir="ltr">v</code> فلیگ کے ساتھ قابلِ تدوین قواعد میں بدلتی ہے۔
 
 ## جو پکڑیں اسے نام دیں
 

@@ -13,7 +13,7 @@ test("Pages app and stylesheet URLs change with their inputs and stay stable oth
     writeFileSync(join(root, "package.json"), JSON.stringify({ type: "module" }));
     const script = join(root, "scripts", "build-pages-workshop.js");
     cpSync(new URL("../scripts/build-pages-workshop.js", import.meta.url), script);
-    for (const name of ["app.js", "index.html", "styles.css"]) {
+    for (const name of ["app.js", "index.html", "styles.css", "playground-worker.js"]) {
       cpSync(new URL(`../site/${name}`, import.meta.url), join(root, "site", name));
     }
     const previewPath = join(root, "site", "assets", "workshop-preview.png");
@@ -62,9 +62,16 @@ test("Pages app and stylesheet URLs change with their inputs and stay stable oth
     assert.notEqual(changedApp, initial);
     assert.equal(stylesheetUrl(), changedStylesheet);
     assert.equal(version(), changedApp);
+    const workerPath = join(root, "site", "playground-worker.js");
+    writeFileSync(
+      workerPath,
+      `${readFileSync(workerPath, "utf8")}\n// Changed playground worker.\n`,
+    );
+    const changedWorker = version();
+    assert.notEqual(changedWorker, changedApp);
     writeFileSync(workshopPath, workshopHtml("fedcba654321"));
     const changedCompiler = version();
-    assert.notEqual(changedCompiler, changedApp);
+    assert.notEqual(changedCompiler, changedWorker);
     assert.equal(stylesheetUrl(), changedStylesheet);
     assert.equal(version(), changedCompiler);
     const preview = () => {

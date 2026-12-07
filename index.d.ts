@@ -242,6 +242,8 @@ export function editGroup(
 export interface ReverseTranslation {
   rules: string;
   flags: string;
+  /** Present when editable Unicode rules may behave differently from a legacy regex. */
+  warning?: string;
 }
 export function regexToRules(regex: RegExp): ReverseTranslation;
 export function regexMatchingThroughLines(lines: string): string;

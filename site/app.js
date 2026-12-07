@@ -268,6 +268,8 @@ try {
   let currentRules = rulesTextarea?.value ?? FALLBACK_SAMPLES["hex-color"].rules;
   let currentFlags = "u";
   let currentCompiled = null;
+  let originalPattern = null;
+  let translationWarning;
   let currentColors = [];
   let currentProbe = null;
   let cancelMatch;
@@ -401,10 +403,11 @@ try {
     if (!regexTextEl || !fragmentsList || !regexContainer) return;
     regexContainer.classList.remove("is-error");
     const slashEls = regexContainer.querySelectorAll(".slash");
-    if (slashEls[1]) slashEls[1].textContent = `/${compiled.flags}`;
+    const displayedFlags = originalPattern?.flags ?? compiled.flags;
+    if (slashEls[1]) slashEls[1].textContent = `/${displayedFlags}`;
     if (flagsLabelEl) {
       const code = flagsLabelEl.querySelector("code");
-      if (code) code.textContent = compiled.flags;
+      if (code) code.textContent = displayedFlags || "none";
     }
 
     const regexFrag = document.createDocumentFragment();
@@ -442,7 +445,8 @@ try {
       listFrag.append(li);
     });
 
-    regexTextEl.replaceChildren(regexFrag);
+    const displayedSource = originalPattern?.source ?? compiled.source;
+    regexTextEl.replaceChildren(displayedSource === compiled.source ? regexFrag : displayedSource);
     fragmentsList.replaceChildren(listFrag);
     syncScrollFocus(regexContainer);
     syncScrollFocus(fragmentsList);
@@ -546,7 +550,7 @@ try {
         finish();
         renderMatch(sample, data);
       };
-      const { source, flags } = currentCompiled;
+      const { source, flags } = originalPattern ?? currentCompiled;
       const probe = currentProbe && {
         parts: currentProbe.parts,
         cuts: currentProbe.cuts,
@@ -679,7 +683,10 @@ try {
       exportPreEl?.classList.remove("is-error");
       exportEngineEl.textContent = exported.engine;
       exportCodeEl.textContent = exported.code;
-      const items = exported.requirements.map((req) => {
+      const requirements = translationWarning
+        ? [translationWarning, ...exported.requirements]
+        : exported.requirements;
+      const items = requirements.map((req) => {
         const li = document.createElement("li");
         li.textContent = req;
         return li;
@@ -730,7 +737,9 @@ try {
     }
   }
 
-  function compileAndRender(rules, flags = "u", exampleId = null) {
+  function compileAndRender(rules, flags = "u", exampleId = null, reading = null) {
+    originalPattern = reading?.original ?? null;
+    translationWarning = reading?.warning;
     currentRules = rules;
     currentFlags = flags;
     currentExampleId = exampleId;
@@ -741,7 +750,7 @@ try {
       const compiled = compile(rules, { flags });
       currentCompiled = compiled;
       currentColors = colorSegments(compiled.segments);
-      currentProbe = buildProbe(compiled);
+      currentProbe = translationWarning ? null : buildProbe(compiled);
 
       if (pgError) {
         pgError.hidden = true;
@@ -809,7 +818,7 @@ try {
   rulesTextarea?.addEventListener("input", () => {
     for (const btn of exampleButtons) btn.setAttribute("aria-pressed", "false");
     resetCopyButtons();
-    compileAndRender(rulesTextarea.value, "u", null);
+    compileAndRender(rulesTextarea.value, currentFlags, null);
   });
 
   textTextarea?.addEventListener("input", () => {
@@ -879,39 +888,33 @@ try {
     validateRegexLiteralLength(text);
     const value = text.trim();
     if (!value) throw new Error("Paste a regex first, such as /^[A-Z]{2}-\\d{4}$/u.");
-    let regex;
-    if (value.startsWith("/")) regex = parseRegexLiteral(value);
-    else {
-      try {
-        regex = new RegExp(value);
-      } catch {
-        throw new Error("That is not a valid JavaScript regex.");
-      }
-    }
-    if (regex.unicode || regex.unicodeSets) return { regex, unicodeAdded: false };
+    if (value.startsWith("/")) return parseRegexLiteral(value);
     try {
-      return { regex: new RegExp(regex.source, `${regex.flags}u`), unicodeAdded: true };
+      return new RegExp(value);
     } catch {
-      throw new Error(
-        "This regex is only valid without the u flag, which the rules always use. Check escapes like \\- outside [ ].",
-      );
+      throw new Error("That is not a valid JavaScript regex.");
     }
   }
 
   function translateRegexInput() {
     if (!regexInput || !readStatus || !rulesTextarea) return;
     try {
-      const { regex, unicodeAdded } = readUserRegex(regexInput.value);
-      const { rules, flags } = regexToRules(regex);
+      const regex = readUserRegex(regexInput.value);
+      const { rules, flags, warning } = regexToRules(regex);
       regexInput.setAttribute("aria-invalid", "false");
       rulesTextarea.value = rules;
       for (const btn of exampleButtons) btn.setAttribute("aria-pressed", "false");
       samplesEl?.replaceChildren();
-      compileAndRender(rules, flags, null);
-      readStatus.textContent = unicodeAdded
-        ? "Read with the u flag added (identical for ASCII). Edit in Write mode or test below."
-        : `Translated into ${rules.split("\n").filter((l) => l.trim()).length} rules.`;
+      const original = regex.unicode || regex.unicodeSets ? null : regex;
+      compileAndRender(rules, flags, null, { original, warning });
+      readStatus.textContent =
+        warning ??
+        `Translated into ${rules.split("\n").filter((line) => line.trim()).length} rules.`;
     } catch (error) {
+      cancelMatch?.();
+      currentProbe = null;
+      currentCompiled = null;
+      runMatch();
       regexInput.setAttribute("aria-invalid", "true");
       readStatus.textContent = error instanceof Error ? error.message : String(error);
     }
@@ -931,7 +934,10 @@ try {
       if (!regexInput.value.trim() && currentCompiled) {
         regexInput.value = `/${currentCompiled.source}/${currentCompiled.flags}`;
       }
+      if (regexInput.value.trim()) translateRegexInput();
       regexInput.focus();
+    } else if (rulesTextarea && (!currentCompiled || originalPattern)) {
+      compileAndRender(rulesTextarea.value, currentFlags, null);
     }
   }
 

@@ -306,15 +306,23 @@ test("playground examples, live editing, fragment trace, and reverse Regex -> En
   await page.locator("#mode-read").click();
   await expect(page.locator("#pg-read")).toBeVisible();
   await expect(page.locator("#pg-rules")).toHaveAttribute("readonly", "");
-  await page.locator("#pg-regex-input").fill(String.raw`/^\d{3}-\d{4}$/u`);
+  await page.locator("#pg-regex-input").fill(String.raw`/^\d{3}-\d{4}$/`);
   await expect(page.locator("#pg-rules")).toHaveValue('start\n3 digit\n"-"\n4 digit\nend');
   await expect(page.locator("#pg-regex-text")).toHaveText(String.raw`^\d{3}-\d{4}$`);
   await page.locator("#pg-text").fill("555-1234");
   await expect(page.locator("#pg-verdict")).toHaveText("✓ Match");
 
   await page.locator("#pg-regex-input").fill(String.raw`/a\-b/`);
-  await expect(page.locator("#pg-regex-input")).toHaveAttribute("aria-invalid", "true");
-  await expect(page.locator("#pg-read-status")).toContainText(String.raw`\- outside [ ]`);
+  await expect(page.locator("#pg-regex-input")).toHaveAttribute("aria-invalid", "false");
+  await expect(page.locator("#pg-regex-text")).toHaveText(String.raw`a\-b`);
+  await expect(page.locator("#pg-rules")).toHaveValue('"a-b"');
+
+  await page.locator("#pg-regex-input").fill("/^.$/");
+  await expect(page.locator("#pg-read-status")).toContainText("emoji");
+  await page.locator("#pg-text").fill("😀");
+  await expect(page.locator("#pg-verdict")).toHaveText("× No match");
+  await page.locator("#mode-write").click();
+  await expect(page.locator("#pg-verdict")).toHaveText("✓ Match");
 });
 
 test("live 9-language export tabs emit readable code and honest refusals", async ({ page }) => {

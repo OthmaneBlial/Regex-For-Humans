@@ -2259,7 +2259,12 @@ test("reverse syntax errors select their source character and reveal wrapped or 
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
   expect(accessibility.violations.map((violation) => violation.id)).toEqual([]);
-  for (const literal of ["not a regex", "/^a$/g", "/^a$/", `/^${String.raw`\d`.repeat(201)}$/u`]) {
+  for (const literal of [
+    "not a regex",
+    String.raw`/\141/g`,
+    String.raw`/\141/`,
+    `/^${String.raw`\d`.repeat(201)}$/u`,
+  ]) {
     await reverse.fill(literal);
     await expect(jump).toBeHidden();
     await page.locator("#reverse-button").press("Enter");

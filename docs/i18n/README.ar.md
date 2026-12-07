@@ -80,7 +80,7 @@ end
 
 </div>
 
-تترجم [الورشة](https://othmaneblial.github.io/Regex-For-Humans/workshop/) أنماط JavaScript المدعومة مع الراية `u` أو `v` إلى قواعد قابلة للتعديل.
+تترجم [الورشة](https://othmaneblial.github.io/Regex-For-Humans/workshop/) أنماط JavaScript المدعومة مع الراية <code dir="ltr">u</code> أو <code dir="ltr">v</code> إلى قواعد قابلة للتعديل.
 
 ## سمِّ ما تلتقطه
 

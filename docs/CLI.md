@@ -51,7 +51,7 @@ Control characters and Unicode line separators from rules, arguments and filenam
 
 ## Translate a regex back into rules
 
-The `0.1.0-dev.13` preview includes `--reverse`. Translate a slash-delimited JavaScript regex with `u` or `v`:
+The `0.1.0-dev.13` preview includes `--reverse` for slash-delimited JavaScript regexes with `u` or `v`:
 
 ```sh
 printf '%s\n' '/^[A-Z]{2}-[0-9]{4}$/u' | npx --yes --package=regex-for-humans@preview regex-for-humans --reverse
@@ -64,5 +64,7 @@ start
 4 digit
 end
 ```
+
+From a source checkout, `node bin/regex-for-humans.js --reverse` also accepts common patterns without a flag. The editable rules use Unicode mode. If character counting or case-insensitive results can differ, plain output puts the warning on stderr and JSON adds a `warning` field.
 
 Use `--reverse --json` for `{ rules, flags }`, matching `regexToRules()`. Pass the returned `flags` to `compile(rules, { flags })` to preserve native matching and cursor behavior. All eight flags are supported; g/y regexes remain stateful. Text output reports required options on stderr while retaining a successful exit code.

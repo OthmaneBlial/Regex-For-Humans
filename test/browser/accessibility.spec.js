@@ -51,7 +51,7 @@ test("reverse translation exposes invalid input and clears stale errors on edit 
     ["not a regex", "Paste a slash-delimited JavaScript regex literal"],
     ["/^a(?=ab[])$/u", "Column 8: An empty character class"],
     ["/^(?:😀(?=ab[]))$/u", "Column 12: An empty character class"],
-    [String.raw`/^\d+$/g`, "Add the `u` or `v` flag before translating."],
+    [String.raw`/\141/`, "This regex uses legacy JavaScript syntax"],
   ]) {
     await reverse.fill(literal);
     await expect(reverse).toHaveAttribute("aria-invalid", "false");
@@ -70,10 +70,10 @@ test("reverse translation exposes invalid input and clears stale errors on edit 
   }
   const invalid = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
   expect(invalid.violations.map((violation) => violation.id)).toEqual([]);
-  await reverse.fill(String.raw`/^\d{2}$/u`);
+  await reverse.fill(String.raw`/^\d{2}$/`);
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
   await expect(feedback).toBeHidden();
-  await expect(reverse).not.toHaveAccessibleDescription(/Add the `u` or `v` flag/);
+  await expect(reverse).not.toHaveAccessibleDescription(/uses legacy JavaScript syntax/);
   await button.focus();
   await button.press("Enter");
   await expect(reverse).toHaveAttribute("aria-invalid", "false");

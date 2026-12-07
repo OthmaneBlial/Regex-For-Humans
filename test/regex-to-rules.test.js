@@ -82,7 +82,7 @@ test("genuine regexes from another context translate with the same rules, flags 
     }
   }
   for (const [source, flags] of [
-    ["a", ""],
+    [String.raw`\141`, ""],
     ["\\1(a)", "v"],
     ["^😀(?=ab[])AB$", "u"],
     ["a".repeat(16_385), "u"],
@@ -170,7 +170,7 @@ test("translation uses the stored native pattern and flags instead of overridden
     }
   }
   for (const [source, flags, code] of [
-    ["a", "", "UNICODE_FLAG_REQUIRED"],
+    [String.raw`\141`, "", "UNICODE_FLAG_REQUIRED"],
     ["\\1(a)", "v", "UNSUPPORTED_REGEX"],
     ["(?=ab[])a", "u", "UNSUPPORTED_REGEX"],
     ["a".repeat(16_385), "u", "REGEX_SOURCE_LIMIT"],
@@ -193,7 +193,7 @@ test("reverse validation reads native metadata without cloning the pattern", () 
     const source = "a".repeat(16_385);
     for (const [flags, code, column] of [
       ["u", "REGEX_SOURCE_LIMIT", 16_385],
-      ["", "UNICODE_FLAG_REQUIRED", 1],
+      ["", "REGEX_SOURCE_LIMIT", 16_385],
       ["du", "REGEX_SOURCE_LIMIT", 16_385],
       ["gu", "REGEX_SOURCE_LIMIT", 16_385],
       ["yu", "REGEX_SOURCE_LIMIT", 16_385],
@@ -755,7 +755,7 @@ test("unsupported assertion contents retain their original regex columns", () =>
   }
 });
 
-test("rejects features it cannot preserve and non-Unicode matching", () => {
+test("rejects features it cannot preserve", () => {
   for (const [source, column] of [
     ["(?=ab[])a", 6],
     [String.raw`\bab[]`, 5],
@@ -768,7 +768,47 @@ test("rejects features it cannot preserve and non-Unicode matching", () => {
       column,
     });
   }
-  assert.throws(() => regexToRules(/\d+/), { code: "UNICODE_FLAG_REQUIRED" });
   assert.deepEqual(regexToRules(/a/gu), { rules: '"a"', flags: "g" });
   assert.throws(() => regexToRules("a"), { name: "TypeError" });
+});
+
+test("ordinary legacy patterns translate without asking for a Unicode flag", () => {
+  for (const [source, examples] of [
+    [String.raw`^\d{4}$`, ["2026", "202", "２０２６"]],
+    [String.raw`^a\-b$`, ["a-b", "ab"]],
+    [String.raw`^[+\+%]+$`, ["+%", "+a"]],
+    [String.raw`^\q\_$`, ["q_", "q"]],
+    ["^{tag]$", ["{tag]", "tag"]],
+    [String.raw`^[a\-z]$`, ["a", "m", "z", "-"]],
+  ]) {
+    const original = new RegExp(source);
+    const translation = regexToRules(original);
+    assert.equal(translation.warning, undefined);
+    const copy = toRegExp(compile(translation.rules, { flags: translation.flags }));
+    for (const text of examples) assert.deepEqual(copy.exec(text), original.exec(text));
+  }
+  const unsupportedClass = String.raw`a\-[]`;
+  assert.throws(() => regexToRules(new RegExp(unsupportedClass)), {
+    code: "UNSUPPORTED_REGEX",
+    column: 4,
+  });
+  assert.throws(() => regexToRules(/^\u{2}$/), {
+    code: "UNSUPPORTED_REGEX",
+    column: 2,
+  });
+});
+
+test("legacy translations disclose likely Unicode differences", () => {
+  const cases = [
+    [/^.$/, "😀", /emoji/u],
+    [/^\w+$/i, "K", /case-insensitive/iu],
+    // biome-ignore lint/correctness/noEmptyCharacterClassInRegex: Exercise the native universal class.
+    [/[^]/, "😀", /emoji/u],
+  ];
+  for (const [original, sample, message] of cases) {
+    const translation = regexToRules(original);
+    assert.match(translation.warning, message);
+    const copy = toRegExp(compile(translation.rules, { flags: translation.flags }));
+    assert.notDeepEqual(original.exec(sample), copy.exec(sample));
+  }
 });

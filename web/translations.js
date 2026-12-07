@@ -722,18 +722,36 @@ export const translations = {
     "¿Ya tienes una regex? Tradúcela ↙",
     "Vous avez déjà une regex ? Traduisez-la ↙",
   ],
-  "Paste a JavaScript regex literal with": [
-    "粘贴带有以下标志的 JavaScript 正则字面量：",
-    "Pega una regex literal de JavaScript con",
-    "Collez une regex littérale JavaScript avec",
+  "Paste a JavaScript regex literal such as": [
+    "粘贴 JavaScript 正则字面量，例如",
+    "Pega una regex literal de JavaScript como",
+    "Collez une regex littérale JavaScript, par exemple",
   ],
   or: ["或", "o", "ou"],
   ", such as": ["，例如", ", como", ", par exemple"],
-  ". Supported patterns become editable rules with their flags; unsupported syntax is explained. Limit: 16,392 UTF-16 code units, including outer whitespace. Press Ctrl/Cmd + Enter in this field to translate.":
+  ". Supported patterns become editable rules. The translator flags possible changes in Unicode matching. Limit: 16,392 UTF-16 code units, including outer whitespace. Press Ctrl/Cmd + Enter in this field to translate.":
     [
-      "。支持的模式会转换为可编辑规则，并保留标志；不支持的语法会给出说明。限制为 16,392 个 UTF-16 代码单元，包括首尾空白。在此字段按 Ctrl/Cmd + Enter 进行转换。",
-      ". Los patrones admitidos se convierten en reglas editables con sus indicadores; la sintaxis no admitida se explica. Límite: 16.392 unidades UTF-16, incluidos los espacios exteriores. Pulsa Ctrl/Cmd + Enter en este campo para traducir.",
-      ". Les motifs pris en charge deviennent des règles modifiables avec leurs indicateurs ; la syntaxe non prise en charge est expliquée. Limite : 16 392 unités UTF-16, espaces extérieurs inclus. Appuyez sur Ctrl/Cmd + Entrée dans ce champ pour traduire.",
+      "。支持的模式会转换成可编辑规则。转换器会提示 Unicode 匹配可能出现的变化。限制为 16,392 个 UTF-16 代码单元，包括首尾空白。在此字段按 Ctrl/Cmd + Enter 进行转换。",
+      ". Los patrones admitidos se convierten en reglas editables. El traductor indica posibles cambios al activar Unicode. Límite: 16.392 unidades UTF-16, incluidos los espacios exteriores. Pulsa Ctrl/Cmd + Enter en este campo para traducir.",
+      ". Les motifs pris en charge deviennent des règles modifiables. La traduction signale les différences possibles dues au mode Unicode. Limite de 16 392 unités UTF-16, espaces extérieurs inclus. Appuyez sur Ctrl/Cmd + Entrée dans ce champ pour traduire.",
+    ],
+  "The editable rules use Unicode. Character counts and case-insensitive matches can differ from the original.":
+    [
+      "可编辑规则使用 Unicode 模式。字符计数和不区分大小写的匹配可能与原正则不同。",
+      "Las reglas editables usan Unicode. El recuento de caracteres y las coincidencias sin distinguir mayúsculas pueden cambiar.",
+      "Les règles modifiables utilisent Unicode. Le comptage des caractères et les correspondances sans distinction de casse peuvent changer.",
+    ],
+  "The editable rules use Unicode. An emoji counts as one character there and can span two matching units in the original.":
+    [
+      "可编辑规则使用 Unicode 模式。一个表情符号算一个字符，但原正则可能把它视为两个匹配单位。",
+      "Las reglas editables usan Unicode. Un emoji cuenta como un carácter en las reglas y puede ocupar dos unidades en el patrón original.",
+      "Les règles modifiables utilisent Unicode. Un emoji compte pour un caractère dans les règles et peut occuper deux unités dans le motif d’origine.",
+    ],
+  "The editable rules use Unicode. Case-insensitive matching can differ for some non-ASCII letters.":
+    [
+      "可编辑规则使用 Unicode 模式。部分非 ASCII 字母的不区分大小写匹配可能不同。",
+      "Las reglas editables usan Unicode. Algunas letras fuera de ASCII se pueden comparar de forma diferente con el indicador i.",
+      "Les règles modifiables utilisent Unicode. Avec l’indicateur i, le traitement de certaines lettres hors ASCII peut changer.",
     ],
   "JavaScript regex literal": [
     "JavaScript 正则字面量",

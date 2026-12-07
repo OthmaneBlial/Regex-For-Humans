@@ -124,9 +124,9 @@
           <p id="flags-help" class="field-hint">Each example starts at position 0. Sticky matching starts there and stops at the first gap. Search lists up to 100 matches; global and sticky flags make repeated calls to the copied regex stateful. Input anchors remain absolute with multiline mode. Finite strings, Unicode string properties and nested set union/intersection/subtraction require v. Set complements follow native structural string restrictions.</p>
           <details id="reverse-translator" class="reverse-translator">
             <summary>Already have a regex? Translate it ↙</summary>
-            <p id="reverse-help">Paste a JavaScript regex literal with <code>u</code> or <code>v</code>, such as <code>/^[A-Z]{2}-\d{4}$/u</code>. Supported patterns become editable rules with their flags; unsupported syntax is explained. Limit: 16,392 UTF-16 code units, including outer whitespace. Press Ctrl/Cmd + Enter in this field to translate.</p>
+            <p id="reverse-help">Paste a JavaScript regex literal such as <code>/^[A-Z]{2}-\d{4}$/</code>. Supported patterns become editable rules. The translator flags possible changes in Unicode matching. Limit: 16,392 UTF-16 code units, including outer whitespace. Press Ctrl/Cmd + Enter in this field to translate.</p>
             <label for="reverse-regex" class="field-label">JavaScript regex literal</label>
-            <textarea id="reverse-regex" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-invalid="false" aria-describedby="reverse-help reverse-feedback" placeholder="/^#[0-9A-Fa-f]{6}$/u"></textarea>
+            <textarea id="reverse-regex" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-invalid="false" aria-describedby="reverse-help reverse-feedback" placeholder="/^#[0-9A-Fa-f]{6}$/"></textarea>
             <button id="reverse-button" class="secondary-button" type="button" aria-keyshortcuts="Control+Enter Meta+Enter" disabled>Translate to rules</button>
             <p id="reverse-feedback" role="status" hidden></p>
             <button id="reverse-error" class="secondary-button" type="button" aria-controls="reverse-regex" hidden>Go to regex error</button>
