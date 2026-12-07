@@ -201,7 +201,7 @@ ${STYLE}
 <rect class="paper" width="${width}" height="${height}" rx="20"/>
 <rect class="edge" x="1" y="1" width="${width - 2}" height="${height - 2}" rx="19"/>
 ${title(64, sizes.titleY, sizes.title)}
-<text x="64" y="${sizes.titleY + sizes.tag * 1.7}" font-size="${sizes.tag}" class="ink2" font-family="${SERIF}">Write regex in plain English. <tspan font-style="italic">Read any regex the same way.</tspan></text>
+<text x="64" y="${sizes.titleY + sizes.tag * 1.7}" font-size="${sizes.tag}" class="ink2" font-family="${SERIF}">Write regex in plain English. <tspan font-style="italic">Read supported patterns back as rules.</tspan></text>
 <text x="64" y="${sizes.rulesY}" font-size="${sizes.rules}" class="ink" font-family="${MONO}">${xml(rulesText)}</text>
 <text x="${width - 64}" y="${sizes.rulesY}" font-size="${sizes.rules * 0.9}" text-anchor="end" class="blue" font-family="${MONO}">compile() ↓   ↑ regexToRules()</text>
 <line x1="64" x2="${width - 64}" y1="${sizes.rulesY + 22}" y2="${sizes.rulesY + 22}" class="span"/>

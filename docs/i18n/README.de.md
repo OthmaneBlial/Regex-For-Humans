@@ -2,7 +2,7 @@
 
 [![Regex For Humans: der Regex ^#[0-9A-Fa-f]{6}$ mit der Bedeutung jedes Fragments in einfachem Englisch darunter](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
-**Regex in einfachem Englisch schreiben. Jeden Regex genauso lesen.**
+**Regex in einfachem Englisch schreiben. Unterstützte Muster als Regeln lesen.**
 
 Kurze englische Regeln werden zu einem nativen JavaScript-`RegExp`, ein sichtbares Fragment pro Regel. Einen Regex einfügen und die Regeln zurückbekommen.
 
@@ -58,7 +58,7 @@ start
 end
 ```
 
-Die [Website](https://othmaneblial.github.io/Regex-For-Humans/) erklärt jeden eingefügten Regex direkt vor Ort. Nicht unterstützte Syntax wird mit ihrer Position abgelehnt und nie stillschweigend weggelassen.
+Die [Werkstatt](https://othmaneblial.github.io/Regex-For-Humans/workshop/) übersetzt unterstützte JavaScript-Muster mit dem Flag `u` oder `v` in bearbeitbare Regeln.
 
 ## Benennen, was erfasst wird
 

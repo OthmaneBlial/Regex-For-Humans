@@ -2,7 +2,7 @@
 
 [![Regex For Humans：正则 ^#[0-9A-Fa-f]{6}$，每个片段下方写着它的简明英语含义](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
-**用简明英语写正则。用同样的方式读懂任何正则。**
+**用简明英语写正则。将支持的正则读成规则。**
 
 简短的英语规则会编译成原生 JavaScript `RegExp`，每条规则对应一个可见片段。粘贴一个正则，也能拿回规则。
 
@@ -58,7 +58,7 @@ start
 end
 ```
 
-[网站](https://othmaneblial.github.io/Regex-For-Humans/) 会就地注解你粘贴的任何正则。不受支持的语法会连同位置一起被拒绝，绝不会被悄悄丢掉。
+[工作台](https://othmaneblial.github.io/Regex-For-Humans/workshop/)能把带有 `u` 或 `v` 标志的受支持 JavaScript 正则转换为可编辑的规则。
 
 ## 为捕获的部分命名
 

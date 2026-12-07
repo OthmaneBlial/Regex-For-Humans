@@ -4,7 +4,7 @@
 
 [![Regex For Humans: ریگولر ایکسپریشن ^#[0-9A-Fa-f]{6}$ اور ہر ٹکڑے کے نیچے اس کا سادہ انگریزی مطلب](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
-**ریگیکس سادہ انگریزی میں لکھیں۔ کسی بھی ریگیکس کو اسی طرح پڑھیں۔**
+**ریگیکس سادہ انگریزی میں لکھیں۔ معاونت یافتہ پیٹرن کو قواعد کی صورت میں پڑھیں۔**
 
 مختصر انگریزی اصول مقامی JavaScript <code dir="ltr">RegExp</code> میں کمپائل ہوتے ہیں، ہر اصول کا ایک نظر آنے والا ٹکڑا۔ کوئی ریگیکس چسپاں کریں اور اصول واپس پائیں۔
 
@@ -80,7 +80,7 @@ end
 
 </div>
 
-[ویب سائٹ](https://othmaneblial.github.io/Regex-For-Humans/) چسپاں کیے گئے ہر ریگیکس کی وہیں وضاحت کرتی ہے۔ غیر معاون نحو اپنی جگہ کے ساتھ رد ہوتی ہے، خاموشی سے حذف نہیں ہوتی۔
+[ورکشاپ](https://othmaneblial.github.io/Regex-For-Humans/workshop/) معاونت یافتہ JavaScript پیٹرن کو `u` یا `v` فلیگ کے ساتھ قابلِ تدوین قواعد میں بدلتی ہے۔
 
 ## جو پکڑیں اسے نام دیں
 

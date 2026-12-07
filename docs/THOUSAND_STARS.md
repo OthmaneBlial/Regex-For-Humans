@@ -27,6 +27,8 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
+- `8e2fcfc` adds the Everyday 100 fixtures, scoring command and regression floors.
+
 - `60847e3` is the recorded pre-change baseline. Local checks and Node suite passed with 447 passes and four existing skips.
 
 ## Needs Othmane

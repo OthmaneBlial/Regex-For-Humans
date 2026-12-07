@@ -4,7 +4,7 @@
 
 [![Regex For Humans: التعبير ^#[0-9A-Fa-f]{6}$ وتحت كل جزء منه معناه بإنجليزية بسيطة](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
-**اكتب التعبيرات المنتظمة بإنجليزية بسيطة. واقرأ أي تعبير بالطريقة نفسها.**
+**اكتب التعبيرات المنتظمة بإنجليزية بسيطة. واقرأ الأنماط المدعومة على هيئة قواعد.**
 
 تتحول قواعد إنجليزية قصيرة إلى <code dir="ltr">RegExp</code> أصلي في JavaScript، لكل قاعدة جزء ظاهر. الصق تعبيرًا منتظمًا واستعد قواعده.
 
@@ -80,7 +80,7 @@ end
 
 </div>
 
-يشرح [الموقع](https://othmaneblial.github.io/Regex-For-Humans/) أي تعبير تلصقه في مكانه. وتُرفض الصياغة غير المدعومة مع موضعها، ولا تُحذف بصمت أبدًا.
+تترجم [الورشة](https://othmaneblial.github.io/Regex-For-Humans/workshop/) أنماط JavaScript المدعومة مع الراية `u` أو `v` إلى قواعد قابلة للتعديل.
 
 ## سمِّ ما تلتقطه
 

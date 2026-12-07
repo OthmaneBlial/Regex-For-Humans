@@ -2,7 +2,7 @@
 
 [![Regex For Humans：正規表現 ^#[0-9A-Fa-f]{6}$ の各断片の下に、平易な英語での意味を添えた図](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
-**正規表現を平易な英語で書く。どんな正規表現も同じように読む。**
+**正規表現を平易な英語で書く。対応するパターンをルールとして読む。**
 
 短い英語のルールが、ルールごとに見える断片を持つネイティブな JavaScript の `RegExp` にコンパイルされます。正規表現を貼り付ければ、ルールに戻せます。
 
@@ -58,7 +58,7 @@ start
 end
 ```
 
-[Web サイト](https://othmaneblial.github.io/Regex-For-Humans/)では、貼り付けた正規表現をその場で注釈します。未対応の構文は位置付きで拒否され、黙って捨てられることはありません。
+[ワークショップ](https://othmaneblial.github.io/Regex-For-Humans/workshop/)では、`u` または `v` フラグ付きの対応する JavaScript パターンを編集できるルールに変換します。
 
 ## キャプチャに名前を付ける
 

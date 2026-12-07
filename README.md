@@ -2,9 +2,9 @@
 
 [![Regex For Humans: the regex ^#[0-9A-Fa-f]{6}$ with the plain-English meaning of each fragment written under it](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
-**Write regex in plain English. Read any regex the same way.**
+**Write regex in plain English. Read supported patterns back as rules.**
 
-Short English rules compile to a native JavaScript `RegExp`, one visible fragment per rule. Paste a regex and get the rules back.
+Short English rules compile to a native JavaScript `RegExp`, one visible fragment per rule. Paste a supported JavaScript regex to get its editable rules.
 
 **[Try the workshop](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Website](https://othmaneblial.github.io/Regex-For-Humans/) · [npm preview](https://www.npmjs.com/package/regex-for-humans/v/0.1.0-dev.13) · [Syntax](docs/LANGUAGE.md)**
 
@@ -42,7 +42,7 @@ Each line has one documented meaning and adds one fragment to the regex, in orde
 
 ## Read a regex back
 
-Inherited a pattern nobody can read? `regexToRules` turns a supported regex into rules you can edit, and those rules compile back to the same regex.
+Inherited a pattern nobody can read? `regexToRules` turns a supported regex into rules you can edit, and you can recompile those rules.
 
 ```js
 import { regexToRules } from 'regex-for-humans';
@@ -58,7 +58,7 @@ start
 end
 ```
 
-The [website](https://othmaneblial.github.io/Regex-For-Humans/) glosses any pasted regex in place. Unsupported syntax is refused with its position, never dropped quietly.
+The [workshop](https://othmaneblial.github.io/Regex-For-Humans/workshop/) translates supported JavaScript patterns with the `u` or `v` flag. It gives a position when it encounters unsupported syntax.
 
 ## Name the parts you capture
 

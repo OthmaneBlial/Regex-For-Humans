@@ -2,7 +2,7 @@
 
 [![Regex For Humans: रेगुलर एक्सप्रेशन ^#[0-9A-Fa-f]{6}$, हर टुकड़े के नीचे उसका सरल अंग्रेज़ी अर्थ](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
-**सरल अंग्रेज़ी में regex लिखें। किसी भी regex को उसी तरह पढ़ें।**
+**सरल अंग्रेज़ी में regex लिखें। समर्थित पैटर्न को नियमों के रूप में पढ़ें।**
 
 छोटे अंग्रेज़ी नियम नेटिव JavaScript `RegExp` में कंपाइल होते हैं, हर नियम का एक दिखने वाला टुकड़ा। कोई regex पेस्ट करें और नियम वापस पाएँ।
 
@@ -58,7 +58,7 @@ start
 end
 ```
 
-[वेबसाइट](https://othmaneblial.github.io/Regex-For-Humans/) पेस्ट किए गए किसी भी regex को वहीं समझाती है। असमर्थित सिंटैक्स उसकी स्थिति के साथ अस्वीकार होता है, चुपचाप हटाया नहीं जाता।
+[वर्कशॉप](https://othmaneblial.github.io/Regex-For-Humans/workshop/) समर्थित JavaScript पैटर्न को `u` या `v` फ़्लैग के साथ संपादन योग्य नियमों में बदलती है।
 
 ## जो पकड़ें, उसे नाम दें
 
