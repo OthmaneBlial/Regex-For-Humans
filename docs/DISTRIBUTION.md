@@ -4,6 +4,8 @@
 
 Source commit `ad3ebb3` includes the release-ready README and package. Its retained npm archive is `artifacts/release-0.1.0/regex-for-humans-0.1.0.tgz` (86,801 bytes, SHA-256 `f6612833a378d90f8178db68cd19b37982371b4383bc6b990ec41789a607cc3d`). The installed package passes clean-consumer checks, including original-source CLI reading. The 8 December registry check still returned `0.1.0-dev.13` on `latest`. See the [launch checklist](../launch/README.md) for publication and clean-registry verification.
 
+The same archive passed the installed JavaScript, TypeScript and CLI checks on Node 22.23.3, 24.21.0, 25.9.0 and 26.11.1. Node 20.20.2 differed on a native `v` round trip. On `a`, the original `/[^[\q{a|ab|}&&\p{ASCII}]]/dgiv` matched and the recompiled form with separate string-set members returned `null`. The package keeps Node 22 as its minimum. [Node.js release status](https://nodejs.org/en/about/previous-releases)
+
 ## Verify a retained archive
 
 The source verifier accepts an already packed archive without running `npm pack`:
