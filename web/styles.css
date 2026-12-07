@@ -828,6 +828,9 @@ a {
   display: block;
   margin: 14px 0 7px;
 }
+#reverse-translator:not([open]) + #pattern-report {
+  display: none;
+}
 #reverse-regex,
 #pattern-report-input,
 #fixture-link {
