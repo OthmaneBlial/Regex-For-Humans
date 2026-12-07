@@ -239,6 +239,21 @@ export function editGroup(
   definition: Pick<GroupSegment, "capturing" | "name">,
   options?: CompileOptions,
 ): string;
+export interface RegexFragment {
+  /** Inclusive UTF-16 offset in RegExp.source. */
+  start: number;
+  /** Exclusive UTF-16 offset in RegExp.source. */
+  end: number;
+  source: string;
+  meaning: string;
+}
+export interface RegexExplanation {
+  source: string;
+  flags: string;
+  summary: string;
+  fragments: RegexFragment[];
+}
+export function explain(regex: RegExp): RegexExplanation;
 export interface ReverseTranslation {
   rules: string;
   flags: string;

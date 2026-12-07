@@ -551,6 +551,10 @@ For positioned unsupported-syntax errors, the workshop's **Go to regex error** a
 
 The regex source and the translated rules are each limited to 16,384 UTF-16 code units; translated rules also have the 200-line limit. Escaping and separate atoms can expand a short regex beyond those output limits. These errors retain `SOURCE_LIMIT` or `LINE_LIMIT`, explicitly name the translated rules and point to line 1, column 1 for the whole regex, with a simplification hint. Syntax columns refer to `regex.source`, excluding slash delimiters and flags. An oversized regex source still reports `REGEX_SOURCE_LIMIT` at its first code unit beyond the input limit. Translation errors leave existing workshop rules and options intact.
 
+### Read a pattern as written
+
+Use `explain(regex)` when you need the meaning of the original JavaScript pattern. Its `summary` gives the overall shape and its `fragments` contain the original spelling, a plain-English meaning and UTF-16 `start` / `end` offsets. The end offset is exclusive. The reading keeps the original flags, so a dot in a legacy regex describes one UTF-16 code unit. Translation to editable rules remains a separate call to `regexToRules(regex)`. Both use the same source and nesting budgets.
+
 ## Errors and future syntax
 
 **Preview `0.1.0-dev.8`:** `CompileError` and `toJSON()` can also contain `endColumn`, an exclusive one-based UTF-16 column on the same logical source line. For `start -12 digits`, `column: 7, endColumn: 10` identifies exactly `-12`. Malformed/oversized numeric counts and reversed upper bounds retain the entire count token; invalid capture names and invalid/missing/forward/open references retain their original quoted name or reference token, including JSON escapes. The CLI exposes the same metadata in `--json` errors. These fields do not change existing error codes, messages, start coordinates, hints or generated regexes. Errors without a known range omit `endColumn`; consumers must retain point navigation as a fallback. The workshop underlines the complete known range and selects it with **Go to error**. These range diagnostics are included in the library, CLI and hosted workshop.

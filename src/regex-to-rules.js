@@ -40,7 +40,8 @@ const UNSUPPORTED_HINT =
   "Supported syntax includes literals, anchors, common character classes, greedy/lazy repetition, nested groups, captures, backward capture references, ordered alternatives, lookahead/lookbehind and d/g/i/m/s/u/v/y flags. Forward/open references are not supported.";
 const LINE_TERMINATORS = ["\n", "\r", "\u2028", "\u2029"];
 
-/** @typedef {{end: number, index?: number, literal?: string, phrase?: string, strings?: {value: string, codePoints?: string[]}[], classSet?: {operation: import('./ast.js').ClassSetOperation, negative: boolean, members: SetOperandToken[], close: number}, empty?: boolean, allCharacters?: boolean, nativeDot?: boolean, category?: string, set?: {values: string[], negative: boolean}, group?: {capturing: boolean, name: string|null, modifiers?: string, atoms: PositionedAtom[], close: number}, assertion?: {direction: 'ahead'|'behind', negative: boolean, atoms: PositionedAtom[], close: number}, alternation?: {branches: {atoms: PositionedAtom[], index: number}[], close: number}}} AtomToken */
+/** @typedef {{legacy: boolean, captureCount: number, hasNamedCapture: boolean}} Reading */
+/** @typedef {{end: number, index?: number, literal?: string, phrase?: string, strings?: {value: string, codePoints?: string[]}[], classSet?: {operation: import('./ast.js').ClassSetOperation, negative: boolean, members: SetOperandToken[], close: number}, empty?: boolean, allCharacters?: boolean, nativeDot?: boolean, category?: string, set?: {values: string[], negative: boolean}, group?: {capturing: boolean, name: string|null, modifiers?: string, atoms: PositionedAtom[], close: number, openEnd?: number}, assertion?: {direction: 'ahead'|'behind', negative: boolean, atoms: PositionedAtom[], close: number, openEnd?: number}, alternation?: {branches: {atoms: PositionedAtom[], index: number}[], close: number}}} AtomToken */
 /** @typedef {AtomToken & {index: number}} SetOperandToken */
 /** @typedef {{end: number, kind: 'zeroOrMore'|'oneOrMore'|'optional'|'exact'|'range'|'atLeast'|null, min?: number, max?: number, lazy?: boolean}} QuantifierToken */
 /** @typedef {AtomToken & QuantifierToken & {index: number}} PositionedAtom */
@@ -55,10 +56,52 @@ function joinsSurrogates(left, right) {
   return /[\ud800-\udbff]$/u.test(left) && /^[\udc00-\udfff]/u.test(right);
 }
 
-/** @param {string} source @param {number} index @param {boolean} [inClass] @param {boolean} [unicodeSets] @returns {AtomToken} */
-function readEscape(source, index, inClass = false, unicodeSets = false) {
+/** Legacy escapes have a different grammar, including capture-dependent decimal escapes.
+ * @param {string} source @param {number} index @param {boolean} inClass @param {Reading} reading
+ * @returns {AtomToken|undefined}
+ */
+function readLegacyEscape(source, index, inClass, reading) {
+  const escaped = source[index + 1];
+  if (/^[0-9]$/u.test(escaped)) {
+    const digits = /^[0-9]+/u.exec(source.slice(index + 1))?.[0] ?? escaped;
+    if (!inClass && escaped !== "0" && Number(digits) <= reading.captureCount) {
+      return { end: index + 1 + digits.length, phrase: `same as capture ${digits}` };
+    }
+    const octal = /^(?:[0-3][0-7]{0,2}|[4-7][0-7]?)/u.exec(digits)?.[0];
+    return octal
+      ? { end: index + 1 + octal.length, literal: String.fromCharCode(Number.parseInt(octal, 8)) }
+      : { end: index + 2, literal: escaped };
+  }
+  if (escaped === "c") {
+    const following = source[index + 2] ?? "";
+    if (/^[A-Za-z]$/u.test(following)) return undefined;
+    if (inClass && /^[0-9_]$/u.test(following)) {
+      return { end: index + 3, literal: String.fromCharCode(following.charCodeAt(0) % 32) };
+    }
+    return { end: index + 1, literal: "\\" };
+  }
+  if (escaped === "u" || escaped === "x") {
+    const digits = source.slice(index + 2, index + (escaped === "u" ? 6 : 4));
+    const valid = escaped === "u" ? /^[0-9a-f]{4}$/iu.test(digits) : /^[0-9a-f]{2}$/iu.test(digits);
+    return valid
+      ? {
+          end: index + 2 + digits.length,
+          literal: String.fromCharCode(Number.parseInt(digits, 16)),
+        }
+      : { end: index + 2, literal: escaped };
+  }
+  if (escaped === "k" && !inClass && reading.hasNamedCapture) return undefined;
+  if (/[dDwWsSfnrtvb]/u.test(escaped) || (!inClass && escaped === "B")) return undefined;
+  return { end: index + 2, literal: escaped };
+}
+
+/** @param {string} source @param {number} index @param {boolean} [inClass] @param {boolean} [unicodeSets] @param {Reading} [reading] @returns {AtomToken} */
+function readEscape(source, index, inClass = false, unicodeSets = false, reading) {
   const escaped = source[index + 1];
   if (escaped === undefined) unsupported("The regex ends with an incomplete escape.", index);
+
+  const legacy = reading?.legacy && readLegacyEscape(source, index, inClass, reading);
+  if (legacy) return legacy;
 
   if (!inClass && /^[1-9]$/u.test(escaped)) {
     let end = index + 2;
@@ -244,8 +287,8 @@ function readUnicodeSet(source, start, depth) {
   return { end: cursor + 1, classSet: { operation, negative, members, close: cursor } };
 }
 
-/** @param {string} source @param {number} start @param {boolean} [unicodeSets] @param {number} [depth] @returns {AtomToken} */
-function readCharacterClass(source, start, unicodeSets = false, depth = 0) {
+/** @param {string} source @param {number} start @param {boolean} [unicodeSets] @param {number} [depth] @param {Reading} [reading] @returns {AtomToken} */
+function readCharacterClass(source, start, unicodeSets = false, depth = 0, reading) {
   let contentStart = start + 1;
   let negative = false;
   if (source[contentStart] === "^") {
@@ -295,8 +338,8 @@ function readCharacterClass(source, start, unicodeSets = false, depth = 0) {
   let complex = false;
   /** @param {number} index @returns {AtomToken} */
   const readItem = (index) => {
-    if (source[index] === "\\") return readEscape(source, index, true, unicodeSets);
-    const point = source.codePointAt(index);
+    if (source[index] === "\\") return readEscape(source, index, true, unicodeSets, reading);
+    const point = reading?.legacy ? source.charCodeAt(index) : source.codePointAt(index);
     if (point === undefined) unsupported("Invalid character class.", index);
     const value = String.fromCodePoint(point);
     return { end: index + value.length, literal: value };
@@ -305,6 +348,16 @@ function readCharacterClass(source, start, unicodeSets = false, depth = 0) {
     const item = readItem(index);
     if (source[item.end] === "-" && item.end + 1 < end) {
       const upper = readItem(item.end + 1);
+      if (reading?.legacy && (item.literal === undefined || upper.literal === undefined)) {
+        const describe = (/** @type {AtomToken} */ member) =>
+          member.literal === undefined
+            ? ESCAPED_ATOMS.get(member.category ?? "")
+            : quoteText(member.literal);
+        members.push(describe(item) ?? "", quoteText("-"), describe(upper) ?? "");
+        complex = true;
+        index = upper.end;
+        continue;
+      }
       if (item.literal === undefined || upper.literal === undefined)
         unsupported("A character range needs two single-code-point endpoints.", item.end);
       members.push(`range ${quoteText(item.literal)} to ${quoteText(upper.literal)}`);
@@ -338,6 +391,7 @@ function readCharacterClass(source, start, unicodeSets = false, depth = 0) {
   if (members.length === 0) {
     if (unicodeSets) return readUnicodeSet(source, start, depth);
     if (negative) return { end: end + 1, phrase: "any character", allCharacters: true };
+    if (reading) return { end: end + 1, phrase: "empty character class" };
     unsupported("An empty character class has no rule-language equivalent.", start);
   }
   if (complex)
@@ -386,10 +440,11 @@ function readCaptureName(source, start, end) {
   return name;
 }
 
-/** @param {string} source @param {number} start @param {boolean} multiline @param {number} depth @param {boolean} unicodeSets @returns {AtomToken} */
-function readGroup(source, start, multiline, depth, unicodeSets) {
+/** @param {string} source @param {number} start @param {boolean} multiline @param {number} depth @param {boolean} unicodeSets @param {Reading} [reading] @returns {AtomToken} */
+function readGroup(source, start, multiline, depth, unicodeSets, reading) {
   // The compiler wraps repeated literals and numeric references without adding a rule block.
   const scalarLimit =
+    !reading &&
     depth === LIMITS.groupDepth &&
     (source.startsWith("(?:", start) || source.startsWith("(?m:", start));
   if (depth >= LIMITS.groupDepth && !scalarLimit) {
@@ -400,12 +455,14 @@ function readGroup(source, start, multiline, depth, unicodeSets) {
   }
   const assertion = /^\(\?(<)?([=!])/u.exec(source.slice(start));
   if (assertion) {
+    const openEnd = start + assertion[0].length;
     const { atoms, end: close } = readDisjunction(
       source,
-      start + assertion[0].length,
+      openEnd,
       multiline,
       depth + 1,
       unicodeSets,
+      reading,
     );
     if (source[close] !== ")") unsupported("The assertion is not closed.", start);
     return {
@@ -415,6 +472,7 @@ function readGroup(source, start, multiline, depth, unicodeSets) {
         negative: assertion[2] === "!",
         atoms,
         close,
+        openEnd,
       },
     };
   }
@@ -436,9 +494,23 @@ function readGroup(source, start, multiline, depth, unicodeSets) {
     modifier ? applyModifiers(multiline ? "m" : "", modifier[1]).includes("m") : multiline,
     depth + 1,
     unicodeSets,
+    reading,
   );
   if (source[close] !== ")") unsupported("The group is not closed.", start);
   const end = close + 1;
+  if (reading) {
+    return {
+      end,
+      group: {
+        capturing,
+        name,
+        atoms,
+        close,
+        openEnd: contentStart,
+        ...(modifier ? { modifiers: modifier[1] } : {}),
+      },
+    };
+  }
   if (modifier) {
     if (scalarLimit) {
       const atom = atoms[0];
@@ -484,8 +556,8 @@ function readGroup(source, start, multiline, depth, unicodeSets) {
   return { end, literal: value };
 }
 
-/** @param {string} source @param {number} index @returns {QuantifierToken} */
-function readQuantifier(source, index) {
+/** @param {string} source @param {number} index @param {Reading} [reading] @returns {QuantifierToken} */
+function readQuantifier(source, index, reading) {
   const character = source[index];
   if (character === "*") return { end: index + 1, kind: "zeroOrMore" };
   if (character === "+") return { end: index + 1, kind: "oneOrMore" };
@@ -493,9 +565,10 @@ function readQuantifier(source, index) {
   if (character !== "{") return { end: index, kind: null };
 
   const match = /^\{([0-9]+)(?:,([0-9]*))?\}/u.exec(source.slice(index));
+  if (!match && reading?.legacy) return { end: index, kind: null };
   if (!match) unsupported("This repetition form cannot be translated.", index);
   const min = Number(match[1]);
-  if (!Number.isSafeInteger(min) || min > LIMITS.repetition) {
+  if (!reading && (!Number.isSafeInteger(min) || min > LIMITS.repetition)) {
     unsupported(`Repetition counts cannot exceed ${LIMITS.repetition}.`, index);
   }
   if (match[2] === undefined) return { end: index + match[0].length, kind: "exact", min };
@@ -504,7 +577,7 @@ function readQuantifier(source, index) {
     return { end: index + match[0].length, kind, min };
   }
   const max = Number(match[2]);
-  if (!Number.isSafeInteger(max) || max > LIMITS.repetition) {
+  if (!reading && (!Number.isSafeInteger(max) || max > LIMITS.repetition)) {
     unsupported(`Repetition counts cannot exceed ${LIMITS.repetition}.`, index);
   }
   if (max < min)
@@ -513,8 +586,8 @@ function readQuantifier(source, index) {
   return { end: index + match[0].length, kind: "range", min, max };
 }
 
-/** @param {string} source @param {number} start @param {boolean} multiline @param {number} depth @param {boolean} unicodeSets @returns {{atoms: PositionedAtom[], end: number}} */
-function readSequence(source, start, multiline, depth, unicodeSets) {
+/** @param {string} source @param {number} start @param {boolean} multiline @param {number} depth @param {boolean} unicodeSets @param {Reading} [reading] @returns {{atoms: PositionedAtom[], end: number}} */
+function readSequence(source, start, multiline, depth, unicodeSets, reading) {
   /** @type {PositionedAtom[]} */
   const atoms = [];
   let cursor = start;
@@ -522,8 +595,8 @@ function readSequence(source, start, multiline, depth, unicodeSets) {
     const index = cursor;
     const character = source[cursor];
     if (character === "|" || (character === ")" && depth > 0)) break;
-    if (character === "^" && atoms.length === 0) {
-      const absolute = source.startsWith("^(?<![\\s\\S])", cursor);
+    if (character === "^" && (reading || atoms.length === 0)) {
+      const absolute = !reading && source.startsWith("^(?<![\\s\\S])", cursor);
       cursor += absolute ? "^(?<![\\s\\S])".length : 1;
       atoms.push({
         phrase: absolute || !multiline ? "start" : "line start",
@@ -533,11 +606,12 @@ function readSequence(source, start, multiline, depth, unicodeSets) {
       });
       continue;
     }
-    const absoluteEnd = character === "$" && source.startsWith("$(?![\\s\\S])", cursor);
+    const absoluteEnd = !reading && character === "$" && source.startsWith("$(?![\\s\\S])", cursor);
     const anchorEnd = cursor + (absoluteEnd ? "$(?![\\s\\S])".length : 1);
     if (
       character === "$" &&
-      (anchorEnd === source.length ||
+      (reading ||
+        anchorEnd === source.length ||
         source[anchorEnd] === "|" ||
         (depth > 0 && source[anchorEnd] === ")"))
     ) {
@@ -558,20 +632,22 @@ function readSequence(source, start, multiline, depth, unicodeSets) {
     }
     /** @type {AtomToken} */
     let atom;
-    if (character === "[") atom = readCharacterClass(source, cursor, unicodeSets, depth);
-    else if (character === "\\") atom = readEscape(source, cursor, false, unicodeSets);
-    else if (character === "(") atom = readGroup(source, cursor, multiline, depth, unicodeSets);
+    if (character === "[") atom = readCharacterClass(source, cursor, unicodeSets, depth, reading);
+    else if (character === "\\") atom = readEscape(source, cursor, false, unicodeSets, reading);
+    else if (character === "(")
+      atom = readGroup(source, cursor, multiline, depth, unicodeSets, reading);
     else if (character === ".")
       atom = { phrase: "any character", end: cursor + 1, nativeDot: true };
-    else if ("*+?{}]".includes(character)) unsupported("Unexpected regex operator.", cursor);
+    else if ((reading?.legacy ? "*+?" : "*+?{}]").includes(character))
+      unsupported("Unexpected regex operator.", cursor);
     else {
-      const point = source.codePointAt(cursor);
+      const point = reading?.legacy ? source.charCodeAt(cursor) : source.codePointAt(cursor);
       if (point === undefined) unsupported("Invalid regex character.", cursor);
       const literal = String.fromCodePoint(point);
       atom = { literal, end: cursor + literal.length };
     }
     cursor = atom.end;
-    let quantifier = readQuantifier(source, cursor);
+    let quantifier = readQuantifier(source, cursor, reading);
     cursor = quantifier.end;
     if (quantifier.kind !== null && source[cursor] === "?")
       quantifier = { ...quantifier, lazy: true, end: ++cursor };
@@ -581,13 +657,13 @@ function readSequence(source, start, multiline, depth, unicodeSets) {
   return { atoms, end: cursor };
 }
 
-/** @param {string} source @param {number} start @param {boolean} multiline @param {number} depth @param {boolean} unicodeSets @returns {{atoms: PositionedAtom[], end: number}} */
-function readDisjunction(source, start, multiline, depth, unicodeSets) {
+/** @param {string} source @param {number} start @param {boolean} multiline @param {number} depth @param {boolean} unicodeSets @param {Reading} [reading] @returns {{atoms: PositionedAtom[], end: number}} */
+function readDisjunction(source, start, multiline, depth, unicodeSets, reading) {
   /** @type {{atoms: PositionedAtom[], index: number}[]} */
   const branches = [];
   let cursor = start;
   while (true) {
-    const { atoms, end } = readSequence(source, cursor, multiline, depth, unicodeSets);
+    const { atoms, end } = readSequence(source, cursor, multiline, depth, unicodeSets, reading);
     branches.push({ atoms, index: cursor });
     cursor = end;
     if (source[cursor] !== "|") break;
@@ -685,10 +761,8 @@ function normalizeLegacy(original, flags) {
   };
 }
 
-/** Convert a supported JavaScript RegExp into controlled-English rules.
- * @param {RegExp} regex
- */
-export function regexToRules(regex) {
+/** @param {RegExp} regex @returns {{source: string, flags: string}} */
+function nativeRegexInfo(regex) {
   /** @param {PropertyKey} property */
   const nativeValue = (property) => Reflect.get(RegExp.prototype, property, regex);
   try {
@@ -723,6 +797,14 @@ export function regexToRules(regex) {
     );
   }
 
+  return { source, flags: nativeFlags };
+}
+
+/** Convert a supported JavaScript RegExp into controlled-English rules.
+ * @param {RegExp} regex
+ */
+export function regexToRules(regex) {
+  const { source, flags: nativeFlags } = nativeRegexInfo(regex);
   if (nativeFlags.includes("u") || nativeFlags.includes("v")) {
     return translateSource(source, nativeFlags);
   }
@@ -983,4 +1065,257 @@ function translateSource(source, nativeFlags) {
     rules: translated,
     flags: optionFlags,
   };
+}
+
+/** @param {string} source */
+function captureShape(source) {
+  let inClass = false;
+  let captureCount = 0;
+  let hasNamedCapture = false;
+  for (let index = 0; index < source.length; index++) {
+    const character = source[index];
+    if (character === "\\") index++;
+    else if (!inClass && character === "[") inClass = true;
+    else if (inClass && character === "]") inClass = false;
+    else if (!inClass && character === "(") {
+      const named = source.startsWith("(?<", index) && !["=", "!"].includes(source[index + 3]);
+      if (named || source[index + 1] !== "?") captureCount++;
+      hasNamedCapture ||= named;
+    }
+  }
+  return { captureCount, hasNamedCapture };
+}
+
+/** @param {PositionedAtom} atom @param {string} source */
+function repeatMeaning(atom, source) {
+  switch (atom.kind) {
+    case "zeroOrMore":
+      return "zero or more times";
+    case "oneOrMore":
+      return "one or more times";
+    case "optional":
+      return "optionally";
+    case "exact":
+      return Number.isSafeInteger(atom.min)
+        ? `exactly ${atom.min} times`
+        : `with count from ${quoteText(source)}`;
+    case "range":
+      return Number.isSafeInteger(atom.min) && Number.isSafeInteger(atom.max)
+        ? `between ${atom.min} and ${atom.max} times`
+        : `with count from ${quoteText(source)}`;
+    case "atLeast":
+      return Number.isSafeInteger(atom.min)
+        ? `at least ${atom.min} times`
+        : `with count from ${quoteText(source)}`;
+    default:
+      return "";
+  }
+}
+
+/** @param {string} base @param {PositionedAtom} atom @param {string} source */
+function repeatDescription(base, atom, source) {
+  const count = repeatMeaning(atom, source);
+  if (!count) return base;
+  if (atom.phrase === "digit" && atom.kind === "exact" && Number.isSafeInteger(atom.min)) {
+    return `exactly ${atom.min} ${atom.min === 1 ? "digit" : "digits"} (0–9)`;
+  }
+  return `${base}, ${count}${atom.lazy ? " (try the fewest repetitions first)" : ""}`;
+}
+
+/** @type {Record<string, string>} */
+const ASCII_SHORTHANDS = {
+  digit: "a digit from 0 to 9",
+  "not digit": "anything except a digit from 0 to 9",
+  "hex digit": "a hexadecimal digit (0–9, A–F, a–f)",
+  "uppercase letter": "a letter from A to Z",
+  "lowercase letter": "a letter from a to z",
+  letter: "an ASCII letter",
+  word: "an ASCII letter, digit or underscore",
+  "not word": "anything outside the JavaScript word class",
+  space: "a whitespace character, including line breaks",
+  "not space": "a non-whitespace character",
+};
+
+/** @type {Record<string, string>} */
+const ANCHOR_MEANINGS = {
+  start: "start of the input",
+  end: "end of the input",
+  "line start": "start of a line",
+  "line end": "end of a line",
+  "word boundary":
+    "the position where a JavaScript word character meets a non-word character or input edge",
+  "not word boundary":
+    "the position where both sides have the same JavaScript word-character status",
+};
+
+/** @param {AtomToken} atom @param {string} flags @returns {string} */
+function meaningOfAtom(atom, flags) {
+  if (atom.literal !== undefined) return `literal text ${quoteText(atom.literal)}`;
+  const unit = /[uv]/u.test(flags) ? "Unicode code point" : "UTF-16 code unit";
+  if (atom.allCharacters) return `any ${unit}, including line breaks`;
+  if (atom.nativeDot) {
+    return `any ${unit}${flags.includes("s") ? ", including line breaks" : " except a line break"}`;
+  }
+  if (atom.classSet) {
+    const { operation, negative, members } = atom.classSet;
+    const set = members.length
+      ? `the ${operation} of ${members.map((member) => meaningOfAtom(member, flags)).join(" and ")}`
+      : "the empty set";
+    return negative ? `the complement of ${set}` : set;
+  }
+  if (atom.strings)
+    return `one of the strings ${atom.strings.map(({ value }) => quoteText(value)).join(", ")}`;
+  if (atom.set) {
+    return `one ${unit} ${atom.set.negative ? "other than" : "from"} ${atom.set.values.map(quoteText).join(", ")}`;
+  }
+  const phrase = atom.phrase ?? (atom.category ? (ESCAPED_ATOMS.get(atom.category) ?? "") : "");
+  const unicodeCase = /[uv]/u.test(flags) && flags.includes("i");
+  if (Object.hasOwn(ANCHOR_MEANINGS, phrase)) {
+    const boundary = phrase.endsWith("boundary");
+    return boundary
+      ? `${ANCHOR_MEANINGS[phrase]} (ASCII letters, digits and underscore count as word characters${unicodeCase ? ", as do a few Unicode case equivalents" : ""})`
+      : ANCHOR_MEANINGS[phrase];
+  }
+  if (phrase.startsWith("same as capture "))
+    return `${phrase} (an unmatched capture counts as empty text)`;
+  if (phrase === "not word" && unicodeCase)
+    return "a character outside the ASCII word class and its Unicode case equivalents";
+  if (phrase === "word" && unicodeCase)
+    return `${ASCII_SHORTHANDS.word}, or a Unicode case equivalent`;
+  if (flags.includes("i") && ["uppercase letter", "lowercase letter", "letter"].includes(phrase)) {
+    return `a letter from A to Z in either case${unicodeCase ? ", including Unicode case equivalents" : ""}`;
+  }
+  if (Object.hasOwn(ASCII_SHORTHANDS, phrase)) return ASCII_SHORTHANDS[phrase];
+  if (phrase === "empty character class") return "an empty class that never matches";
+  if (phrase.startsWith("not character class:"))
+    return phrase.replace("not character class:", `one ${unit} excluded from the following class:`);
+  if (phrase.startsWith("character class:"))
+    return phrase.replace("character class:", `one ${unit} from the following class:`);
+  return phrase;
+}
+
+/** @param {PositionedAtom} atom @param {number} [number] */
+function groupMeaning(atom, number) {
+  if (atom.assertion)
+    return `${atom.assertion.negative ? "negative" : "positive"} look${atom.assertion.direction}, checking without consuming text`;
+  if (atom.group?.capturing) {
+    const name = atom.group.name ? ` named ${quoteText(atom.group.name)}` : "";
+    return number ? `capture #${number}${name}` : name ? `a capture${name}` : "a numbered capture";
+  }
+  if (atom.group?.modifiers) return `a group with local flags ${quoteText(atom.group.modifiers)}`;
+  return "a group without capturing";
+}
+
+/** @param {PositionedAtom} atom @param {string} flags */
+function summaryShape(atom, flags) {
+  if (atom.group || atom.assertion) return groupMeaning(atom);
+  if (atom.phrase?.endsWith("boundary") || atom.phrase?.startsWith("same as capture "))
+    return atom.phrase;
+  if (atom.phrase?.includes("character class:") || atom.classSet) return "a character class";
+  if (atom.literal && atom.literal.length > 32)
+    return `literal text spanning ${atom.literal.length} UTF-16 units`;
+  return meaningOfAtom(atom, flags);
+}
+
+/** @param {PositionedAtom[]} sequence */
+function combineLiterals(sequence) {
+  /** @type {PositionedAtom[]} */
+  const parts = [];
+  for (const atom of sequence) {
+    const previous = parts.at(-1);
+    if (
+      previous?.literal !== undefined &&
+      atom.literal !== undefined &&
+      previous.kind === null &&
+      atom.kind === null
+    ) {
+      previous.literal += atom.literal;
+      previous.end = atom.end;
+    } else {
+      parts.push({ ...atom });
+    }
+  }
+  return parts;
+}
+
+/** @param {RegExp} regex @returns {import('../index.d.ts').RegexExplanation} */
+export function explain(regex) {
+  const { source, flags } = nativeRegexInfo(regex);
+  const unicodeSets = flags.includes("v");
+  const legacy = !flags.includes("u") && !unicodeSets;
+  const reading = {
+    legacy,
+    ...(legacy ? captureShape(source) : { captureCount: 0, hasNamedCapture: false }),
+  };
+  const { atoms, end } = readDisjunction(source, 0, flags.includes("m"), 0, unicodeSets, reading);
+  if (end !== source.length) unsupported("The regex contains unsupported syntax.", end);
+  /** @type {import('../index.d.ts').RegexFragment[]} */
+  const fragments = [];
+  /** @param {number} start @param {number} end @param {string} meaning */
+  const add = (start, end, meaning) => {
+    fragments.push({ start, end, source: source.slice(start, end), meaning });
+  };
+  let captureNumber = 0;
+  /** @param {PositionedAtom[]} sequence @param {string} activeFlags */
+  const visit = (sequence, activeFlags) => {
+    for (const atom of combineLiterals(sequence)) {
+      const inner = atom.group ?? atom.assertion;
+      if (atom.alternation) {
+        for (const [index, branch] of atom.alternation.branches.entries()) {
+          if (index > 0) add(branch.index - 1, branch.index, "try the next alternative if needed");
+          visit(branch.atoms, activeFlags);
+        }
+      } else if (inner?.openEnd !== undefined) {
+        add(
+          atom.index,
+          inner.openEnd,
+          groupMeaning(atom, atom.group?.capturing ? ++captureNumber : undefined),
+        );
+        visit(
+          inner.atoms,
+          atom.group?.modifiers ? applyModifiers(activeFlags, atom.group.modifiers) : activeFlags,
+        );
+        add(
+          inner.close,
+          atom.end,
+          atom.kind === null
+            ? "end of this group"
+            : `repeat the entire group ${repeatMeaning(atom, source.slice(inner.close + 1, atom.end))}${atom.lazy ? " (try the fewest repetitions first)" : ""}`,
+        );
+      } else {
+        const meaning = meaningOfAtom(atom, activeFlags);
+        add(
+          atom.index,
+          atom.end,
+          repeatDescription(meaning, atom, source.slice(atom.index, atom.end)),
+        );
+      }
+    }
+  };
+  visit(atoms, flags);
+  const wholeInput = atoms[0]?.phrase === "start" && atoms.at(-1)?.phrase === "end";
+  const content = combineLiterals(wholeInput ? atoms.slice(1, -1) : atoms);
+  const structure = captureNumber
+    ? ` with ${captureNumber} ${captureNumber === 1 ? "capture" : "captures"}`
+    : "";
+  const outline =
+    content.length > 5
+      ? `${content.length} parts in sequence${structure}`
+      : content
+          .map((atom) => {
+            if (atom.alternation) return `${atom.alternation.branches.length} ordered alternatives`;
+            const shape = summaryShape(atom, flags);
+            return repeatDescription(shape, atom, source.slice(atom.index, atom.end));
+          })
+          .join(", then ");
+  const sentence = wholeInput
+    ? outline
+      ? `Match the whole input with ${outline}.`
+      : "Match only empty input."
+    : `Match ${outline || "an empty position"}.`;
+  const summary =
+    flags.includes("i") && sentence.endsWith(".") && sentence !== "Match only empty input."
+      ? `${sentence.slice(0, -1)}, ignoring case.`
+      : sentence;
+  return { source, flags, summary, fragments };
 }

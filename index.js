@@ -2,7 +2,6 @@ import { compileAst } from "./src/compiler.js";
 import { fail } from "./src/diagnostics.js";
 import { modifierGroupStart, supportsModifiers } from "./src/flags.js";
 import { parse } from "./src/parser.js";
-import { regexToRules } from "./src/regex-to-rules.js";
 
 /** Compile controlled-English rules into JavaScript regex source, flags and source mapping.
  * @param {string} source @param {{flags?: string | undefined}} [options]
@@ -46,4 +45,4 @@ export { CompileError } from "./src/diagnostics.js";
 export { toSVG } from "./src/diagram.js";
 export { editGroup } from "./src/edit-group.js";
 export { exportRegex } from "./src/export.js";
-export { regexToRules };
+export { explain, regexToRules } from "./src/regex-to-rules.js";

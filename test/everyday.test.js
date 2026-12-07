@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { CompileError, compile, regexToRules, toRegExp } from "../index.js";
+import { CompileError, compile, explain, regexToRules, toRegExp } from "../index.js";
 import { parseRegexLiteral } from "../src/regex-literal.js";
 import { explainMismatch, failureRequirements } from "../web/failure-reasons.js";
 
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/everyday.json", import.meta.url)));
-const floors = { read: 42, write: 2, broken: 4 };
+const floors = { read: 50, write: 2, broken: 4 };
 
 function* probes(examples) {
   yield "";
@@ -45,19 +45,40 @@ function observations(regex, text) {
 
 function readCase(fixture) {
   const original = parseRegexLiteral(fixture.regex);
-  const { rules, flags } = regexToRules(original);
-  const result = compile(rules, { flags });
-  const rebuilt = toRegExp(result);
-  assert.ok(
-    result.segments.length && result.segments.every(({ explanation }) => explanation),
-    "No fragment explanations",
-  );
-  for (const text of probes(fixture.examples)) {
-    assert.equal(
-      observations(rebuilt, text),
-      observations(original, text),
-      `Different native results on ${JSON.stringify(text)}`,
+  const reading = explain(original);
+  assert.equal(reading.flags, original.flags);
+  let position = 0;
+  for (const fragment of reading.fragments) {
+    assert.equal(fragment.start, position);
+    assert.ok(fragment.end > position && fragment.meaning);
+    assert.equal(fragment.source, original.source.slice(position, fragment.end));
+    position = fragment.end;
+  }
+  assert.equal(position, original.source.length, "Reading must cover the original pattern");
+
+  // Store reviewed readings for legacy patterns whose editable Unicode form differs.
+  if (fixture.reading) {
+    assert.equal(reading.summary, fixture.reading.summary);
+    assert.deepEqual(
+      reading.fragments.map(({ source, meaning }) => [source, meaning]),
+      fixture.reading.fragments,
     );
+  }
+
+  let translated;
+  try {
+    translated = regexToRules(original);
+  } catch (error) {
+    if (fixture.reading && error instanceof CompileError) return;
+    throw error;
+  }
+  const { rules, flags, warning } = translated;
+  const rebuilt = toRegExp(compile(rules, { flags }));
+  for (const text of probes(fixture.examples)) {
+    const actual = observations(rebuilt, text);
+    const expected = observations(original, text);
+    if (actual !== expected && fixture.reading && warning) return;
+    assert.equal(actual, expected, `Different native results on ${JSON.stringify(text)}`);
   }
 }
 

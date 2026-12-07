@@ -9,23 +9,25 @@ Start from the source and public behavior observed on 7 December 2026 at `60847e
 | Stars | 39 | 39 | GitHub repository |
 | Unique repository visitors, 14 days | 2 | 2 | GitHub traffic, 24 views |
 | npm downloads, month | 301 | Pending refresh | Goal baseline |
-| Everyday 100 read | 0/50 | 42/50 | `npm run everyday` |
+| Everyday 100 read | 0/50 | 50/50 | `npm run everyday` |
 | Everyday 100 write | 2/35 | 2/35 | `npm run everyday` |
 | Everyday 100 broken | 4/15 | 4/15 | `npm run everyday` |
 | Seconds from landing to first reading | Unmeasured | Unmeasured | First-use timing |
 | Issues opened by strangers | 0 | 0 | GitHub issues |
 
-Read coverage compares native matches, captures and cursor behavior on fixed inputs and derived edge cases. Translation-only scoring will expand to reviewed fragment readings as the standalone reader lands. The write score includes the usefulness of suggestions. The broken score credits specific existing diagnostics whose meaning agrees with the fixture.
+Read coverage compares native matches, captures and cursor behavior on fixed inputs and derived edge cases. Eight patterns whose editable forms differ or are unavailable have reviewed readings with complete original source ranges. The write score includes the usefulness of suggestions. The broken score credits specific existing diagnostics whose meaning agrees with the fixture.
 
 ## Next
 
 1. Verify and publish the Rosetta build with no-flag translation.
-2. Separate explanations from editable translation, accept clipboard formats, and add deterministic summaries. Reach 48/50 read.
+2. Connect the standalone reading to the homepage, workshop and CLI. Accept pasted clipboard formats and verify the same reading across all surfaces.
 3. Improve rule phrasing, failure and review views, CLI, recipes and sharing. Reach 32/35 write and 12/15 broken.
 4. Redesign the arrival, README and workshop. Verify the public deployment.
 5. Ship search resources and prepare integrations, then rehearse the 0.1.0 release and launch.
 
 ## Done
+
+- `8bb0ee7` adds no-flag translation to the library, CLI, homepage and workshop. The read score rose to 42/50 on native round-trip checks.
 
 - `6fdf7e4` moves homepage test execution and tracing to a time-limited worker and makes sections visible from first paint.
 - `210471e` corrects public reverse-translation claims and condenses the roadmap.

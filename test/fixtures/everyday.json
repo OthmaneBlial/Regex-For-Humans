@@ -3,7 +3,7 @@
     {
       "task": "Check an email address's shape",
       "regex": "/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/",
-      "examples": ["me+tag@a.test", "a@b", "a b@c.test", "\ud83d\ude00@a.test"]
+      "examples": ["me+tag@a.test", "a@b", "a b@c.test", "😀@a.test"]
     },
     {
       "task": "Recognize a web URL",
@@ -12,8 +12,29 @@
         "https://example.test/a?x=a+b",
         "HTTP://a.test",
         "ftp://a.test",
-        "http://\u212a.test"
-      ]
+        "http://K.test"
+      ],
+      "reading": {
+        "review": "Start, http with optional s, protocol separator, then one or more ASCII word characters, dots or hyphens. The remaining set allows the quoted punctuation, including the escaped plus as data. The i flag permits uppercase ASCII without Unicode folding.",
+        "summary": "Match the whole input with literal text \"http\", then literal text \"s\", optionally, then literal text \"://\", then a character class, one or more times, then a group without capturing, ignoring case.",
+        "fragments": [
+          ["^", "start of the input"],
+          ["http", "literal text \"http\""],
+          ["s?", "literal text \"s\", optionally"],
+          [":\\/\\/", "literal text \"://\""],
+          [
+            "[\\w.-]+",
+            "one UTF-16 code unit from the following class: word, \".\", \"-\", one or more times"
+          ],
+          ["(?:", "a group without capturing"],
+          [
+            "[\\w/?.#=\\+%-]*",
+            "one UTF-16 code unit from the following class: word, \"/\", \"?\", \".\", \"#\", \"=\", \"+\", \"%\", \"-\", zero or more times"
+          ],
+          [")", "end of this group"],
+          ["$", "end of the input"]
+        ]
+      }
     },
     {
       "task": "Check an international phone number's shape",
@@ -23,7 +44,24 @@
     {
       "task": "Require an uppercase letter, a digit, and eight characters",
       "regex": "/^(?=.*[A-Z])(?=.*\\d).{8,}$/",
-      "examples": ["Sunrise7", "sunrise7", "Ab3\ud83d\ude00\ud83d\ude00\ud83d\ude00", "VeryLong"]
+      "examples": ["Sunrise7", "sunrise7", "Ab3😀😀😀", "VeryLong"],
+      "reading": {
+        "review": "Two positive checks require a capital and a digit on the same line. At least eight legacy UTF-16 code units follow, excluding line breaks.",
+        "summary": "Match the whole input with positive lookahead, checking without consuming text, then positive lookahead, checking without consuming text, then any UTF-16 code unit except a line break, at least 8 times.",
+        "fragments": [
+          ["^", "start of the input"],
+          ["(?=", "positive lookahead, checking without consuming text"],
+          [".*", "any UTF-16 code unit except a line break, zero or more times"],
+          ["[A-Z]", "a letter from A to Z"],
+          [")", "end of this group"],
+          ["(?=", "positive lookahead, checking without consuming text"],
+          [".*", "any UTF-16 code unit except a line break, zero or more times"],
+          ["\\d", "a digit from 0 to 9"],
+          [")", "end of this group"],
+          [".{8,}", "any UTF-16 code unit except a line break, at least 8 times"],
+          ["$", "end of the input"]
+        ]
+      }
     },
     {
       "task": "Validate a UUID shape",
@@ -72,7 +110,17 @@
     {
       "task": "Validate a username",
       "regex": "/^[a-z]\\w{2,15}$/i",
-      "examples": ["Nia_8", "0a9", "Jo", "\u017fam"]
+      "examples": ["Nia_8", "0a9", "Jo", "ſam"],
+      "reading": {
+        "review": "An ASCII letter in either case followed by 2–15 ASCII word code units. Long s stays outside the class.",
+        "summary": "Match the whole input with a letter from A to Z in either case, then an ASCII letter, digit or underscore, between 2 and 15 times, ignoring case.",
+        "fragments": [
+          ["^", "start of the input"],
+          ["[a-z]", "a letter from A to Z in either case"],
+          ["\\w{2,15}", "an ASCII letter, digit or underscore, between 2 and 15 times"],
+          ["$", "end of the input"]
+        ]
+      }
     },
     {
       "task": "Recognize US ZIP and ZIP+4 codes",
@@ -82,12 +130,27 @@
     {
       "task": "Recognize Canadian postal codes",
       "regex": "/^[A-Z]\\d[A-Z] ?\\d[A-Z]\\d$/i",
-      "examples": ["K1A 0B1", "k1a0b1", "12345"]
+      "examples": ["K1A 0B1", "k1a0b1", "12345"],
+      "reading": {
+        "review": "ASCII letters in either case and digits alternate. A single literal space is optional between the two halves.",
+        "summary": "Match the whole input with 7 parts in sequence, ignoring case.",
+        "fragments": [
+          ["^", "start of the input"],
+          ["[A-Z]", "a letter from A to Z in either case"],
+          ["\\d", "a digit from 0 to 9"],
+          ["[A-Z]", "a letter from A to Z in either case"],
+          [" ?", "literal text \" \", optionally"],
+          ["\\d", "a digit from 0 to 9"],
+          ["[A-Z]", "a letter from A to Z in either case"],
+          ["\\d", "a digit from 0 to 9"],
+          ["$", "end of the input"]
+        ]
+      }
     },
     {
       "task": "Trim whitespace from both ends",
       "regex": "/^\\s+|\\s+$/g",
-      "examples": ["  inner spaces \n", "\u00a0text", "none"]
+      "examples": ["  inner spaces \n", " text", "none"]
     },
     {
       "task": "Split a comma-delimited list with optional padding",
@@ -112,7 +175,7 @@
     {
       "task": "Strip tag-shaped HTML fragments",
       "regex": "/<[^>]+>/g",
-      "examples": ["<p>Hello <b>world</b></p>", "x < y", "<\ud83d\ude00>"]
+      "examples": ["<p>Hello <b>world</b></p>", "x < y", "<😀>"]
     },
     {
       "task": "Find regex metacharacters before escaping them",
@@ -122,7 +185,7 @@
     {
       "task": "Get the extension at the end of a path",
       "regex": "/\\.([^.\\/]+)$/",
-      "examples": ["dir/archive.tar.gz", "dir.with.dot/file", "file.\ud83d\ude00"]
+      "examples": ["dir/archive.tar.gz", "dir.with.dot/file", "file.😀"]
     },
     {
       "task": "Read query string key-value pairs",
@@ -147,12 +210,12 @@
     {
       "task": "Find block comments",
       "regex": "/\\/\\*[\\s\\S]*?\\*\\//g",
-      "examples": ["/* a\nb */ code /* c */", "// line", "/* \ud83d\ude00 */"]
+      "examples": ["/* a\nb */ code /* c */", "// line", "/* 😀 */"]
     },
     {
       "task": "Read a quoted string while skipping escapes",
       "regex": "/\"(?:[^\"\\\\]|\\\\.)*\"/g",
-      "examples": ["key=\"a\\\"b\"", "\"unterminated", "\"\ud83d\ude00\""]
+      "examples": ["key=\"a\\\"b\"", "\"unterminated", "\"😀\""]
     },
     {
       "task": "Normalize Windows and old Mac line endings",
@@ -205,7 +268,7 @@
     {
       "task": "Extract log key-value pairs",
       "regex": "/\\b(\\w+)=(\"[^\"]*\"|\\S+)/g",
-      "examples": ["level=info msg=\"work done\"", "no fields", "user=\ud83d\ude00"]
+      "examples": ["level=info msg=\"work done\"", "no fields", "user=😀"]
     },
     {
       "task": "Check a UTC timestamp's shape",
@@ -215,7 +278,7 @@
     {
       "task": "Check the tag part of a container image reference",
       "regex": "/^[\\w][\\w.-]{0,127}$/",
-      "examples": ["rc-2.0", ".hidden", "", "\u212a"]
+      "examples": ["rc-2.0", ".hidden", "", "K"]
     },
     {
       "task": "Read an environment-variable assignment",
@@ -230,7 +293,16 @@
     {
       "task": "Read the legacy any-code-unit class",
       "regex": "/^[^]$/",
-      "examples": ["\n", "X", "\ud83d\ude00", ""]
+      "examples": ["\n", "X", "😀", ""],
+      "reading": {
+        "review": "Exactly one legacy UTF-16 code unit, including a line break. A complete emoji like 😀 needs two.",
+        "summary": "Match the whole input with any UTF-16 code unit, including line breaks.",
+        "fragments": [
+          ["^", "start of the input"],
+          ["[^]", "any UTF-16 code unit, including line breaks"],
+          ["$", "end of the input"]
+        ]
+      }
     },
     {
       "task": "Read a legacy identity escape",
@@ -240,7 +312,16 @@
     {
       "task": "Read a legacy octal escape",
       "regex": "/^\\141\\11$/",
-      "examples": ["a\t", "a11", ""]
+      "examples": ["a\t", "a11", ""],
+      "reading": {
+        "review": "Two octal escapes stand for the literal a and a tab.",
+        "summary": "Match the whole input with literal text \"a\\t\".",
+        "fragments": [
+          ["^", "start of the input"],
+          ["\\141\\11", "literal text \"a\\t\""],
+          ["$", "end of the input"]
+        ]
+      }
     },
     {
       "task": "Read a lone opening brace and closing bracket",
@@ -250,12 +331,52 @@
     {
       "task": "Identify a numbered backreference to a duplicated word",
       "regex": "/\\b(\\w+)\\s+\\1\\b/gi",
-      "examples": ["is is", "Word word", "two words", "\u017f s"]
+      "examples": ["is is", "Word word", "two words", "ſ s"],
+      "reading": {
+        "review": "ASCII word boundaries surround one captured ASCII word, whitespace, and capture 1 again. The original i enables legacy case-insensitive comparison.",
+        "summary": "Match word boundary, then a numbered capture, then a whitespace character, including line breaks, one or more times, then same as capture 1, then word boundary, ignoring case.",
+        "fragments": [
+          [
+            "\\b",
+            "the position where a JavaScript word character meets a non-word character or input edge (ASCII letters, digits and underscore count as word characters)"
+          ],
+          ["(", "capture #1"],
+          ["\\w+", "an ASCII letter, digit or underscore, one or more times"],
+          [")", "end of this group"],
+          ["\\s+", "a whitespace character, including line breaks, one or more times"],
+          ["\\1", "same as capture 1 (an unmatched capture counts as empty text)"],
+          [
+            "\\b",
+            "the position where a JavaScript word character meets a non-word character or input edge (ASCII letters, digits and underscore count as word characters)"
+          ]
+        ]
+      }
     },
     {
       "task": "Review nested repetition in an email local part",
       "regex": "/^([a-z0-9._%+-]+)+@[a-z0-9.-]+\\.[a-z]{2,}$/i",
-      "examples": ["me+tag@example.test", "ab!@example.test", "no domain"]
+      "examples": ["me+tag@example.test", "ab!@example.test", "no domain"],
+      "reading": {
+        "review": "A repeated capture contains one or more characters from the written ASCII local-part class. @, a hostname-shaped run, a literal dot and at least two ASCII letters follow. The legacy i flag applies throughout.",
+        "summary": "Match the whole input with a numbered capture, one or more times, then literal text \"@\", then a character class, one or more times, then literal text \".\", then a letter from A to Z in either case, at least 2 times, ignoring case.",
+        "fragments": [
+          ["^", "start of the input"],
+          ["(", "capture #1"],
+          [
+            "[a-z0-9._%+-]+",
+            "one UTF-16 code unit from the following class: range \"a\" to \"z\", range \"0\" to \"9\", \".\", \"_\", \"%\", \"+\", \"-\", one or more times"
+          ],
+          [")+", "repeat the entire group one or more times"],
+          ["@", "literal text \"@\""],
+          [
+            "[a-z0-9.-]+",
+            "one UTF-16 code unit from the following class: range \"a\" to \"z\", range \"0\" to \"9\", \".\", \"-\", one or more times"
+          ],
+          ["\\.", "literal text \".\""],
+          ["[a-z]{2,}", "a letter from A to Z in either case, at least 2 times"],
+          ["$", "end of the input"]
+        ]
+      }
     },
     {
       "task": "Review the canonical nested quantifier",
@@ -319,7 +440,7 @@
       "task": "Zero or more ASCII letters across the entire input",
       "phrases": ["start\nzero or more letters\nend", "start\nany number of letters\nend"],
       "positive": ["", "AbZ"],
-      "negative": ["A7", "\u00e9"]
+      "negative": ["A7", "é"]
     },
     {
       "task": "A required ID- prefix with a numeric tail that may be empty",
@@ -330,7 +451,7 @@
     {
       "task": "A single whitespace character",
       "phrases": ["start\nspace\nend", "start\nwhitespace\nend"],
-      "positive": [" ", "\t", "\n", "\u00a0"],
+      "positive": [" ", "\t", "\n", " "],
       "negative": ["", "  ", "x"]
     },
     {
@@ -348,7 +469,7 @@
     {
       "task": "Any amount of text on a single line, including empty",
       "phrases": ["start\nany text\nend", "start\nanything\nend"],
-      "positive": ["", "x y", "\ud83d\ude00"],
+      "positive": ["", "x y", "😀"],
       "negative": ["x\ny", "\n"]
     },
     {
@@ -358,7 +479,7 @@
         "start\none or more alphanumeric\nend"
       ],
       "positive": ["A9", "a", "5"],
-      "negative": ["", "a_b", "\u00e9"]
+      "negative": ["", "a_b", "é"]
     },
     {
       "task": "Only cat or dog",
@@ -390,7 +511,7 @@
     {
       "task": "Any single character except comma",
       "phrases": ["start\nnone of: \",\"\nend", "start\nanything except \",\"\nend"],
-      "positive": ["a", "\ud83d\ude00", "\n"],
+      "positive": ["a", "😀", "\n"],
       "negative": [",", "", "ab"]
     },
     {
@@ -478,7 +599,7 @@
         "start\nletter or digit\nend"
       ],
       "positive": ["Z", "j", "5"],
-      "negative": ["_", "\u00e9", "xx"]
+      "negative": ["_", "é", "xx"]
     },
     {
       "task": "Literal parentheses around digits",
@@ -584,11 +705,11 @@
     },
     {
       "task": "A word boundary fails before an accented letter",
-      "regex": "/\\b\u00e9clair\\b/u",
-      "text": "\u00e9clair",
+      "regex": "/\\béclair\\b/u",
+      "text": "éclair",
       "expected": true,
       "actual": false,
-      "cause": "JavaScript's word class does not include \u00e9 in this mode."
+      "cause": "JavaScript's word class does not include é in this mode."
     },
     {
       "task": "Alternation escapes the outer anchors",
