@@ -10,7 +10,11 @@ import {
 } from "../index.js";
 import { escapeControls, quoteText } from "../src/display.js";
 import { LIMITS, splitLines } from "../src/parser.js";
-import { parseRegexClipboard, REGEX_LITERAL_INPUT_LIMIT } from "../src/regex-literal.js";
+import {
+  PYTHON_IMPORT_NOTE,
+  parseRegexClipboard,
+  REGEX_LITERAL_INPUT_LIMIT,
+} from "../src/regex-literal.js";
 import { parseExpectation, readExpectation } from "./expectations.js";
 import { explanationNotes } from "./explanation-notes.js";
 import { initializeExtraction } from "./extraction.js";
@@ -2885,9 +2889,13 @@ ui.reverseButton.addEventListener("click", () => {
     const { regex, form, offset } = parseRegexClipboard(ui.reverseRegex.value);
     if (form === "literal") literalOffset = offset;
     const reading = explain(regex);
-    originalReading = { reading, language: form === "python-raw" ? "python" : "javascript" };
+    originalReading = { reading, language: form.startsWith("python-") ? "python" : "javascript" };
     ui.reverseSummary.textContent =
-      form === "python-raw" ? `${reading.summary} Read as JavaScript.` : reading.summary;
+      form === "python-named"
+        ? `${reading.summary} ${PYTHON_IMPORT_NOTE}`
+        : form === "python-raw"
+          ? `${reading.summary} Read as JavaScript.`
+          : reading.summary;
     const fragments = document.createDocumentFragment();
     for (const { source, meaning } of reading.fragments) {
       const row = document.createElement("li");

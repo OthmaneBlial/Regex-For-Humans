@@ -13,6 +13,7 @@ import {
 import { escapeControls } from "../src/display.js";
 import { LIMITS, validateSourceLength } from "../src/parser.js";
 import {
+  PYTHON_IMPORT_NOTE,
   parseRegexClipboard,
   parseRegexLiteral,
   REGEX_LITERAL_INPUT_LIMIT,
@@ -275,7 +276,11 @@ async function main() {
           ? undefined
           : (await checkExamples(reading.source, reading.flags, [sample]))[0];
       const note =
-        form === "python-raw" ? "Read as a JavaScript regex from a Python raw string." : undefined;
+        form === "python-named"
+          ? PYTHON_IMPORT_NOTE
+          : form === "python-raw"
+            ? "Read as a JavaScript regex from a Python raw string."
+            : undefined;
       if (json) {
         stdout.write(`${escapeControls(JSON.stringify({ ...reading, note, test: checked }))}\n`);
       } else {

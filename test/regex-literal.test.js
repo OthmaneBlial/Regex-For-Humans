@@ -142,3 +142,23 @@ test("clipboard input accepts bare patterns, assignments and quoted constructor 
   assert.throws(() => parseRegexClipboard('new RegExp("a", "ii")'), /valid JavaScript regex/u);
   assert.throws(() => parseRegexClipboard('new RegExp("a", work())'), /quoted regex/u);
 });
+
+test("Python named captures preserve decimal digits, dot and default anchor behavior", () => {
+  const { regex, form } = parseRegexClipboard(String.raw`(?P<year>\d{4})`);
+  assert.equal(form, "python-named");
+  assert.equal(regex.exec("٢٠٢٦").groups.year, "٢٠٢٦");
+  const line = parseRegexClipboard('r"^(?P<line>.+)$"').regex;
+  assert.equal(line.exec("one\r\n").groups.line, "one\r");
+  assert.equal(line.test("one\ntwo"), false);
+  const strict = parseRegexClipboard(String.raw`\A(?P<year>\d{4})\Z`).regex;
+  assert.equal(strict.test("2026"), true);
+  assert.equal(strict.test("2026\n"), false);
+  for (const unsupported of [
+    String.raw`(?P<word>\w+)`,
+    "(?P<word>a)(?P=word)",
+    "(?P<word>a)|(?P<word>b)",
+  ]) {
+    assert.throws(() => parseRegexClipboard(unsupported), /outside the named-capture import/u);
+  }
+  assert.equal(parseRegexClipboard("[?P<year>]").form, "bare");
+});

@@ -25,7 +25,8 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
-- Find and replace previews edits with named parts and offers JavaScript, Python and numbered replacement templates. Five presets reproduce their expected output in the native engine.
+- The CLI and browser import Python named captures and tested default Unicode digit, dot and anchor behavior. Both show that tests run on the JavaScript translation.
+- `681daf5` previews find and replace with named parts, five presets and JavaScript, Python and numbered replacement templates.
 - `44c8e1b` adds extraction to CSV and JSON with formula neutralization and a visible 100-match limit.
 - `55d71f6` packages an extension tested in VS Code 1.148 on macOS with and without Workspace Trust.
 - `addda22` opens the exact original regex in the workshop from a fragment link. Linked readings preserve existing saved drafts.

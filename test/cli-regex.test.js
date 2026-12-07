@@ -58,3 +58,11 @@ test("a real file wins over regex argument detection", () => {
     rmdirSync(directory);
   }
 });
+
+test("one-line CLI labels Python imports and tests their converted native pattern", () => {
+  const output = run("--json", "--regex", String.raw`(?P<year>\d{4})`, "٢٠٢٦");
+  assert.equal(output.status, 0, output.stderr);
+  const result = JSON.parse(output.stdout);
+  assert.match(result.note, /Imported Python named groups/u);
+  assert.deepEqual(result.test, { value: "٢٠٢٦", index: 0 });
+});

@@ -90,7 +90,7 @@ test("the first screen is ready to read and handles a long pattern pasted outsid
 }) => {
   await page.goto("/");
   await expect(page.locator("#mode-read")).toHaveAttribute("aria-selected", "true");
-  const field = page.getByLabel("Paste a JavaScript regex");
+  const field = page.getByLabel("Paste a regex");
   await expect(field).toBeInViewport();
   if (viewport.width >= 760) await expect(field).toBeFocused();
   const pattern = String.raw`/^([A-Z]{3})-([0-9]{5,})\/(?:[a-z][a-z0-9_-]{1,14})(?:\.[A-Z]{2,6})?(?:@[A-Z]{2})?$/i`;
@@ -595,4 +595,22 @@ test("workshop reading link opens exact legacy source and keeps a saved draft", 
   await expect(page.locator("#reverse-reading-summary")).toContainText('literal text "a"');
   await expect(page.locator("#reverse-reading-fragments")).toContainText(String.raw`\141`);
   expect(await page.evaluate(() => localStorage.getItem("regex-for-humans:draft.v1"))).toBe(stored);
+});
+
+test("the reader imports Python named captures and tests Unicode decimal digits", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("#pg-regex-input").fill(String.raw`(?P<year>\d{4})`);
+  await expect(page.locator("#pg-read-status")).toContainText("Imported Python named groups");
+  await page.locator("#pg-text").fill("٢٠٢٦");
+  await expect(page.locator("#pg-verdict")).toContainText("Match");
+  await page.goto("/workshop/");
+  const entry = page.locator("#workspace-input");
+  await entry.fill(String.raw`r"(?P<year>\d{4})"`);
+  await page.locator("#workspace-open").click();
+  await expect(page.locator("#reverse-reading-summary")).toContainText(
+    "Imported Python named groups",
+  );
+  await expect(page.locator("#rules-input")).toHaveValue(/capture "year"/u);
 });

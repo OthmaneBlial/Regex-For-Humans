@@ -1,6 +1,9 @@
 import { LIMITS } from "./parser.js";
+import { importPythonNamedRegex } from "./python-regex.js";
 
 export const REGEX_LITERAL_INPUT_LIMIT = LIMITS.sourceLength + 8;
+export const PYTHON_IMPORT_NOTE =
+  "Imported Python named groups with default matching options. Tests run on the JavaScript translation.";
 
 /** @param {string} input */
 export function validateRegexLiteralLength(input) {
@@ -147,6 +150,10 @@ export function parseRegexClipboard(input) {
   try {
     return { regex: new RegExp(source, flags), form, offset };
   } catch {
+    if ((form === "bare" || form === "python-raw") && source.includes("(?P<")) {
+      const regex = importPythonNamedRegex(source);
+      if (regex) return { regex, form: "python-named", offset };
+    }
     throw new Error("That is not a valid JavaScript regex.");
   }
 }

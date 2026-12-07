@@ -235,7 +235,7 @@ try {
   const { compile, explain, regexToRules, exportRegex } = await import(
     `./workshop/index.js${assetSearch}`
   );
-  const { parseRegexClipboard, REGEX_LITERAL_INPUT_LIMIT } = await import(
+  const { parseRegexClipboard, PYTHON_IMPORT_NOTE, REGEX_LITERAL_INPUT_LIMIT } = await import(
     `./workshop/src/regex-literal.js${assetSearch}`
   );
   const { createFixtureLink, readingFragment, readReadingLink, shareLinkLimit } = await import(
@@ -927,7 +927,12 @@ try {
     try {
       const { regex, form } = parseRegexClipboard(regexInput.value);
       const explanation = explain(regex);
-      const dialect = form === "python-raw" ? " Read as JavaScript." : "";
+      const dialect =
+        form === "python-named"
+          ? ` ${PYTHON_IMPORT_NOTE}`
+          : form === "python-raw"
+            ? " Read as JavaScript."
+            : "";
       regexInput.setAttribute("aria-invalid", "false");
       for (const btn of exampleButtons) btn.setAttribute("aria-pressed", "false");
       samplesEl?.replaceChildren();
