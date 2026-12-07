@@ -86,7 +86,7 @@ test("the first screen is ready to read and handles a long pattern pasted outsid
 }) => {
   await page.goto("/");
   await expect(page.locator("#mode-read")).toHaveAttribute("aria-selected", "true");
-  const field = page.getByLabel("Paste a regex");
+  const field = page.getByRole("textbox", { name: "Paste a regex", exact: true });
   await expect(field).toBeInViewport();
   if (viewport.width >= 760) await expect(field).toBeFocused();
   const pattern = String.raw`/^([A-Z]{3})-([0-9]{5,})\/(?:[a-z][a-z0-9_-]{1,14})(?:\.[A-Z]{2,6})?(?:@[A-Z]{2})?$/i`;
