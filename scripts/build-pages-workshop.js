@@ -15,6 +15,7 @@ if (!workshopVersion) throw new Error("The workshop build must have a versioned 
 const appVersion = createHash("sha256")
   .update(workshopVersion)
   .update(readFileSync(join(root, "site", "app.js")))
+  .update(readFileSync(join(root, "site", "playground-worker.js")))
   .digest("hex")
   .slice(0, 12);
 const stylesheetVersion = createHash("sha256")

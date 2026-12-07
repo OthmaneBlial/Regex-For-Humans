@@ -57,8 +57,6 @@
   --accent-wash: rgb(157 140 255 / 0.14);
   --ok: #5fe0a2;
   --bad: #ff7f90;
-  --glow-a: rgb(124 108 255 / 0.35);
-  --glow-b: rgb(64 196 255 / 0.18);
 
   /* Rosetta: eight hues that stay above 7:1 on the dark panels. */
   --r1: #7db5ff;
@@ -93,8 +91,6 @@
   /* Rosetta, darkened to keep >=4.5:1 text contrast on white and on its own tint. */
   --ok: #08633c;
   --bad: #a91d36;
-  --glow-a: rgb(124 108 255 / 0.18);
-  --glow-b: rgb(64 196 255 / 0.12);
 
   /* Rosetta, darkened to keep 4.5:1 text contrast on white and on its own tint. */
   --r1: #1a56bd;
@@ -477,29 +473,6 @@ button {
   padding: clamp(48px, 9vw, 112px) 0 clamp(40px, 6vw, 80px);
   isolation: isolate;
 }
-.hero-glow {
-  position: absolute;
-  inset: -80px 0 auto;
-  z-index: -1;
-  height: 760px;
-  background:
-    radial-gradient(42% 46% at 28% 18%, var(--glow-a), transparent 70%),
-    radial-gradient(38% 40% at 78% 26%, var(--glow-b), transparent 70%);
-  filter: blur(10px);
-  pointer-events: none;
-}
-.hero-glow::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(60% 55% at 50% 30%, #000 10%, transparent 75%);
-  -webkit-mask-image: radial-gradient(60% 55% at 50% 30%, #000 10%, transparent 75%);
-  opacity: 0.45;
-}
 .hero-inner {
   display: flex;
   flex-direction: column;
@@ -546,10 +519,6 @@ button {
 }
 .hero h1 .serif {
   display: block;
-  background: linear-gradient(100deg, var(--r1), var(--r7) 45%, var(--r4) 80%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
   font-size: 1.08em;
   letter-spacing: -0.025em;
   padding-bottom: 0.06em;
@@ -1740,7 +1709,7 @@ button {
   height: 36px;
   padding: 0 14px;
   border-bottom: 1px solid #1d2130;
-  color: #6c738a;
+  color: #858da3;
   font-size: 12px;
 }
 .terminal-bar i {
@@ -1945,15 +1914,6 @@ button {
   isolation: isolate;
   text-align: center;
 }
-.cta-band::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(40% 70% at 30% 100%, var(--glow-a), transparent 70%),
-    radial-gradient(40% 70% at 75% 100%, var(--glow-b), transparent 70%);
-}
 .cta-inner h2 {
   margin-inline: auto;
 }
@@ -2016,19 +1976,6 @@ button {
   transform: translate(-50%, 0);
 }
 
-/* Scroll reveal: only once JavaScript has marked the document ready and motion is allowed. */
-.js-reveal .reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 0.7s var(--ease),
-    transform 0.7s var(--ease);
-}
-.js-reveal .reveal.in {
-  opacity: 1;
-  transform: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -2046,7 +1993,6 @@ button {
 
 @media print {
   .site-header,
-  .hero-glow,
   .playground,
   .cta-band {
     display: none;

@@ -34,7 +34,7 @@ The dev.8 workshop additionally bounds each complete result batch to 1,000 match
 
 These are bounds on the known result records and text, not exact serialized-byte or engine-allocation limits. The native worker checks before transferring its reply. Controller validation occurs after receipt and cannot prevent structured cloning of an externally forged message. The 1,200 ms termination deadline remains necessary for expensive native matching; copied regexes do not gain these worker limits.
 
-The homepage demo accepts matching input up to 80 UTF-16 code units. It keeps longer values intact, marks them invalid and skips regex execution, with a visible link to the workshop's larger testing limit. It only exposes the fixed demo recipes, not custom rules.
+The homepage playground tests up to 2,000 UTF-16 code units in a dedicated worker with a 1,200 ms deadline. Changing the pattern or example terminates the previous worker. The limit covers native matching and the fragment trace, including its prefix checks. Longer input stays in the field and the result explains the limit.
 
 The static workshop compiles rules locally. It loads its code and public recipe fixtures from the same origin; it does not submit typed rules or examples to an application backend, add telemetry or require an account. The hosting provider can still see ordinary requests for the static files and may keep access logs.
 

@@ -430,3 +430,15 @@ test("the static workshop serves its README and each linked root document intact
     );
   }
 });
+
+test("playground stops an unresponsive match worker and recovers on edit", async ({ page }) => {
+  const pattern = "**/playground-worker.js*";
+  const stallWorker = (route) =>
+    route.fulfill({ contentType: "text/javascript", body: "self.onmessage = () => {};" });
+  await page.route(pattern, stallWorker);
+  await page.goto("/");
+  await expect(page.locator("#pg-trace")).toHaveText("Testing stopped after 1.2 seconds.");
+  await page.unroute(pattern, stallWorker);
+  await page.locator("#pg-text").fill("#ffffff");
+  await expect(page.locator("#pg-verdict")).toHaveText("✓ Match");
+});

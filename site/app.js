@@ -32,23 +32,6 @@ syncHeaderScroll();
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (!reducedMotion && "IntersectionObserver" in window) {
-  const revealTargets = [...document.querySelectorAll(".section .wrap > *")];
-  if (revealTargets.length) {
-    root.classList.add("js-reveal");
-    for (const el of revealTargets) el.classList.add("reveal");
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add("in");
-          revealObserver.unobserve(entry.target);
-        }
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" },
-    );
-    for (const el of revealTargets) revealObserver.observe(el);
-  }
-
   const flow = document.querySelector("#how .flow");
   if (flow) {
     const flowObserver = new IntersectionObserver(
@@ -260,9 +243,7 @@ textTextarea?.addEventListener("scroll", () => syncScroll(textTextarea, textPain
 if (verdictEl) verdictEl.textContent = "Loading…";
 
 try {
-  const { compile, toRegExp, regexToRules, exportRegex } = await import(
-    `./workshop/index.js${assetSearch}`
-  );
+  const { compile, regexToRules, exportRegex } = await import(`./workshop/index.js${assetSearch}`);
   const { parseRegexLiteral, validateRegexLiteralLength } = await import(
     `./workshop/src/regex-literal.js${assetSearch}`
   );
@@ -289,6 +270,7 @@ try {
   let currentCompiled = null;
   let currentColors = [];
   let currentProbe = null;
+  let cancelMatch;
   let currentExampleId = "hex-color";
   let activeExportTarget = "javascript";
   let activeSegments = new Set();
@@ -326,7 +308,7 @@ try {
       if (depth === 0) cuts.push(parts.length);
     }
     try {
-      const flags = compiled.flags.replace(/[gy]/gu, "");
+      const flags = compiled.flags.replace("g", "");
       const probeFlags = flags.includes("d") ? flags : `${flags}d`;
       new RegExp(parts.join(""), probeFlags);
       return {
@@ -506,6 +488,7 @@ try {
   }
 
   function runMatch() {
+    cancelMatch?.();
     if (!textTextarea || !verdictEl || !traceEl) return;
     for (const el of document.querySelectorAll("#playground .is-stop")) {
       el.classList.remove("is-stop");
@@ -533,37 +516,70 @@ try {
     }
     textTextarea.setAttribute("aria-invalid", "false");
 
-    const baseRegex = toRegExp(currentCompiled);
-    const singleRegex = new RegExp(baseRegex.source, baseRegex.flags.replace(/[gy]/gu, ""));
-    const firstMatch = singleRegex.exec(sample);
-    const matched = Boolean(firstMatch);
+    verdictEl.textContent = "Testing…";
+    verdictEl.dataset.match = "pending";
+    traceEl.textContent = "";
+    renderTextPaint(sample, [], []);
+    try {
+      const url = new URL("./playground-worker.js", import.meta.url);
+      url.search = assetSearch;
+      const worker = new Worker(url);
+      const finish = () => {
+        worker.onmessage = null;
+        worker.onerror = null;
+        worker.terminate();
+        window.clearTimeout(timer);
+        cancelMatch = undefined;
+      };
+      const timer = window.setTimeout(() => {
+        finish();
+        reportMatchError("Testing stopped after 1.2 seconds.");
+      }, 1200);
+      // A newer test invalidates queued replies as well as terminating execution.
+      cancelMatch = finish;
+      worker.onerror = (error) => {
+        error.preventDefault();
+        finish();
+        reportMatchError("The test could not run.");
+      };
+      worker.onmessage = ({ data }) => {
+        finish();
+        renderMatch(sample, data);
+      };
+      const { source, flags } = currentCompiled;
+      const probe = currentProbe && {
+        parts: currentProbe.parts,
+        cuts: currentProbe.cuts,
+        flags: currentProbe.flags,
+        anchored: currentProbe.anchored,
+      };
+      worker.postMessage({ source, flags, sample, probe });
+    } catch {
+      cancelMatch?.();
+      reportMatchError("The test could not run.");
+    }
+  }
 
+  function reportMatchError(message) {
+    verdictEl.textContent = "Test stopped";
+    verdictEl.dataset.match = "invalid";
+    traceEl.textContent = message;
+  }
+
+  function renderMatch(sample, { firstMatch, otherMatches, done, found }) {
+    const matched = Boolean(firstMatch);
     verdictEl.textContent = matched ? "✓ Match" : "× No match";
     verdictEl.dataset.match = String(matched);
 
-    const otherMatches = [];
-    if (matched && baseRegex.flags.includes("g")) {
-      const globalRegex = new RegExp(baseRegex.source, baseRegex.flags);
-      let next = globalRegex.exec(sample);
-      let guard = 0;
-      while (next && guard++ < 50) {
-        if (firstMatch && next.index !== firstMatch.index && next[0].length > 0) {
-          otherMatches.push([next.index, next.index + next[0].length]);
-        }
-        if (next[0].length === 0) globalRegex.lastIndex += 1;
-        next = globalRegex.exec(sample);
-      }
-    }
-
     if (!currentProbe) {
       traceEl.textContent =
-        matched && firstMatch ? `Matched “${firstMatch[0]}” at index ${firstMatch.index}.` : "";
+        matched && firstMatch ? `Matched “${firstMatch[0]}” at index ${firstMatch[1]}.` : "";
       const spans =
         matched && firstMatch && firstMatch[0].length > 0
           ? [
               {
-                start: firstMatch.index,
-                end: firstMatch.index + firstMatch[0].length,
+                start: firstMatch[1],
+                end: firstMatch[1] + firstMatch[0].length,
                 color: "1",
                 segIndex: null,
               },
@@ -573,26 +589,16 @@ try {
       return;
     }
 
-    const run = (cut) =>
-      new RegExp(currentProbe.parts.slice(0, cut).join(""), currentProbe.flags).exec(sample);
-    let reached = currentProbe.cuts.length - 1;
-    let found = run(currentProbe.cuts[reached]);
-    if (!found && currentProbe.anchored) {
-      do found = run(currentProbe.cuts[--reached]);
-      while (!found && reached > 1);
-    }
-
     if (!found) {
       traceEl.textContent = matched ? "" : "No part of the text matched from the start.";
       renderTextPaint(sample, [], []);
       return;
     }
 
-    const done = currentProbe.cuts[reached];
     const spans = [];
     for (const [segIndex, groupIdx] of currentProbe.atoms) {
       if (segIndex >= done) continue;
-      const span = found.indices?.[groupIdx];
+      const span = found[1]?.[groupIdx];
       const li = fragmentsList?.querySelector(`li[data-seg="${segIndex}"]`);
       const tookEl = li?.querySelector(".frag-took");
       if (span) {
@@ -614,8 +620,8 @@ try {
 
     if (done === currentCompiled.segments.length) {
       if (matched && firstMatch) {
-        const groupEntries = firstMatch.groups
-          ? Object.entries(firstMatch.groups).filter(([, v]) => v !== undefined)
+        const groupEntries = firstMatch[2]
+          ? Object.entries(firstMatch[2]).filter(([, v]) => v !== undefined)
           : [];
         traceEl.textContent = groupEntries.length
           ? `Captured ${groupEntries.map(([k, v]) => `${k} = “${v}”`).join(", ")}.`
