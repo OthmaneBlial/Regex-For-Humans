@@ -8,12 +8,13 @@ const WHITESPACE = /[ \t\r\n]/u;
 const root = process.argv[2]
   ? resolve(process.argv[2])
   : fileURLToPath(new URL("../", import.meta.url));
-const files = [
-  ...readdirSync(root).filter((name) => name.endsWith(".md")),
-  ...readdirSync(resolve(root, "docs"), { recursive: true })
-    .filter((name) => name.endsWith(".md"))
-    .map((name) => `docs/${name}`),
-];
+const files = readdirSync(root).filter((name) => name.endsWith(".md"));
+const docs = resolve(root, "docs");
+if (existsSync(docs)) {
+  for (const name of readdirSync(docs, { recursive: true })) {
+    if (name.endsWith(".md")) files.push(`docs/${name}`);
+  }
+}
 if (existsSync(resolve(root, ".github/pull_request_template.md"))) {
   files.push(".github/pull_request_template.md");
 }

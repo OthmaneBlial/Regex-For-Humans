@@ -6,7 +6,7 @@
 
 Kurze englische Regeln werden zu einem nativen JavaScript-`RegExp`, ein sichtbares Fragment pro Regel. Einen Regex einfügen und die Regeln zurückbekommen.
 
-**[Werkstatt ausprobieren](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Website](https://othmaneblial.github.io/Regex-For-Humans/) · [npm-Vorschau](https://www.npmjs.com/package/regex-for-humans/v/0.1.0-dev.13) · [Syntax](../LANGUAGE.md)**
+**[Werkstatt ausprobieren](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Website](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [Syntax](../LANGUAGE.md)**
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português do Brasil](README.pt-BR.md) · [日本語](README.ja.md) · **Deutsch** · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [اردو](README.ur.md)
 
@@ -14,7 +14,7 @@ Kurze englische Regeln werden zu einem nativen JavaScript-`RegExp`, ein sichtbar
 
 ```sh
 printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
-  npx --yes --package=regex-for-humans@0.1.0-dev.13 regex-for-humans --reverse -
+  npx --yes regex-for-humans --reverse -
 ```
 
 ## Einen Regex zurücklesen
@@ -98,7 +98,7 @@ Erfassungen sind native JavaScript-Gruppen. Mit `same as capture "year"` wird de
 ## Installation
 
 ```sh
-npm install regex-for-humans@preview
+npm install regex-for-humans
 ```
 
 ```js
@@ -110,10 +110,10 @@ console.log(toRegExp(result).test('123'));  // true
 ```
 
 ```sh
-printf 'start "ABC"\n3 digits\nend\n' | npx --yes --package=regex-for-humans@preview regex-for-humans --explain
+printf 'start "ABC"\n3 digits\nend\n' | npx --yes regex-for-humans --explain
 ```
 
-Node.js 22+, keine Laufzeitabhängigkeiten, ESM mit TypeScript-Deklarationen. Bibliothek, [Kommandozeile](../CLI.md) und Werkstatt nutzen denselben Compiler. Dies ist eine Vorschau (`0.1.0-dev.13`); die [Werkstatt](https://othmaneblial.github.io/Regex-For-Humans/workshop/) braucht keine Installation.
+Node.js 22+, keine Laufzeitabhängigkeiten, ESM mit TypeScript-Deklarationen. Bibliothek, [Kommandozeile](../CLI.md) und Werkstatt nutzen denselben Compiler. Die [Werkstatt](https://othmaneblial.github.io/Regex-For-Humans/workshop/) braucht keine Installation.
 
 ## Das Vokabular auf einen Blick
 

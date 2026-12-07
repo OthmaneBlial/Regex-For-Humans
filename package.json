@@ -1,7 +1,7 @@
 {
   "name": "regex-for-humans",
-  "version": "0.1.0-dev.13",
-  "description": "Compile readable regex rules and translate a supported JavaScript regex back into rules",
+  "version": "0.1.0",
+  "description": "Read JavaScript regexes in plain English and compile editable rules to native RegExp",
   "keywords": [
     "regex",
     "regular-expressions",
@@ -58,7 +58,6 @@
     "index.d.ts",
     "src/",
     "bin/",
-    "docs/",
     "SECURITY.md",
     "CHANGELOG.md",
     "LICENSE",

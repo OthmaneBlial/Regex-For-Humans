@@ -6,7 +6,7 @@
 
 De courtes règles en anglais deviennent un `RegExp` JavaScript natif, un fragment visible par règle. Collez un regex et récupérez les règles.
 
-**[Essayer l’atelier](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Site](https://othmaneblial.github.io/Regex-For-Humans/) · [Aperçu npm](https://www.npmjs.com/package/regex-for-humans/v/0.1.0-dev.13) · [Syntaxe](../LANGUAGE.md)**
+**[Essayer l’atelier](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Site](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [Syntaxe](../LANGUAGE.md)**
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · **Français** · [Português do Brasil](README.pt-BR.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [اردو](README.ur.md)
 
@@ -14,7 +14,7 @@ De courtes règles en anglais deviennent un `RegExp` JavaScript natif, un fragme
 
 ```sh
 printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
-  npx --yes --package=regex-for-humans@0.1.0-dev.13 regex-for-humans --reverse -
+  npx --yes regex-for-humans --reverse -
 ```
 
 ## Relire un regex
@@ -98,7 +98,7 @@ Les captures sont des groupes JavaScript natifs. Écrivez `same as capture "year
 ## Installation
 
 ```sh
-npm install regex-for-humans@preview
+npm install regex-for-humans
 ```
 
 ```js
@@ -110,10 +110,10 @@ console.log(toRegExp(result).test('123'));  // true
 ```
 
 ```sh
-printf 'start "ABC"\n3 digits\nend\n' | npx --yes --package=regex-for-humans@preview regex-for-humans --explain
+printf 'start "ABC"\n3 digits\nend\n' | npx --yes regex-for-humans --explain
 ```
 
-Node.js 22+, aucune dépendance à l’exécution, ESM avec déclarations TypeScript. La bibliothèque, la [ligne de commande](../CLI.md) et l’atelier partagent le même compilateur. Version préliminaire (`0.1.0-dev.13`) ; l’[atelier](https://othmaneblial.github.io/Regex-For-Humans/workshop/) ne demande aucune installation.
+Node.js 22+, aucune dépendance à l’exécution, ESM avec déclarations TypeScript. La bibliothèque, la [ligne de commande](../CLI.md) et l’atelier partagent le même compilateur. L’[atelier](https://othmaneblial.github.io/Regex-For-Humans/workshop/) ne demande aucune installation.
 
 ## Le vocabulaire en un coup d’œil
 

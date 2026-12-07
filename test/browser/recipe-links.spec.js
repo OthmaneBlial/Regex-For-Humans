@@ -12,7 +12,9 @@ test("a linked recipe is revealed in its list without moving the initial page", 
   await expect(current).toBeInViewport({ ratio: 1 });
 });
 
-test("the default first recipe leaves the document and carousel at their start", async ({ page }) => {
+test("the default first recipe leaves the document and carousel at their start", async ({
+  page,
+}) => {
   await page.goto("/");
   const first = page.locator("#example-list [data-scenario]").first();
   await expect(first).toHaveAttribute("aria-current", "true");

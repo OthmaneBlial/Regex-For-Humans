@@ -6,7 +6,7 @@
 
 短い英語のルールが、ルールごとに見える断片を持つネイティブな JavaScript の `RegExp` にコンパイルされます。正規表現を貼り付ければ、ルールに戻せます。
 
-**[ワークショップを試す](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Web サイト](https://othmaneblial.github.io/Regex-For-Humans/) · [npm プレビュー](https://www.npmjs.com/package/regex-for-humans/v/0.1.0-dev.13) · [構文](../LANGUAGE.md)**
+**[ワークショップを試す](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Web サイト](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [構文](../LANGUAGE.md)**
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português do Brasil](README.pt-BR.md) · **日本語** · [Deutsch](README.de.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [اردو](README.ur.md)
 
@@ -14,7 +14,7 @@
 
 ```sh
 printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
-  npx --yes --package=regex-for-humans@0.1.0-dev.13 regex-for-humans --reverse -
+  npx --yes regex-for-humans --reverse -
 ```
 
 ## 正規表現をルールに読み戻す
@@ -98,7 +98,7 @@ toRegExp(compile(rules)).exec('2026-10-10').groups;
 ## インストール
 
 ```sh
-npm install regex-for-humans@preview
+npm install regex-for-humans
 ```
 
 ```js
@@ -110,10 +110,10 @@ console.log(toRegExp(result).test('123'));  // true
 ```
 
 ```sh
-printf 'start "ABC"\n3 digits\nend\n' | npx --yes --package=regex-for-humans@preview regex-for-humans --explain
+printf 'start "ABC"\n3 digits\nend\n' | npx --yes regex-for-humans --explain
 ```
 
-Node.js 22+、実行時依存なし、TypeScript 宣言付きの ESM。ライブラリ、[コマンドライン](../CLI.md)、ワークショップは同じコンパイラを使います。これはプレビュー版（`0.1.0-dev.13`）です。[ワークショップ](https://othmaneblial.github.io/Regex-For-Humans/workshop/)はインストール不要です。
+Node.js 22+、実行時依存なし、TypeScript 宣言付きの ESM。ライブラリ、[コマンドライン](../CLI.md)、ワークショップは同じコンパイラを使います。[ワークショップ](https://othmaneblial.github.io/Regex-For-Humans/workshop/)はインストール不要です。
 
 ## 語彙早見表
 

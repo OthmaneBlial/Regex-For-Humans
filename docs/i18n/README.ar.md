@@ -8,7 +8,7 @@
 
 تتحول قواعد إنجليزية قصيرة إلى <code dir="ltr">RegExp</code> أصلي في JavaScript، لكل قاعدة جزء ظاهر. الصق تعبيرًا منتظمًا واستعد قواعده.
 
-**[جرّب الورشة](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [الموقع](https://othmaneblial.github.io/Regex-For-Humans/) · [النسخة التجريبية على npm](https://www.npmjs.com/package/regex-for-humans/v/0.1.0-dev.13) · [الصياغة](../LANGUAGE.md)**
+**[جرّب الورشة](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [الموقع](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [الصياغة](../LANGUAGE.md)**
 
 <div dir="ltr" align="center">
 
@@ -22,7 +22,7 @@
 
 ```sh
 printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
-  npx --yes --package=regex-for-humans@0.1.0-dev.13 regex-for-humans --reverse -
+  npx --yes regex-for-humans --reverse -
 ```
 
 </div>
@@ -134,7 +134,7 @@ toRegExp(compile(rules)).exec('2026-10-10').groups;
 <div dir="ltr" align="left">
 
 ```sh
-npm install regex-for-humans@preview
+npm install regex-for-humans
 ```
 
 </div>
@@ -154,12 +154,12 @@ console.log(toRegExp(result).test('123'));  // true
 <div dir="ltr" align="left">
 
 ```sh
-printf 'start "ABC"\n3 digits\nend\n' | npx --yes --package=regex-for-humans@preview regex-for-humans --explain
+printf 'start "ABC"\n3 digits\nend\n' | npx --yes regex-for-humans --explain
 ```
 
 </div>
 
-يتطلب Node.js 22+، دون اعتماديات وقت التشغيل، بصيغة ESM مع تعريفات TypeScript. تشترك المكتبة و[سطر الأوامر](../CLI.md) والورشة في مترجم واحد. هذه نسخة تجريبية (<code dir="ltr">0.1.0-dev.13</code>)، و[الورشة](https://othmaneblial.github.io/Regex-For-Humans/workshop/) لا تحتاج إلى تثبيت.
+يتطلب Node.js 22+، دون اعتماديات وقت التشغيل، بصيغة ESM مع تعريفات TypeScript. تشترك المكتبة و[سطر الأوامر](../CLI.md) والورشة في مترجم واحد. [الورشة](https://othmaneblial.github.io/Regex-For-Humans/workshop/) لا تحتاج إلى تثبيت.
 
 ## المفردات في لمحة
 

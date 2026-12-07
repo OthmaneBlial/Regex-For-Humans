@@ -1,9 +1,9 @@
 # Command line
 
-With Node.js 22+, install the preview globally if you want the command on your PATH:
+With Node.js 22+, install the package globally if you want the command on your PATH:
 
 ```sh
-npm install --global regex-for-humans@preview
+npm install --global regex-for-humans
 printf 'start "ABC"\n3 digits\nend\n' | regex-for-humans
 ```
 
@@ -52,10 +52,10 @@ Control characters and Unicode line separators from rules, arguments and filenam
 
 ## Translate a regex back into rules
 
-The `0.1.0-dev.13` preview includes `--reverse` for slash-delimited JavaScript regexes with `u` or `v`:
+Use `--reverse` for slash-delimited JavaScript regexes with `u` or `v`:
 
 ```sh
-printf '%s\n' '/^[A-Z]{2}-[0-9]{4}$/u' | npx --yes --package=regex-for-humans@preview regex-for-humans --reverse
+printf '%s\n' '/^[A-Z]{2}-[0-9]{4}$/u' | npx --yes regex-for-humans --reverse
 ```
 
 ```text

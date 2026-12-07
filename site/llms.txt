@@ -20,4 +20,4 @@ printf 'start\n3 digits\nend\n' | node bin/regex-for-humans.js --explain
 
 `start` and `end` anchor the entire input. `3 digits` matches exactly three ASCII digits. Use `capture "id" { … }` for a named group and put each rule on its own line inside the block.
 
-The published npm preview uses `--reverse -` for supported literals with Unicode flags. The current source adds original-source readings for ordinary no-flag JavaScript patterns. Verify behavior in the target engine before using a generated export. Structural warnings identify review points, and match tests have runtime and input limits.
+The source reads ordinary no-flag JavaScript patterns with their original matching behavior. Verify behavior in the target engine before using a generated export. Structural warnings identify review points, and match tests have runtime and input limits.

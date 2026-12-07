@@ -4,10 +4,6 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { exportRegex } from "../../index.js";
 
-const { version } = JSON.parse(
-  readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
-);
-
 const stylesheetVersion = createHash("sha256")
   .update(readFileSync(new URL("../../site/styles.css", import.meta.url)))
   .digest("hex")
@@ -26,15 +22,15 @@ const recipes = JSON.parse(
   readFileSync(new URL("../fixtures/product-scenarios.json", import.meta.url), "utf8"),
 );
 
-test("homepage links the published npm preview with its install command and Node requirement", async ({
+test("homepage links the npm package with its default install command and Node requirement", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator("#install-command")).toHaveText("npm install regex-for-humans@preview");
+  await expect(page.locator("#install-command")).toHaveText("npm install regex-for-humans");
   await expect(page.locator("#install-hint")).toContainText("Node.js 22+");
   await expect(
-    page.locator("#install-hint").getByRole("link", { name: new RegExp(`npm preview ${version}`) }),
-  ).toHaveAttribute("href", `https://www.npmjs.com/package/regex-for-humans/v/${version}`);
+    page.locator("#install-hint").getByRole("link", { name: "npm package ↗" }),
+  ).toHaveAttribute("href", "https://www.npmjs.com/package/regex-for-humans");
 });
 
 test("homepage points readers to the complete complex examples included in the workshop", async ({

@@ -30,7 +30,7 @@
   <link rel="preload" href="./assets/fonts/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css?v=03cb9ce01323">
   <script src="./theme.js"></script>
-  <script type="module" src="./app.js?v=3b68d9c09fbd"></script>
+  <script type="module" src="./app.js?v=6e1a599c87b4"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -268,8 +268,8 @@ regex = re.compile(r"\A#[0-9A-Fa-f]{6}\Z")</code></pre>
           <p class="eyebrow">Install</p>
           <h2 id="develop-title">In your code <span class="serif">and your terminal.</span></h2>
           <p>The library, the CLI and the workshop share one parser and one compiler. No runtime dependencies.</p>
-          <button type="button" class="install-pill" data-copy="install-command" aria-describedby="install-hint" disabled><span class="prompt" aria-hidden="true">$</span> <code id="install-command">npm install regex-for-humans@preview</code><span class="copy-glyph" aria-hidden="true">⧉</span></button>
-          <p id="install-hint" class="hero-fine">Node.js 22+ · <a href="https://www.npmjs.com/package/regex-for-humans/v/0.1.0-dev.13">npm preview 0.1.0-dev.13 ↗</a></p>
+          <button type="button" class="install-pill" data-copy="install-command" aria-describedby="install-hint" disabled><span class="prompt" aria-hidden="true">$</span> <code id="install-command">npm install regex-for-humans</code><span class="copy-glyph" aria-hidden="true">⧉</span></button>
+          <p id="install-hint" class="hero-fine">Node.js 22+ · <a href="https://www.npmjs.com/package/regex-for-humans">npm package ↗</a></p>
         </div>
         <div class="dev-grid">
           <article class="code-card code-card-large">
@@ -285,8 +285,8 @@ regexToRules(/^[A-Z]{2}-\d{4}$/u).rules;
           </article>
           <article class="terminal">
             <div class="terminal-bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh</span></div>
-            <div class="code-head"><span>Node.js 22+ · npm preview</span><button type="button" class="ghost-button" data-copy="terminal-code" disabled>Copy terminal example</button></div>
-            <pre><code id="terminal-code">printf 'start "ABC"\n3 digits\nend\n' | npx --yes --package=regex-for-humans@preview regex-for-humans --explain</code></pre>
+            <div class="code-head"><span>Node.js 22+ · npm</span><button type="button" class="ghost-button" data-copy="terminal-code" disabled>Copy terminal example</button></div>
+            <pre><code id="terminal-code">printf 'start "ABC"\n3 digits\nend\n' | npx --yes regex-for-humans --explain</code></pre>
             <pre class="terminal-out"><code>/^ABC\d{3}$/u
 1:1  ^      Input start.
 1:7  ABC    Literal text "ABC".
@@ -339,7 +339,7 @@ regexToRules(/^[A-Z]{2}-\d{4}$/u).rules;
           <details><summary>Can flags apply to just one group?</summary><p>Use <code>group with flags "i" {</code> to ignore case inside one block; closing it restores the enclosing options. It requires a compatible native engine, and an incompatible runtime receives an explicit unsupported-feature error. <a class="text-link" href="https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/LANGUAGE.md#scoped-flags">Read the syntax and runtime limits</a>.</p></details>
           <details><summary>Are my test strings sent anywhere?</summary><p>No. Rules and test strings stay in your browser. Matching runs in a worker with a time limit.</p></details>
           <details><summary>Does a passing example prove a regex is safe?</summary><p>Examples establish selected behavior. The workshop bounds input and stops a worker after 1,200 ms. A regex copied into another application needs that application's own execution safeguards.</p></details>
-          <details><summary>Which version should I use?</summary><p>npm 0.1.0-dev.13 is a development preview of the library and CLI; it needs Node.js 22 or newer. The workshop on this site runs the same compiler in your browser. There is no stable release yet, so pin the exact preview version in a project.</p></details>
+          <details><summary>Which version should I use?</summary><p>The workshop runs in your browser. For the library and CLI, use Node.js 22 or newer and check npm for the currently published version.</p></details>
         </div>
       </div>
     </section>

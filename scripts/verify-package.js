@@ -87,6 +87,10 @@ try {
     throw new Error("The installed README library example did not produce its documented result.");
   }
   const manifest = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"));
+  const stable = !manifest.version.includes("-");
+  if (stable && existsSync(join(installed, "docs"))) {
+    throw new Error("The stable archive must link to the documentation in the repository.");
+  }
   const expectedKeywords = [
     "javascript",
     "typescript",
@@ -731,20 +735,30 @@ void [regex, cachedRegex, pairRegex, fullRegex, segment, source, line, max];
   );
   if (flaggedReverse.flags !== "dgimsvy" || flaggedReverse.rules !== '"a"')
     throw new Error("Installed CLI reverse lost flag options.");
-  const cliGuide = readFileSync(join(installed, "docs", "CLI.md"), "utf8");
   const reverseExample =
-    /^printf '%s\\n' '([^']+)' \| npx --yes --package=regex-for-humans@preview regex-for-humans --reverse$/mu.exec(
-      cliGuide,
+    /^printf '%s\\n' '([^']+)' \|\n  npx --yes (?:--package=regex-for-humans@[^\s]+ )?regex-for-humans --reverse -$/mu.exec(
+      readme,
     );
-  if (!reverseExample) throw new Error("The installed CLI guide is missing its reverse example.");
+  if (!reverseExample) throw new Error("The installed README is missing its reverse example.");
   const reverseRules = run([...cliArgs, "--reverse", "-"], {
     cwd: consumer,
     input: reverseExample[1],
   });
   if (reverseRules !== 'start\n2 uppercase letter\n"-"\n4 digit\nend') {
-    throw new Error(
-      "The installed CLI guide reverse example did not produce its documented rules.",
+    throw new Error("The installed README reverse example did not produce its documented rules.");
+  }
+  if (stable) {
+    const reading = JSON.parse(
+      run([...cliArgs, "--json", "/^\\d{4}$/", "2026"], { cwd: consumer }),
     );
+    if (
+      reading.source !== "^\\d{4}$" ||
+      reading.flags !== "" ||
+      reading.test?.index !== 0 ||
+      reading.test.value !== "2026"
+    ) {
+      throw new Error("The installed CLI did not read and test the original no-flag pattern.");
+    }
   }
   const reverseCli = JSON.parse(
     run([...cliArgs, "--reverse", "--json", "-"], { cwd: consumer, input: "/^A.$/isu" }),

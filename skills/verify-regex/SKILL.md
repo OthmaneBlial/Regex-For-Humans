@@ -18,4 +18,4 @@ Add a case that should match, a near miss, and the boundary most likely to go wr
 
 Report what the pattern does in plain words and the actual result of the examples. If you change the pattern, show the behavior change and rerun the boundary cases. Finite tests leave other inputs untested. The tool can report structural risk and enforce its own test deadline. Deployed matching needs its own limits.
 
-The npm preview `0.1.0-dev.13` accepts `--reverse -` for supported Unicode-flagged JavaScript literals. Use the current source checkout for the separate original-source reader and the `--regex` form. See the [CLI guide](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/CLI.md).
+Use the source checkout for the original-source reader shown here. The npm version list shows whether 0.1.0 is available for installation. See the [CLI guide](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/CLI.md).
