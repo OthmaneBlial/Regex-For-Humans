@@ -6,7 +6,7 @@ import { parseRegexLiteral } from "../src/regex-literal.js";
 import { explainMismatch, failureRequirements } from "../web/failure-reasons.js";
 
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/everyday.json", import.meta.url)));
-const floors = { read: 50, write: 22, broken: 4 };
+const floors = { read: 50, write: 26, broken: 4 };
 
 function* probes(examples) {
   yield "";

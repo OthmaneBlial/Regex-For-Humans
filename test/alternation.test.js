@@ -203,3 +203,23 @@ test("alternative imports retain translated line and nesting budgets with regex 
     message: "Translated rules cannot nest more than 64 levels.",
   });
 });
+
+test("inline quoted alternatives keep whole words, order, captures and quantifier scope", () => {
+  for (const phrase of ['"cat" or "dog"', 'one of: "cat", "dog"']) {
+    const result = compile(`start\ncapture "pet" {\n  ${phrase}\n}\nend`);
+    const regex = toRegExp(result);
+    assert.deepEqual(
+      [regex.exec("cat")?.groups.pet, regex.exec("dog")?.groups.pet],
+      ["cat", "dog"],
+    );
+    assert.equal(regex.test("catdog"), false);
+    assert.equal(regexToRules(regex).rules.includes("either {"), true);
+    for (const segment of result.segments) {
+      assert.equal(result.source.slice(segment.sourceStart, segment.sourceEnd), segment.source);
+    }
+  }
+  assert.equal(compile('one or more "cat" or "dog"').source, "(?:cat|dog)+");
+  assert.equal(compile('ends with ".csv" or ".tsv"').source, "(?:\\.csv|\\.tsv)$");
+  assert.equal(compile('one of: "a", "b"').source, "[ab]");
+  assert.equal(toRegExp(compile('"a" or "ab"')).exec("ab")[0], "a");
+});

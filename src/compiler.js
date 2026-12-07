@@ -471,7 +471,7 @@ export function compileAst(parsed, options = {}) {
           sourceStart: endStart,
           sourceEnd: source.length,
           source: close,
-          text: "}",
+          text: node.endLocation?.line === node.location.line ? "" : "}",
           explanation: `End alternatives.${node.repetition ? " Repetition applies to the complete choice." : ""}`,
           ...node.endLocation,
         });

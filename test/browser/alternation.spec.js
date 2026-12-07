@@ -105,3 +105,18 @@ test("alternative imports retain native capture arrays and indices in every engi
   });
   expect(comparisons).toEqual({ checked: 936, mismatches: [] });
 });
+
+test("the workshop accepts same-line word choices and checks full examples", async ({ page }) => {
+  await page.goto("/");
+  const editor = page.locator("#rules-input");
+  await editor.fill('start\none of: "cat", "dog"\nend');
+  await expect(page.locator("#regex-output")).toHaveText("/^(?:cat|dog)$/u");
+  const input = page.locator("#test-list textarea").first();
+  const result = page.locator("#test-list .test-result").first();
+  await input.fill("cat");
+  await expect(result).toHaveText('✓ Matched "cat" at 0');
+  await input.fill("catdog");
+  await expect(result).toHaveText("! No match");
+  await editor.fill('start\n"cat" or "dog"\nend');
+  await expect(page.locator("#regex-output")).toHaveText("/^(?:cat|dog)$/u");
+});

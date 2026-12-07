@@ -327,6 +327,43 @@ function readStringCodePoints(text, location, rawLine) {
   return points;
 }
 
+/** @param {string} text @param {Location} location @param {string} rawLine @param {RegExp} separator
+ * @returns {AtomNode[] | null}
+ */
+function readLiteralChoices(text, location, rawLine, separator) {
+  /** @type {AtomNode[]} */
+  const choices = [];
+  let cursor = 0;
+  while (text[cursor] === '"') {
+    const start = { line: location.line, column: location.column + cursor };
+    const quoted = readQuoted(rawLine.slice(start.column - 1), start);
+    if (!quoted.value) return null;
+    choices.push(
+      atom("literal", quoted.value, null, start, text.slice(cursor, cursor + quoted.length)),
+    );
+    cursor += quoted.length;
+    if (cursor === text.length) return choices.length > 1 ? choices : null;
+    const delimiter = separator.exec(text.slice(cursor));
+    if (!delimiter) return null;
+    cursor += delimiter[0].length;
+  }
+  return null;
+}
+
+/** @param {AtomNode[]} choices @param {Repetition|null} repetition @param {Location} location @param {string} text
+ * @returns {AlternationNode}
+ */
+function literalAlternation(choices, repetition, location, text) {
+  return {
+    kind: "alternation",
+    branches: choices.map((choice) => [choice]),
+    repetition,
+    location,
+    endLocation: { line: location.line, column: location.column + text.length },
+    text,
+  };
+}
+
 /** @param {string} text @param {Location} location @param {string} rawLine @returns {AtomNode|GroupNode|AlternationNode|AssertionNode|BoundaryNode|BackreferenceNode} */
 function parseAtom(text, location, rawLine) {
   const lazy = /^lazy(?:\s+|$)/iu.exec(text);
@@ -937,6 +974,15 @@ function parseItem(text, location, rawLine, inClass = false) {
     });
     if (quoted.length !== remaining.length) {
       const trailing = remaining.slice(quoted.length);
+      if (!inClass && /^\s+or\s+"/iu.test(trailing)) {
+        const choices = readLiteralChoices(
+          remaining,
+          { line: location.line, column: location.column + offset },
+          rawLine,
+          /^\s+or\s+/iu,
+        );
+        if (choices) return literalAlternation(choices, repetition, location, text);
+      }
       const leadingWhitespace = trailing.length - trailing.trimStart().length;
       fail("TRAILING_TEXT", "Unexpected text after the quoted literal.", {
         line: location.line,
@@ -956,14 +1002,17 @@ function parseItem(text, location, rawLine, inClass = false) {
 
   const listPrefix = /^(one of:|none of:|anything except(?=\s+"))\s*/iu.exec(remaining);
   if (listPrefix) {
-    const values = readCharacterList(
-      remaining.slice(listPrefix[0].length),
-      {
-        line: location.line,
-        column: location.column + offset + listPrefix[0].length,
-      },
-      rawLine,
-    );
+    const items = remaining.slice(listPrefix[0].length);
+    const itemsLocation = {
+      line: location.line,
+      column: location.column + offset + listPrefix[0].length,
+    };
+    if (!inClass && listPrefix[1].toLowerCase() === "one of:" && items.startsWith('"')) {
+      const choices = readLiteralChoices(items, itemsLocation, rawLine, /^\s*,\s*/u);
+      if (choices?.some((choice) => choice.atomType === "literal" && [...choice.value].length > 1))
+        return literalAlternation(choices, repetition, location, text);
+    }
+    const values = readCharacterList(items, itemsLocation, rawLine);
     return atom(
       "charSet",
       values,
@@ -978,23 +1027,25 @@ function parseItem(text, location, rawLine, inClass = false) {
     "UNKNOWN_RULE",
     `Unsupported rule: ${quoteText(text)}.`,
     { line: location.line, column: location.column + offset },
-    QUOTE_STYLES.test(remaining)
-      ? QUOTE_HINT
-      : /^hex(?:\s|$)/i.test(remaining)
-        ? "Use `hex digit` for one character or `hex digits` for one or more."
-        : /^lowercase(?:\s|$)/i.test(remaining)
-          ? "Use `lowercase letter` for one ASCII lowercase letter or `lowercase letters` for one or more."
-          : /^uppercase(?:\s|$)/i.test(remaining)
-            ? "Use `uppercase letter` for one ASCII uppercase letter or `uppercase letters` for one or more."
-            : /^letters?(?:\s|$)/i.test(remaining)
-              ? "Use `letter` for one ASCII letter or `letters` for one or more."
-              : /^path(?:\s|$)/i.test(remaining)
-                ? "Use `path segment character` for one character or `path segment characters` for one or more."
-                : /^spaces?(?:\s|$)/i.test(remaining)
-                  ? "Use `space` for one whitespace character or `spaces` for one or more, including line breaks."
-                  : /^words?(?:\s|$)/i.test(remaining)
-                    ? "Use `word character` for one ASCII letter, digit or underscore, or `word characters` for one or more."
-                    : "Try `line start`, `any text` or `3 digits`.",
+    /^repeat\s+"/iu.test(remaining)
+      ? `Use \`same as capture ${remaining.replace(/^repeat\s+/iu, "")}\` to match the text stored in a capture.`
+      : QUOTE_STYLES.test(remaining)
+        ? QUOTE_HINT
+        : /^hex(?:\s|$)/i.test(remaining)
+          ? "Use `hex digit` for one character or `hex digits` for one or more."
+          : /^lowercase(?:\s|$)/i.test(remaining)
+            ? "Use `lowercase letter` for one ASCII lowercase letter or `lowercase letters` for one or more."
+            : /^uppercase(?:\s|$)/i.test(remaining)
+              ? "Use `uppercase letter` for one ASCII uppercase letter or `uppercase letters` for one or more."
+              : /^letters?(?:\s|$)/i.test(remaining)
+                ? "Use `letter` for one ASCII letter or `letters` for one or more."
+                : /^path(?:\s|$)/i.test(remaining)
+                  ? "Use `path segment character` for one character or `path segment characters` for one or more."
+                  : /^spaces?(?:\s|$)/i.test(remaining)
+                    ? "Use `space` for one whitespace character or `spaces` for one or more, including line breaks."
+                    : /^words?(?:\s|$)/i.test(remaining)
+                      ? "Use `word character` for one ASCII letter, digit or underscore, or `word characters` for one or more."
+                      : "Try `line start`, `any text` or `3 digits`.",
   );
 }
 
@@ -1285,18 +1336,20 @@ export function parse(source) {
       column += ending[0].length;
     }
     const node = parseAtom(text, location(), raw);
-    if (ending && node.kind !== "atom" && node.kind !== "backreference")
+    const isGroup =
+      node.kind === "group" || node.kind === "alternation" || node.kind === "assertion";
+    const inlineChoice = node.kind === "alternation" && node.branches.length > 0;
+    if (ending && ((isGroup && !inlineChoice) || node.kind === "boundary"))
       fail("INVALID_ENDING", "Use an item after ends with.", endingLocation);
     if (node.kind === "atom" && node.atomType === "characterClass" && node.operation)
       index = readSetBlock(node, lines, index, groups.length);
-    if (node.kind === "group" || node.kind === "alternation" || node.kind === "assertion") {
-      if (groups.length >= LIMITS.groupDepth) {
-        fail(
-          "GROUP_DEPTH_LIMIT",
-          `Groups cannot nest more than ${LIMITS.groupDepth} levels.`,
-          location(),
-        );
-      }
+    if (isGroup && groups.length >= LIMITS.groupDepth)
+      fail(
+        "GROUP_DEPTH_LIMIT",
+        `Groups cannot nest more than ${LIMITS.groupDepth} levels.`,
+        location(),
+      );
+    if (isGroup && !inlineChoice) {
       if (node.kind === "group" && node.capturing) {
         node.captureIndex = ++captureCount;
         captures.push(node);

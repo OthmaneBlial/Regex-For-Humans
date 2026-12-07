@@ -97,7 +97,7 @@ export function tokenizeRules(source, diagnostic = null) {
       const phrase = text.toLowerCase().replace(/\s+/gu, " ");
       if (captures.has(phrase)) kind = "capture";
       else if (assertions.has(phrase)) kind = "assertion";
-      else if (phrase === "either") kind = "alternation";
+      else if (phrase === "either" || phrase === "or") kind = "alternation";
       else if (quantifiers.has(phrase) || /^[+-]?[0-9]+(?:\.[0-9]*)?$/u.test(phrase))
         kind = previous === "same as capture" ? "capture" : "quantifier";
       else if (keywords.has(phrase) || /^[{}:,]$/u.test(phrase)) kind = "keyword";

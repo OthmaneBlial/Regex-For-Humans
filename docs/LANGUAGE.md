@@ -288,6 +288,8 @@ Compilation probes native lookbehind support before emitting the first behind as
 
 ## Common phrasings
 
+Write `"cat" or "dog"` or `one of: "cat", "dog"` to match either complete word. Choices are tried from left to right. A repetition before the line applies to the whole choice. A list of single characters such as `one of: "a", "b"` still compiles to a character class.
+
 `number` and `numbers` are aliases for `digit` and `digits`. `capital letter` is an ASCII uppercase letter. `whitespace` matches one JavaScript whitespace character. `tab` matches a tab, and `newline` and `new line` match LF. `alphanumeric` and `letter or digit` match an ASCII letter or digit.
 
 `exactly 3 digits`, `3 or more digits`, `3 to 5 digits` and `up to 5 digits` are alternate ways to write counts. `any number of letters` permits zero or more letters. `maybe "-"` makes a single dash optional. Write `optional digit` for zero or one, or `zero or more digits` for a run that may be empty. An optional plural such as `optional digits` reports `AMBIGUOUS_OPTIONAL` so old rules can be corrected explicitly.

@@ -10,7 +10,7 @@ Start from the source and public behavior observed on 7 December 2026 at `60847e
 | Unique repository visitors, 14 days | 2 | 2 | GitHub traffic, 24 views |
 | npm downloads, month | 301 | 301 | npm, 7 November to 6 December 2026 |
 | Everyday 100 read | 0/50 | 50/50 | `npm run everyday` |
-| Everyday 100 write | 2/35 | 22/35 | `npm run everyday` |
+| Everyday 100 write | 2/35 | 26/35 | `npm run everyday` |
 | Everyday 100 broken | 4/15 | 4/15 | `npm run everyday` |
 | Seconds from landing to first reading | Unmeasured | Unmeasured | First-use timing |
 | Issues opened by strangers | 0 | 0 | GitHub issues |
@@ -25,6 +25,9 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 4. Ship search resources and prepare integrations, then rehearse the 0.1.0 release and launch.
 
 ## Done
+
+- `408218a` rejects oversized draft fields before scheduling serialization. The storage regression passed on desktop and phone layouts.
+- `e3efe87` adds common phrases and explicit repairs for ambiguous optional plurals. The write score rose to 22/35.
 
 - `c1dde1f` brings original-source readings and clipboard formats to the homepage and workshop. Ten homepage and eight workshop checks passed across desktop and phone layouts.
 
