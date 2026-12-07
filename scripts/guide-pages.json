@@ -1,0 +1,97 @@
+[
+  {
+    "route": "syntax/lookahead",
+    "title": "What does lookahead mean in a regex?",
+    "lead": "A lookahead checks what follows the current position without consuming it. Use (?=…) when the next part must be present and (?!…) when it must be absent.",
+    "rules": "digits\nfollowed by {\n  \" USD\"\n}",
+    "input": "Cost 42 USD",
+    "match": "42",
+    "reject": "Cost 42 EUR",
+    "note": "If you put the currency inside a normal group after the digits, the currency becomes part of the match. The lookahead leaves it out, including the space before USD."
+  },
+  {
+    "route": "syntax/non-capturing-group",
+    "title": "What does (?:…) mean in a regex?",
+    "lead": "A non-capturing group bundles several pieces so an operator can apply to all of them. The group does not get a number or a capture value of its own.",
+    "rules": "start\none or more group {\n  \"ab\"\n}\nend",
+    "input": "abab",
+    "match": "abab",
+    "reject": "abbb",
+    "note": "The plus repeats the entire ab pair. In ab+, it repeats only b. Switching a capturing group to (?:…) can also change the numbers of every later capture."
+  },
+  {
+    "route": "syntax/named-capture",
+    "title": "How do named capture groups work in JavaScript?",
+    "lead": "Put a name inside (?<name>…) to read that part of a JavaScript match from its groups object.",
+    "rules": "start\n\"ORD-\"\ncapture \"id\" {\n  4 digits\n}\nend",
+    "input": "ORD-1234",
+    "match": "ORD-1234",
+    "groups": { "id": "1234" },
+    "reject": "ORD-123",
+    "note": "A capture can still be absent when its branch does not match. Check the result of exec() before accessing result.groups, especially after changing an optional group."
+  },
+  {
+    "route": "syntax/backreference",
+    "title": "What does a backreference match?",
+    "lead": "A backreference looks for the same text previously captured. In JavaScript, \\1 uses a numbered capture and \\k<name> uses a named capture.",
+    "rules": "start\ncapture \"pair\" {\n  2 letters\n}\n\"-\"\nsame as capture \"pair\"\nend",
+    "input": "ab-ab",
+    "match": "ab-ab",
+    "groups": { "pair": "ab" },
+    "reject": "ab-ac",
+    "note": "Repeating the capture's character class would allow a different pair. An optional or skipped capture can make a JavaScript backreference match the empty string, so this example requires the first pair."
+  },
+  {
+    "route": "fix/regex-matches-too-much",
+    "title": "Why does my regex match too much?",
+    "lead": "A greedy repeat keeps consuming while the rest of the regex can still match. When your closing delimiter is the first one after the opening, make the repeat lazy.",
+    "rules": "\"[\"\nlazy any text\n\"]\"",
+    "before": "\"[\"\nany text\n\"]\"",
+    "input": "[one] [two]",
+    "beforeMatch": "[one] [two]",
+    "match": "[one]",
+    "reject": "[unfinished",
+    "note": "The shortest match still has to satisfy the rest of the expression. If delimiters can be escaped or nested, use a parser that understands those rules."
+  },
+  {
+    "route": "fix/regex-works-in-tester",
+    "title": "Why does my regex work in the tester but fail in JavaScript?",
+    "lead": "Check the flags and where the match starts. Reusing the same RegExp with g or y can advance lastIndex, so a second call can fail against the same input.",
+    "rules": "start\n4 digits\nend",
+    "before": "start\n4 digits\nend",
+    "beforeFlags": "gu",
+    "input": "1234",
+    "beforeMatch": "1234",
+    "beforeNext": null,
+    "match": "1234",
+    "reject": "12A4",
+    "note": "For independent yes-or-no checks, omit g and y when you do not need them, or set lastIndex to zero before each check. Keep flags consistent when comparing against a tester."
+  },
+  {
+    "route": "fix/regex-dot-literal",
+    "title": "Why does my regex dot match the wrong character?",
+    "lead": "An unescaped dot stands for any one character except line terminators by default. Write \\. when you want an actual period.",
+    "rules": "start\ndigits\n\".\"\ndigits\nend",
+    "before": "start\ndigits\nany character\ndigits\nend",
+    "input": "12.50",
+    "beforeMatch": "12.50",
+    "match": "12.50",
+    "reject": "12x50",
+    "beforeReject": "12x50",
+    "note": "The literal above needs one backslash before the period. If you place the regex source in a JavaScript quoted string for new RegExp(), escape that backslash for the string as well."
+  },
+  {
+    "route": "fix/regex-across-lines",
+    "title": "Why does my regex stop at a newline?",
+    "lead": "The dot excludes line terminators unless you enable s (dotAll). The m flag instead changes where ^ and $ can match.",
+    "rules": "start\n\"BEGIN\"\nany text\n\"END\"\nend",
+    "flags": "su",
+    "before": "line start\n\"BEGIN\"\nany text\n\"END\"\nline end",
+    "beforeFlags": "mu",
+    "input": "BEGIN\nvalue\nEND",
+    "beforeMatch": null,
+    "match": "BEGIN\nvalue\nEND",
+    "reject": "BEGIN\nvalue",
+    "note": "Keep m off if the anchors should still refer to the whole input. Turn on both flags only when line boundaries and matching across line breaks are both part of the pattern."
+  }
+]

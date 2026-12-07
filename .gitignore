@@ -1,6 +1,9 @@
 dist/
 /site/workshop/
 /site/regex/
+/site/syntax/
+/site/fix/
+/site/cheat-sheet/
 artifacts/
 node_modules/
 playwright-report/

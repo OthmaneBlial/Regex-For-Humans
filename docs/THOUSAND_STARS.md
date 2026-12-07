@@ -25,7 +25,8 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
-- Twelve JavaScript recipe guides show checked examples and limits, allow local testing, and offer generated Python, Go and Java code where the target supports the pattern.
+- Eight guides explain syntax and failed matches with verified before-and-after examples, railroad diagrams and preloaded workshop tests.
+- `b02aa33` adds twelve JavaScript recipe guides with local testing and generated Python, Go and Java code where supported.
 - `21a4d9d` opens the README with a regex reading and a tested npm preview command. `ef3b28f` moves the historical research under `docs/research/`.
 - `8ffb3a9` adds a searchable 42-recipe catalog and links to live examples for a failed match, pattern review and export.
 - `e24c283` opens the workshop with one field for regex, rules or a recipe search, with a manual format choice and links to the existing tools.

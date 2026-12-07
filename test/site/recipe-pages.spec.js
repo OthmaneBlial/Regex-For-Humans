@@ -49,3 +49,34 @@ test("recipe guide tests matching and rejection in the worker at narrow widths",
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+const guides = JSON.parse(
+  readFileSync(new URL("../../scripts/guide-pages.json", import.meta.url), "utf8"),
+);
+
+test("syntax and troubleshooting guides ship checked examples and canonical URLs", async ({
+  request,
+}) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const { route, before } of guides) {
+    const response = await request.get(`/${route}/`);
+    expect(response.ok(), route).toBe(true);
+    const markup = await response.text();
+    expect(markup).toContain(`<link rel="canonical" href="${base}${route}/">`);
+    expect(markup).toContain("Try this example in the workshop");
+    expect(sitemap).toContain(`<loc>${base}${route}/</loc>`);
+    if (before) expect(markup).toContain("<h2>Before</h2>");
+    else expect((await request.get(`/${route}/diagram.svg`)).ok()).toBe(true);
+  }
+});
+
+test("lookahead guide opens its two exact workshop examples", async ({ page }) => {
+  await page.goto("/syntax/lookahead/");
+  await expect(page.getByRole("img", { name: /railroad diagram/iu })).toBeVisible();
+  const width = await page.evaluate(() => document.documentElement.clientWidth);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole("link", { name: /try this example in the workshop/iu }).click();
+  await expect(page.locator(".test-row textarea").first()).toHaveValue("Cost 42 USD");
+  await expect(page.locator(".test-row textarea").nth(1)).toHaveValue("Cost 42 EUR");
+});

@@ -104,3 +104,15 @@
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
+.reference-diagram {
+  margin: 1.5rem 0 0;
+  padding: 1rem;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.reference-diagram img {
+  display: block;
+  min-width: 32rem;
+  max-width: 100%;
+}
