@@ -21,7 +21,7 @@ test("the workshop compiles rules and reports example results", async ({ page })
   await page.locator("#reverse-button").click();
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
   await expect(page.locator("#rules-input")).toHaveValue(/either \{/u);
-  await expect(output).toHaveText("/(?:(?:^Hi)|(?:Hello$))/u");
+  await expect(output).toHaveText("/(?:^Hi|Hello$)/u");
   await reverse.fill("/^(?:Hi|Hello)$/u");
   await page.locator("#reverse-button").click();
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
@@ -88,7 +88,7 @@ test("reverse translation preserves character counts, Unicode and option flags",
   const firstResult = page.locator("#test-list .test-result").first();
   await reverse.fill(String.raw`/^\cJ{2}$/u`);
   await page.locator("#reverse-button").click();
-  await expect(output).toHaveText(String.raw`/^\u{a}{2}$/u`);
+  await expect(output).toHaveText(String.raw`/^\n{2}$/u`);
   await firstExample.fill("\n\n");
   await expect(firstResult).toHaveText('✓ Matched "\\n\\n" at 0');
   await firstExample.fill("\n");
