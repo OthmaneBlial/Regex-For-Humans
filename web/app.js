@@ -13,6 +13,7 @@ import { LIMITS, splitLines } from "../src/parser.js";
 import { parseRegexClipboard, REGEX_LITERAL_INPUT_LIMIT } from "../src/regex-literal.js";
 import { parseExpectation, readExpectation } from "./expectations.js";
 import { explanationNotes } from "./explanation-notes.js";
+import { initializeExtraction } from "./extraction.js";
 import { explainMismatch, failureRequirements } from "./failure-reasons.js";
 import {
   createFixtureLink,
@@ -235,6 +236,11 @@ const testRunner = new TestRunner(
 );
 const diagnosisRunner = new TestRunner(testRunner.factory);
 const reviewRunner = new TestRunner(testRunner.factory);
+const resetExtraction = initializeExtraction(
+  requiredElement("extraction-form", HTMLFormElement),
+  () => compiled,
+  testRunner.factory,
+);
 
 /**
  * @template {keyof HTMLElementTagNameMap} K
@@ -2021,6 +2027,7 @@ function applyCompletion() {
 }
 
 function compileRules() {
+  resetExtraction();
   closeCompletions();
   ui.builderFeedback.textContent = "";
   diagramSVG = "";
@@ -2303,7 +2310,8 @@ for (const link of document.querySelectorAll(".workspace-actions a")) {
 }
 
 document.addEventListener("input", (event) => {
-  if (replacingRules) return;
+  if (replacingRules || (event.target instanceof Element && event.target.closest(".text-tool")))
+    return;
   if (
     event.target !== ui.language &&
     event.target !== ui.theme &&

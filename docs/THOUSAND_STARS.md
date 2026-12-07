@@ -25,7 +25,8 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
-- The VS Code VSIX passed hover, exact link, structural review and clipboard checks in VS Code 1.148 on macOS, with and without Workspace Trust.
+- The workshop extracts named capture columns and copies CSV or JSON. The browser test checks exact output, formula neutralization is covered in Node, and the UI reports the 100-match limit.
+- `55d71f6` packages an extension tested in VS Code 1.148 on macOS with and without Workspace Trust.
 - `addda22` opens the exact original regex in the workshop from a fragment link. Linked readings preserve existing saved drafts.
 - `884784a` adds the pull request action with before-and-after examples, and summaries for forks. Local API tests passed. GitHub Actions remains disabled.
 - `8e62d62` adds `llms.txt` and a verification skill with matching and failing CLI examples.

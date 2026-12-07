@@ -1954,3 +1954,49 @@ a {
 .trace-item[data-c] .trace-fragment {
   color: var(--c);
 }
+
+.text-tool {
+  padding: clamp(0.85rem, 3vw, 1.5rem);
+}
+.text-tool > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.text-tool form {
+  margin-top: 1rem;
+}
+.text-tool textarea {
+  width: 100%;
+  max-width: 100%;
+  display: block;
+  margin: 0.45rem 0;
+  resize: vertical;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  color: var(--ink);
+  background: var(--input-paper);
+  border: 1px solid var(--input-line);
+  border-radius: 0.4rem;
+  padding: 0.65rem;
+}
+.text-tool p {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+.text-tool section {
+  max-width: 100%;
+  overflow: auto;
+}
+.text-tool table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: start;
+}
+.text-tool th,
+.text-tool td {
+  padding: 0.45rem 0.6rem;
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+}

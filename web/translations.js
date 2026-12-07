@@ -759,6 +759,45 @@ export const translations = {
     "Regex littérale JavaScript",
   ],
   "Regex workshop": ["正则工作台", "Taller de expresiones regulares", "Atelier regex"],
+  Extract: ["提取", "Extraer", "Extraire"],
+  "Extract matches from text": [
+    "从文本中提取匹配项",
+    "Extraer coincidencias del texto",
+    "Extraire les correspondances du texte",
+  ],
+  "Text to extract from": ["待提取的文本", "Texto para extraer", "Texte à analyser"],
+  "Uses your current regex. Up to 2,048 UTF-16 code units and 100 matches. Your text stays in this browser.":
+    [
+      "使用当前正则表达式。最多 2,048 个 UTF-16 代码单元和 100 个匹配项。文本保留在此浏览器中。",
+      "Usa la expresión actual. Hasta 2048 unidades UTF-16 y 100 coincidencias. Tu texto se queda en este navegador.",
+      "Utilise l’expression actuelle. Jusqu’à 2 048 unités UTF-16 et 100 correspondances. Votre texte reste dans ce navigateur.",
+    ],
+  "Extract matches": ["提取匹配项", "Extraer coincidencias", "Extraire les correspondances"],
+  "Copy as CSV": ["复制为 CSV", "Copiar como CSV", "Copier en CSV"],
+  "Copy as JSON": ["复制为 JSON", "Copiar como JSON", "Copier en JSON"],
+  "Extracted matches": ["已提取的匹配项", "Coincidencias extraídas", "Correspondances extraites"],
+  Match: ["匹配项", "Coincidencia", "Correspondance"],
+  "No match": ["未找到匹配项", "Sin coincidencias", "Aucune correspondance"],
+  "Extracted {count} matches.": [
+    "已提取 {count} 个匹配项。",
+    "Coincidencias extraídas: {count}.",
+    "Correspondances extraites : {count}.",
+  ],
+  "This text exceeds 2,048 UTF-16 code units. Shorten it to extract matches.": [
+    "文本超过 2,048 个 UTF-16 代码单元。请缩短文本后再提取。",
+    "El texto supera las 2048 unidades UTF-16. Acórtalo para extraer coincidencias.",
+    "Le texte dépasse 2 048 unités UTF-16. Raccourcissez-le pour extraire les correspondances.",
+  ],
+  "100-match limit reached. The table contains the first 100 matches.": [
+    "已达到 100 项上限。表格包含前 100 个匹配项。",
+    "Se alcanzó el límite de 100 coincidencias. La tabla contiene las 100 primeras.",
+    "La limite de 100 correspondances est atteinte. Le tableau contient les 100 premières.",
+  ],
+  "Clipboard access was blocked. Select the table to copy it.": [
+    "无法访问剪贴板。请选择表格后复制。",
+    "Se bloqueó el acceso al portapapeles. Selecciona la tabla para copiarla.",
+    "L’accès au presse-papiers est bloqué. Sélectionnez le tableau pour le copier.",
+  ],
   "Paste a regex, write rules, or look up a recipe": [
     "粘贴正则、编写规则或查找配方",
     "Pega una regex, escribe reglas o busca una receta",
