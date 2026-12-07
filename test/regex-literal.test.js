@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  parseRegexClipboard,
   parseRegexLiteral,
   REGEX_LITERAL_INPUT_LIMIT,
   validateRegexLiteralLength,
@@ -114,4 +115,30 @@ test("regex literal input budgets count outer whitespace before trimming", () =>
   ]) {
     assert.throws(() => parseRegexLiteral(input), expected);
   }
+});
+
+test("clipboard input accepts bare patterns, assignments and quoted constructor arguments", () => {
+  for (const [input, pattern, flags, form] of [
+    [String.raw`^\d{4}$`, String.raw`^\d{4}$`, "", "bare"],
+    [String.raw`const pin = /^\d{4}$/;`, String.raw`^\d{4}$`, "", "literal"],
+    [
+      String.raw`export const route = new RegExp("^/v1/\\d+$", "i");`,
+      String.raw`^\/v1\/\d+$`,
+      "i",
+      "constructor",
+    ],
+    [String.raw`new RegExp('^\x41\u{42}\\d+$')`, String.raw`^AB\d+$`, "", "constructor"],
+    [String.raw`phone = r'^\+?\d+$'`, String.raw`^\+?\d+$`, "", "python-raw"],
+    ["mode=read;", "mode=read;", "", "bare"],
+  ]) {
+    const parsed = parseRegexClipboard(input);
+    assert.deepEqual(
+      [parsed.regex.source, parsed.regex.flags, parsed.form],
+      [pattern, flags, form],
+    );
+  }
+  assert.equal(parseRegexClipboard("  const sample = /x/g;").offset, 17);
+  assert.throws(() => parseRegexClipboard('new RegExp("a" + "b")'), /quoted pattern/u);
+  assert.throws(() => parseRegexClipboard('new RegExp("a", "ii")'), /valid JavaScript regex/u);
+  assert.throws(() => parseRegexClipboard('new RegExp("a", work())'), /quoted regex/u);
 });

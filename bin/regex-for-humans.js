@@ -1,18 +1,27 @@
 #!/usr/bin/env node
 
-import { createReadStream, readFileSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync } from "node:fs";
 import { stderr, stdin, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
-import { CompileError, compile, exportRegex, regexToRules } from "../index.js";
+import { Worker } from "node:worker_threads";
+import {
+  CompileError,
+  compile,
+  explain as explainRegex,
+  exportRegex,
+  regexToRules,
+} from "../index.js";
 import { escapeControls } from "../src/display.js";
 import { LIMITS, validateSourceLength } from "../src/parser.js";
 import {
+  parseRegexClipboard,
   parseRegexLiteral,
   REGEX_LITERAL_INPUT_LIMIT,
   validateRegexLiteralLength,
 } from "../src/regex-literal.js";
 
 const usage = String.raw`Usage: regex-for-humans [options] [--] [file|-]
+       regex-for-humans [--json] [--regex] /pattern/flags [text]
 
 Compile controlled English into a JavaScript regex.
 Read a file or stdin; use - for stdin.
@@ -21,6 +30,7 @@ Use --reverse to translate a slash-delimited regex back into rules.
 Options:
   --json         Print a result or error as JSON
   --reverse      Translate a JavaScript regex literal into rules
+  --regex        Read the argument as a regex, including bare or quoted patterns
   --explain      Explain each generated fragment
   --ignore-case  Add the JavaScript i flag
   --dot-all      Add the JavaScript s flag
@@ -41,6 +51,58 @@ Exit codes:
   2  Invalid command arguments
 `;
 
+/** @param {string} source @param {string} flags @param {string} sample
+ * @returns {Promise<{value: string, index: number}|null>}
+ */
+function checkExample(source, flags, sample) {
+  if (sample.length > 2048) throw new Error("Keep test text within 2,048 UTF-16 code units.");
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL("./regex-check-worker.js", import.meta.url), {
+      workerData: { source, flags, sample },
+    });
+    const timer = setTimeout(() => {
+      void worker.terminate();
+      reject(new Error("Testing stopped after 1.2 seconds."));
+    }, 1200);
+    worker.once("error", (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+    worker.once("message", (match) => {
+      clearTimeout(timer);
+      resolve(match);
+    });
+    worker.once("exit", () => {
+      clearTimeout(timer);
+      reject(new Error("The test worker stopped before returning a result."));
+    });
+  });
+}
+
+/** @param {import('../index.d.ts').RegexExplanation} result */
+function printReading(result) {
+  const withColor = stdout.isTTY && !("NO_COLOR" in process.env);
+  /** @param {string} text @param {number} index */
+  const fragment = (text, index) => {
+    const safe = escapeControls(text);
+    return withColor ? `\x1b[${[36, 33, 32, 35, 34, 31][index % 6]}m${safe}\x1b[0m` : safe;
+  };
+  stdout.write(
+    `/${result.fragments.map(({ source }, index) => fragment(source, index)).join("")}/${result.flags}\n`,
+  );
+  stdout.write(`${escapeControls(result.summary)}\n`);
+  const width = Math.min(
+    20,
+    Math.max(...result.fragments.map(({ source }) => escapeControls(source).length)),
+  );
+  result.fragments.forEach(({ source, meaning }, index) => {
+    const safe = escapeControls(source);
+    if (safe.length > width) stdout.write(`  ${fragment(source, index)}\n  `);
+    else stdout.write(`  ${fragment(source, index)}${" ".repeat(width - safe.length + 2)}`);
+    stdout.write(`→ ${escapeControls(meaning)}\n`);
+  });
+}
+
 async function main() {
   const args = process.argv.slice(2);
   let json = false;
@@ -59,6 +121,10 @@ async function main() {
   let aliasFlags = "";
   let flagsSupplied = false;
   let optionsEnded = false;
+  let explicitRegex = false;
+  let forcedPath = false;
+  /** @type {string|undefined} */
+  let sample;
   /** @type {string|undefined} */
   let file;
 
@@ -129,6 +195,10 @@ async function main() {
       explain = true;
       continue;
     }
+    if (!optionsEnded && arg === "--regex") {
+      explicitRegex = true;
+      continue;
+    }
     if (!optionsEnded && arg === "--reverse") {
       reverse = true;
       continue;
@@ -162,13 +232,26 @@ async function main() {
     if (!optionsEnded && arg.startsWith("-") && arg !== "-") {
       return usageError(`Unknown option: ${arg}`);
     }
-    if (file !== undefined) {
-      return usageError("Only one input file is allowed.");
-    }
-    file = arg;
+    if (file === undefined) {
+      file = arg;
+      forcedPath = optionsEnded;
+    } else if (sample === undefined) sample = arg;
+    else return usageError("Only one example string is allowed.");
   }
 
   for (const flag of aliasFlags) if (!flags.includes(flag)) flags += flag;
+
+  const directRegex =
+    explicitRegex ||
+    (!reverse &&
+      !forcedPath &&
+      file !== undefined &&
+      /^\/[\s\S]*\/[dgimsuvy]*$/u.test(file) &&
+      !existsSync(file));
+  if (directRegex && (reverse || explain || flagsSupplied || target !== undefined))
+    return usageError("Reading a regex argument accepts --json and an optional test string.");
+  if (explicitRegex && file === undefined) return usageError("--regex needs a regex argument.");
+  if (!directRegex && sample !== undefined) return usageError("Only one input file is allowed.");
 
   if (reverse && (explain || flagsSupplied || target !== undefined)) {
     return usageError(
@@ -212,6 +295,28 @@ async function main() {
   }
 
   try {
+    if (directRegex && file !== undefined) {
+      const { regex, form } = parseRegexClipboard(file);
+      const reading = explainRegex(regex);
+      const checked =
+        sample === undefined
+          ? undefined
+          : await checkExample(reading.source, reading.flags, sample);
+      const note =
+        form === "python-raw" ? "Read as a JavaScript regex from a Python raw string." : undefined;
+      if (json) {
+        stdout.write(`${escapeControls(JSON.stringify({ ...reading, note, test: checked }))}\n`);
+      } else {
+        printReading(reading);
+        if (note) stdout.write(`${note}\n`);
+        if (checked === null) stdout.write("No match.\n");
+        else if (checked)
+          stdout.write(
+            `Matched ${escapeControls(JSON.stringify(checked.value))} at index ${checked.index}.\n`,
+          );
+      }
+      return;
+    }
     const input = await readInput(
       file === undefined || file === "-" ? stdin : createReadStream(file),
     );

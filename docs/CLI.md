@@ -32,6 +32,7 @@ printf 'start "ABC"\n3 digits\nend\n' | node bin/regex-for-humans.js
 | `--help` | Show usage |
 | `--target` | export supported semantics to the named language; see [profiles](LANGUAGE.md#engine-exports) |
 | `--reverse` | Translate a JavaScript regex literal into rules |
+| `--regex` | Read a regex argument explicitly, including a bare pattern or quoted constructor |
 | `--version` | Show the package version |
 
 Read UTF-8 rules from a file or stdin. Use `--` before a filename starting with `-`.
@@ -68,3 +69,14 @@ end
 From a source checkout, `node bin/regex-for-humans.js --reverse` also accepts common patterns without a flag. The editable rules use Unicode mode. If character counting or case-insensitive results can differ, plain output puts the warning on stderr and JSON adds a `warning` field.
 
 Use `--reverse --json` for `{ rules, flags }`, matching `regexToRules()`. Pass the returned `flags` to `compile(rules, { flags })` to preserve native matching and cursor behavior. All eight flags are supported; g/y regexes remain stateful. Text output reports required options on stderr while retaining a successful exit code.
+
+
+## Read and test a pattern from a source checkout
+
+```sh
+node bin/regex-for-humans.js '/^\d{4}$/'
+node bin/regex-for-humans.js '/^\d{4}$/' 2026
+node bin/regex-for-humans.js --regex 'const pin = new RegExp("^\\d{4}$");'
+```
+
+A slash-delimited argument opens the reader when there is no file at that path. Use `--regex` for a bare pattern, a quoted constructor, or a Python raw string interpreted with JavaScript matching. Use `--` before a file path to skip automatic detection. The optional second argument is tested in a separate worker, with a 2,048-unit input limit and a 1.2-second deadline. A completed test reports its result with exit code 0, including when there was no match. `--json` returns the summary, fragment offsets and test result. Piped output and terminals with `NO_COLOR` use plain text.
