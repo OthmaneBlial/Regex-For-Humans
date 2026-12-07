@@ -7,8 +7,8 @@ Start from the source and public behavior observed on 7 December 2026 at `60847e
 | Measure | Start | Now | Source |
 | --- | ---: | ---: | --- |
 | Stars | 39 | 39 | GitHub repository |
-| Unique repository visitors, 14 days | 2 | 2 | GitHub traffic, 24 views |
-| npm downloads, month | 301 | 301 | npm, 7 November to 6 December 2026 |
+| Unique repository visitors, 14 days | 2 | 2 | GitHub traffic, 24 views on 8 December |
+| npm downloads, month | 301 | 301 | npm, comparable 30-day count ending 7 December 2026 |
 | Everyday 100 read | 0/50 | 50/50 | `npm run everyday` |
 | Everyday 100 write | 2/35 | 32/35 | `npm run everyday` |
 | Everyday 100 broken | 4/15 | 13/15 | `npm run everyday` |
@@ -19,35 +19,29 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Next
 
-1. Verify and publish the Rosetta build with no-flag translation.
-2. Verify the redesigned site for deployment.
-3. Finish the remaining workshop entrances, then rehearse the 0.1.0 release and launch.
+1. Finish `npm run verify` on the release build and publish it to the existing Pages path.
+2. Run the public reader and npm checks, then follow the [launch checklist](../launch/README.md).
 
 ## Done
 
-- Original and compiled readings download as PNGs in the current theme. Desktop and phone tests checked the real files and their dimensions.
-- `5e87d39` imports Python named captures and labels the JavaScript test engine. The decimal digit, dot and anchor examples agreed with Python.
-- `681daf5` previews find and replace with named parts, five presets and JavaScript, Python and numbered replacement templates.
-- `44c8e1b` adds extraction to CSV and JSON with formula neutralization and a visible 100-match limit.
+- `ad3ebb3` records a real read, edit and test in both video orientations, plus a six-second GIF. The [launch kit](../launch/README.md) includes three technical drafts, a Show HN briefing and ten first-issue drafts.
+- `16271cf` prepares 0.1.0, documents the rule compatibility promise and leaves guides out of the npm archive. The retained package passes clean installs on Node 22.23.3 and 25.9.0. The public registry still serves dev.13.
+- `70de7aa` and `e908d32` let readers review and edit a pattern before opening its GitHub issue. Browser tests verified the draft fields and keyboard interactions without creating an issue.
+- `2356037` remembers the export language across the homepage and workshop. `5c6576a` downloads PNG readings.
+- `5e87d39` imports a subset of Python named captures and labels its JavaScript test engine.
+- `681daf5` previews find and replace with named parts. `44c8e1b` extracts captures to CSV or JSON with formula neutralization.
 - `55d71f6` packages an extension tested in VS Code 1.148 on macOS with and without Workspace Trust.
-- `addda22` opens the exact original regex in the workshop from a fragment link. Linked readings preserve existing saved drafts.
-- `884784a` adds the pull request action with before-and-after examples, and summaries for forks. Local API tests passed. GitHub Actions remains disabled.
-- `8e62d62` adds `llms.txt` and a verification skill with matching and failing CLI examples.
-- `03606c5` adds a JavaScript cheat sheet with 36 live examples and a one-page A4 print layout.
-- `0fe453b` adds eight guides for syntax and failed matches, with checked examples, railroad diagrams and preloaded workshop tests.
-- `b02aa33` adds twelve JavaScript recipe guides with local testing and generated Python, Go and Java code where supported.
-- `21a4d9d` opens the README with a regex reading and a tested npm preview command. `ef3b28f` moves the historical research under `docs/research/`.
-- `8ffb3a9` adds a searchable 42-recipe catalog and links to live examples for a failed match, pattern review and export.
-- `e24c283` opens the workshop with one field for regex, rules or a recipe search, with a manual format choice and links to the existing tools.
-- `2f9ffdd` puts the reader first on the homepage. The paste field fits at 1440 × 900 and 390 × 844, and a long pasted pattern stays within the page.
-- `f3c892a` keeps parsing off the ordinary matching worker's initial load.
-- `b1703e6` preserves the original clipboard input and sample in homepage reading links. The workshop copies the reading as Markdown or a code comment.
-- `7e597d6` adds native boundary examples to pattern review.
-- `b121af7` adds mismatch progress and verifies possible changes before offering them. The broken score rose from 4/15 to 13/15.
-- `443ffd1` adds eight recipes and offers editable rules and examples for prompts such as “email”. The write score is 32/35.
-- `1182934` adds quoted alternatives on a single line. The write score rose to 26/35.
+- `addda22` opens the original regex from a fragment link and preserves an existing draft.
+- `884784a` adds a pull request action with before-and-after examples. Local API tests pass and GitHub Actions remains disabled.
+- `8e62d62` adds `llms.txt` and a verification skill.
+- `03606c5` adds the 36-example JavaScript cheat sheet. `b02aa33` and `0fe453b` add twenty static recipe, syntax and troubleshooting guides.
+- `21a4d9d` leads the README with a practical reading. `ef3b28f` moves the historical research under `docs/research/`.
+- `8ffb3a9` adds a searchable catalog with 42 recipes and `e24c283` gives the workshop a single field for regex, rules or a recipe search.
+- `2f9ffdd` puts the reader first on desktop and phone. `f3c892a` keeps parsing off the ordinary matching worker's initial load.
+- `b1703e6` preserves the clipboard input and sample in homepage reading links. `7e597d6` tests boundary examples for structural review.
+- `b121af7` explains failures and tests repairs. `443ffd1` adds eight recipes and `1182934` adds quoted alternatives on a line.
+- `408218a` rejects oversized draft fields before storage.
 
-- `408218a` rejects oversized draft fields before scheduling serialization. The storage regression passed on desktop and phone layouts.
 - `e3efe87` adds common phrases and explicit repairs for ambiguous optional plurals. The write score rose to 22/35.
 
 - `c1dde1f` brings original-source readings and clipboard formats to the homepage and workshop. Ten homepage and eight workshop checks passed across desktop and phone layouts.
@@ -66,18 +60,8 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ### Design audit
 
-The local homepage at 1440 × 900 and 390 × 844 places the reader below the first screen. Centered display type, the status pill, three adjacent actions and six example chips compete with the regex. The first release pass already removed the gradient headline, glows and scroll-hidden sections. Forty-two cards and the vocabulary section extend the route well beyond the first task.
-
-The workshop puts a 380 px recipe panel, interface settings, a preview badge and two headings before the paste field on the phone. Numbered circles, colored states, tracked labels and the purple mark compete with the useful fragment colors. The README banner already links regex, meaning and consumed text. It gives the first line to package mechanics. The cycling illustration fades almost completely on some frames, including a captured initial view. Keep the fragment correspondence in both assets.
-
-- **Product** helps developers understand, change and test a JavaScript regex from their clipboard.
-- **Character** is exact, playful in the example and calm in the controls.
-- **World** is a code proof with wide margins, crisp type and dark and light neutral surfaces.
-- **Moment** is a dense regex opening into a line of short explanations and a real matched sample.
-- **Signature** is a colored underline joined to its explanation and repeated under the text that fragment matches.
+The original page put a status pill, three adjacent actions and six example chips before the reader. On a phone the workshop put a recipe panel, interface settings and two headings before the paste field. The first screen now leads with the work. A colored underline ties each regex fragment to its English reading and the characters it takes from a sample. The site keeps a neutral dark and light palette around those colors.
 
 ## Needs Othmane
 
-- Upload the [1280 × 640 social preview](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/github-social-preview.png) under repository **Settings → Social preview → Edit → Upload an image**.
-- At launch, publish the verified npm archive and extension. To enable the prepared source checks, open **Settings → Actions → General** and choose the permitted actions for this repository. Discussions can be enabled in **Settings → General → Features**.
-- Arrange three first-use sessions when the public reader is ready. Follow the [usability protocol](USABILITY-STUDY.md).
+Follow the [ordered launch checklist](../launch/README.md) to publish the tested npm package and extension, run first-use sessions, enable source CI if desired and share the working tool. Domain checks and options are in the [launch kit](../launch/domains.md).
