@@ -614,3 +614,19 @@ test("the reader imports Python named captures and tests Unicode decimal digits"
   );
   await expect(page.locator("#rules-input")).toHaveValue(/capture "year"/u);
 });
+
+test("export target is remembered across the homepage and workshop", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "TypeScript", exact: true }).click();
+  await page.goto("/workshop/");
+  await page.getByRole("link", { name: "Export", exact: true }).click();
+  const target = page.locator("#export-target");
+  await expect(target).toHaveValue("typescript");
+  await target.selectOption("go");
+  await page.goto("/");
+  await expect(page.getByRole("tab", { name: "Go", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.locator("#export-output")).toHaveAccessibleName("Go");
+});

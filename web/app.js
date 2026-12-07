@@ -17,6 +17,7 @@ import {
 } from "../src/regex-literal.js";
 import { parseExpectation, readExpectation } from "./expectations.js";
 import { explanationNotes } from "./explanation-notes.js";
+import { readExportTarget, saveExportTarget } from "./export-preference.js";
 import { initializeExtraction } from "./extraction.js";
 import { explainMismatch, failureRequirements } from "./failure-reasons.js";
 import {
@@ -2603,7 +2604,14 @@ ui.diagramExport.addEventListener("click", () => {
   );
 });
 ui.exportPanel.addEventListener("toggle", renderExport);
-ui.exportTarget.addEventListener("change", renderExport);
+const savedExportTarget = readExportTarget();
+if ([...ui.exportTarget.options].some(({ value }) => value === savedExportTarget)) {
+  ui.exportTarget.value = savedExportTarget;
+}
+ui.exportTarget.addEventListener("change", () => {
+  saveExportTarget(ui.exportTarget.value);
+  renderExport();
+});
 for (const viewport of [ui.output.parentElement, ui.exportViewport]) {
   if (!viewport) continue;
   viewport.addEventListener("keydown", (event) => {

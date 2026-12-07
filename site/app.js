@@ -241,6 +241,9 @@ try {
   const { createFixtureLink, readingFragment, readReadingLink, shareLinkLimit } = await import(
     `./workshop/web/fixtures.js${assetSearch}`
   );
+  const { readExportTarget, saveExportTarget } = await import(
+    `./workshop/web/export-preference.js${assetSearch}`
+  );
 
   let recipes = [];
   try {
@@ -268,7 +271,10 @@ try {
   let currentProbe = null;
   let cancelMatch;
   let currentExampleId = "hex-color";
-  let activeExportTarget = "python";
+  const savedExportTarget = readExportTarget();
+  let activeExportTarget = exportTabs.some((tab) => tab.dataset.target === savedExportTarget)
+    ? savedExportTarget
+    : "python";
   let activeSegments = new Set();
 
   /** Build a capture probe using `d` flag indices so each regex atom reports its matched span. */
@@ -1026,8 +1032,11 @@ try {
     tab.id = `export-tab-${tab.dataset.target}`;
     tab.setAttribute("aria-controls", "export-output");
     selectTab(tab, tab.dataset.target === activeExportTarget);
+    if (tab.dataset.target === activeExportTarget)
+      exportOutput?.setAttribute("aria-labelledby", tab.id);
     tab.addEventListener("click", () => {
       activeExportTarget = tab.dataset.target ?? "javascript";
+      saveExportTarget(activeExportTarget);
       for (const t of exportTabs) selectTab(t, t === tab);
       exportOutput?.setAttribute("aria-labelledby", tab.id);
       resetCopyButtons();
