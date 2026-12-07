@@ -12,6 +12,31 @@ Kurze englische Regeln werden zu einem nativen JavaScript-`RegExp`, ein sichtbar
 
 </div>
 
+```sh
+printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
+  npx --yes --package=regex-for-humans@0.1.0-dev.13 regex-for-humans --reverse -
+```
+
+## Einen Regex zurücklesen
+
+Ein Muster geerbt, das niemand lesen kann? `regexToRules` macht aus einem unterstützten Regex bearbeitbare Regeln, die wieder genau diesen Regex ergeben.
+
+```js
+import { regexToRules } from 'regex-for-humans';
+
+regexToRules(/^[A-Z]{2}-\d{4}$/u).rules;
+```
+
+```text
+start
+2 uppercase letter
+"-"
+4 digit
+end
+```
+
+Die Leseansicht im aktuellen Quellcode behält die ursprünglichen Flags bei. Bei Mustern ohne Unicode-Flag weist die Werkstatt auf mögliche Unterschiede in den bearbeitbaren Regeln hin.
+
 ## Regeln schreiben, Regex erhalten
 
 <table>
@@ -40,25 +65,9 @@ Jede Zeile hat eine dokumentierte Bedeutung und fügt dem Regex der Reihe nach e
 
 [![Sechs Rezepte nacheinander: Regeln, kompilierter Regex, die Bedeutung jedes Fragments und was es in einem Beispiel getroffen hat](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-reel.svg)](https://othmaneblial.github.io/Regex-For-Humans/workshop/)
 
-## Einen Regex zurücklesen
+## Einen fehlgeschlagenen Treffer verstehen
 
-Ein Muster geerbt, das niemand lesen kann? `regexToRules` macht aus einem unterstützten Regex bearbeitbare Regeln, die wieder genau diesen Regex ergeben.
-
-```js
-import { regexToRules } from 'regex-for-humans';
-
-regexToRules(/^[A-Z]{2}-\d{4}$/u).rules;
-```
-
-```text
-start
-2 uppercase letter
-"-"
-4 digit
-end
-```
-
-Die [Werkstatt](https://othmaneblial.github.io/Regex-For-Humans/workshop/) übersetzt unterstützte JavaScript-Muster mit dem Flag `u` oder `v` in bearbeitbare Regeln.
+Beim Prüfen einer Rechnungsnummer stoppt das Muster nach zwei Ziffern am A. Die Regel verlangt mindestens fünf. Öffne das Beispiel im Workshop, um die Stelle zu sehen. [Erklärungen zu fehlgeschlagenen Treffern](../FAILURE_EXPLANATIONS.md).
 
 ## Benennen, was erfasst wird
 

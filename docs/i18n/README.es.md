@@ -12,6 +12,31 @@ Reglas cortas en inglés se compilan en un `RegExp` nativo de JavaScript, con un
 
 </div>
 
+```sh
+printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
+  npx --yes --package=regex-for-humans@0.1.0-dev.13 regex-for-humans --reverse -
+```
+
+## Lee una regex al revés
+
+¿Heredaste un patrón que nadie entiende? `regexToRules` convierte una regex compatible en reglas editables, que vuelven a compilarse en la misma regex.
+
+```js
+import { regexToRules } from 'regex-for-humans';
+
+regexToRules(/^[A-Z]{2}-\d{4}$/u).rules;
+```
+
+```text
+start
+2 uppercase letter
+"-"
+4 digit
+end
+```
+
+El lector del código actual conserva las opciones originales. Si falta la opción Unicode, el taller avisa cuando las reglas editables pueden cambiar el resultado.
+
 ## Escribe reglas, obtén una regex
 
 <table>
@@ -40,25 +65,9 @@ Cada línea tiene un significado documentado y añade un fragmento a la regex, e
 
 [![Seis recetas por turnos: sus reglas, la regex compilada, el significado de cada fragmento y lo que coincidió en un ejemplo](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-reel.svg)](https://othmaneblial.github.io/Regex-For-Humans/workshop/)
 
-## Lee una regex al revés
+## Corregir una coincidencia fallida
 
-¿Heredaste un patrón que nadie entiende? `regexToRules` convierte una regex compatible en reglas editables, que vuelven a compilarse en la misma regex.
-
-```js
-import { regexToRules } from 'regex-for-humans';
-
-regexToRules(/^[A-Z]{2}-\d{4}$/u).rules;
-```
-
-```text
-start
-2 uppercase letter
-"-"
-4 digit
-end
-```
-
-El [taller](https://othmaneblial.github.io/Regex-For-Humans/workshop/) traduce los patrones JavaScript compatibles con la bandera `u` o `v` en reglas editables.
+Al comprobar un número de factura, el patrón se detiene ante la A después de dos dígitos. La regla necesita al menos cinco. Abre el ejemplo en el taller para ver dónde se detuvo. [Ver las explicaciones de los fallos](../FAILURE_EXPLANATIONS.md).
 
 ## Nombra lo que capturas
 

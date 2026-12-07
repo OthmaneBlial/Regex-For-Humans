@@ -12,6 +12,31 @@
 
 </div>
 
+```sh
+printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
+  npx --yes --package=regex-for-humans@0.1.0-dev.13 regex-for-humans --reverse -
+```
+
+## regex को वापस पढ़ें
+
+कोई ऐसा पैटर्न मिला जिसे कोई पढ़ नहीं पाता? `regexToRules` समर्थित regex को संपादन-योग्य नियमों में बदलता है, और वे नियम फिर उसी regex में कंपाइल होते हैं।
+
+```js
+import { regexToRules } from 'regex-for-humans';
+
+regexToRules(/^[A-Z]{2}-\d{4}$/u).rules;
+```
+
+```text
+start
+2 uppercase letter
+"-"
+4 digit
+end
+```
+
+वर्तमान स्रोत का रीडर मूल फ़्लैग बनाए रखता है। Unicode फ़्लैग न होने पर संपादन योग्य नियमों का व्यवहार बदल सकता है और वर्कशॉप इसकी सूचना देती है।
+
 ## नियम लिखें, regex पाएँ
 
 <table>
@@ -40,25 +65,9 @@ end
 
 [![छह रेसिपी बारी-बारी से: नियम, कंपाइल हुआ regex, हर टुकड़े का अर्थ और उदाहरण में उसका मिलान](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-reel.svg)](https://othmaneblial.github.io/Regex-For-Humans/workshop/)
 
-## regex को वापस पढ़ें
+## असफल मिलान समझें
 
-कोई ऐसा पैटर्न मिला जिसे कोई पढ़ नहीं पाता? `regexToRules` समर्थित regex को संपादन-योग्य नियमों में बदलता है, और वे नियम फिर उसी regex में कंपाइल होते हैं।
-
-```js
-import { regexToRules } from 'regex-for-humans';
-
-regexToRules(/^[A-Z]{2}-\d{4}$/u).rules;
-```
-
-```text
-start
-2 uppercase letter
-"-"
-4 digit
-end
-```
-
-[वर्कशॉप](https://othmaneblial.github.io/Regex-For-Humans/workshop/) समर्थित JavaScript पैटर्न को `u` या `v` फ़्लैग के साथ संपादन योग्य नियमों में बदलती है।
+इनवॉइस नंबर की जाँच दो अंकों के बाद A पर रुकती है। नियम को कम से कम पाँच अंक चाहिए। वर्कशॉप में उदाहरण खोलकर देखें कि मिलान कहाँ रुका। [असफल मिलान की व्याख्या देखें](../FAILURE_EXPLANATIONS.md).
 
 ## जो पकड़ें, उसे नाम दें
 

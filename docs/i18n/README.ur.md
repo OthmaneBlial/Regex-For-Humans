@@ -18,6 +18,43 @@
 
 </div>
 
+<div dir="ltr" align="left">
+
+```sh
+printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
+  npx --yes --package=regex-for-humans@0.1.0-dev.13 regex-for-humans --reverse -
+```
+
+</div>
+
+## ریگیکس کو واپس پڑھیں
+
+کوئی ایسا پیٹرن ملا جسے کوئی پڑھ نہیں سکتا؟ <code dir="ltr">regexToRules</code> معاون ریگیکس کو قابلِ ترمیم اصولوں میں بدلتا ہے، اور یہ اصول دوبارہ اسی ریگیکس میں کمپائل ہوتے ہیں۔
+
+<div dir="ltr" align="left">
+
+```js
+import { regexToRules } from 'regex-for-humans';
+
+regexToRules(/^[A-Z]{2}-\d{4}$/u).rules;
+```
+
+</div>
+
+<div dir="ltr" align="left">
+
+```text
+start
+2 uppercase letter
+"-"
+4 digit
+end
+```
+
+</div>
+
+موجودہ سورس کا ریڈر اصل فلیگ برقرار رکھتا ہے۔ Unicode فلیگ نہ ہو تو ورکشاپ قابلِ تدوین اصولوں کے ممکنہ اختلاف کی نشان دہی کرتی ہے۔
+
 ## اصول لکھیں، ریگیکس پائیں
 
 <table>
@@ -54,33 +91,9 @@ end
 
 [![چھ تراکیب باری باری: اصول، کمپائل شدہ ریگیکس، ہر ٹکڑے کا مطلب اور مثال میں اس کی مطابقت](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-reel.svg)](https://othmaneblial.github.io/Regex-For-Humans/workshop/)
 
-## ریگیکس کو واپس پڑھیں
+## ناکام ملاپ کی وجہ سمجھیں
 
-کوئی ایسا پیٹرن ملا جسے کوئی پڑھ نہیں سکتا؟ <code dir="ltr">regexToRules</code> معاون ریگیکس کو قابلِ ترمیم اصولوں میں بدلتا ہے، اور یہ اصول دوبارہ اسی ریگیکس میں کمپائل ہوتے ہیں۔
-
-<div dir="ltr" align="left">
-
-```js
-import { regexToRules } from 'regex-for-humans';
-
-regexToRules(/^[A-Z]{2}-\d{4}$/u).rules;
-```
-
-</div>
-
-<div dir="ltr" align="left">
-
-```text
-start
-2 uppercase letter
-"-"
-4 digit
-end
-```
-
-</div>
-
-[ورکشاپ](https://othmaneblial.github.io/Regex-For-Humans/workshop/) معاونت یافتہ JavaScript پیٹرن کو <code dir="ltr">u</code> یا <code dir="ltr">v</code> فلیگ کے ساتھ قابلِ تدوین قواعد میں بدلتی ہے۔
+انوائس نمبر جانچتے وقت پیٹرن دو ہندسوں کے بعد حرف A پر رک جاتا ہے۔ اصول کو کم از کم پانچ ہندسے درکار ہیں۔ ورکشاپ میں مثال کھول کر رکنے کی جگہ دیکھیں۔ [ناکام ملاپ کی وضاحت](../FAILURE_EXPLANATIONS.md).
 
 ## جو پکڑیں اسے نام دیں
 

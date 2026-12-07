@@ -18,6 +18,43 @@
 
 </div>
 
+<div dir="ltr" align="left">
+
+```sh
+printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
+  npx --yes --package=regex-for-humans@0.1.0-dev.13 regex-for-humans --reverse -
+```
+
+</div>
+
+## اقرأ التعبير عكسيًا
+
+ورثت نمطًا لا يقرؤه أحد؟ تحوّل <code dir="ltr">regexToRules</code> التعبير المدعوم إلى قواعد قابلة للتعديل، وتُترجم هذه القواعد مرة أخرى إلى التعبير نفسه.
+
+<div dir="ltr" align="left">
+
+```js
+import { regexToRules } from 'regex-for-humans';
+
+regexToRules(/^[A-Z]{2}-\d{4}$/u).rules;
+```
+
+</div>
+
+<div dir="ltr" align="left">
+
+```text
+start
+2 uppercase letter
+"-"
+4 digit
+end
+```
+
+</div>
+
+تحافظ قراءة التعبير في نسخة المصدر الحالية على الرايات الأصلية. قد تختلف القواعد القابلة للتعديل عند غياب راية Unicode، ويعرض المحرر تنبيهًا بذلك.
+
 ## اكتب القواعد، واحصل على التعبير
 
 <table>
@@ -54,33 +91,9 @@ end
 
 [![ست وصفات بالتتابع: القواعد، والتعبير الناتج، ومعنى كل جزء، وما طابقه في مثال](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-reel.svg)](https://othmaneblial.github.io/Regex-For-Humans/workshop/)
 
-## اقرأ التعبير عكسيًا
+## افهم سبب فشل المطابقة
 
-ورثت نمطًا لا يقرؤه أحد؟ تحوّل <code dir="ltr">regexToRules</code> التعبير المدعوم إلى قواعد قابلة للتعديل، وتُترجم هذه القواعد مرة أخرى إلى التعبير نفسه.
-
-<div dir="ltr" align="left">
-
-```js
-import { regexToRules } from 'regex-for-humans';
-
-regexToRules(/^[A-Z]{2}-\d{4}$/u).rules;
-```
-
-</div>
-
-<div dir="ltr" align="left">
-
-```text
-start
-2 uppercase letter
-"-"
-4 digit
-end
-```
-
-</div>
-
-تترجم [الورشة](https://othmaneblial.github.io/Regex-For-Humans/workshop/) أنماط JavaScript المدعومة مع الراية <code dir="ltr">u</code> أو <code dir="ltr">v</code> إلى قواعد قابلة للتعديل.
+عند فحص رقم فاتورة، يتوقف النمط عند الحرف A بعد رقمين. تتطلب القاعدة خمسة أرقام على الأقل. افتح المثال في الورشة لترى موضع التوقف. [دليل الأمثلة التي لم تتطابق](../FAILURE_EXPLANATIONS.md).
 
 ## سمِّ ما تلتقطه
 

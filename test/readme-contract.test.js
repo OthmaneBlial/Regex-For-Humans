@@ -94,6 +94,13 @@ test("README reverse-translation example round-trips through the public API", ()
   assert.equal(rebuilt.source, "^[A-Z]{2}-\\d{4}$");
 });
 
+test("README thousands-separator example finds the expected insertion points", () => {
+  const pattern = /\B(?=(\d{3})+(?!\d))/g;
+  assert.ok(readme.includes(pattern.toString()));
+  assert.equal("1234567".replace(pattern, ","), "1,234,567");
+  assert.equal("123".replace(pattern, ","), "123");
+});
+
 test("README's lead demo and optional shortcut match the compiler", () => {
   const demo =
     /<tr><td>\s*```text\r?\n([\s\S]*?)\r?\n```\s*<\/td><td>\s*```js\r?\n(\/[^\n]+\/[a-z]*)\r?\n```\s*✅ ([^\n]*)<br>\s*❌ ([^\n]*)/u.exec(

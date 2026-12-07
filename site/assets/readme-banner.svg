@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="title desc">
-<title id="title">Regex For Humans</title>
-<desc id="desc">The rules start, "#", 6 hex digits, end compile to the JavaScript regex ^#[0-9A-Fa-f]{6}$. Under each fragment is its meaning in plain English and the part of #ff6b6b it matches.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390" role="img" aria-labelledby="title desc">
+<title id="title">Regex For Humans reads a hex color regex</title>
+<desc id="desc">Under each fragment of ^#[0-9A-Fa-f]{6}$ is its English meaning and the part of #12aBcF it matches.</desc>
 <style>
 .paper{fill:#fff}.edge{fill:none;stroke:#e3e5ee;stroke-width:2}.ink{fill:#0c0e16}.ink2{fill:#444b5f}.ink3{fill:#5f667a}
 .blue{fill:#5a43ef}.wash{fill:#eeebfe}.brace{fill:none;stroke:#5a43ef;stroke-width:1.6}.span{fill:none;stroke:#5f667a;stroke-width:1}
@@ -18,29 +18,40 @@
 .w-c1{fill:#192338}.w-c2{fill:#2d2219}.w-c3{fill:#182a22}.w-c4{fill:#2e1c26}.w-c5{fill:#2b2718}.w-c6{fill:#16292d}.w-c7{fill:#231d36}.w-c8{fill:#2e1f1b}.w-ca{fill:#1f1c38}
 }
 </style>
-<rect class="paper" width="1200" height="470" rx="20"/>
-<rect class="edge" x="1" y="1" width="1198" height="468" rx="19"/>
-<text x="64" y="92" font-size="50" font-weight="700" class="ink" font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">Regex <tspan font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif" font-style="italic" font-weight="400">for</tspan> Humans</text>
-<text x="64" y="129.4" font-size="22" class="ink2" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif">Write regex in plain English. <tspan font-style="italic">Read supported patterns back as rules.</tspan></text>
-<text x="64" y="196" font-size="18" class="ink" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">start &quot;#&quot;   ·   6 hex digits   ·   end</text>
-<text x="1136" y="196" font-size="16.2" text-anchor="end" class="blue" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">compile() ↓   ↑ regexToRules()</text>
-<line x1="64" x2="1136" y1="218" y2="218" class="span"/>
-<g transform="translate(264.9 236) scale(1.000)">
-<text x="19.4" y="54.0" font-size="54.0" textLength="32.4" lengthAdjust="spacingAndGlyphs" class="t-ca" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">^</text>
-<path class="brace ca" fill="none" d="M19.4 64.2 V70.2 H51.8 V64.2"/>
-<text x="35.6" y="109.3" font-size="17.94" text-anchor="middle" class="ink2 sc" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif">START</text>
-<text x="95.0" y="54.0" font-size="54.0" textLength="32.4" lengthAdjust="spacingAndGlyphs" class="t-c1" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">#</text>
-<path class="brace c1" fill="none" d="M95.0 64.2 V70.2 H127.4 V64.2"/>
-<text x="111.2" y="109.3" font-size="23" text-anchor="middle" class="ink" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif">&quot;#&quot;</text>
-<rect class="w-c1" x="93.7" y="139.7" width="35.0" height="35.6" rx="3"/>
-<text x="111.2" y="165.0" font-size="23" text-anchor="middle" class="t-c1" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">#</text>
-<text x="151.2" y="54.0" font-size="54.0" textLength="453.6" lengthAdjust="spacingAndGlyphs" class="t-c2" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">[0-9A-Fa-f]{6}</text>
-<path class="brace c2" fill="none" d="M151.2 64.2 V70.2 H604.8 V64.2"/>
-<text x="378.0" y="109.3" font-size="23" text-anchor="middle" class="ink" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif">6 hex digits</text>
-<rect class="w-c2" x="324.8" y="139.7" width="106.3" height="35.6" rx="3"/>
-<text x="378.0" y="165.0" font-size="23" text-anchor="middle" class="t-c2" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">ff6b6b</text>
-<text x="632.6" y="54.0" font-size="54.0" textLength="32.4" lengthAdjust="spacingAndGlyphs" class="t-ca" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">$</text>
-<path class="brace ca" fill="none" d="M632.6 64.2 V70.2 H665.0 V64.2"/>
-<text x="648.8" y="109.3" font-size="17.94" text-anchor="middle" class="ink2 sc" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif">END</text>
+<style>
+@media (prefers-reduced-motion:no-preference) {
+  .meaning { animation:unfold 9s cubic-bezier(.2,.7,.2,1) infinite; }
+  .brace { animation:trace 9s ease-out infinite; }
+}
+@keyframes unfold {
+  0%,100% { transform:translateY(-8px); }
+  16%,92% { transform:translateY(0); }
+}
+@keyframes trace {
+  0%,100% { stroke-dasharray:6 2; }
+  16%,92% { stroke-dasharray:1000 0; }
+}
+</style>
+<rect class="paper" width="1200" height="390"/>
+<text x="64" y="82" font-size="56" font-weight="650" class="ink" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">Paste a regex. Read it in English.</text>
+<line x1="64" x2="1136" y1="106" y2="106" class="span"/>
+<g transform="translate(177.6 132) scale(0.923)">
+<text x="25.8" y="74.0" font-size="74.0" textLength="44.4" lengthAdjust="spacingAndGlyphs" class="t-ca" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">^</text>
+<path class="brace ca" fill="none" d="M25.8 90.2 V96.2 H70.3 V90.2"/>
+<text x="48.0" y="148.9" font-size="24.18" text-anchor="middle" class="meaning ink2 sc" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">START</text>
+<text x="128.2" y="74.0" font-size="74.0" textLength="44.4" lengthAdjust="spacingAndGlyphs" class="t-c1" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">#</text>
+<path class="brace c1" fill="none" d="M128.2 90.2 V96.2 H172.6 V90.2"/>
+<text x="150.4" y="148.9" font-size="31" text-anchor="middle" class="meaning ink" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">&quot;#&quot;</text>
+<rect class="w-c1" x="126.9" y="190.3" width="47.1" height="48.1" rx="3"/>
+<text x="150.4" y="224.4" font-size="31" text-anchor="middle" class="t-c1" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">#</text>
+<text x="204.8" y="74.0" font-size="74.0" textLength="621.6" lengthAdjust="spacingAndGlyphs" class="t-c2" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">[0-9A-Fa-f]{6}</text>
+<path class="brace c2" fill="none" d="M204.8 90.2 V96.2 H826.4 V90.2"/>
+<text x="515.6" y="148.9" font-size="31" text-anchor="middle" class="meaning ink" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">6 hex digits</text>
+<rect class="w-c2" x="443.9" y="190.3" width="143.2" height="48.1" rx="3"/>
+<text x="515.6" y="224.4" font-size="31" text-anchor="middle" class="t-c2" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">12aBcF</text>
+<text x="864.1" y="74.0" font-size="74.0" textLength="44.4" lengthAdjust="spacingAndGlyphs" class="t-ca" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">$</text>
+<path class="brace ca" fill="none" d="M864.1 90.2 V96.2 H908.5 V90.2"/>
+<text x="886.3" y="148.9" font-size="24.18" text-anchor="middle" class="meaning ink2 sc" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">END</text>
 </g>
+
 </svg>

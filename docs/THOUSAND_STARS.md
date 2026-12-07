@@ -25,7 +25,7 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
-- The homepage links to a searchable 42-recipe catalog and live examples for a failed match, pattern review and export.
+- `8ffb3a9` adds a searchable 42-recipe catalog and links to live examples for a failed match, pattern review and export.
 - `e24c283` opens the workshop with one field for regex, rules or a recipe search, with a manual format choice and links to the existing tools.
 - `2f9ffdd` puts the reader first on the homepage. The paste field fits at 1440 × 900 and 390 × 844, and a long pasted pattern stays within the page.
 - `f3c892a` keeps parsing off the ordinary matching worker's initial load.
@@ -66,5 +66,6 @@ The workshop puts a 380 px recipe panel, interface settings, a preview badge and
 
 ## Needs Othmane
 
-- At launch, publish the verified npm archive and extension, upload the social image, and enable Actions and Discussions if desired. Exact steps and assets will be added when prepared.
+- Upload the [1280 × 640 social preview](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/github-social-preview.png) under repository **Settings → Social preview → Edit → Upload an image**.
+- At launch, publish the verified npm archive and extension, and enable Actions and Discussions if desired.
 - Arrange three first-use sessions when the public reader is ready. Follow the [usability protocol](USABILITY-STUDY.md).

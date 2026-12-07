@@ -79,7 +79,7 @@ try {
   const installed = join(consumer, "node_modules", ...packageInfo.name.split("/"));
   run([join(root, "scripts", "check-doc-links.js"), installed], { cwd: consumer });
   const readme = readFileSync(join(installed, "README.md"), "utf8");
-  const libraryExample = /^## Install$[\s\S]*?```js\n([\s\S]*?)\n```/mu.exec(readme);
+  const libraryExample = /^## Use it anywhere$[\s\S]*?```js\n([\s\S]*?)\n```/mu.exec(readme);
   if (!libraryExample) throw new Error("The installed README is missing its library example.");
   const readmeSmoke = join(consumer, "readme-smoke.mjs");
   writeFileSync(readmeSmoke, libraryExample[1]);

@@ -12,6 +12,31 @@
 
 </div>
 
+```sh
+printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
+  npx --yes --package=regex-for-humans@0.1.0-dev.13 regex-for-humans --reverse -
+```
+
+## 把正则读回规则
+
+接手了一个没人看得懂的模式？`regexToRules` 会把受支持的正则转换成可编辑的规则，这些规则会重新编译成同一个正则。
+
+```js
+import { regexToRules } from 'regex-for-humans';
+
+regexToRules(/^[A-Z]{2}-\d{4}$/u).rules;
+```
+
+```text
+start
+2 uppercase letter
+"-"
+4 digit
+end
+```
+
+当前源码中的阅读器保留原始标志。原正则没有 Unicode 标志时，工作台会提示可编辑规则可能带来的行为差异。
+
 ## 写规则，得正则
 
 <table>
@@ -40,25 +65,9 @@ end
 
 [![六个配方轮流展示：规则、编译出的正则、每个片段的含义，以及它在示例中匹配到的内容](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-reel.svg)](https://othmaneblial.github.io/Regex-For-Humans/workshop/)
 
-## 把正则读回规则
+## 修复未匹配的示例
 
-接手了一个没人看得懂的模式？`regexToRules` 会把受支持的正则转换成可编辑的规则，这些规则会重新编译成同一个正则。
-
-```js
-import { regexToRules } from 'regex-for-humans';
-
-regexToRules(/^[A-Z]{2}-\d{4}$/u).rules;
-```
-
-```text
-start
-2 uppercase letter
-"-"
-4 digit
-end
-```
-
-[工作台](https://othmaneblial.github.io/Regex-For-Humans/workshop/)能把带有 `u` 或 `v` 标志的受支持 JavaScript 正则转换为可编辑的规则。
+检查发票编号时，模式在读到两个数字后的 A 处停止。规则还需要至少五个数字。请在工作台中打开示例查看停止的位置。 [查看失败示例说明](../FAILURE_EXPLANATIONS.md).
 
 ## 为捕获的部分命名
 

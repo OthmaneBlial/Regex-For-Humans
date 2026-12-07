@@ -12,6 +12,31 @@
 
 </div>
 
+```sh
+printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
+  npx --yes --package=regex-for-humans@0.1.0-dev.13 regex-for-humans --reverse -
+```
+
+## 正規表現をルールに読み戻す
+
+誰も読めないパターンを引き継ぎましたか？ `regexToRules` は対応する正規表現を編集可能なルールに変換し、そのルールは同じ正規表現に再コンパイルされます。
+
+```js
+import { regexToRules } from 'regex-for-humans';
+
+regexToRules(/^[A-Z]{2}-\d{4}$/u).rules;
+```
+
+```text
+start
+2 uppercase letter
+"-"
+4 digit
+end
+```
+
+現在のソースのリーダーは元のフラグを保持します。Unicode フラグがない場合、編集できるルールで挙動が変わる可能性をワークショップが知らせます。
+
 ## ルールを書けば正規表現になる
 
 <table>
@@ -40,25 +65,9 @@ end
 
 [![6 つのレシピを順に表示：ルール、コンパイルされた正規表現、各断片の意味、サンプルで一致した部分](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-reel.svg)](https://othmaneblial.github.io/Regex-For-Humans/workshop/)
 
-## 正規表現をルールに読み戻す
+## 一致しない理由を調べる
 
-誰も読めないパターンを引き継ぎましたか？ `regexToRules` は対応する正規表現を編集可能なルールに変換し、そのルールは同じ正規表現に再コンパイルされます。
-
-```js
-import { regexToRules } from 'regex-for-humans';
-
-regexToRules(/^[A-Z]{2}-\d{4}$/u).rules;
-```
-
-```text
-start
-2 uppercase letter
-"-"
-4 digit
-end
-```
-
-[ワークショップ](https://othmaneblial.github.io/Regex-For-Humans/workshop/)では、`u` または `v` フラグ付きの対応する JavaScript パターンを編集できるルールに変換します。
+請求書番号を確認すると、数字 2 桁の後の A で照合が止まります。ルールには 5 桁以上の数字が必要です。ワークショップで例を開くと、どこで止まったかを確認できます。 [一致しない例の説明](../FAILURE_EXPLANATIONS.md).
 
 ## キャプチャに名前を付ける
 

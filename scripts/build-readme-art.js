@@ -9,7 +9,7 @@ const recipes = JSON.parse(
 const recipe = (id) => recipes.find((item) => item.id === id);
 
 const SERIF = "Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif";
-const SANS = "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const SANS = "'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif";
 const MONO = "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
 const STYLE = `<style>
 .paper{fill:#fff}.edge{fill:none;stroke:#e3e5ee;stroke-width:2}.ink{fill:#0c0e16}.ink2{fill:#444b5f}.ink3{fill:#5f667a}
@@ -159,7 +159,7 @@ function gloss(id, sample, size) {
     );
     if (c.m.text)
       out.push(
-        `<text x="${cx.toFixed(1)}" y="${yMean.toFixed(1)}" font-size="${c.m.caps ? M * 0.78 : M}" text-anchor="middle" class="${c.m.caps ? "ink2 sc" : "ink"}" font-family="${SERIF}">${xml(c.m.text)}</text>`,
+        `<text x="${cx.toFixed(1)}" y="${yMean.toFixed(1)}" font-size="${c.m.caps ? M * 0.78 : M}" text-anchor="middle" class="meaning ${c.m.caps ? "ink2 sc" : "ink"}" font-family="${SANS}">${xml(c.m.text)}</text>`,
       );
     if (c.take) {
       const w = c.take.length * M * 0.62 + M * 0.9;
@@ -187,25 +187,34 @@ function placed(g, x, y, maxWidth, maxHeight) {
   return `<g transform="translate(${left.toFixed(1)} ${y}) scale(${scale.toFixed(3)})">\n${g.body}\n</g>`;
 }
 
-function title(x, y, size) {
-  return `<text x="${x}" y="${y}" font-size="${size}" font-weight="700" class="ink" font-family="${SANS}">Regex <tspan font-family="${SERIF}" font-style="italic" font-weight="400">for</tspan> Humans</text>`;
+function card(width, height, sizes, animated = false) {
+  const g = gloss("hex-color", "#12aBcF", sizes.regex);
+  const motion = animated
+    ? `<style>
+@media (prefers-reduced-motion:no-preference) {
+  .meaning { animation:unfold 9s cubic-bezier(.2,.7,.2,1) infinite; }
+  .brace { animation:trace 9s ease-out infinite; }
 }
-
-function card(width, height, sizes) {
-  const g = gloss("hex-color", "#ff6b6b", sizes.regex);
-  const rulesText = recipe("hex-color").rules.trim().split("\n").join("   ·   ");
+@keyframes unfold {
+  0%,100% { transform:translateY(-8px); }
+  16%,92% { transform:translateY(0); }
+}
+@keyframes trace {
+  0%,100% { stroke-dasharray:6 2; }
+  16%,92% { stroke-dasharray:1000 0; }
+}
+</style>`
+    : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc">
-<title id="title">Regex For Humans</title>
-<desc id="desc">The rules start, "#", 6 hex digits, end compile to the JavaScript regex ${xml(g.compiled.source)}. Under each fragment is its meaning in plain English and the part of #ff6b6b it matches.</desc>
+<title id="title">Regex For Humans reads a hex color regex</title>
+<desc id="desc">Under each fragment of ${xml(g.compiled.source)} is its English meaning and the part of #12aBcF it matches.</desc>
 ${STYLE}
-<rect class="paper" width="${width}" height="${height}" rx="20"/>
-<rect class="edge" x="1" y="1" width="${width - 2}" height="${height - 2}" rx="19"/>
-${title(64, sizes.titleY, sizes.title)}
-<text x="64" y="${sizes.titleY + sizes.tag * 1.7}" font-size="${sizes.tag}" class="ink2" font-family="${SERIF}">Write regex in plain English. <tspan font-style="italic">Read supported patterns back as rules.</tspan></text>
-<text x="64" y="${sizes.rulesY}" font-size="${sizes.rules}" class="ink" font-family="${MONO}">${xml(rulesText)}</text>
-<text x="${width - 64}" y="${sizes.rulesY}" font-size="${sizes.rules * 0.9}" text-anchor="end" class="blue" font-family="${MONO}">compile() ↓   ↑ regexToRules()</text>
-<line x1="64" x2="${width - 64}" y1="${sizes.rulesY + 22}" y2="${sizes.rulesY + 22}" class="span"/>
+${motion}
+<rect class="paper" width="${width}" height="${height}"/>
+<text x="64" y="${sizes.titleY}" font-size="${sizes.title}" font-weight="650" class="ink" font-family="${SANS}">Paste a regex. Read it in English.</text>
+<line x1="64" x2="${width - 64}" y1="${sizes.titleY + 24}" y2="${sizes.titleY + 24}" class="span"/>
 ${placed(g, 64, sizes.glossY, width - 128, height - sizes.glossY - 30)}
+${animated ? "" : `<text x="${width - 64}" y="${height - 36}" font-size="21" text-anchor="end" class="ink2" font-family="${SANS}">Regex For Humans</text>`}
 </svg>
 `;
 }
@@ -265,8 +274,8 @@ ${placed(g, 64, 210, width - 128, height - 236)}
 ${STYLE.replace(
   "</style>",
   `.frame{animation:cycle ${total}s infinite both}
-.frame:not(:first-of-type){opacity:0}
-@keyframes cycle{0%{opacity:0}2%{opacity:1}${(fade - 2).toFixed(1)}%{opacity:1}${fade.toFixed(1)}%{opacity:0}100%{opacity:0}}
+.frame:not(:first-of-type){opacity:0;animation-fill-mode:forwards}
+@keyframes cycle{0%,${(fade - 1).toFixed(1)}%{opacity:1}${fade.toFixed(1)}%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.frame{animation:none}.frame:first-of-type{opacity:1}}
 </style>`,
 )}
@@ -280,27 +289,11 @@ ${frames.join("\n")}
 const assets = new URL("../site/assets/", import.meta.url);
 writeFileSync(
   new URL("readme-banner.svg", assets),
-  card(1200, 470, {
-    title: 50,
-    titleY: 92,
-    tag: 22,
-    rules: 18,
-    rulesY: 196,
-    regex: 54,
-    glossY: 236,
-  }),
+  card(1200, 390, { title: 56, titleY: 82, regex: 74, glossY: 132 }, true),
 );
 writeFileSync(
   new URL("social-card.svg", assets),
-  card(1200, 630, {
-    title: 64,
-    titleY: 116,
-    tag: 27,
-    rules: 20,
-    rulesY: 250,
-    regex: 66,
-    glossY: 300,
-  }),
+  card(1200, 630, { title: 64, titleY: 138, regex: 92, glossY: 222 }),
 );
 writeFileSync(new URL("readme-reel.svg", assets), reel());
 process.stdout.write(
