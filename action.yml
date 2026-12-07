@@ -1,0 +1,26 @@
+name: Regex For Humans
+description: Explain changed regex literals and show examples verified with the original JavaScript flags.
+inputs:
+  token:
+    description: GitHub token with pull request permissions.
+    default: ${{ github.token }}
+  strict:
+    description: Fail the step if the review cannot run.
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Install the pinned JavaScript parser
+      id: parser
+      continue-on-error: ${{ inputs.strict != 'true' }}
+      if: github.event_name == 'pull_request'
+      shell: bash
+      working-directory: ${{ github.action_path }}/integrations
+      run: npm ci --ignore-scripts --no-audit --no-fund
+    - name: Explain changed regex literals
+      if: github.event_name == 'pull_request' && steps.parser.outcome == 'success'
+      shell: bash
+      env:
+        REGEX_REVIEW_TOKEN: ${{ inputs.token }}
+        REGEX_REVIEW_STRICT: ${{ inputs.strict }}
+      run: node "$GITHUB_ACTION_PATH/integrations/github-review.js"

@@ -21,11 +21,12 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 1. Verify and publish the Rosetta build with no-flag translation.
 2. Verify the redesigned site for deployment.
-3. Prepare the assistant, pull request and editor integrations, then rehearse the 0.1.0 release and launch.
+3. Finish the editor and remaining workshop entrances, then rehearse the 0.1.0 release and launch.
 
 ## Done
 
-- The site includes `llms.txt` and the repository includes a verification skill with a matching and a failing CLI example.
+- The pull request action reads changed JavaScript and TypeScript literals, tests before-and-after examples, and uses summaries for forks. Local API tests passed. GitHub Actions remains disabled.
+- `8e62d62` adds `llms.txt` and a verification skill with matching and failing CLI examples.
 - `03606c5` adds a JavaScript cheat sheet with 36 live examples and a one-page A4 print layout.
 - `0fe453b` adds eight guides for syntax and failed matches, with checked examples, railroad diagrams and preloaded workshop tests.
 - `b02aa33` adds twelve JavaScript recipe guides with local testing and generated Python, Go and Java code where supported.
@@ -72,5 +73,5 @@ The workshop puts a 380 px recipe panel, interface settings, a preview badge and
 ## Needs Othmane
 
 - Upload the [1280 × 640 social preview](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/github-social-preview.png) under repository **Settings → Social preview → Edit → Upload an image**.
-- At launch, publish the verified npm archive and extension, and enable Actions and Discussions if desired.
+- At launch, publish the verified npm archive and extension. To enable the prepared source checks, open **Settings → Actions → General** and choose the permitted actions for this repository. Discussions can be enabled in **Settings → General → Features**.
 - Arrange three first-use sessions when the public reader is ready. Follow the [usability protocol](USABILITY-STUDY.md).

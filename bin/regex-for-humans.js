@@ -3,7 +3,6 @@
 import { createReadStream, existsSync, readFileSync } from "node:fs";
 import { stderr, stdin, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
-import { Worker } from "node:worker_threads";
 import {
   CompileError,
   compile,
@@ -19,6 +18,7 @@ import {
   REGEX_LITERAL_INPUT_LIMIT,
   validateRegexLiteralLength,
 } from "../src/regex-literal.js";
+import { checkExamples } from "./check-examples.js";
 
 const usage = String.raw`Usage: regex-for-humans [options] [--] [file|-]
        regex-for-humans [--json] [--regex] /pattern/flags [text]
@@ -50,34 +50,6 @@ Exit codes:
   1  Invalid rules, input or output error
   2  Invalid command arguments
 `;
-
-/** @param {string} source @param {string} flags @param {string} sample
- * @returns {Promise<{value: string, index: number}|null>}
- */
-function checkExample(source, flags, sample) {
-  if (sample.length > 2048) throw new Error("Keep test text within 2,048 UTF-16 code units.");
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL("./regex-check-worker.js", import.meta.url), {
-      workerData: { source, flags, sample },
-    });
-    const timer = setTimeout(() => {
-      void worker.terminate();
-      reject(new Error("Testing stopped after 1.2 seconds."));
-    }, 1200);
-    worker.once("error", (error) => {
-      clearTimeout(timer);
-      reject(error);
-    });
-    worker.once("message", (match) => {
-      clearTimeout(timer);
-      resolve(match);
-    });
-    worker.once("exit", () => {
-      clearTimeout(timer);
-      reject(new Error("The test worker stopped before returning a result."));
-    });
-  });
-}
 
 /** @param {import('../index.d.ts').RegexExplanation} result */
 function printReading(result) {
@@ -301,7 +273,7 @@ async function main() {
       const checked =
         sample === undefined
           ? undefined
-          : await checkExample(reading.source, reading.flags, sample);
+          : (await checkExamples(reading.source, reading.flags, [sample]))[0];
       const note =
         form === "python-raw" ? "Read as a JavaScript regex from a Python raw string." : undefined;
       if (json) {
