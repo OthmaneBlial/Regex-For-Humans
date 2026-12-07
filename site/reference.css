@@ -1,0 +1,106 @@
+.reference {
+  max-width: 62rem;
+  padding-top: clamp(2.5rem, 7vw, 5rem);
+  padding-bottom: 4rem;
+}
+.reference > section,
+.reference > nav {
+  border-top: 1px solid var(--line);
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+}
+.reference h1 {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  line-height: 1.02;
+}
+.reference h2 {
+  margin: 0 0 0.8rem;
+  font-size: 1.55rem;
+}
+.reference a:not(.button) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.reference-pattern,
+.reference-examples {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: start;
+}
+.reference-pattern code,
+.reference pre {
+  display: block;
+  padding: 1rem;
+  margin: 0;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  overflow: auto;
+}
+.reference-pattern code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.reference-reading {
+  padding-left: 1.6rem;
+}
+.reference-reading li {
+  padding-block: 0.35rem;
+}
+.reference-reading code {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+  margin-right: 0.6em;
+}
+.reference-examples {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.reference-examples ul {
+  padding-inline-start: 1.2rem;
+  overflow-wrap: anywhere;
+}
+.reference textarea {
+  display: block;
+  width: 100%;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  padding: 0.7rem;
+  margin-block: 0.4rem 0.7rem;
+  font: inherit;
+  resize: vertical;
+}
+.reference button[hidden] {
+  display: none;
+}
+.reference output {
+  padding-inline-start: 0.6rem;
+  overflow-wrap: anywhere;
+}
+.reference summary {
+  cursor: pointer;
+  padding: 0.5rem 0;
+}
+@media (max-width: 36rem) {
+  .reference-pattern,
+  .reference-examples {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .reference output {
+    display: block;
+    padding: 0.5rem 0 0;
+  }
+}
+.reference .section-head {
+  margin-bottom: 1.5rem;
+}
+.reference .section-head h1 {
+  margin: 0 0 0.9rem;
+}
+.reference-pattern [data-c],
+.reference-reading [data-c] {
+  color: var(--c);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}

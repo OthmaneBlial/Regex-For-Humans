@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 export const FOREIGN_TARGETS = ["python", "rust", "go", "java", "csharp", "php", "ruby"];
 const assertions = ["python", "java", "csharp", "php", "ruby"];
 const conditionalReferences = ["python", "csharp", "php"];
@@ -220,3 +222,20 @@ export const EXPORT_CASES = [
     targets: ["csharp"],
   },
 ].map((item) => ({ targets: FOREIGN_TARGETS, flags: "", inputs: INPUTS, ...item }));
+
+const guideRecipes = JSON.parse(
+  readFileSync(new URL("../../scripts/recipe-pages.json", import.meta.url), "utf8"),
+);
+const recipes = JSON.parse(
+  readFileSync(new URL("./product-scenarios.json", import.meta.url), "utf8"),
+);
+for (const { id } of guideRecipes) {
+  const { rules, flags, positive, negative } = recipes.find((recipe) => recipe.id === id);
+  EXPORT_CASES.push({
+    name: `guide-${id}`,
+    rules,
+    flags,
+    inputs: [...positive, ...negative],
+    targets: id === "after-last-slash" ? ["python", "java"] : ["python", "go", "java"],
+  });
+}

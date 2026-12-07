@@ -20,11 +20,13 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 ## Next
 
 1. Verify and publish the Rosetta build with no-flag translation.
-2. Finish the README and social preview, then verify the redesigned site for deployment.
-3. Ship search resources and prepare integrations, then rehearse the 0.1.0 release and launch.
+2. Verify the redesigned site for deployment.
+3. Finish the syntax and troubleshooting guides and cheat sheet, prepare integrations, then rehearse the 0.1.0 release and launch.
 
 ## Done
 
+- Twelve JavaScript recipe guides show checked examples and limits, allow local testing, and offer generated Python, Go and Java code where the target supports the pattern.
+- `21a4d9d` opens the README with a regex reading and a tested npm preview command. `ef3b28f` moves the historical research under `docs/research/`.
 - `8ffb3a9` adds a searchable 42-recipe catalog and links to live examples for a failed match, pattern review and export.
 - `e24c283` opens the workshop with one field for regex, rules or a recipe search, with a manual format choice and links to the existing tools.
 - `2f9ffdd` puts the reader first on the homepage. The paste field fits at 1440 × 900 and 390 × 844, and a long pasted pattern stays within the page.

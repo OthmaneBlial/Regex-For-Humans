@@ -13,7 +13,14 @@ test("Pages app and stylesheet URLs change with their inputs and stay stable oth
     writeFileSync(join(root, "package.json"), JSON.stringify({ type: "module" }));
     const script = join(root, "scripts", "build-pages-workshop.js");
     cpSync(new URL("../scripts/build-pages-workshop.js", import.meta.url), script);
-    for (const name of ["app.js", "index.html", "styles.css", "playground-worker.js"]) {
+    for (const name of [
+      "app.js",
+      "catalog.js",
+      "index.html",
+      "recipes.html",
+      "styles.css",
+      "playground-worker.js",
+    ]) {
       cpSync(new URL(`../site/${name}`, import.meta.url), join(root, "site", name));
     }
     const previewPath = join(root, "site", "assets", "workshop-preview.png");
@@ -54,6 +61,9 @@ test("Pages app and stylesheet URLs change with their inputs and stay stable oth
       "A stylesheet change needs a new asset URL.",
     );
     assert.match(changedStylesheet, /^\.\/styles\.css\?v=[\da-f]{12}$/u);
+    const catalog = readFileSync(join(root, "site", "recipes.html"), "utf8");
+    assert.ok(catalog.includes(`href="${changedStylesheet}"`));
+    assert.match(catalog, /src="\.\/catalog\.js\?v=[\da-f]{12}"/u);
     assert.equal(version(), initial);
     assert.equal(stylesheetUrl(), changedStylesheet);
     const appPath = join(root, "site", "app.js");

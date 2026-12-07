@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { compile } from "../index.js";
 import { quoteText } from "../src/display.js";
 import { createFixtureLink } from "../web/fixtures.js";
+import { escapeHtml, renderColoredRegex } from "./site-pattern.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const recipes = JSON.parse(
@@ -83,42 +84,6 @@ const CATEGORY_LABELS = {
   "log-extraction": "Log",
   "search-replacement": "Replace",
 };
-
-const escapeHtml = (value) =>
-  String(value).replace(
-    /[&<>"]/gu,
-    (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch],
-  );
-
-const structuralEdges = new Set(["start", "end", "branch"]);
-
-function colorSegments(segments) {
-  let cursor = 0;
-  return segments.map((segment) => {
-    if (segment.kind === "anchor" || segment.kind === "boundary") return "a";
-    if (
-      (segment.kind === "group" ||
-        segment.kind === "alternation" ||
-        segment.kind === "assertion") &&
-      structuralEdges.has(segment.edge)
-    ) {
-      return "s";
-    }
-    const color = String((cursor % 8) + 1);
-    cursor += 1;
-    return color;
-  });
-}
-
-function renderColoredRegex(compiled) {
-  const colors = colorSegments(compiled.segments);
-  const body = compiled.segments
-    .map((segment, index) =>
-      segment.source ? `<span data-c="${colors[index]}">${escapeHtml(segment.source)}</span>` : "",
-    )
-    .join("");
-  return `<span class="slash">/</span>${body}<span class="slash">/${escapeHtml(compiled.flags)}</span>`;
-}
 
 function renderRecipes() {
   return recipes

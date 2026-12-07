@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "email",
+    "id": "email-address-shape",
+    "title": "JavaScript regex for an email address",
+    "lead": "Check for a local part, an @ sign and a dotted ASCII domain. Use this as a form hint and send a confirmation link to verify the address.",
+    "related": ["url", "slug"]
+  },
+  {
+    "slug": "url",
+    "id": "web-url-shape",
+    "title": "JavaScript regex for HTTP and HTTPS URLs",
+    "lead": "Find basic HTTP and HTTPS URLs with an ASCII hostname or localhost. Use the URL constructor for port ranges, IPv6, international hostnames and parsing user input.",
+    "related": ["email", "after-last-slash"]
+  },
+  {
+    "slug": "ipv4",
+    "id": "ipv4-address",
+    "title": "JavaScript regex for an IPv4 address",
+    "lead": "Match four decimal numbers from 0 to 255 separated by dots. The pattern expects a plain address such as 192.168.1.1.",
+    "related": ["url", "uuid"]
+  },
+  {
+    "slug": "uuid",
+    "id": "uuid-shape",
+    "title": "JavaScript regex for a UUID",
+    "lead": "Match the five hyphen-separated groups of a UUID, in either hex letter case. Use a UUID parser when a particular version or variant matters.",
+    "related": ["ipv4", "hex-color"]
+  },
+  {
+    "slug": "hex-color",
+    "id": "hex-color",
+    "title": "JavaScript regex for a hex color",
+    "lead": "Match a hash followed by six hexadecimal digits. This is the RGB form used in values such as #12aBcF.",
+    "related": ["uuid", "slug"]
+  },
+  {
+    "slug": "slug",
+    "id": "slug",
+    "title": "JavaScript regex for a URL slug",
+    "lead": "Match lowercase ASCII letters and digits, with single hyphens between words. Test generated slugs for collisions in your application.",
+    "related": ["url", "after-last-slash"]
+  },
+  {
+    "slug": "date",
+    "id": "calendar-date",
+    "title": "JavaScript regex for a YYYY-MM-DD date",
+    "lead": "Match four digits for the year, 01–12 for the month and 01–31 for the day. Check month length and leap years with calendar logic.",
+    "related": ["24-hour-time", "semver"]
+  },
+  {
+    "slug": "24-hour-time",
+    "id": "clock-time",
+    "title": "JavaScript regex for 24-hour time",
+    "lead": "Match two digits for the hour, a colon and two digits for the minute. The accepted range is 00:00 through 23:59.",
+    "related": ["date", "between-two-strings"]
+  },
+  {
+    "slug": "semver",
+    "id": "semantic-version",
+    "title": "JavaScript regex for semantic versions",
+    "lead": "Match a SemVer 2.0 version with optional prerelease and build identifiers. Use a SemVer library to compare versions or evaluate ranges.",
+    "related": ["date", "slug"]
+  },
+  {
+    "slug": "between-two-strings",
+    "id": "between-markers",
+    "title": "JavaScript regex to match text between two strings",
+    "lead": "Put the opening marker before a lazy capture and the closing marker after it. This example captures the text between BEGIN[ and ]END on one line.",
+    "related": ["between-quotes", "after-last-slash"]
+  },
+  {
+    "slug": "between-quotes",
+    "id": "double-quoted-text",
+    "title": "JavaScript regex for text inside double quotes",
+    "lead": "Match a complete field enclosed in double quotes, including an empty field. Use a parser when the source has escaped quotes, such as a JavaScript string or CSV field.",
+    "related": ["between-two-strings", "email"]
+  },
+  {
+    "slug": "after-last-slash",
+    "id": "after-last-slash",
+    "title": "JavaScript regex for everything after the last slash",
+    "lead": "Match the nonempty suffix after the last slash. A lookbehind checks for the slash without including it in the match.",
+    "related": ["url", "between-two-strings"]
+  }
+]
