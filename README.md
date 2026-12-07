@@ -19,6 +19,8 @@ The pattern reads as two uppercase ASCII letters, a dash and four digits, coveri
 
 On a string of digits, `/\B(?=(\d{3})+(?!\d))/g` finds the places to insert thousands separators. Replacing those empty matches with commas changes `1234567` into `1,234,567`.
 
+[Watch a six-second reading and edit](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/reader-demo.gif).
+
 Use `regexToRules` when you want to edit the pattern after reading it.
 
 ```js
