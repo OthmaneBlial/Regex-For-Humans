@@ -25,7 +25,8 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
-- The homepage opens on the reader. The paste field fits in the first screen at 1440 × 900 and 390 × 844, and the browser checked a long pasted pattern without page overflow.
+- The workshop opens with one field for regex, rules or a recipe search, with a manual format choice and links to the existing tools.
+- `2f9ffdd` puts the reader first on the homepage. The paste field fits at 1440 × 900 and 390 × 844, and a long pasted pattern stays within the page.
 - `f3c892a` keeps parsing off the ordinary matching worker's initial load.
 - `b1703e6` preserves the original clipboard input and sample in homepage reading links. The workshop copies the reading as Markdown or a code comment.
 - `7e597d6` adds native boundary examples to pattern review.

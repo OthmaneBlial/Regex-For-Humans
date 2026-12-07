@@ -10,7 +10,7 @@ import {
 } from "../index.js";
 import { escapeControls, quoteText } from "../src/display.js";
 import { LIMITS, splitLines } from "../src/parser.js";
-import { parseRegexClipboard } from "../src/regex-literal.js";
+import { parseRegexClipboard, REGEX_LITERAL_INPUT_LIMIT } from "../src/regex-literal.js";
 import { parseExpectation, readExpectation } from "./expectations.js";
 import { explanationNotes } from "./explanation-notes.js";
 import { explainMismatch, failureRequirements } from "./failure-reasons.js";
@@ -34,6 +34,7 @@ import { ruleCompletions } from "./rule-completions.js";
 import { initializeSyntaxEditor } from "./syntax.js";
 import { TestRunError, TestRunner } from "./test-runner.js";
 import { textChanges } from "./text-change.js";
+import { inferEntry } from "./workspace-entry.js";
 
 /** @typedef {import("./worker-protocol.d.ts").TestCase} TestCase */
 /** @typedef {import('./library.js').ProductScenario} ProductScenario */
@@ -2223,6 +2224,83 @@ ui.recipeClear.addEventListener("click", () => {
   ui.recipeSearch.focus();
 });
 
+const workspace = requiredElement("workspace-entry", HTMLFormElement);
+const workspaceInput = requiredElement("workspace-input", HTMLTextAreaElement);
+const workspaceKind = requiredElement("workspace-kind", HTMLSelectElement);
+const workspaceOpen = requiredElement("workspace-open", HTMLButtonElement);
+const workspaceStatus = requiredElement("workspace-entry-status", HTMLParagraphElement);
+const recipeDrawer = requiredElement("recipe-drawer", HTMLDetailsElement);
+const workspaceLabels = {
+  regex: "Read as a JavaScript regex.",
+  rules: "Use as English rules.",
+  recipe: "Search the recipes.",
+};
+function updateWorkspaceEntry() {
+  const value = workspaceInput.value.trim();
+  const disabled = !value || workspaceInput.value.length > REGEX_LITERAL_INPUT_LIMIT;
+  workspaceOpen.disabled = disabled;
+  if (disabled) {
+    setText(workspaceStatus, value ? message("This input is too long to open.") : "");
+    return null;
+  }
+  const selected = workspaceKind.value;
+  const kind =
+    selected === "regex" || selected === "rules" || selected === "recipe"
+      ? selected
+      : inferEntry(value, currentFlags());
+  setText(workspaceStatus, message(workspaceLabels[kind]));
+  return kind;
+}
+workspaceInput.disabled = false;
+workspaceKind.disabled = false;
+workspaceInput.addEventListener("input", updateWorkspaceEntry);
+workspaceKind.addEventListener("change", updateWorkspaceEntry);
+workspaceInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.isComposing) {
+    event.preventDefault();
+    workspace.requestSubmit();
+  }
+});
+workspace.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const kind = updateWorkspaceEntry();
+  const text = workspaceInput.value;
+  if (kind === "rules") {
+    replaceRules(text);
+    setScenarioSelection(null);
+    compileRules();
+    ui.rules.focus();
+  } else if (kind === "regex") {
+    requiredElement("reverse-translator", HTMLDetailsElement).open = true;
+    ui.reverseRegex.value = text;
+    ui.reverseButton.click();
+    if (ui.reverseRegex.getAttribute("aria-invalid") === "true") ui.reverseRegex.focus();
+  } else if (kind === "recipe") {
+    const recipe = recipeForPrompt(scenarios, text);
+    if (recipe) {
+      useScenario(recipe);
+      ui.rules.focus();
+    } else {
+      recipeDrawer.open = true;
+      ui.recipeSearch.value = text.trim().slice(0, 128);
+      ui.recipeCategory.value = "";
+      ui.recipeLevel.value = "";
+      renderScenarioButtons();
+      ui.recipeSearch.focus();
+    }
+  }
+});
+for (const link of document.querySelectorAll(".workspace-actions a")) {
+  link.addEventListener("click", () => {
+    const target = document.getElementById(link.getAttribute("href")?.slice(1) ?? "");
+    if (target instanceof HTMLDetailsElement) target.open = true;
+    if (target === ui.recipeSearch) {
+      recipeDrawer.open = true;
+      ui.recipeSearch.focus();
+    }
+  });
+}
+
 document.addEventListener("input", (event) => {
   if (replacingRules) return;
   if (
@@ -2231,6 +2309,8 @@ document.addEventListener("input", (event) => {
     event.target !== ui.explanationMode &&
     event.target !== ui.builderKind &&
     event.target !== ui.completionChoice &&
+    event.target !== workspaceInput &&
+    event.target !== workspaceKind &&
     event.target !== ui.recipeSearch &&
     event.target !== ui.recipeCategory &&
     event.target !== ui.recipeLevel &&

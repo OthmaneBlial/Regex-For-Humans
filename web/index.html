@@ -35,49 +35,44 @@
 <body>
   <a class="skip-link" href="#main">Skip to workshop</a>
   <div class="app-shell">
-    <aside class="sidebar" aria-label="Workshop navigation">
-      <div class="brand">
-        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9.5 23 13 9M19 23l3.5-14"/><circle cx="16" cy="16.5" r="2.2"/></svg>
-        <div class="brand-name">Regex <i>for</i> Humans</div>
-      </div>
-
-      <p class="sidebar-intro">Small English rules.<br>Readable regex.<br>Fewer surprises.</p>
-
-      <div class="sidebar-section-label"><span>START WITH A RECIPE</span><span id="recipe-count" class="sidebar-count"></span><span class="mobile-scroll-hint">SCROLL FOR MORE →</span></div>
-      <search aria-label="Search example recipes"><form id="recipe-filters" class="recipe-filters">
-        <label for="recipe-search">Search recipes</label>
-        <input id="recipe-search" type="search" maxlength="128" autocomplete="off" disabled>
-        <div class="recipe-filter-row">
-          <div><label for="recipe-category">Category</label><select id="recipe-category" disabled><option value="">All categories</option></select></div>
-          <div><label for="recipe-level">Difficulty</label><select id="recipe-level" disabled><option value="">All levels</option></select></div>
-        </div>
-        <div class="recipe-filter-summary"><span id="recipe-results" role="status" aria-live="polite" aria-atomic="true"></span><button id="recipe-clear" type="button" disabled>Clear filters</button></div>
-      </form></search>
-      <nav id="example-list" class="example-list" aria-label="Example recipes"></nav>
-
-      <div class="sidebar-bottom">
-        <div class="local-indicator"><span class="local-dot" aria-hidden="true"></span> Rules stay local</div>
-        <p>JavaScript RegExp · Controlled English · No account</p>
-      </div>
-    </aside>
-
     <main id="main" class="main-content" tabindex="-1">
       <header class="topbar">
-        <span>THE WORKSHOP <span class="topbar-slash">/</span> REGEX FOR HUMANS</span>
-        <div class="topbar-tools"><div class="topbar-setting"><label for="interface-language">Interface language</label><select id="interface-language" aria-describedby="interface-language-help" disabled><option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option></select></div><div class="topbar-setting"><label for="interface-theme">Theme</label><select id="interface-theme" disabled><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div><span class="build-label">DEVELOPMENT BUILD</span></div>
+        <a class="workshop-home" href="../">Regex For Humans</a>
+        <div class="topbar-tools"><div class="topbar-setting"><label for="interface-language">Interface language</label><select id="interface-language" aria-describedby="interface-language-help" disabled><option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option></select></div><div class="topbar-setting"><label for="interface-theme">Theme</label><select id="interface-theme" disabled><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
       </header>
-      <p id="interface-language-help" class="interface-language-help">Interface labels are translated. Rules use controlled English; compiler explanations, diagram labels and exported technical requirements stay in English.</p>
 
       <section class="hero" aria-labelledby="page-title">
         <div class="hero-copy">
           
-          <h1 id="page-title">Write the rule.<br><em>Read the regex.</em></h1>
+          <h1 id="page-title">Regex workshop</h1>
+          <form id="workspace-entry" class="workspace-entry">
+            <label for="workspace-input">Paste a regex, write rules, or look up a recipe</label>
+            <textarea id="workspace-input" spellcheck="false" autocomplete="off" autocapitalize="off" dir="ltr" rows="2" placeholder="/^INV-\d{5,}$/ or email" aria-describedby="workspace-entry-status" disabled></textarea>
+            <div class="workspace-controls">
+              <label for="workspace-kind">Use as</label>
+              <select id="workspace-kind" disabled>
+                <option value="auto" selected>Detect automatically</option>
+                <option value="regex">JavaScript regex</option>
+                <option value="rules">English rules</option>
+                <option value="recipe">Recipe search</option>
+              </select>
+              <button type="submit" class="secondary-button" id="workspace-open" disabled>Open</button>
+            </div>
+            <p id="workspace-entry-status" role="status"></p>
+          </form>
+          <nav class="workspace-actions" aria-label="Workshop actions">
+            <a href="#examples-title">Test and fix</a>
+            <a href="#pattern-review">Review</a>
+            <a href="#language-export">Export</a>
+            <a href="#test-fixtures">Share</a>
+            <a href="#recipe-search">Recipes</a>
+          </nav>
         </div>
       </section>
 
       <div class="workbench">
         <section class="panel editor-panel" aria-labelledby="rules-title">
-          <div class="panel-heading"><span class="step-number">01</span><div><h2 id="rules-title">Write your rules</h2></div></div>
+          <div class="panel-heading"><div><h2 id="rules-title">Write your rules</h2></div></div>
           <p id="recipe-note" class="recipe-note" hidden></p>
           <noscript><p class="recipe-note">This workshop needs JavaScript to compile rules and test examples. <a href="./language.html">Read the syntax guide</a> without JavaScript.</p></noscript>
           <details id="rule-builder" class="reverse-translator rule-builder">
@@ -144,7 +139,7 @@
         </section>
 
         <section class="panel result-panel" aria-labelledby="result-title">
-          <div class="panel-heading"><span class="step-number">02</span><div><h2 id="result-title">Understand the pattern</h2></div></div>
+          <div class="panel-heading"><div><h2 id="result-title">Understand the pattern</h2></div></div>
           <div class="result-label-row"><span>JAVASCRIPT REGEXP</span><span id="compile-state" class="state-pill" role="status">Ready</span></div>
           <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard focus enables native scrolling of clipped regex. -->
           <section class="pattern-box" aria-label="Generated JavaScript regex" tabindex="0"><code id="regex-output">Select a recipe or write a rule</code></section>
@@ -224,7 +219,7 @@
       </div>
 
       <details id="structure-diagram" class="panel structure-diagram">
-        <summary><span class="step-number">03</span><span><strong>Explore the pattern</strong></span><span class="diagram-open-hint">OPEN THE MAP</span></summary>
+        <summary><span><strong>Explore the pattern</strong></span></summary>
         <div class="diagram-body">
           <div class="diagram-toolbar"><p>Hover to connect the views. Select a node, or press Enter/Space, to return to its rule.</p><label for="diagram-scale">Diagram view <select id="diagram-scale" aria-label="Diagram view" disabled><option value="actual">Actual size</option><option value="fit">Fit overview</option></select></label><button id="diagram-export" class="secondary-button" type="button" disabled>Export SVG ↗</button></div>
           <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard focus enables native scrolling of a large diagram. -->
@@ -234,7 +229,7 @@
       </details>
 
       <section class="panel examples-panel" aria-labelledby="examples-title">
-        <div class="examples-heading"><div class="panel-heading"><span class="step-number">04</span><div><h2 id="examples-title">Check the edge cases</h2></div></div><div class="test-controls"><label for="match-mode">Match mode</label><select id="match-mode" autocomplete="off" aria-describedby="match-mode-help"><option value="full">Entire string</option><option value="search">Search anywhere</option></select><button id="add-example" class="secondary-button" type="button" disabled>+ Add example</button></div></div>
+        <div class="examples-heading"><div class="panel-heading"><div><h2 id="examples-title">Check the edge cases</h2></div></div><div class="test-controls"><label for="match-mode">Match mode</label><select id="match-mode" autocomplete="off" aria-describedby="match-mode-help"><option value="full">Entire string</option><option value="search">Search anywhere</option></select><button id="add-example" class="secondary-button" type="button" disabled>+ Add example</button></div></div>
         <p class="examples-intro">Mark what should match. The workshop shows where the pattern agrees or surprises you. <span id="example-limits">Up to 100 examples; 2,048 UTF-16 code units per string. Longer input is kept but cannot be tested. Leave a field blank to test an empty string.</span></p>
         <p id="match-mode-help" class="examples-intro">Entire string requires a match covering the whole example. Search anywhere lists up to 100 nonoverlapping matches, including empty matches. Positions start at 0 and count UTF-16 code units; an emoji such as 😀 counts as two. Open a match to inspect its captures.</p>
         <details id="test-fixtures" class="reverse-translator test-fixtures">
@@ -255,8 +250,40 @@
         <div id="test-list" class="test-list"></div>
       </section>
 
-      <footer class="footer"><span>Built for inspectable rules, not guesswork.</span><a href="https://github.com/OthmaneBlial/Regex-For-Humans" target="_blank" rel="noopener noreferrer">Project & documentation ↗</a></footer>
+      <details class="workshop-language-help">
+        <summary>Language help</summary>
+        <p id="interface-language-help" class="interface-language-help">Interface labels are translated. Rules use controlled English; compiler explanations, diagram labels and exported technical requirements stay in English.</p>
+      </details>
+      <footer class="footer"><span class="build-label">DEVELOPMENT BUILD</span><a href="https://github.com/OthmaneBlial/Regex-For-Humans" target="_blank" rel="noopener noreferrer">Project & documentation ↗</a></footer>
     </main>
+    <aside class="sidebar" aria-label="Workshop navigation">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9.5 23 13 9M19 23l3.5-14"/><circle cx="16" cy="16.5" r="2.2"/></svg>
+        <div class="brand-name">Regex <i>for</i> Humans</div>
+      </div>
+
+      <p class="sidebar-intro">Small English rules.<br>Readable regex.<br>Fewer surprises.</p>
+
+      <details id="recipe-drawer" open>
+      <summary class="sidebar-section-label"><span>Recipes</span><span id="recipe-count" class="sidebar-count"></span></summary>
+      <search aria-label="Search example recipes"><form id="recipe-filters" class="recipe-filters">
+        <label for="recipe-search">Search recipes</label>
+        <input id="recipe-search" type="search" maxlength="128" autocomplete="off" disabled>
+        <div class="recipe-filter-row">
+          <div><label for="recipe-category">Category</label><select id="recipe-category" disabled><option value="">All categories</option></select></div>
+          <div><label for="recipe-level">Difficulty</label><select id="recipe-level" disabled><option value="">All levels</option></select></div>
+        </div>
+        <div class="recipe-filter-summary"><span id="recipe-results" role="status" aria-live="polite" aria-atomic="true"></span><button id="recipe-clear" type="button" disabled>Clear filters</button></div>
+      </form></search>
+      <nav id="example-list" class="example-list" aria-label="Example recipes"></nav>
+      </details>
+
+      <div class="sidebar-bottom">
+        <div class="local-indicator"><span class="local-dot" aria-hidden="true"></span> Rules stay local</div>
+        <p>JavaScript RegExp · Controlled English · No account</p>
+      </div>
+    </aside>
+
   </div>
 </body>
 </html>

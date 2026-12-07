@@ -177,6 +177,8 @@ a {
   min-height: 100vh;
 }
 .sidebar {
+  grid-column: 1;
+  grid-row: 1;
   position: sticky;
   top: 0;
   display: flex;
@@ -381,6 +383,8 @@ a {
   max-width: 66ch;
 }
 .main-content {
+  grid-column: 2;
+  grid-row: 1;
   min-width: 0;
   max-width: 1630px;
   width: 100%;
@@ -409,6 +413,29 @@ a {
   margin: 0 8px;
   color: var(--orange);
 }
+.workshop-home {
+  color: var(--ink);
+  font: 650 16px / 1.3 var(--body);
+  letter-spacing: 0;
+  text-decoration: none;
+}
+.workshop-language-help {
+  margin-block-start: 24px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+#recipe-drawer > summary {
+  cursor: pointer;
+  font: 650 15px / 1.3 var(--body);
+  letter-spacing: 0;
+}
+#recipe-drawer > summary::after {
+  content: "+";
+  font-family: var(--mono);
+}
+#recipe-drawer[open] > summary::after {
+  content: "−";
+}
 .build-label {
   padding: 8px 10px;
   border: 1px solid #bdc3cc;
@@ -430,6 +457,70 @@ a {
   position: relative;
   z-index: 1;
   max-width: 740px;
+}
+.hero-copy:has(.workspace-entry) {
+  width: 100%;
+}
+.hero:has(.workspace-entry) {
+  overflow: visible;
+}
+.workspace-entry {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 18px;
+}
+.workspace-entry > label {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+.workspace-entry textarea {
+  min-width: 0;
+  min-height: 72px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 14px / 1.5 var(--mono);
+  resize: vertical;
+}
+.workspace-entry textarea:focus-visible {
+  outline-color: var(--ink);
+}
+.workspace-controls,
+.workspace-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.workspace-controls label {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.workspace-controls select {
+  max-width: 100%;
+  min-height: 36px;
+  font-size: 13px;
+}
+.workspace-actions {
+  gap: 8px 16px;
+  margin-block-start: 16px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--line);
+}
+.workspace-actions a {
+  color: var(--ink);
+  font-size: 14px;
+  text-underline-offset: 3px;
+}
+.workspace-entry #workspace-entry-status {
+  font-size: 13px;
+}
+#workspace-entry-status:empty {
+  display: none;
 }
 .eyebrow,
 .kicker {
