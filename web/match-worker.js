@@ -1,7 +1,6 @@
 import { escapeControls, quoteText } from "../src/display.js";
 import { LIMITS } from "../src/limits.js";
 import { expectationChecks, readExpectation } from "./expectations.js";
-import { diagnoseMatch } from "./match-diagnosis.js";
 import { OUTPUT_LIMIT_MESSAGE, OUTPUT_LIMITS, OutputBudget } from "./output-budget.js";
 import { replaceBounded } from "./replacement.js";
 
@@ -14,7 +13,7 @@ const MAX_TEXT_LENGTH = 2048;
 const MAX_MATCHES = 100;
 
 /** @param {MessageEvent<TestRequest>} event */
-self.onmessage = (event) => {
+self.onmessage = async (event) => {
   const { id, source, flags, mode, cases, captureCount, diagnose } = event.data ?? {};
   try {
     if (
@@ -61,6 +60,9 @@ self.onmessage = (event) => {
         throw new Error("Detailed match expectations require capture metadata.");
       expectations.set(sample.id, expected);
     }
+    const diagnoseMatch = diagnose
+      ? (await import("./match-diagnosis.js")).diagnoseMatch
+      : undefined;
     const explore = captureCount !== undefined;
     let indicesAvailable = false;
     if (explore) {
@@ -159,7 +161,7 @@ self.onmessage = (event) => {
         ...(checks === undefined ? {} : { checks }),
         ...(replacement === undefined ? {} : { replacement }),
         ...(preciseMatches ? { matchesTruncated } : {}),
-        ...(diagnose
+        ...(diagnoseMatch
           ? {
               diagnosis: pass
                 ? {}
