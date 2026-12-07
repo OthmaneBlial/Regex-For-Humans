@@ -560,22 +560,29 @@ test("skip link focuses the workshop without resetting edited rules", async ({
   await expect(page).toHaveURL(/\/\?example=line-rule#main$/u);
   await expect(page.locator("#main")).toBeFocused();
   await expect(editor).toHaveValue('start "XYZ"\nend');
-  await page.keyboard.press("Tab");
-  await expect(
+  // Safari on macOS includes links and implicit buttons through Option-Tab.
+  const forward = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+  const workspaceActions = page.getByRole("navigation", { name: "Workshop actions" });
+  await expect(page.locator("#workspace-open")).toBeDisabled();
+  const firstControls = [
+    page.getByRole("link", { name: "Regex For Humans", exact: true }),
     page.getByRole("combobox", { name: "Interface language", exact: true }),
-  ).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("combobox", { name: "Theme", exact: true })).toBeFocused();
-  await page.keyboard.press("Tab");
+    page.getByRole("combobox", { name: "Theme", exact: true }),
+    page.locator("#workspace-input"),
+    page.locator("#workspace-kind"),
+    ...(await workspaceActions.getByRole("link").all()),
+  ];
+  for (const control of firstControls) {
+    await page.keyboard.press(forward);
+    await expect(control).toBeFocused();
+  }
+  await page.keyboard.press(forward);
   await expect(page.locator("#rule-builder summary")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("#rule-builder")).toHaveAttribute("open", "");
   await page.keyboard.press("Tab");
   await expect(page.locator("#builder-kind")).toBeFocused();
-  // Safari on macOS includes implicit buttons through its native Option-Tab traversal.
-  await page.keyboard.press(
-    browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab",
-  );
+  await page.keyboard.press(forward);
   await expect(page.locator("#builder-insert")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(editor).toBeFocused();
