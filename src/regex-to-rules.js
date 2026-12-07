@@ -444,7 +444,6 @@ function readCaptureName(source, start, end) {
 function readGroup(source, start, multiline, depth, unicodeSets, reading) {
   // The compiler wraps repeated literals and numeric references without adding a rule block.
   const scalarLimit =
-    !reading &&
     depth === LIMITS.groupDepth &&
     (source.startsWith("(?:", start) || source.startsWith("(?m:", start));
   if (depth >= LIMITS.groupDepth && !scalarLimit) {

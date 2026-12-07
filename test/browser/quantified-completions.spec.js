@@ -142,13 +142,20 @@ test("native worker matching accepts repeated templates and rejects invalid modi
     "2 optional cap",
     "between 3 and 1 gro",
     "2 followed b",
-    "start 2 cap",
+    "start 2 grou",
   ]) {
     await editor.fill(source);
     await editor.press("Control+Space");
     await expect(page.locator("#completion-choice option")).toHaveCount(0);
     await expect(editor).toHaveValue(source);
   }
+  await editor.fill("start 2 cap");
+  await editor.press("Control+Space");
+  await expect(page.locator("#completion-choice option")).toHaveText([
+    "capital letter",
+    "capital letters",
+  ]);
+  await expect(editor).toHaveValue("start 2 cap");
 });
 
 test("quantified previews and guidance retain four locales, both palettes and 320px keyboard access", async ({

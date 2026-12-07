@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 import { explain, regexToRules } from "../index.js";
+import { LIMITS } from "../src/limits.js";
 
 test("the summary and fragment locations refer to the unmodified native pattern", () => {
   const regex = runInNewContext(String.raw`/^\d{4}$/`);
@@ -38,6 +39,19 @@ test("reading is independent of editable rules", () => {
     assert.equal(reading.fragments.map(({ source: fragment }) => fragment).join(""), source);
     assert.equal(reading.flags, flags);
   }
+});
+
+test("the compiler's extra scalar wrapper remains readable at maximum group depth", () => {
+  const { groupDepth } = LIMITS;
+  const source = `(?<prefix>A)${"(".repeat(groupDepth)}(?:\\1)${")".repeat(groupDepth)}`;
+  const regex = new RegExp(source, "du");
+  assert.equal(
+    explain(regex)
+      .fragments.map((fragment) => fragment.source)
+      .join(""),
+    source,
+  );
+  assert.match(regexToRules(regex).rules, /same as capture 1/u);
 });
 
 test("captures, alternatives, legacy units and Unicode classes get distinct readings", () => {
