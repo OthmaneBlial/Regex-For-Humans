@@ -2260,7 +2260,7 @@ test("reverse syntax errors select their source character and reveal wrapped or 
     .analyze();
   expect(accessibility.violations.map((violation) => violation.id)).toEqual([]);
   for (const literal of [
-    "not a regex",
+    "(",
     String.raw`/\141/g`,
     String.raw`/\141/`,
     `/^${String.raw`\d`.repeat(201)}$/u`,
@@ -2768,4 +2768,31 @@ test("empty rules prompt for input without marking the examples as errors", asyn
   await editor.fill('start "ABC"\n3 digits\nend');
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   await expect(page.locator("#test-summary")).toHaveAttribute("data-state", "success");
+});
+
+test("workshop reads the original even when translation cannot replace the rules", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const editor = page.locator("#rules-input");
+  const original = await editor.inputValue();
+  await page.locator("#reverse-translator > summary").click();
+  const field = page.locator("#reverse-regex");
+  await field.fill(String.raw`const letter = new RegExp("^\\141$");`);
+  await page.locator("#reverse-button").click();
+  await expect(page.locator("#reverse-reading-summary")).toHaveText(
+    'Match the whole input with literal text "a".',
+  );
+  await expect(editor).toHaveValue(original);
+  await expect(page.locator("#reverse-reading-fragments code")).toHaveText([
+    "^",
+    String.raw`\141`,
+    "$",
+  ]);
+  await field.fill(String.raw`pin = r'^\d{4}$'`);
+  await page.locator("#reverse-button").click();
+  await expect(page.locator("#reverse-reading-summary")).toHaveText(
+    "Match the whole input with exactly 4 digits (0–9). Read as JavaScript.",
+  );
+  await expect(editor).toHaveValue("start\n4 digit\nend");
 });

@@ -765,6 +765,21 @@ a {
 #reverse-feedback[data-state="error"] {
   color: #a23b2a;
 }
+#reverse-reading {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+#reverse-reading-fragments {
+  max-height: 12rem;
+  overflow: auto;
+  margin: 8px 0;
+  padding-inline-start: 22px;
+  color: var(--ink);
+  font-size: 13px;
+}
+#reverse-reading-fragments li + li {
+  margin-top: 5px;
+}
 .rule-builder {
   margin: 0 0 16px;
   padding-top: 12px;

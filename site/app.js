@@ -243,10 +243,10 @@ textTextarea?.addEventListener("scroll", () => syncScroll(textTextarea, textPain
 if (verdictEl) verdictEl.textContent = "Loading…";
 
 try {
-  const { compile, regexToRules, exportRegex } = await import(`./workshop/index.js${assetSearch}`);
-  const { parseRegexLiteral, validateRegexLiteralLength } = await import(
-    `./workshop/src/regex-literal.js${assetSearch}`
+  const { compile, explain, regexToRules, exportRegex } = await import(
+    `./workshop/index.js${assetSearch}`
   );
+  const { parseRegexClipboard } = await import(`./workshop/src/regex-literal.js${assetSearch}`);
   const { createFixtureLink } = await import(`./workshop/web/fixtures.js${assetSearch}`);
 
   let recipes = [];
@@ -270,6 +270,7 @@ try {
   let currentCompiled = null;
   let originalPattern = null;
   let translationWarning;
+  let alignedReading = true;
   let currentColors = [];
   let currentProbe = null;
   let cancelMatch;
@@ -446,7 +447,8 @@ try {
     });
 
     const displayedSource = originalPattern?.source ?? compiled.source;
-    regexTextEl.replaceChildren(displayedSource === compiled.source ? regexFrag : displayedSource);
+    const fragmentSource = compiled.segments.map(({ source }) => source).join("");
+    regexTextEl.replaceChildren(displayedSource === fragmentSource ? regexFrag : displayedSource);
     fragmentsList.replaceChildren(listFrag);
     syncScrollFocus(regexContainer);
     syncScrollFocus(fragmentsList);
@@ -503,7 +505,7 @@ try {
     }
 
     const sample = textTextarea.value;
-    if (!currentCompiled) {
+    if (!currentCompiled && !originalPattern) {
       verdictEl.textContent = "Fix rule error";
       verdictEl.dataset.match = "invalid";
       traceEl.textContent = "";
@@ -671,7 +673,9 @@ try {
     if (!exportCodeEl || !exportEngineEl || !exportNotesEl) return;
     if (!currentCompiled) {
       exportPreEl?.classList.add("is-error");
-      exportCodeEl.textContent = "Fix the rule error in the playground to export code.";
+      exportCodeEl.textContent = originalPattern
+        ? "Export is available for patterns with editable rules."
+        : "Fix the rule error in the playground to export code.";
       exportNotesEl.replaceChildren();
       return;
     }
@@ -709,6 +713,10 @@ try {
   }
 
   function updateWorkshopLink() {
+    if (openWorkshopLink && originalPattern && !currentCompiled) {
+      openWorkshopLink.href = "./workshop/";
+      return;
+    }
     if (!openWorkshopLink) return;
     if (currentExampleId) {
       openWorkshopLink.href = `./workshop/?example=${currentExampleId}`;
@@ -737,8 +745,17 @@ try {
     }
   }
 
+  function readingSegments(reading) {
+    return reading.fragments.map(({ source, meaning }) => ({
+      source,
+      explanation: meaning,
+      kind: source === "^" || source === "$" ? "anchor" : "atom",
+    }));
+  }
+
   function compileAndRender(rules, flags = "u", exampleId = null, reading = null) {
     originalPattern = reading?.original ?? null;
+    alignedReading = true;
     translationWarning = reading?.warning;
     currentRules = rules;
     currentFlags = flags;
@@ -749,16 +766,29 @@ try {
     try {
       const compiled = compile(rules, { flags });
       currentCompiled = compiled;
-      currentColors = colorSegments(compiled.segments);
-      currentProbe = translationWarning ? null : buildProbe(compiled);
+      const explanation = reading?.explanation;
+      const nativeSegments = explanation ? readingSegments(explanation) : null;
+      alignedReading =
+        !nativeSegments ||
+        (nativeSegments.length === compiled.segments.length &&
+          nativeSegments.every(({ source }, index) => source === compiled.segments[index].source));
+      const segments =
+        nativeSegments && alignedReading
+          ? compiled.segments.map((segment, index) => ({
+              ...segment,
+              explanation: nativeSegments[index].explanation,
+            }))
+          : (nativeSegments ?? compiled.segments);
+      currentColors = colorSegments(segments);
+      currentProbe = translationWarning || !alignedReading ? null : buildProbe(compiled);
 
       if (pgError) {
         pgError.hidden = true;
         pgError.replaceChildren();
       }
       rulesTextarea?.setAttribute("aria-invalid", "false");
-      renderRulesPaint(rules, compiled, null);
-      renderRegexAndFragments(compiled);
+      renderRulesPaint(rules, alignedReading ? compiled : null, null);
+      renderRegexAndFragments({ ...compiled, segments });
       runMatch();
       renderExport();
       updateWorkshopLink();
@@ -793,7 +823,7 @@ try {
   }
 
   function syncCaretHighlight() {
-    if (!rulesTextarea || !currentCompiled) return;
+    if (!rulesTextarea || !currentCompiled || !alignedReading) return;
     const pos = rulesTextarea.selectionStart ?? 0;
     const before = rulesTextarea.value.slice(0, pos);
     const lineNum = before.split("\n").length;
@@ -884,36 +914,47 @@ try {
     });
   }
 
-  function readUserRegex(text) {
-    validateRegexLiteralLength(text);
-    const value = text.trim();
-    if (!value) throw new Error("Paste a regex first, such as /^[A-Z]{2}-\\d{4}$/u.");
-    if (value.startsWith("/")) return parseRegexLiteral(value);
-    try {
-      return new RegExp(value);
-    } catch {
-      throw new Error("That is not a valid JavaScript regex.");
-    }
+  function showReadOnly(regex, explanation) {
+    originalPattern = regex;
+    translationWarning = undefined;
+    currentCompiled = null;
+    currentProbe = null;
+    alignedReading = false;
+    const segments = readingSegments(explanation);
+    currentColors = colorSegments(segments);
+    renderRegexAndFragments({ ...explanation, segments });
+    runMatch();
+    renderExport();
+    if (openWorkshopLink) openWorkshopLink.href = "./workshop/";
   }
 
   function translateRegexInput() {
     if (!regexInput || !readStatus || !rulesTextarea) return;
     try {
-      const regex = readUserRegex(regexInput.value);
-      const { rules, flags, warning } = regexToRules(regex);
+      const { regex, form } = parseRegexClipboard(regexInput.value);
+      const explanation = explain(regex);
+      const dialect = form === "python-raw" ? " Read as JavaScript." : "";
       regexInput.setAttribute("aria-invalid", "false");
-      rulesTextarea.value = rules;
       for (const btn of exampleButtons) btn.setAttribute("aria-pressed", "false");
       samplesEl?.replaceChildren();
-      const original = regex.unicode || regex.unicodeSets ? null : regex;
-      compileAndRender(rules, flags, null, { original, warning });
-      readStatus.textContent =
-        warning ??
-        `Translated into ${rules.split("\n").filter((line) => line.trim()).length} rules.`;
+      try {
+        const { rules, flags, warning } = regexToRules(regex);
+        rulesTextarea.value = rules;
+        rulesTextarea.closest(".pg-rules-pane")?.removeAttribute("hidden");
+        compileAndRender(rules, flags, null, { original: regex, explanation, warning });
+        readStatus.textContent = `${explanation.summary}${dialect}${warning ? ` ${warning}` : ""}`;
+      } catch {
+        rulesTextarea.closest(".pg-rules-pane")?.setAttribute("hidden", "");
+        showReadOnly(regex, explanation);
+        readStatus.textContent = `${explanation.summary}${dialect} This pattern is available to read and test.`;
+      }
     } catch (error) {
       cancelMatch?.();
+      originalPattern = null;
       currentProbe = null;
       currentCompiled = null;
+      fragmentsList?.replaceChildren();
+      regexTextEl?.replaceChildren();
       runMatch();
       regexInput.setAttribute("aria-invalid", "true");
       readStatus.textContent = error instanceof Error ? error.message : String(error);
@@ -937,6 +978,7 @@ try {
       if (regexInput.value.trim()) translateRegexInput();
       regexInput.focus();
     } else if (rulesTextarea && (!currentCompiled || originalPattern)) {
+      rulesTextarea.closest(".pg-rules-pane")?.removeAttribute("hidden");
       compileAndRender(rulesTextarea.value, currentFlags, null);
     }
   }

@@ -20,12 +20,14 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 ## Next
 
 1. Verify and publish the Rosetta build with no-flag translation.
-2. Connect the standalone reading to the homepage, workshop and CLI. Accept pasted clipboard formats and verify the same reading across all surfaces.
-3. Improve rule phrasing, failure and review views, CLI, recipes and sharing. Reach 32/35 write and 12/15 broken.
-4. Redesign the arrival, README and workshop. Verify the public deployment.
-5. Ship search resources and prepare integrations, then rehearse the 0.1.0 release and launch.
+2. Improve rule phrasing, failure and review views, recipes and sharing. Reach 32/35 write and 12/15 broken.
+3. Redesign the arrival, README and workshop. Verify the public deployment.
+4. Ship search resources and prepare integrations, then rehearse the 0.1.0 release and launch.
 
 ## Done
+
+- `ce2715c` adds one-command readings and optional testing from a source checkout. The registry still serves dev.13.
+- `3c9e1d2` adds original-source summaries and fragment offsets. The reviewed legacy cases bring the read score to 50/50.
 
 - `8bb0ee7` adds no-flag translation to the library, CLI, homepage and workshop. The read score rose to 42/50 on native round-trip checks.
 

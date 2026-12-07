@@ -28,9 +28,9 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preload" href="./assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=12098ce84ed2">
+  <link rel="stylesheet" href="./styles.css?v=222356636907">
   <script src="./theme.js"></script>
-  <script type="module" src="./app.js?v=1188a25fb1e2"></script>
+  <script type="module" src="./app.js?v=b82c49b59df5"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -118,7 +118,7 @@ end</textarea>
               <div class="pg-read" id="pg-read" hidden>
                 <label for="pg-regex-input" class="sr-only">Regex to read as rules</label>
                 <input id="pg-regex-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" dir="ltr" placeholder="/^[A-Z]{2}-\d{4}$/" aria-describedby="pg-read-status">
-                <p id="pg-read-status" class="pane-foot" role="status">Paste a regex literal or a bare pattern. It is read as English rules on the left.</p>
+                <p id="pg-read-status" class="pane-foot" role="status">Paste a regex, a RegExp constructor or a Python raw string.</p>
               </div>
               <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll a long regex -->
               <section class="regex-view" id="pg-regex" tabindex="0" aria-label="Compiled regex, fragment by fragment" dir="ltr"><span class="slash">/</span><span id="pg-regex-text">^#[0-9A-Fa-f]{6}$</span><span class="slash">/u</span></section>

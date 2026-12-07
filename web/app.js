@@ -3,13 +3,14 @@ import {
   CompileError,
   compile,
   editGroup,
+  explain,
   exportRegex,
   regexToRules,
   toSVG,
 } from "../index.js";
 import { escapeControls, quoteText } from "../src/display.js";
 import { LIMITS, splitLines } from "../src/parser.js";
-import { parseRegexLiteral } from "../src/regex-literal.js";
+import { parseRegexClipboard } from "../src/regex-literal.js";
 import { parseExpectation, readExpectation } from "./expectations.js";
 import { explanationNotes } from "./explanation-notes.js";
 import { explainMismatch, failureRequirements } from "./failure-reasons.js";
@@ -85,6 +86,9 @@ const ui = {
   reverseRegex: requiredElement("reverse-regex", HTMLTextAreaElement),
   reverseButton: requiredElement("reverse-button", HTMLButtonElement),
   reverseFeedback: requiredElement("reverse-feedback", HTMLParagraphElement),
+  reverseReading: requiredElement("reverse-reading", HTMLDivElement),
+  reverseSummary: requiredElement("reverse-reading-summary", HTMLElement),
+  reverseFragments: requiredElement("reverse-reading-fragments", HTMLOListElement),
   reverseError: requiredElement("reverse-error", HTMLButtonElement),
   output: requiredElement("regex-output", HTMLElement),
   compileState: requiredElement("compile-state", HTMLSpanElement),
@@ -1572,7 +1576,10 @@ function applyFixture(fixture) {
     else if (item.expect) sample.expect = item.expect;
     return sample;
   });
-  if (fixture.format === "regex-for-humans-draft") ui.reverseRegex.value = fixture.reverseRegex;
+  if (fixture.format === "regex-for-humans-draft") {
+    ui.reverseRegex.value = fixture.reverseRegex;
+    ui.reverseReading.hidden = true;
+  }
   for (const sample of testCases) exactCaseText.add(sample.id);
   setScenarioSelection(null);
   renderTests();
@@ -2492,6 +2499,7 @@ ui.reverseRegex.addEventListener("input", () => {
   scheduleDraft();
   ui.reverseRegex.setAttribute("aria-invalid", "false");
   ui.reverseFeedback.hidden = true;
+  ui.reverseReading.hidden = true;
   ui.reverseFeedback.textContent = "";
   ui.reverseError.hidden = true;
   reverseErrorPosition = null;
@@ -2515,8 +2523,27 @@ ui.reverseError.addEventListener("click", () => {
 ui.reverseButton.addEventListener("click", () => {
   ui.reverseError.hidden = true;
   reverseErrorPosition = null;
+  ui.reverseReading.hidden = true;
+  /** @type {number|undefined} */
+  let literalOffset;
   try {
-    const translated = regexToRules(parseRegexLiteral(ui.reverseRegex.value));
+    const { regex, form, offset } = parseRegexClipboard(ui.reverseRegex.value);
+    if (form === "literal") literalOffset = offset;
+    const reading = explain(regex);
+    ui.reverseSummary.textContent =
+      form === "python-raw" ? `${reading.summary} Read as JavaScript.` : reading.summary;
+    const fragments = document.createDocumentFragment();
+    for (const { source, meaning } of reading.fragments) {
+      const row = document.createElement("li");
+      const code = document.createElement("code");
+      code.textContent = escapeControls(source);
+      code.dir = "ltr";
+      row.append(code, ` ${meaning}`);
+      fragments.append(row);
+    }
+    ui.reverseFragments.replaceChildren(fragments);
+    ui.reverseReading.hidden = false;
+    const translated = regexToRules(regex);
     replaceRules(translated.rules);
     for (const [flag, input] of Object.entries(flagInputs))
       input.checked = translated.flags.includes(flag);
@@ -2551,9 +2578,12 @@ ui.reverseButton.addEventListener("click", () => {
           : String(error),
     );
     ui.reverseFeedback.hidden = false;
-    if (error instanceof CompileError && error.code === "UNSUPPORTED_REGEX") {
-      const input = ui.reverseRegex.value;
-      reverseErrorPosition = input.length - input.trimStart().length + error.column;
+    if (
+      literalOffset !== undefined &&
+      error instanceof CompileError &&
+      error.code === "UNSUPPORTED_REGEX"
+    ) {
+      reverseErrorPosition = literalOffset + error.column;
       ui.reverseError.hidden = false;
     }
   }

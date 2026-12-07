@@ -129,6 +129,11 @@
             <textarea id="reverse-regex" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-invalid="false" aria-describedby="reverse-help reverse-feedback" placeholder="/^#[0-9A-Fa-f]{6}$/"></textarea>
             <button id="reverse-button" class="secondary-button" type="button" aria-keyshortcuts="Control+Enter Meta+Enter" disabled>Translate to rules</button>
             <p id="reverse-feedback" role="status" hidden></p>
+            <div id="reverse-reading" hidden>
+              <p id="reverse-reading-summary" lang="en" role="status"></p>
+              <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll long readings -->
+              <ol id="reverse-reading-fragments" lang="en" tabindex="0" aria-label="Regex fragments"></ol>
+            </div>
             <button id="reverse-error" class="secondary-button" type="button" aria-controls="reverse-regex" hidden>Go to regex error</button>
           </details>
         </section>

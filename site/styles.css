@@ -652,6 +652,12 @@ button {
   border-radius: var(--radius-l);
   background: var(--bg-2);
 }
+.pg-rules-pane[hidden] {
+  display: none;
+}
+.pg-rules-pane[hidden] + .pg-regex-pane {
+  grid-column: 1 / -1;
+}
 .pg-test {
   margin-top: 14px;
 }

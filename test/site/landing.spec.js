@@ -450,3 +450,19 @@ test("playground stops an unresponsive match worker and recovers on edit", async
   await page.locator("#pg-text").fill("#ffffff");
   await expect(page.locator("#pg-verdict")).toHaveText("✓ Match");
 });
+
+test("the homepage reads and tests a pattern even without editable rules", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#mode-read").click();
+  const field = page.locator("#pg-regex-input");
+  await field.fill(String.raw`const letter = new RegExp("^\\141$");`);
+  await expect(field).toHaveAttribute("aria-invalid", "false");
+  await expect(page.locator("#pg-read-status")).toContainText('literal text "a"');
+  await expect(page.locator("#pg-fragments .frag-code")).toHaveText(["^", String.raw`\141`, "$"]);
+  await expect(page.locator("#pg-rules")).toBeHidden();
+  await page.locator("#pg-text").fill("a");
+  await expect(page.locator("#pg-verdict")).toHaveText("✓ Match");
+  await page.locator("#mode-write").click();
+  await expect(page.locator("#pg-rules")).toBeVisible();
+  await expect(page.locator("#pg-regex-text")).toHaveText("^#[0-9A-Fa-f]{6}$");
+});

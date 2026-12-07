@@ -48,7 +48,7 @@ test("reverse translation exposes invalid input and clears stale errors on edit 
   const original = await rules.inputValue();
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
   for (const [literal, message] of [
-    ["not a regex", "Paste a slash-delimited JavaScript regex literal"],
+    ["(", "That is not a valid JavaScript regex"],
     ["/^a(?=ab[])$/u", "Column 8: An empty character class"],
     ["/^(?:😀(?=ab[]))$/u", "Column 12: An empty character class"],
     [String.raw`/\141/`, "This regex uses legacy JavaScript syntax"],
