@@ -126,6 +126,13 @@
             <textarea id="reverse-regex" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-invalid="false" aria-describedby="reverse-help reverse-feedback" placeholder="/^#[0-9A-Fa-f]{6}$/"></textarea>
             <button id="reverse-button" class="secondary-button" type="button" aria-keyshortcuts="Control+Enter Meta+Enter" disabled>Translate to rules</button>
             <p id="reverse-feedback" role="status" hidden></p>
+            <details id="pattern-report" class="reverse-translator pattern-report" hidden>
+              <summary>Report this pattern</summary>
+              <p id="pattern-report-help" class="field-hint">Opening GitHub sends the pattern shown below to prefill a public issue. Replace private text with a short example. Any test text stays here.</p>
+              <label for="pattern-report-input" class="field-label">Pattern to send</label>
+              <textarea id="pattern-report-input" rows="2" dir="ltr" spellcheck="false" maxlength="300" aria-describedby="pattern-report-help" placeholder="Enter a short example"></textarea>
+              <button id="pattern-report-open" class="secondary-button" type="button" disabled>Open issue draft on GitHub ↗</button>
+            </details>
             <div id="reverse-reading" hidden>
               <p id="reverse-reading-summary" lang="en" role="status"></p>
               <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll long readings -->

@@ -244,6 +244,10 @@ try {
   const { readExportTarget, saveExportTarget } = await import(
     `./workshop/web/export-preference.js${assetSearch}`
   );
+  const { initializePatternReport } = await import(
+    `./workshop/web/pattern-report.js${assetSearch}`
+  );
+  const showPatternReport = initializePatternReport();
 
   let recipes = [];
   try {
@@ -930,6 +934,7 @@ try {
 
   function translateRegexInput() {
     if (!regexInput || !readStatus || !rulesTextarea) return;
+    showPatternReport();
     try {
       const { regex, form } = parseRegexClipboard(regexInput.value);
       const explanation = explain(regex);
@@ -952,6 +957,7 @@ try {
         rulesTextarea.closest(".pg-rules-pane")?.setAttribute("hidden", "");
         showReadOnly(regex, explanation);
         readStatus.textContent = `${explanation.summary}${dialect} This pattern is available to read and test.`;
+        showPatternReport(regexInput.value);
       }
     } catch (error) {
       cancelMatch?.();
@@ -963,6 +969,7 @@ try {
       runMatch();
       regexInput.setAttribute("aria-invalid", "true");
       readStatus.textContent = error instanceof Error ? error.message : String(error);
+      showPatternReport(regexInput.value);
     }
   }
 

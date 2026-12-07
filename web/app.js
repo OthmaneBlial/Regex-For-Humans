@@ -35,6 +35,7 @@ import { insertRule } from "./insert-rule.js";
 import { categories, filterRecipes, levels, recipeForPrompt } from "./library.js";
 import { createMarkdownReport, readingComment, readingMarkdown } from "./markdown-report.js";
 import { repairMatch } from "./match-diagnosis.js";
+import { initializePatternReport } from "./pattern-report.js";
 import { initializeReplaceTool } from "./replace-tool.js";
 import { reviewExamples } from "./review-examples.js";
 import { colorKeys } from "./rosetta.js";
@@ -208,6 +209,7 @@ const expectationErrors = new Map();
 const exactCaseText = new Set();
 /** @type {number | null} */
 let reverseErrorPosition = null;
+const showPatternReport = initializePatternReport();
 /** @type {{ reading: import("../index.d.ts").RegexExplanation, language: string } | null} */
 let originalReading = null;
 /** @type {import("../index.d.ts").RegexExplanation | null} */
@@ -1813,6 +1815,7 @@ function applyFixture(fixture) {
   if (fixture.format === "regex-for-humans-draft") {
     ui.reverseRegex.value = fixture.reverseRegex;
     ui.reverseReading.hidden = true;
+    showPatternReport();
     originalReading = null;
   }
   for (const sample of testCases) exactCaseText.add(sample.id);
@@ -2328,7 +2331,10 @@ for (const link of document.querySelectorAll(".workspace-actions a")) {
 }
 
 document.addEventListener("input", (event) => {
-  if (replacingRules || (event.target instanceof Element && event.target.closest(".text-tool")))
+  if (
+    replacingRules ||
+    (event.target instanceof Element && event.target.closest(".text-tool, .pattern-report"))
+  )
     return;
   if (
     event.target !== ui.language &&
@@ -2854,6 +2860,7 @@ ui.groupForm.addEventListener("submit", (event) => {
 for (const input of Object.values(flagInputs)) input.addEventListener("change", compileRules);
 ui.unicodeMode.addEventListener("change", compileRules);
 ui.reverseRegex.addEventListener("input", () => {
+  showPatternReport();
   scheduleDraft();
   originalReading = null;
   ui.reverseCopyStatus.textContent = "";
@@ -2891,6 +2898,7 @@ function loadPatternRules(rules, flags) {
 }
 
 ui.reverseButton.addEventListener("click", () => {
+  showPatternReport();
   ui.reverseError.hidden = true;
   reverseErrorPosition = null;
   ui.reverseReading.hidden = true;
@@ -2949,6 +2957,7 @@ ui.reverseButton.addEventListener("click", () => {
           : String(error),
     );
     ui.reverseFeedback.hidden = false;
+    showPatternReport(ui.reverseRegex.value);
     if (
       literalOffset !== undefined &&
       error instanceof CompileError &&

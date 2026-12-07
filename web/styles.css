@@ -829,6 +829,7 @@ a {
   margin: 14px 0 7px;
 }
 #reverse-regex,
+#pattern-report-input,
 #fixture-link {
   width: 100%;
   min-height: 68px;
@@ -841,11 +842,13 @@ a {
   font: 12px / 1.6 var(--mono);
 }
 #reverse-regex:focus,
+#pattern-report-input:focus,
 #fixture-link:focus {
   outline: 3px solid #2337c680;
   outline-offset: 2px;
 }
 #reverse-button,
+#pattern-report-open,
 #reverse-error {
   margin-top: 10px;
 }

@@ -28,9 +28,9 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preload" href="./assets/fonts/ibm-plex-sans-latin-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=03cb9ce01323">
+  <link rel="stylesheet" href="./styles.css?v=00c230975c9c">
   <script src="./theme.js"></script>
-  <script type="module" src="./app.js?v=6e1a599c87b4"></script>
+  <script type="module" src="./app.js?v=6a05cb5f8580"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -103,6 +103,13 @@ end</textarea>
                 </div>
                 <input id="pg-regex-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" dir="ltr" placeholder="/^[A-Z]{2}-\d{4}$/" aria-describedby="pg-read-status">
                 <p id="pg-read-status" class="pane-foot" role="status">Paste a regex, a RegExp constructor or a Python raw string.</p>
+                <details id="pattern-report" class="pattern-report" hidden>
+                  <summary>Report this pattern</summary>
+                  <p id="pattern-report-help">Opening GitHub sends the pattern shown below to prefill a public issue. Replace private text with a short example. Any test text stays here.</p>
+                  <label for="pattern-report-input">Pattern to send</label>
+                  <textarea id="pattern-report-input" rows="2" dir="ltr" spellcheck="false" maxlength="300" aria-describedby="pattern-report-help" placeholder="Enter a short example"></textarea>
+                  <button id="pattern-report-open" class="ghost-button" type="button" disabled>Open issue draft on GitHub ↗</button>
+                </details>
                 <input id="pg-reading-link" type="url" aria-label="Reading link" readonly hidden>
               </div>
               <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll a long regex -->

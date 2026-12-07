@@ -2060,3 +2060,25 @@ button {
     display: none;
   }
 }
+
+.pattern-report {
+  margin-block: 0.5rem;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.pattern-report summary {
+  cursor: pointer;
+}
+.pattern-report label,
+.pattern-report textarea {
+  display: block;
+}
+.pattern-report textarea {
+  width: 100%;
+  margin-block: 0.25rem 0.5rem;
+  padding: 0.4rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid currentColor;
+  font: inherit;
+}
