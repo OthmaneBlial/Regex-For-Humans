@@ -137,3 +137,30 @@ test("review renders inert source text and remains accessible at 320 pixels", as
     .locator("#pattern-review")
     .screenshot({ path: testInfo.outputPath("review-panel.png") });
 });
+
+test("review shows native boundary examples and clears them when the rules change", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const rules = page.locator("#rules-input");
+  await rules.fill('start\n4 digits\n"-"\n2 digits\n"-"\n2 digits\nend');
+  await page.locator("#pattern-review summary").click();
+  await expect(page.locator("#review-reading")).toContainText("exactly 4 digits");
+  const button = page.getByRole("button", { name: "Check boundary examples" });
+  await button.click();
+  const review = page.locator("#review-examples");
+  await expect(page.locator("#review-examples-status")).toHaveText(
+    "Checked with the JavaScript engine.",
+  );
+  const accepted = review.locator("section").filter({ hasText: "Accepted by this pattern" });
+  const rejected = review.locator("section").filter({ hasText: "Rejected by this pattern" });
+  await expect(accepted).toContainText('"9999-99-99"');
+  await expect(rejected).toContainText('"9999-99-99\\n"');
+  await expect(review.locator("code").filter({ hasText: '"9999-99-99"' })).toHaveCount(1);
+
+  await rules.fill('start\n"OK"\nend');
+  await expect(review).toBeEmpty();
+  await button.click();
+  await expect(accepted).toContainText('"OK"');
+  await expect(accepted).not.toContainText('"9999-99-99"');
+});

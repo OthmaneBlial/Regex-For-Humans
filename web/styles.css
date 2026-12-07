@@ -1403,6 +1403,24 @@ a {
 .pattern-review summary {
   overflow-wrap: anywhere;
 }
+.review-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+}
+.review-examples h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.review-examples ul {
+  margin: 0;
+  padding-inline-start: 18px;
+  overflow-wrap: anywhere;
+}
+#review-reading:empty,
+#review-examples-status:empty {
+  display: none;
+}
 #review-count {
   display: block;
   margin: 6px 0 0 17px;

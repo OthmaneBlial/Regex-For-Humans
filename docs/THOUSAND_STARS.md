@@ -20,13 +20,14 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 ## Next
 
 1. Verify and publish the Rosetta build with no-flag translation.
-2. Show surprising accepted examples in review and improve share links, Markdown and code comments.
+2. Make exact readings easy to share as a link, Markdown and code comments.
 3. Redesign the arrival, README and workshop. Verify the public deployment.
 4. Ship search resources and prepare integrations, then rehearse the 0.1.0 release and launch.
 
 ## Done
 
-- The source workshop checks mismatch progress and verifies possible changes before offering them. The broken score rose from 4/15 to 13/15.
+- Pattern review checks generated boundary examples in the native worker and shows the accepted and rejected inputs.
+- `b121af7` adds mismatch progress and verifies possible changes before offering them. The broken score rose from 4/15 to 13/15.
 - `443ffd1` adds eight recipes and offers editable rules and examples for prompts such as “email”. The write score is 32/35.
 - `1182934` adds quoted alternatives on a single line. The write score rose to 26/35.
 

@@ -28,6 +28,7 @@ import { insertRule } from "./insert-rule.js";
 import { categories, filterRecipes, levels, recipeForPrompt } from "./library.js";
 import { createMarkdownReport } from "./markdown-report.js";
 import { repairMatch } from "./match-diagnosis.js";
+import { reviewExamples } from "./review-examples.js";
 import { colorKeys } from "./rosetta.js";
 import { ruleCompletions } from "./rule-completions.js";
 import { initializeSyntaxEditor } from "./syntax.js";
@@ -114,6 +115,10 @@ const ui = {
   reviewStatus: requiredElement("review-status", HTMLParagraphElement),
   reviewFindings: requiredElement("review-findings", HTMLDivElement),
   reviewLimits: requiredElement("review-limitations", HTMLUListElement),
+  reviewReading: requiredElement("review-reading", HTMLParagraphElement),
+  reviewExamplesButton: requiredElement("review-examples-button", HTMLButtonElement),
+  reviewExamplesStatus: requiredElement("review-examples-status", HTMLParagraphElement),
+  reviewExamples: requiredElement("review-examples", HTMLDivElement),
   ruleFocus: requiredElement("rule-focus", HTMLParagraphElement),
   diagram: requiredElement("structure-diagram", HTMLDetailsElement),
   diagramViewport: requiredElement("diagram-viewport", HTMLElement),
@@ -220,6 +225,7 @@ const testRunner = new TestRunner(
   () => new Worker(new URL("./match-worker.js", import.meta.url), { type: "module" }),
 );
 const diagnosisRunner = new TestRunner(testRunner.factory);
+const reviewRunner = new TestRunner(testRunner.factory);
 
 /**
  * @template {keyof HTMLElementTagNameMap} K
@@ -507,6 +513,7 @@ function connectRuleButton(button, rule) {
 function renderReview() {
   ui.reviewFindings.replaceChildren();
   ui.reviewLimits.replaceChildren();
+  ui.reviewReading.textContent = "";
   if (!compiled) {
     setText(ui.reviewCount, message("Needs valid rules"));
     setText(ui.reviewStatus, message("Compile valid rules to review the pattern."));
@@ -519,6 +526,11 @@ function renderReview() {
   }
   try {
     reviewResult ??= analyze(ui.rules.value, { flags: compiled.flags });
+    try {
+      ui.reviewReading.textContent = explain(new RegExp(compiled.source, compiled.flags)).summary;
+    } catch (error) {
+      if (!(error instanceof CompileError)) throw error;
+    }
     const count = reviewResult.warnings.length;
     setText(
       ui.reviewCount,
@@ -577,6 +589,56 @@ function renderReview() {
         error: error instanceof Error ? error.message : String(error),
       }),
     );
+  }
+}
+
+async function checkReviewExamples() {
+  if (!compiled) return;
+  const revision = fixtureRevision;
+  const { source, flags } = compiled;
+  const cases = reviewExamples(ui.rules.value, testCases);
+  ui.reviewExamplesButton.disabled = true;
+  ui.reviewExamples.replaceChildren();
+  setText(ui.reviewExamplesStatus, message("Checking generated examples…"));
+  try {
+    const evaluated = await reviewRunner.run({ source, flags, mode: selectedMatchMode(), cases });
+    if (revision !== fixtureRevision) return;
+    const results = new Map(evaluated.map(({ id, actual }) => [id, actual]));
+    for (const [actual, title] of [
+      [true, "Accepted by this pattern"],
+      [false, "Rejected by this pattern"],
+    ]) {
+      const section = make("section");
+      section.append(make("h3", "", message(/** @type {string} */ (title))));
+      const found = cases.filter(({ id }) => results.get(id) === actual).slice(0, 3);
+      if (found.length) {
+        const list = make("ul");
+        for (const { text } of found) {
+          const item = make("li");
+          const code = make("code", "", quoteText(text));
+          code.dir = "ltr";
+          item.append(code);
+          list.append(item);
+        }
+        section.append(list);
+      } else {
+        section.append(make("p", "", message("None found in this batch.")));
+      }
+      ui.reviewExamples.append(section);
+    }
+    setText(ui.reviewExamplesStatus, message("Checked with the JavaScript engine."));
+  } catch (error) {
+    if (revision !== fixtureRevision) return;
+    setText(
+      ui.reviewExamplesStatus,
+      message(
+        error instanceof TestRunError && error.code === "TIMEOUT"
+          ? "This check took too long and was stopped."
+          : "These examples could not be checked.",
+      ),
+    );
+  } finally {
+    if (revision === fixtureRevision) ui.reviewExamplesButton.disabled = false;
   }
 }
 
@@ -1245,6 +1307,10 @@ function offerDiagnosis(row, sample, captureCount) {
 async function updateTestResults() {
   fixtureRevision++;
   diagnosisRunner.cancel();
+  reviewRunner.cancel();
+  ui.reviewExamples.replaceChildren();
+  ui.reviewExamplesStatus.textContent = "";
+  ui.reviewExamplesButton.disabled = !compiled;
   scheduleDraft();
   if (!ui.fixtureLinkOutput.hidden) {
     ui.fixtureLinkOutput.hidden = true;
@@ -2374,6 +2440,7 @@ ui.rules.addEventListener("scroll", highlightSourceRow);
 new ResizeObserver(highlightSourceRow).observe(ui.rules);
 ui.diagram.addEventListener("toggle", renderDiagram);
 ui.review.addEventListener("toggle", renderReview);
+ui.reviewExamplesButton.addEventListener("click", checkReviewExamples);
 ui.diagramScale.addEventListener("change", () => {
   ui.diagramViewport.dataset.scale = ui.diagramScale.value;
 });

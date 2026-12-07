@@ -513,6 +513,8 @@ The witness model keeps known members of literals, positive classes/ranges/union
 
 In the local workshop, open **Review the pattern** to analyze on demand. Hover or focus connects notes to source rows, generated fragments, explanations and structural diagrams; choosing a note returns to its source line. Source, flags, recipe and group edits invalidate cached results. Invalid source clears old findings. Notes do not block compilation, copying or isolated example matching. The worker deadline remains necessary regardless of the analysis result; copied regexes need appropriate deployment-engine limits and testing.
 
+Select **Check boundary examples** to see a short list of inputs accepted and rejected in the current match mode. The workshop generates candidates from the rules and current examples, then checks each in the isolated JavaScript worker. For a date-shaped pattern, `9999-99-99` can expose the difference between matching the format and validating a real date.
+
 ## Anchors and flags
 
 The source compiler accepts all eight native JavaScript flags: `d` (indices), `g` (global), `i` (ignore case), `m` (multiline), `s` (dot-all), `u` (Unicode), `v` (Unicode sets) and `y` (sticky). It emits `u` by default unless `v` is selected, adds `m` for unscoped line anchors and returns canonical `dgimsuvy` ordering. Local option groups keep their line-anchor behavior inside the scope. `u` and `v` are mutually exclusive. The CLI accepts `--flags FLAGS` or `--flags=FLAGS`; `--ignore-case` / `--dot-all` remain aliases for i/s. Flags require native runtime support and are never dropped or approximated.

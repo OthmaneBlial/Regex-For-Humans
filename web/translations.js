@@ -758,6 +758,33 @@ export const translations = {
     "Regex literal de JavaScript",
     "Regex littérale JavaScript",
   ],
+  "Check boundary examples": [
+    "检查边界示例",
+    "Comprobar ejemplos límite",
+    "Tester des cas limites",
+  ],
+  "Checking generated examples…": [
+    "正在检查生成的示例…",
+    "Comprobando ejemplos generados…",
+    "Vérification des exemples générés…",
+  ],
+  "Accepted by this pattern": ["此模式接受", "Aceptados por este patrón", "Acceptés par ce motif"],
+  "Rejected by this pattern": ["此模式拒绝", "Rechazados por este patrón", "Rejetés par ce motif"],
+  "None found in this batch.": [
+    "这批示例中没有找到。",
+    "No se encontró ninguno en este grupo.",
+    "Aucun trouvé dans ce lot.",
+  ],
+  "Checked with the JavaScript engine.": [
+    "已使用 JavaScript 引擎验证。",
+    "Comprobados con el motor JavaScript.",
+    "Vérifiés avec le moteur JavaScript.",
+  ],
+  "These examples could not be checked.": [
+    "无法检查这些示例。",
+    "No se pudieron comprobar estos ejemplos.",
+    "Impossible de vérifier ces exemples.",
+  ],
   "Check this mismatch": ["检查匹配差异", "Revisar esta discrepancia", "Examiner cet écart"],
   "Checking this mismatch…": [
     "正在检查匹配差异…",
