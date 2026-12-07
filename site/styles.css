@@ -1134,8 +1134,52 @@ button {
 
 /* ---------- Sections ---------- */
 
+.catalog-section {
+  padding-block-start: 40px;
+}
+.catalog-section h1 {
+  margin: 0;
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.catalog-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-inline-start: auto;
+}
+.catalog-nav a {
+  color: var(--text-2);
+}
+.catalog-search {
+  margin-block: 20px;
+}
+.catalog-search label {
+  display: block;
+  margin-block-end: 6px;
+  font-weight: 600;
+}
+.catalog-search input {
+  width: min(100%, 30rem);
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+}
+.catalog-search p {
+  margin: 6px 0 0;
+  color: var(--text-2);
+  font-size: 14px;
+}
+.catalog-search p:empty {
+  display: none;
+}
+
 .section {
-  padding: clamp(72px, 10vw, 128px) 0;
+  padding: clamp(44px, 6vw, 80px) 0;
 }
 .section-alt {
   border-block: 1px solid var(--line);
@@ -1295,86 +1339,55 @@ button {
   }
 }
 
-.pillars {
+.use-cases {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 28px 0 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 24px;
 }
-.pillars li {
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
-  background: var(--panel);
+.use-cases article {
+  min-width: 0;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--line-2);
 }
-.pillar-num {
-  color: var(--accent-2);
-  font: 600 13px var(--font-mono);
-}
-.pillars h3 {
-  margin: 10px 0 6px;
-  font-size: 20px;
-  letter-spacing: -0.02em;
-}
-.pillars p {
+.use-cases h3 {
   margin: 0;
-  color: var(--text-2);
-  font-size: 15.5px;
+  font-size: 22px;
+  font-weight: 600;
 }
-@media (max-width: 760px) {
-  .pillars {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.use-cases pre {
+  margin: 16px 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  font-size: 20px;
+}
+.use-cases pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: inherit;
+}
+.use-cases mark {
+  background: transparent;
+  color: var(--bad);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.use-cases p {
+  max-width: 52ch;
+  color: var(--text-2);
 }
 
-/* Bento */
-.bento {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+.capture-example {
+  margin-block-start: 24px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--line);
 }
-.tile {
-  padding: 26px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
-  background: var(--panel);
-  transition:
-    border-color 0.2s,
-    transform 0.2s var(--ease);
-}
-.tile:hover {
-  border-color: var(--line-2);
-}
-.tile-wide {
-  grid-column: span 3;
-}
-.tile h3 {
-  margin: 0 0 8px;
-  font-size: 20px;
-  letter-spacing: -0.02em;
-}
-.tile p {
-  margin: 0;
-  color: var(--text-2);
-  font-size: 15.5px;
-}
-.tile-icon {
-  width: 40px;
-  height: 40px;
-  margin-bottom: 18px;
-  padding: 8px;
-  border-radius: 10px;
-  background: var(--accent-wash);
-  fill: none;
-  stroke: var(--accent-2);
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-:root[data-theme="light"] .tile-icon {
-  stroke: var(--accent);
+.capture-example summary {
+  cursor: pointer;
+  font-weight: 600;
 }
 .capture-demo {
   display: grid;
@@ -1426,23 +1439,9 @@ button {
   margin: 4px 0 0;
   font: 600 22px var(--font-mono);
 }
-@media (max-width: 900px) {
-  .bento {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .tile-wide {
-    grid-column: span 2;
-  }
+@media (max-width: 760px) {
   .capture-demo {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (max-width: 600px) {
-  .bento {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .tile-wide {
-    grid-column: auto;
   }
 }
 
@@ -1971,7 +1970,7 @@ button {
 /* CTA */
 .cta-band {
   position: relative;
-  padding: clamp(72px, 10vw, 120px) 0;
+  padding: clamp(44px, 6vw, 80px) 0;
   border-top: 1px solid var(--line);
   overflow: hidden;
   isolation: isolate;

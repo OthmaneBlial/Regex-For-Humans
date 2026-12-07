@@ -512,6 +512,9 @@ a {
   border-block-start: 1px solid var(--line);
 }
 .workspace-actions a {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
   color: var(--ink);
   font-size: 14px;
   text-underline-offset: 3px;

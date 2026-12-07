@@ -79,7 +79,7 @@ test("the reading is visible immediately when reduced motion is requested", asyn
   await expect(page.locator("#pg-fragments .frag-text").first()).toBeVisible();
   const motion = await page.evaluate(() => ({
     fragment: getComputedStyle(document.querySelector("#pg-fragments li")).animationName,
-    card: getComputedStyle(document.querySelector(".recipe-card")).transitionDuration,
+    card: getComputedStyle(document.querySelector(".pg-examples .chip")).transitionDuration,
   }));
   expect(motion).toEqual({ fragment: "none", card: "0s" });
 });
@@ -105,6 +105,27 @@ test("the first screen is ready to read and handles a long pattern pasted outsid
   await page.locator("#pg-text").fill("ABC-12345/mode.TXT@EU");
   await expect(page.locator("#pg-verdict")).toHaveText("✓ Match");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("reader and export tabs work with arrow keys", async ({ page }) => {
+  await page.goto("/");
+  const read = page.getByRole("tab", { name: "Read regex" });
+  const write = page.getByRole("tab", { name: "Edit rules" });
+  await expect(read).toHaveAttribute("aria-selected", "true");
+  await read.focus();
+  await read.press("ArrowRight");
+  await expect(write).toBeFocused();
+  await expect(write).toHaveAttribute("aria-selected", "true");
+  await write.press("ArrowLeft");
+  await expect(read).toBeFocused();
+  await expect(read).toHaveAttribute("aria-selected", "true");
+
+  const python = page.getByRole("tab", { name: "Python", exact: true });
+  await python.focus();
+  await python.press("ArrowLeft");
+  const typescript = page.getByRole("tab", { name: "TypeScript", exact: true });
+  await expect(typescript).toBeFocused();
+  await expect(page.locator("#export-output")).toHaveAccessibleName("TypeScript");
 });
 
 test("homepage exposes a working, dimensioned social preview", async ({ page }) => {
@@ -149,7 +170,7 @@ test("homepage uses the current, dimensioned workshop screenshot", async ({ page
   );
   await expect(image).toHaveAttribute("width", String(workshopPreviewWidth));
   await expect(image).toHaveAttribute("height", String(workshopPreviewHeight));
-  await expect(image).toHaveAttribute("alt", /recipe library/u);
+  await expect(image).toHaveAttribute("alt", /paste field.*generated regex/u);
   await image.scrollIntoViewIfNeeded();
   await expect
     .poll(() => image.evaluate((element) => element.naturalWidth))
@@ -383,6 +404,8 @@ test("recipe cards cover every shared recipe, filter by category, and open in th
   page,
 }) => {
   await page.goto("/");
+  await page.getByRole("link", { name: "Browse regex recipes ↗" }).click();
+  await expect(page).toHaveURL(/\/recipes\.html$/u);
   const cards = page.locator("#recipe-grid > li");
   await expect(cards).toHaveCount(recipes.length);
   const ids = await page
@@ -398,12 +421,32 @@ test("recipe cards cover every shared recipe, filter by category, and open in th
   }
   await page.locator('.recipe-filter [data-group=""]').click();
   await expect(page.locator("#recipe-grid > li:not([hidden])")).toHaveCount(recipes.length);
+  const search = page.getByRole("searchbox", { name: "Search recipes" });
+  await search.fill("duplicate lines");
+  await expect(page.locator("#recipe-grid > li:not([hidden])")).toHaveCount(1);
+  await expect(page.locator("#recipe-grid > li:not([hidden]) a")).toHaveAttribute(
+    "href",
+    "./workshop/?example=duplicate-line",
+  );
+  await search.fill("");
 
   await page.locator('.recipe-card[href*="calendar-date"]').click();
   expect(new URL(page.url()).searchParams.get("example")).toBe("calendar-date");
   await expect(page.locator("#regex-output")).toHaveText(
     `/${recipes.find((r) => r.id === "calendar-date").source}/u`,
   );
+});
+
+test("homepage failure demo opens the exact mismatch in the isolated workshop tester", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Try the failed test ↗" }).click();
+  await expect(page.locator("#rules-input")).toHaveValue('start\n"INV-"\n5 or more digits\nend');
+  const row = page.locator(".test-row").first();
+  await expect(row.locator("textarea")).toHaveValue("INV-20A7");
+  await row.getByRole("button", { name: "Check this mismatch" }).click();
+  await expect(row.locator(".match-diagnosis")).toContainText('Got as far as "INV-20"');
 });
 
 test("homepage theme toggle, accessibility and responsiveness pass in dark and light themes at 1280px and 320px", async ({

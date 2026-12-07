@@ -1,9 +1,11 @@
-// Populates the homepage recipe grid and vocabulary table in site/index.html from real
+// Populates the recipe grid and vocabulary table in site/recipes.html from real
 // compiler output. Run directly or via `npm run build:pages`.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compile } from "../index.js";
+import { quoteText } from "../src/display.js";
+import { createFixtureLink } from "../web/fixtures.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const recipes = JSON.parse(
@@ -120,18 +122,17 @@ function renderColoredRegex(compiled) {
 
 function renderRecipes() {
   return recipes
-    .map((recipe, index) => {
+    .map((recipe) => {
       const compiled = compile(recipe.rules, { flags: recipe.flags });
       if (compiled.source !== recipe.source) {
         throw new Error(`Compiled source mismatch for recipe ${recipe.id}`);
       }
       const group = GROUPS[recipe.id];
       if (!group) throw new Error(`Missing filter group mapping for recipe ${recipe.id}`);
-      const num = String(index + 1).padStart(2, "0");
       const category = CATEGORY_LABELS[recipe.categories[0]] ?? recipe.categories[0];
       const longClass = compiled.source.length > 48 ? " long" : "";
-      const sample = recipe.positive[0] === "" ? "(empty)" : recipe.positive[0];
-      return `          <li data-group="${group}"><a class="recipe-card" href="./workshop/?example=${escapeHtml(recipe.id)}"><div class="recipe-top"><span class="recipe-num">${num}</span><span>${escapeHtml(category)}</span><span class="recipe-level">${escapeHtml(recipe.level)}</span></div><strong>${escapeHtml(recipe.title)}</strong><code class="recipe-regex${longClass}" dir="ltr">${renderColoredRegex(compiled)}</code><p class="recipe-note">${escapeHtml(recipe.note)}</p><div class="recipe-foot"><span class="recipe-example">${escapeHtml(sample)}</span><span class="recipe-go">Open ↗</span></div></a></li>`;
+      const sample = quoteText(recipe.positive[0]);
+      return `          <li data-group="${group}" data-keywords="${escapeHtml((recipe.keywords ?? []).join(" "))}"><a class="recipe-card" href="./workshop/?example=${escapeHtml(recipe.id)}"><div class="recipe-top"><span>${escapeHtml(category)}</span><span class="recipe-level">${escapeHtml(recipe.level)}</span></div><strong>${escapeHtml(recipe.title)}</strong><code class="recipe-regex${longClass}" dir="ltr">${renderColoredRegex(compiled)}</code><p class="recipe-note">${escapeHtml(recipe.note)}</p><div class="recipe-foot"><span class="recipe-example">${escapeHtml(sample)}</span><span class="recipe-go">Open ↗</span></div></a></li>`;
     })
     .join("\n");
 }
@@ -189,21 +190,39 @@ function replaceBlock(html, marker, content) {
   );
   if (!pattern.test(html)) {
     throw new Error(
-      `Missing <!-- ${marker}:start --> / <!-- ${marker}:end --> markers in site/index.html`,
+      `Missing <!-- ${marker}:start --> / <!-- ${marker}:end --> markers in site/recipes.html`,
     );
   }
   return html.replace(pattern, (_match, start, end) => `${start}\n${content}\n${end}`);
 }
 
-const homepagePath = join(root, "site", "index.html");
-let html = readFileSync(homepagePath, "utf8");
+const catalogPath = join(root, "site", "recipes.html");
+let html = readFileSync(catalogPath, "utf8");
 html = html.replace(
   /(All <span class="chip-count">)\d+(<\/span>)/u,
   (_match, before, after) => `${before}${recipes.length}${after}`,
 );
 html = replaceBlock(html, "recipes", renderRecipes());
 html = replaceBlock(html, "vocab", renderVocab());
-writeFileSync(homepagePath, html);
+writeFileSync(catalogPath, html);
+const failure = {
+  format: "regex-for-humans-tests",
+  version: 1,
+  rules: 'start\n"INV-"\n5 or more digits\nend',
+  flags: "u",
+  mode: "full",
+  cases: [{ text: "INV-20A7", expected: true }],
+};
+const homepagePath = join(root, "site", "index.html");
+const homepage = readFileSync(homepagePath, "utf8");
+const demoLink = createFixtureLink(JSON.stringify(failure), "https://example.test/workshop/");
+writeFileSync(
+  homepagePath,
+  homepage.replace(
+    /(id="mismatch-demo" href=")[^"]*/u,
+    (_match, prefix) => `${prefix}./workshop/${new URL(demoLink).hash}`,
+  ),
+);
 process.stdout.write(
-  `Populated ${recipes.length} recipes and ${VOCAB_ENTRIES.length} vocab rows in ${homepagePath}\n`,
+  `Populated ${recipes.length} recipes and ${VOCAB_ENTRIES.length} vocab rows in ${catalogPath}\n`,
 );

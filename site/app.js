@@ -137,22 +137,6 @@ for (const control of copyControls) {
   button.disabled = false;
 }
 
-// Recipe category filter chips
-const filterButtons = [...document.querySelectorAll(".recipe-filter [data-group]")];
-const recipeItems = [...document.querySelectorAll("#recipe-grid > li")];
-for (const button of filterButtons) {
-  button.addEventListener("click", () => {
-    const group = button.dataset.group ?? "";
-    for (const item of filterButtons) {
-      item.setAttribute("aria-pressed", String(item === button));
-    }
-    for (const card of recipeItems) {
-      const groups = (card.dataset.group ?? "").split(/\s+/u).filter(Boolean);
-      card.hidden = Boolean(group) && !groups.includes(group);
-    }
-  });
-}
-
 // Playground & Live Export
 const rulesTextarea = /** @type {HTMLTextAreaElement | null} */ (
   document.getElementById("pg-rules")
@@ -186,6 +170,7 @@ const openWorkshopLink = /** @type {HTMLAnchorElement | null} */ (
 const exampleButtons = [...document.querySelectorAll("[data-example]")];
 
 const exportTabs = [...document.querySelectorAll("#export-tabs [data-target]")];
+const exportOutput = document.getElementById("export-output");
 const exportEngineEl = document.getElementById("export-engine");
 const exportCodeEl = document.getElementById("export-code");
 const exportPreEl = exportCodeEl?.closest("pre");
@@ -283,7 +268,7 @@ try {
   let currentProbe = null;
   let cancelMatch;
   let currentExampleId = "hex-color";
-  let activeExportTarget = "javascript";
+  let activeExportTarget = "python";
   let activeSegments = new Set();
 
   /** Build a capture probe using `d` flag indices so each regex atom reports its matched span. */
@@ -996,8 +981,8 @@ try {
     const isRead = mode === "read";
     if (!isRead) playground?.classList.remove("is-unfolding");
     if (playground) playground.dataset.direction = mode;
-    modeWriteBtn?.setAttribute("aria-selected", String(!isRead));
-    modeReadBtn?.setAttribute("aria-selected", String(isRead));
+    selectTab(modeWriteBtn, !isRead);
+    selectTab(modeReadBtn, isRead);
     pgBody?.setAttribute("aria-labelledby", isRead ? "mode-read" : "mode-write");
     if (pgReadBox) pgReadBox.hidden = !isRead;
     if (rulesTextarea) rulesTextarea.readOnly = isRead;
@@ -1016,6 +1001,7 @@ try {
 
   modeWriteBtn?.addEventListener("click", () => setMode("write"));
   modeReadBtn?.addEventListener("click", () => setMode("read"));
+  bindTabKeys([modeReadBtn, modeWriteBtn]);
   document.addEventListener("paste", (event) => {
     if (
       event.defaultPrevented ||
@@ -1032,13 +1018,18 @@ try {
   });
 
   for (const tab of exportTabs) {
+    tab.id = `export-tab-${tab.dataset.target}`;
+    tab.setAttribute("aria-controls", "export-output");
+    selectTab(tab, tab.dataset.target === activeExportTarget);
     tab.addEventListener("click", () => {
       activeExportTarget = tab.dataset.target ?? "javascript";
-      for (const t of exportTabs) t.setAttribute("aria-selected", String(t === tab));
+      for (const t of exportTabs) selectTab(t, t === tab);
+      exportOutput?.setAttribute("aria-labelledby", tab.id);
       resetCopyButtons();
       renderExport();
     });
   }
+  bindTabKeys(exportTabs);
 
   window.addEventListener("resize", () => {
     syncScrollFocus(regexContainer);
@@ -1082,4 +1073,29 @@ try {
     traceEl.textContent =
       "The live compiler could not load. You can still copy the patterns or open the workshop.";
   }
+}
+
+function selectTab(tab, selected) {
+  if (!tab) return;
+  tab.tabIndex = selected ? 0 : -1;
+  tab.setAttribute("aria-selected", String(selected));
+}
+
+function bindTabKeys(elements) {
+  const tabs = elements.filter((element) => element instanceof HTMLButtonElement);
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("keydown", (event) => {
+      const positions = {
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        ArrowRight: (index + 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+      };
+      const target = tabs[positions[event.key]];
+      if (!target) return;
+      event.preventDefault();
+      target.click();
+      target.focus();
+    });
+  });
 }

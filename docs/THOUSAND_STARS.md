@@ -20,12 +20,13 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 ## Next
 
 1. Verify and publish the Rosetta build with no-flag translation.
-2. Audit and redesign the homepage, workshop arrival and README. Verify the public deployment.
+2. Finish the README and social preview, then verify the redesigned site for deployment.
 3. Ship search resources and prepare integrations, then rehearse the 0.1.0 release and launch.
 
 ## Done
 
-- The workshop opens with one field for regex, rules or a recipe search, with a manual format choice and links to the existing tools.
+- The homepage links to a searchable 42-recipe catalog and live examples for a failed match, pattern review and export.
+- `e24c283` opens the workshop with one field for regex, rules or a recipe search, with a manual format choice and links to the existing tools.
 - `2f9ffdd` puts the reader first on the homepage. The paste field fits at 1440 × 900 and 390 × 844, and a long pasted pattern stays within the page.
 - `f3c892a` keeps parsing off the ordinary matching worker's initial load.
 - `b1703e6` preserves the original clipboard input and sample in homepage reading links. The workshop copies the reading as Markdown or a code comment.

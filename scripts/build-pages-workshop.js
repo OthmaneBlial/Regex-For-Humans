@@ -22,6 +22,10 @@ const stylesheetVersion = createHash("sha256")
   .update(readFileSync(join(root, "site", "styles.css")))
   .digest("hex")
   .slice(0, 12);
+const catalogVersion = createHash("sha256")
+  .update(readFileSync(join(root, "site", "catalog.js")))
+  .digest("hex")
+  .slice(0, 12);
 const workshopPreview = readFileSync(join(root, "site", "assets", "workshop-preview.png"));
 const previewVersion = createHash("sha256").update(workshopPreview).digest("hex").slice(0, 12);
 const homepagePath = join(root, "site", "index.html");
@@ -45,5 +49,13 @@ writeFileSync(
         .replace(/width="\d+"/u, `width="${workshopPreview.readUInt32BE(16)}"`)
         .replace(/height="\d+"/u, `height="${workshopPreview.readUInt32BE(20)}"`),
     ),
+);
+const catalogPath = join(root, "site", "recipes.html");
+const catalog = readFileSync(catalogPath, "utf8");
+writeFileSync(
+  catalogPath,
+  catalog
+    .replace(stylesheetReference, `href="./styles.css?v=${stylesheetVersion}"`)
+    .replace(/src="\.\/catalog\.js(?:\?[^"\s]*)?"/u, `src="./catalog.js?v=${catalogVersion}"`),
 );
 process.stdout.write(`Copied workshop to ${output}\n`);
