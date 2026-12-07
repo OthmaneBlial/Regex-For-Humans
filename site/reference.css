@@ -116,3 +116,99 @@
   min-width: 32rem;
   max-width: 100%;
 }
+.reference-sheet table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-block: 0 1.5rem;
+}
+.reference:has(.reference-sheet) .section-head {
+  max-width: none;
+}
+.reference-sheet caption {
+  text-align: left;
+  font-size: 1.35rem;
+  font-weight: 650;
+  margin-bottom: 0.45rem;
+}
+.reference-sheet th,
+.reference-sheet td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.36rem 0.55rem;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.reference-sheet tr > :first-child {
+  width: 28%;
+}
+.reference-sheet tr > :last-child {
+  width: 34%;
+}
+.reference-sheet code {
+  font-size: 0.86em;
+}
+@media (max-width: 36rem) {
+  .reference-sheet th,
+  .reference-sheet td {
+    font-size: 0.9rem;
+    padding-inline: 0.35rem;
+  }
+  .reference-sheet tr > :first-child {
+    width: 23%;
+  }
+  .reference-sheet tr > :last-child {
+    width: 32%;
+  }
+}
+@page {
+  size: A4;
+  margin: 11mm;
+}
+@media print {
+  body:has(.reference-sheet) .site-header,
+  body:has(.reference-sheet) .skip-link {
+    display: none;
+  }
+  .reference:has(.reference-sheet) {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    color: #000;
+    background: #fff;
+    font-size: 8pt;
+    line-height: 1.2;
+  }
+  .reference:has(.reference-sheet) .section-head {
+    margin: 0 0 4mm;
+  }
+  .reference:has(.reference-sheet) h1 {
+    font-size: 20pt;
+    margin-bottom: 1.5mm;
+  }
+  .reference:has(.reference-sheet) .section-head p {
+    color: #000;
+    font-size: 9pt;
+    margin: 0;
+  }
+  .reference-sheet table {
+    margin-bottom: 1mm;
+  }
+  .reference-sheet caption {
+    font-size: 10pt;
+    margin-bottom: 0.5mm;
+  }
+  .reference-sheet th,
+  .reference-sheet td {
+    padding: 0.65mm 1mm;
+    border-color: #b6b6b6;
+  }
+  .reference .reference-sheet a {
+    color: #000;
+    text-decoration: none;
+  }
+  .sheet-note {
+    margin: 0.6mm 0 0;
+  }
+}

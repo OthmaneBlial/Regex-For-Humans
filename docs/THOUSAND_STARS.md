@@ -21,11 +21,12 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 1. Verify and publish the Rosetta build with no-flag translation.
 2. Verify the redesigned site for deployment.
-3. Finish the syntax and troubleshooting guides and cheat sheet, prepare integrations, then rehearse the 0.1.0 release and launch.
+3. Prepare the assistant, pull request and editor integrations, then rehearse the 0.1.0 release and launch.
 
 ## Done
 
-- Eight guides explain syntax and failed matches with verified before-and-after examples, railroad diagrams and preloaded workshop tests.
+- The JavaScript cheat sheet opens 36 live examples and fits on one A4 page.
+- `0fe453b` adds eight guides for syntax and failed matches, with checked examples, railroad diagrams and preloaded workshop tests.
 - `b02aa33` adds twelve JavaScript recipe guides with local testing and generated Python, Go and Java code where supported.
 - `21a4d9d` opens the README with a regex reading and a tested npm preview command. `ef3b28f` moves the historical research under `docs/research/`.
 - `8ffb3a9` adds a searchable 42-recipe catalog and links to live examples for a failed match, pattern review and export.

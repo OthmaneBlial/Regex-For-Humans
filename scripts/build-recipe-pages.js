@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { compile, exportRegex, toRegExp, toSVG } from "../index.js";
+import { compile, exportRegex, regexToRules, toRegExp, toSVG } from "../index.js";
 import { quoteText } from "../src/display.js";
 import { createFixtureLink } from "../web/fixtures.js";
+import { sheet } from "./cheat-sheet.js";
 import { colorSegments, escapeHtml as html, renderColoredRegex } from "./site-pattern.js";
 
 const site = new URL("../site/", import.meta.url);
@@ -212,12 +213,86 @@ for (const guide of guides) {
   if (!guide.before) writeFileSync(new URL(`${route}/diagram.svg`, site), toSVG(rules, { flags }));
 }
 
+function sheetExample([token, , source, input, expected, flags = "u", kind, replaced]) {
+  const literal = `/${source}/${flags}`;
+  let regex;
+  try {
+    regex = new RegExp(source, flags);
+  } catch (error) {
+    if (kind !== "modern" || !(error instanceof SyntaxError)) throw error;
+  }
+  if (kind === "replacement") {
+    assert.equal(input.replace(regex, expected), replaced, token);
+    const translated = regexToRules(regex);
+    const fixture = {
+      format: "regex-for-humans-tests",
+      version: 1,
+      rules: translated.rules,
+      flags: compile(translated.rules, { flags: translated.flags }).flags,
+      mode: "search",
+      cases: [
+        {
+          text: input,
+          expected: true,
+          expect: { replacement: { template: expected, result: replaced } },
+        },
+      ],
+    };
+    return {
+      href: `../workshop/${new URL(createFixtureLink(JSON.stringify(fixture), `${base}workshop/`)).hash}`,
+      text: `${quoteText(expected)} → ${quoteText(replaced)}`,
+    };
+  }
+  if (regex) assert.equal(regex.exec(input)?.[0], expected, token);
+  return {
+    href: `../#read=${encodeURIComponent(JSON.stringify({ pattern: literal, text: input }))}`,
+    text: `${quoteText(input)} → ${quoteText(expected)}`,
+  };
+}
+
+const sheetTitle = "JavaScript regex cheat sheet";
+const sheetLead =
+  "Look up a JavaScript regex construct or flag and open an example. The print layout fits on one A4 sheet.";
+writeReference(
+  "cheat-sheet",
+  sheetTitle,
+  sheetLead,
+  false,
+  `
+    <div class="reference-sheet">
+      ${sheet
+        .map(
+          ([heading, rows]) => `
+      <table>
+        <caption>${html(heading)}</caption>
+        <thead><tr><th scope="col">Syntax</th><th scope="col">Meaning</th><th scope="col">Example</th></tr></thead>
+        <tbody>
+          ${rows
+            .map((entry) => {
+              const [label, meaning] = entry;
+              const example = sheetExample(entry);
+              return `<tr><th scope="row"><a href="${html(example.href)}"><code>${html(label)}</code></a></th><td>${html(meaning)}</td><td><code>${html(example.text)}</code></td></tr>`;
+            })
+            .join("\n          ")}
+        </tbody>
+      </table>`,
+        )
+        .join("\n      ")}
+    </div>
+    <p class="sheet-note">Set operations and properties of strings use <code>v</code>. Scoped flags require a recent JavaScript engine. Unicode-aware case folding can expand <code>\u005cw</code> with <code>i</code>.</p>
+`,
+);
+
 const sitemapPath = new URL("sitemap.xml", site);
 const sitemap = readFileSync(sitemapPath, "utf8").replace(
-  /^ {2}<url><loc>[^<]+\/(?:regex|syntax|fix)\/[^<]+<\/loc><\/url>\n/gmu,
+  /^ {2}<url><loc>[^<]+\/(?:(?:regex|syntax|fix)\/[^<]+|cheat-sheet\/)<\/loc><\/url>\n/gmu,
   "",
 );
-const routes = [...pages.map(({ slug }) => `regex/${slug}`), ...guides.map(({ route }) => route)];
+const routes = [
+  ...pages.map(({ slug }) => `regex/${slug}`),
+  ...guides.map(({ route }) => route),
+  "cheat-sheet",
+];
 const entries = routes.map((route) => `  <url><loc>${base}${route}/</loc></url>`);
 writeFileSync(sitemapPath, sitemap.replace("</urlset>", `${entries.join("\n")}\n</urlset>`));
 const catalogPath = new URL("recipes.html", site);
@@ -225,6 +300,7 @@ const catalog = readFileSync(catalogPath, "utf8");
 const catalogLinks = [
   ...pages.map(({ slug, title }) => ({ route: `regex/${slug}`, title })),
   ...guides,
+  { route: "cheat-sheet", title: sheetTitle },
 ].map(({ route, title }) => `<li><a href="./${route}/">${html(title)}</a></li>`);
 writeFileSync(
   catalogPath,
@@ -233,4 +309,4 @@ writeFileSync(
     `<!-- guides:start -->\n            ${catalogLinks.join("\n            ")}\n<!-- guides:end -->`,
   ),
 );
-process.stdout.write(`Built ${routes.length} JavaScript regex guides.\n`);
+process.stdout.write(`Built ${routes.length - 1} JavaScript regex guides and the cheat sheet.\n`);

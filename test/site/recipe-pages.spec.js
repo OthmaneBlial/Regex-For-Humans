@@ -80,3 +80,22 @@ test("lookahead guide opens its two exact workshop examples", async ({ page }) =
   await expect(page.locator(".test-row textarea").first()).toHaveValue("Cost 42 USD");
   await expect(page.locator(".test-row textarea").nth(1)).toHaveValue("Cost 42 EUR");
 });
+
+test("cheat sheet opens the exact reading and replacement examples", async ({ page }) => {
+  await page.goto("/cheat-sheet/");
+  await expect(page.getByRole("heading", { name: "JavaScript regex cheat sheet" })).toBeVisible();
+  await expect(page.locator(".reference-sheet tbody tr")).toHaveCount(36);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    await page.evaluate(() => document.documentElement.clientWidth),
+  );
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole("link", { name: "(?=…) (?!…)", exact: true }).click();
+  await expect(page.locator("#pg-regex-input")).toHaveValue(String.raw`/\d+(?= USD)/u`);
+  await expect(page.locator("#pg-text")).toHaveValue("42 USD");
+  await expect(page.locator("#pg-verdict")).toContainText("Match");
+  await page.goto("/cheat-sheet/");
+  await page.getByRole("link", { name: "$$ $&", exact: true }).click();
+  await expect(page.locator(".test-row textarea").first()).toHaveValue("cat");
+  await expect(page.locator("#test-summary")).toHaveAttribute("data-state", "success");
+  await expect(page.locator(".replacement-result").last()).toContainText('"$:cat"');
+});
