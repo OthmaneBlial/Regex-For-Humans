@@ -21,11 +21,12 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 1. Verify and publish the Rosetta build with no-flag translation.
 2. Verify the redesigned site for deployment.
-3. Finish the editor and remaining workshop entrances, then rehearse the 0.1.0 release and launch.
+3. Finish the remaining workshop entrances, then rehearse the 0.1.0 release and launch.
 
 ## Done
 
-- The workshop can open the exact original regex from a fragment link, including a reading without an editable translation. Opening a link preserves a previously saved draft.
+- The VS Code VSIX passed hover, exact link, structural review and clipboard checks in VS Code 1.148 on macOS, with and without Workspace Trust.
+- `addda22` opens the exact original regex in the workshop from a fragment link. Linked readings preserve existing saved drafts.
 - `884784a` adds the pull request action with before-and-after examples, and summaries for forks. Local API tests passed. GitHub Actions remains disabled.
 - `8e62d62` adds `llms.txt` and a verification skill with matching and failing CLI examples.
 - `03606c5` adds a JavaScript cheat sheet with 36 live examples and a one-page A4 print layout.

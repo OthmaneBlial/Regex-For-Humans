@@ -1,0 +1,43 @@
+{
+  "name": "regex-for-humans",
+  "displayName": "Regex For Humans",
+  "description": "Read JavaScript and TypeScript regex literals in plain English when you hover.",
+  "version": "0.1.0",
+  "publisher": "othmaneblial",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OthmaneBlial/Regex-For-Humans.git"
+  },
+  "main": "./extension.cjs",
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onLanguage:javascript",
+    "onLanguage:javascriptreact",
+    "onLanguage:typescript",
+    "onLanguage:typescriptreact"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "regex-for-humans.copyRules",
+        "title": "Copy Regex as English Rules",
+        "category": "Regex For Humans"
+      }
+    ]
+  }
+}

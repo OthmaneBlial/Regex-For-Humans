@@ -115,6 +115,8 @@ Node.js 22+, no runtime dependencies, ESM with TypeScript declarations. The libr
 
 From a source checkout, `node bin/regex-for-humans.js '/^[A-Z]{2}-\d{4}$/' AB-2026` reads the original regex and tests the string.
 
+For code you’re reading, build the [VS Code hover extension](https://github.com/OthmaneBlial/Regex-For-Humans/tree/main/editors/vscode). To review changes on a pull request, use the [GitHub Action](docs/PULL_REQUESTS.md).
+
 ## The vocabulary at a glance
 
 | Say this | Get this |
