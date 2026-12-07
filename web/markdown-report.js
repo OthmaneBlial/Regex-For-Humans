@@ -10,6 +10,36 @@ function fenced(text, language) {
   return `${delimiter}${language}\n${text}\n${delimiter}`;
 }
 
+/** @param {string} text */
+function safeMarkdownText(text) {
+  return escapeControls(text).replace(
+    /[&<>|`[\]\\*_~]/gu,
+    (character) => `&#${character.charCodeAt(0)};`,
+  );
+}
+
+/** @param {import("../index.d.ts").RegexExplanation} reading */
+export function readingMarkdown(reading) {
+  const pattern = `/${reading.source}/${reading.flags}`;
+  const rows = reading.fragments.map(
+    ({ source, meaning }) =>
+      `| <code>${safeMarkdownText(source)}</code> | ${safeMarkdownText(meaning)} |`,
+  );
+  return (
+    [
+      fenced(escapeControls(pattern), "javascript"),
+      safeMarkdownText(reading.summary),
+      ["| Fragment | Meaning |", "| --- | --- |", ...rows].join("\n"),
+    ].join("\n\n") + "\n"
+  );
+}
+
+/** @param {import("../index.d.ts").RegexExplanation} reading @param {string} language */
+export function readingComment(reading, language) {
+  const comment = language === "python" || language === "ruby" ? "#" : "//";
+  return `${comment} ${escapeControls(reading.summary)}\n`;
+}
+
 /** Preserve JSON values while exposing controls without escaping formatting newlines.
  * @param {object} value
  */

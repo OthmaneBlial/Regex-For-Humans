@@ -26,7 +26,7 @@ import {
 import { initializeLanguage, message, setAttribute, setText } from "./i18n.js";
 import { insertRule } from "./insert-rule.js";
 import { categories, filterRecipes, levels, recipeForPrompt } from "./library.js";
-import { createMarkdownReport } from "./markdown-report.js";
+import { createMarkdownReport, readingComment, readingMarkdown } from "./markdown-report.js";
 import { repairMatch } from "./match-diagnosis.js";
 import { reviewExamples } from "./review-examples.js";
 import { colorKeys } from "./rosetta.js";
@@ -116,6 +116,9 @@ const ui = {
   reviewFindings: requiredElement("review-findings", HTMLDivElement),
   reviewLimits: requiredElement("review-limitations", HTMLUListElement),
   reviewReading: requiredElement("review-reading", HTMLParagraphElement),
+  reviewCopyActions: requiredElement("review-copy-actions", HTMLDivElement),
+  reviewCopyStatus: requiredElement("review-copy-status", HTMLParagraphElement),
+  reverseCopyStatus: requiredElement("reverse-copy-status", HTMLParagraphElement),
   reviewExamplesButton: requiredElement("review-examples-button", HTMLButtonElement),
   reviewExamplesStatus: requiredElement("review-examples-status", HTMLParagraphElement),
   reviewExamples: requiredElement("review-examples", HTMLDivElement),
@@ -196,6 +199,10 @@ const expectationErrors = new Map();
 const exactCaseText = new Set();
 /** @type {number | null} */
 let reverseErrorPosition = null;
+/** @type {{ reading: import("../index.d.ts").RegexExplanation, language: string } | null} */
+let originalReading = null;
+/** @type {import("../index.d.ts").RegexExplanation | null} */
+let compiledReading = null;
 /** @type {ReturnType<typeof compile> | null} */
 let compiled = null;
 /** Rosetta color key per compiled segment, in segment order. @type {string[]} */
@@ -514,6 +521,9 @@ function renderReview() {
   ui.reviewFindings.replaceChildren();
   ui.reviewLimits.replaceChildren();
   ui.reviewReading.textContent = "";
+  ui.reviewCopyActions.hidden = true;
+  ui.reviewCopyStatus.textContent = "";
+  compiledReading = null;
   if (!compiled) {
     setText(ui.reviewCount, message("Needs valid rules"));
     setText(ui.reviewStatus, message("Compile valid rules to review the pattern."));
@@ -527,7 +537,9 @@ function renderReview() {
   try {
     reviewResult ??= analyze(ui.rules.value, { flags: compiled.flags });
     try {
-      ui.reviewReading.textContent = explain(new RegExp(compiled.source, compiled.flags)).summary;
+      compiledReading = explain(new RegExp(compiled.source, compiled.flags));
+      ui.reviewReading.textContent = compiledReading.summary;
+      ui.reviewCopyActions.hidden = false;
     } catch (error) {
       if (!(error instanceof CompileError)) throw error;
     }
@@ -1776,6 +1788,7 @@ function applyFixture(fixture) {
   if (fixture.format === "regex-for-humans-draft") {
     ui.reverseRegex.value = fixture.reverseRegex;
     ui.reverseReading.hidden = true;
+    originalReading = null;
   }
   for (const sample of testCases) exactCaseText.add(sample.id);
   setScenarioSelection(null);
@@ -2728,6 +2741,8 @@ for (const input of Object.values(flagInputs)) input.addEventListener("change", 
 ui.unicodeMode.addEventListener("change", compileRules);
 ui.reverseRegex.addEventListener("input", () => {
   scheduleDraft();
+  originalReading = null;
+  ui.reverseCopyStatus.textContent = "";
   ui.reverseRegex.setAttribute("aria-invalid", "false");
   ui.reverseFeedback.hidden = true;
   ui.reverseReading.hidden = true;
@@ -2755,12 +2770,15 @@ ui.reverseButton.addEventListener("click", () => {
   ui.reverseError.hidden = true;
   reverseErrorPosition = null;
   ui.reverseReading.hidden = true;
+  originalReading = null;
+  ui.reverseCopyStatus.textContent = "";
   /** @type {number|undefined} */
   let literalOffset;
   try {
     const { regex, form, offset } = parseRegexClipboard(ui.reverseRegex.value);
     if (form === "literal") literalOffset = offset;
     const reading = explain(regex);
+    originalReading = { reading, language: form === "python-raw" ? "python" : "javascript" };
     ui.reverseSummary.textContent =
       form === "python-raw" ? `${reading.summary} Read as JavaScript.` : reading.summary;
     const fragments = document.createDocumentFragment();
@@ -2850,6 +2868,32 @@ async function writeClipboard(text) {
     ]);
   } finally {
     window.clearTimeout(timer);
+  }
+}
+for (const panel of ["reverse", "review"]) {
+  let latest = 0;
+  const status = panel === "reverse" ? ui.reverseCopyStatus : ui.reviewCopyStatus;
+  const getReading = () => (panel === "reverse" ? originalReading : compiledReading);
+  for (const kind of ["markdown", "comment"]) {
+    const button = requiredElement(`${panel}-copy-${kind}`, HTMLButtonElement);
+    button.addEventListener("click", async () => {
+      const current = getReading();
+      if (!current) return;
+      const request = ++latest;
+      const reading = "reading" in current ? current.reading : current;
+      const language = "language" in current ? current.language : ui.exportTarget.value;
+      const text =
+        kind === "markdown" ? readingMarkdown(reading) : readingComment(reading, language);
+      setText(status, "");
+      try {
+        await writeClipboard(text);
+        if (getReading() === current && request === latest)
+          setText(status, message("Reading copied."));
+      } catch {
+        if (getReading() === current && request === latest)
+          setText(status, message("Could not copy the reading."));
+      }
+    });
   }
 }
 ui.copy.addEventListener("click", async () => {

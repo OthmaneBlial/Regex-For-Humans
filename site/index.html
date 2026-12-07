@@ -30,7 +30,7 @@
   <link rel="preload" href="./assets/fonts/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css?v=222356636907">
   <script src="./theme.js"></script>
-  <script type="module" src="./app.js?v=a3760613e0a6"></script>
+  <script type="module" src="./app.js?v=8c99504d65d8"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -119,6 +119,8 @@ end</textarea>
                 <label for="pg-regex-input" class="sr-only">Regex to read as rules</label>
                 <input id="pg-regex-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" dir="ltr" placeholder="/^[A-Z]{2}-\d{4}$/" aria-describedby="pg-read-status">
                 <p id="pg-read-status" class="pane-foot" role="status">Paste a regex, a RegExp constructor or a Python raw string.</p>
+                <button id="pg-copy-reading" type="button" class="ghost-button" data-copy="pg-reading-link" disabled>Copy reading link</button>
+                <input id="pg-reading-link" type="url" aria-label="Reading link" readonly hidden>
               </div>
               <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll a long regex -->
               <section class="regex-view" id="pg-regex" tabindex="0" aria-label="Compiled regex, fragment by fragment" dir="ltr"><span class="slash">/</span><span id="pg-regex-text">^#[0-9A-Fa-f]{6}$</span><span class="slash">/u</span></section>

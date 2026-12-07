@@ -466,3 +466,36 @@ test("the homepage reads and tests a pattern even without editable rules", async
   await expect(page.locator("#pg-rules")).toBeVisible();
   await expect(page.locator("#pg-regex-text")).toHaveText("^#[0-9A-Fa-f]{6}$");
 });
+
+test("reading links reopen the unmodified clipboard pattern and sample in a new page", async ({
+  page,
+  context,
+}) => {
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          window.copiedReadingLink = text;
+        },
+      },
+    });
+  });
+  await page.goto("/?private=remove");
+  await page.locator("#mode-read").click();
+  const pattern = String.raw`const example = new RegExp("^\\141$");`;
+  await page.locator("#pg-regex-input").fill(pattern);
+  await page.locator("#pg-text").fill("a");
+  await page.getByRole("button", { name: "Copy reading link" }).click();
+  const copied = await page.evaluate(() => window.copiedReadingLink);
+  const url = new URL(copied);
+  expect(url.search).toBe("");
+  expect(url.hash).toMatch(/^#read=/u);
+  expect(JSON.parse(decodeURIComponent(url.hash.slice(6)))).toEqual({ pattern, text: "a" });
+  const reader = await context.newPage();
+  await reader.goto(copied);
+  await expect(reader.locator("#mode-read")).toHaveAttribute("aria-selected", "true");
+  await expect(reader.locator("#pg-regex-input")).toHaveValue(pattern);
+  await expect(reader.locator("#pg-text")).toHaveValue("a");
+  await expect(reader.locator("#pg-verdict")).toHaveText("✓ Match");
+  await expect(reader.locator("#pg-read-status")).toContainText('literal text "a"');
+});

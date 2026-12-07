@@ -763,6 +763,22 @@ export const translations = {
     "Comprobar ejemplos límite",
     "Tester des cas limites",
   ],
+  "Copy Markdown reading": [
+    "复制 Markdown 解读",
+    "Copiar la explicación en Markdown",
+    "Copier la lecture en Markdown",
+  ],
+  "Copy code comment": [
+    "复制代码注释",
+    "Copiar el comentario de código",
+    "Copier le commentaire de code",
+  ],
+  "Reading copied.": ["已复制解读。", "Explicación copiada.", "Lecture copiée."],
+  "Could not copy the reading.": [
+    "无法复制解读。",
+    "No se pudo copiar la explicación.",
+    "Impossible de copier la lecture.",
+  ],
   "Checking generated examples…": [
     "正在检查生成的示例…",
     "Comprobando ejemplos generados…",

@@ -191,3 +191,43 @@ test("Markdown controls, status and keyboard downloads translate and fit both th
     }
   }
 });
+
+test("copy reading keeps original regex flags and uses the selected comment syntax", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          window.copiedReading = text;
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  await page.locator("#reverse-translator summary").click();
+  const field = page.locator("#reverse-regex");
+  await field.fill(String.raw`/^\141$/`);
+  await page.locator("#reverse-button").click();
+  const reading = page.locator("#reverse-reading");
+  await reading.getByRole("button", { name: "Copy Markdown reading" }).click();
+  await expect(page.locator("#reverse-copy-status")).toHaveText("Reading copied.");
+  const markdown = await page.evaluate(() => window.copiedReading);
+  expect(markdown).toContain(String.raw`/^\141$/`);
+  expect(markdown).toContain('Match the whole input with literal text "a".');
+  expect(markdown).toContain("| Fragment | Meaning |");
+  await field.fill(String.raw`r'^\d{4}$'`);
+  await page.locator("#reverse-button").click();
+  await reading.getByRole("button", { name: "Copy code comment" }).click();
+  await expect(page.locator("#reverse-copy-status")).toHaveText("Reading copied.");
+  expect(await page.evaluate(() => window.copiedReading)).toBe(
+    "# Match the whole input with exactly 4 digits (0–9).\n",
+  );
+
+  await page.locator("#language-export summary").click();
+  await page.locator("#export-target").selectOption("ruby");
+  await page.locator("#pattern-review summary").click();
+  await page.locator("#review-copy-comment").click();
+  await expect(page.locator("#review-copy-status")).toHaveText("Reading copied.");
+  expect(await page.evaluate(() => window.copiedReading)).toMatch(/^# Match/u);
+});

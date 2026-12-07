@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compile, toRegExp } from "../index.js";
+import { compile, explain, toRegExp } from "../index.js";
 import { CompileError } from "../src/diagnostics.js";
 import { fixtureLimit, parseFixture } from "../web/fixtures.js";
-import { createMarkdownReport } from "../web/markdown-report.js";
+import { createMarkdownReport, readingComment, readingMarkdown } from "../web/markdown-report.js";
 
 const fixture = {
   format: "regex-for-humans-tests",
@@ -160,4 +160,17 @@ test("all existing case slots and both match modes retain intended data without 
   assert(snapshot.includes("/A/u"));
   assert(snapshot.includes("Full mode requires a match covering the entire input."));
   assert.deepEqual(parseFixture(codeBlocks(snapshot).at(-1)[3]), full);
+});
+
+test("copyable readings preserve exact regex syntax and keep table text inert", () => {
+  const reading = explain(/^a|<img>\[\*/);
+  const text = readingMarkdown(reading);
+  assert.match(text, /\| Fragment \| Meaning \|/u);
+  const table = text.slice(text.indexOf("| Fragment"));
+  assert.match(table, /<code>&#124;<\/code>/u);
+  assert.match(table, /&#60;img&#62;/u);
+  assert.doesNotMatch(table, /<img>/u);
+  assert.ok(text.includes("/^a|<img>\\[\\*/"));
+  assert.equal(readingComment(reading, "python"), `# ${reading.summary}\n`);
+  assert.equal(readingComment(reading, "typescript"), `// ${reading.summary}\n`);
 });

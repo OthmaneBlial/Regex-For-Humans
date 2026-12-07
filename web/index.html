@@ -133,6 +133,11 @@
               <p id="reverse-reading-summary" lang="en" role="status"></p>
               <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll long readings -->
               <ol id="reverse-reading-fragments" lang="en" tabindex="0" aria-label="Regex fragments"></ol>
+              <div class="group-edit-actions">
+                <button class="secondary-button" id="reverse-copy-markdown" type="button">Copy Markdown reading</button>
+                <button class="secondary-button" id="reverse-copy-comment" type="button">Copy code comment</button>
+              </div>
+              <p id="reverse-copy-status" role="status"></p>
             </div>
             <button id="reverse-error" class="secondary-button" type="button" aria-controls="reverse-regex" hidden>Go to regex error</button>
           </details>
@@ -198,6 +203,11 @@
           <details id="pattern-review" class="group-editor pattern-review">
             <summary>Review the pattern <span id="review-count">Open to review</span></summary>
             <p id="review-reading"></p>
+            <div class="group-edit-actions" id="review-copy-actions" hidden>
+              <button class="secondary-button" id="review-copy-markdown" type="button">Copy Markdown reading</button>
+              <button class="secondary-button" id="review-copy-comment" type="button">Copy code comment</button>
+            </div>
+            <p id="review-copy-status" role="status"></p>
             <p id="review-status" role="status">Compile valid rules to review the pattern.</p>
             <div id="review-findings" class="review-findings"></div>
             <button type="button" class="secondary-button" id="review-examples-button" disabled>Check boundary examples</button>

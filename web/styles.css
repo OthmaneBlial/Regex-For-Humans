@@ -1418,7 +1418,10 @@ a {
   overflow-wrap: anywhere;
 }
 #review-reading:empty,
-#review-examples-status:empty {
+#review-examples-status:empty,
+#review-copy-status:empty,
+#reverse-copy-status:empty,
+#review-copy-actions[hidden] {
   display: none;
 }
 #review-count {

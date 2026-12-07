@@ -118,6 +118,7 @@ for (const control of copyControls) {
     } catch {
       if (request !== copySequence) return;
       if (source instanceof HTMLTextAreaElement || source instanceof HTMLInputElement) {
+        source.hidden = false;
         source.select();
         showToast("Clipboard unavailable — text selected to copy");
       } else {
@@ -167,6 +168,8 @@ const regexInput = /** @type {HTMLInputElement | null} */ (
   document.getElementById("pg-regex-input")
 );
 const readStatus = document.getElementById("pg-read-status");
+const readingLink = document.getElementById("pg-reading-link");
+const copyReading = document.getElementById("pg-copy-reading");
 const regexContainer = document.getElementById("pg-regex");
 const regexTextEl = document.getElementById("pg-regex-text");
 const flagsLabelEl = document.getElementById("pg-flags-label");
@@ -246,8 +249,12 @@ try {
   const { compile, explain, regexToRules, exportRegex } = await import(
     `./workshop/index.js${assetSearch}`
   );
-  const { parseRegexClipboard } = await import(`./workshop/src/regex-literal.js${assetSearch}`);
-  const { createFixtureLink } = await import(`./workshop/web/fixtures.js${assetSearch}`);
+  const { parseRegexClipboard, REGEX_LITERAL_INPUT_LIMIT } = await import(
+    `./workshop/src/regex-literal.js${assetSearch}`
+  );
+  const { createFixtureLink, shareLinkLimit } = await import(
+    `./workshop/web/fixtures.js${assetSearch}`
+  );
 
   let recipes = [];
   try {
@@ -854,6 +861,7 @@ try {
   textTextarea?.addEventListener("input", () => {
     runMatch();
     updateWorkshopLink();
+    if (mode === "read") updateReadingLink();
   });
 
   function renderSampleChips(positive, negative) {
@@ -961,7 +969,25 @@ try {
     }
   }
 
-  regexInput?.addEventListener("input", translateRegexInput);
+  function updateReadingLink() {
+    if (!readingLink || !copyReading) return;
+    readingLink.hidden = true;
+    readingLink.value = "";
+    copyReading.disabled = true;
+    const text = textTextarea?.value ?? "";
+    if (!originalPattern || !regexInput || text.length > 2048) return;
+    const url = new URL(window.location.pathname, window.location.origin);
+    url.hash = `read=${encodeURIComponent(JSON.stringify({ pattern: regexInput.value, text }))}`;
+    if (url.href.length > shareLinkLimit) return;
+    readingLink.value = url.href;
+    copyReading.disabled = false;
+  }
+
+  regexInput?.addEventListener("input", () => {
+    resetCopyButtons();
+    translateRegexInput();
+    updateReadingLink();
+  });
 
   function setMode(nextMode) {
     mode = nextMode;
@@ -976,6 +1002,7 @@ try {
         regexInput.value = `/${currentCompiled.source}/${currentCompiled.flags}`;
       }
       if (regexInput.value.trim()) translateRegexInput();
+      updateReadingLink();
       regexInput.focus();
     } else if (rulesTextarea && (!currentCompiled || originalPattern)) {
       rulesTextarea.closest(".pg-rules-pane")?.removeAttribute("hidden");
@@ -1004,6 +1031,24 @@ try {
   if (rulesTextarea) rulesTextarea.disabled = false;
   if (textTextarea) textTextarea.disabled = false;
   loadExample("hex-color");
+  if (window.location.hash.startsWith("#read=") && regexInput && textTextarea) {
+    try {
+      if (window.location.hash.length > shareLinkLimit) throw new RangeError();
+      const { pattern, text } = JSON.parse(decodeURIComponent(window.location.hash.slice(6)));
+      if (
+        typeof pattern !== "string" ||
+        pattern.length > REGEX_LITERAL_INPUT_LIMIT ||
+        typeof text !== "string" ||
+        text.length > 2048
+      )
+        throw new TypeError();
+      regexInput.value = pattern;
+      textTextarea.value = text;
+      setMode("read");
+    } catch {
+      showToast("This reading link could not be opened.");
+    }
+  }
 } catch {
   if (verdictEl) {
     verdictEl.textContent = "Demo unavailable";
