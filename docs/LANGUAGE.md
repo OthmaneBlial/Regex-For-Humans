@@ -286,6 +286,14 @@ JavaScript matches lookbehind contents backwards: in `/(?<=([ab]+)([bc]+))$/u` a
 
 Compilation probes native lookbehind support before emitting the first behind assertion. An unsupported runtime reports `UNSUPPORTED_TARGET_FEATURE` at that opening rule, with a repair hint; it never approximates the assertion. Ahead assertions do not need that probe. The public trace adds `AssertionSegment` with `kind: "assertion"`, `edge: "start" | "end"`, `direction: "ahead" | "behind"`, `negative`, and the usual exact source offsets, original locations and explanations. Consumers switching on segment kinds should handle this variant. These four forms and their reverse translation are included in npm `0.1.0-dev.8`.
 
+## Common phrasings
+
+`number` and `numbers` are aliases for `digit` and `digits`. `capital letter` is an ASCII uppercase letter. `whitespace` matches one JavaScript whitespace character. `tab` matches a tab, and `newline` and `new line` match LF. `alphanumeric` and `letter or digit` match an ASCII letter or digit.
+
+`exactly 3 digits`, `3 or more digits`, `3 to 5 digits` and `up to 5 digits` are alternate ways to write counts. `any number of letters` permits zero or more letters. `maybe "-"` makes a single dash optional. Write `optional digit` for zero or one, or `zero or more digits` for a run that may be empty. An optional plural such as `optional digits` reports `AMBIGUOUS_OPTIONAL` so old rules can be corrected explicitly.
+
+`starts with "INV-"` and `begins with "INV-"` add the input start anchor. `ends with ".csv"` adds a literal suffix and an input end anchor. `anything` means `any text`. `anything except ","` is one character excluding the comma, and `anything until ","` is a run that stops before the comma. Add a quoted comma after the run to require that delimiter.
+
 ## Repetition
 
 A repetition modifier applies to the next item. Put it first: `3 digits`, `between 2 and 4 digits`, `optional "-"`, `zero or more digit`, `one or more any character`, or `at least 3 letter`. `optional <item>` is the same as `between 0 and 1 <item>` and generates `?`. The compiler keeps a multi-character literal together. `digits`, `hex digits`, `letters`, `lowercase letters`, `uppercase letters`, `spaces`, `word characters` and `path segment characters` mean one or more of their respective characters unless a count or range replaces that default. `any text` and `text without` already match sequences and cannot take another repetition modifier. Their `DUPLICATE_REPETITION` diagnostic suggests countable items: use `3 any character` or `between 2 and 4 none of: a, b` to set a length while keeping the same character rules. `any character` still excludes line breaks unless `s` is enabled; `none of:` excludes only its listed characters.

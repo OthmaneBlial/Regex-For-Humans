@@ -8,9 +8,9 @@ Start from the source and public behavior observed on 7 December 2026 at `60847e
 | --- | ---: | ---: | --- |
 | Stars | 39 | 39 | GitHub repository |
 | Unique repository visitors, 14 days | 2 | 2 | GitHub traffic, 24 views |
-| npm downloads, month | 301 | Pending refresh | Goal baseline |
+| npm downloads, month | 301 | 301 | npm, 7 November to 6 December 2026 |
 | Everyday 100 read | 0/50 | 50/50 | `npm run everyday` |
-| Everyday 100 write | 2/35 | 2/35 | `npm run everyday` |
+| Everyday 100 write | 2/35 | 22/35 | `npm run everyday` |
 | Everyday 100 broken | 4/15 | 4/15 | `npm run everyday` |
 | Seconds from landing to first reading | Unmeasured | Unmeasured | First-use timing |
 | Issues opened by strangers | 0 | 0 | GitHub issues |
@@ -25,6 +25,8 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 4. Ship search resources and prepare integrations, then rehearse the 0.1.0 release and launch.
 
 ## Done
+
+- `c1dde1f` brings original-source readings and clipboard formats to the homepage and workshop. Ten homepage and eight workshop checks passed across desktop and phone layouts.
 
 - `ce2715c` adds one-command readings and optional testing from a source checkout. The registry still serves dev.13.
 - `3c9e1d2` adds original-source summaries and fragment offsets. The reviewed legacy cases bring the read score to 50/50.

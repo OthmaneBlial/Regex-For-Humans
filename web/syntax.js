@@ -6,11 +6,11 @@ import { LIMITS } from "../src/limits.js";
 
 const gap = String.raw`[^\S\r\n\u2028\u2029]+`;
 const pieces = new RegExp(
-  `(?:not${gap})?(?:followed|preceded)${gap}by|(?:not${gap})?word${gap}boundary|line${gap}(?:start|end)|same${gap}as${gap}capture|(?:zero|one)${gap}or${gap}more|at${gap}least|[+-]?[\\p{Nd}]+(?:\\.[\\p{Nd}]*)?|[\\p{L}\\p{N}_]+|[^\\S\\r\\n\\u2028\\u2029]+|.`,
+  `(?:not${gap})?(?:followed|preceded)${gap}by|(?:not${gap})?word${gap}boundary|line${gap}(?:start|end)|(?:begins|starts|ends)${gap}with|same${gap}as${gap}capture|(?:zero|one)${gap}or${gap}more|at${gap}least|any${gap}number${gap}of|up${gap}to|[+-]?[\\p{Nd}]+(?:\\.[\\p{Nd}]*)?|[\\p{L}\\p{N}_]+|[^\\S\\r\\n\\u2028\\u2029]+|.`,
   "iyu",
 );
 const keywords = new Set(
-  "word character characters not digit digits letter letters uppercase lowercase hex space spaces path segment any text except one of none unicode property range to class string strings set union intersection subtraction code point sequence with flags".split(
+  "word character characters not digit digits number numbers letter letters uppercase lowercase capital hex space spaces whitespace tab newline new alphanumeric anything until path segment any text except one of none unicode property range to class string strings set union intersection subtraction code point sequence with flags".split(
     " ",
   ),
 );
@@ -18,6 +18,9 @@ const captures = new Set(["capture", "group", "same as capture"]);
 const assertions = new Set([
   "start",
   "end",
+  "starts with",
+  "begins with",
+  "ends with",
   "line start",
   "line end",
   "word boundary",
@@ -30,6 +33,10 @@ const assertions = new Set([
 const quantifiers = new Set([
   "lazy",
   "optional",
+  "maybe",
+  "exactly",
+  "up to",
+  "any number of",
   "between",
   "and",
   "at least",

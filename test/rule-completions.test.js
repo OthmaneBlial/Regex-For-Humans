@@ -30,7 +30,10 @@ test("completion respects counts, negation, lazy repetition and class member con
     ["lazy one or more ", "123"],
   ]) {
     const source = `start\n${prefix}di\nend`;
-    const choice = choose(source, source.indexOf("\nend"), "digits");
+    const caret = source.indexOf("\nend");
+    const choice = choose(source, caret, prefix === "optional " ? "digit" : "digits");
+    if (prefix === "optional ")
+      assert(!ruleCompletions(source, caret).some(({ text }) => text === "digits"));
     const native = toRegExp(compile(choice.rules));
     assert.equal(native.test(positive), true);
     assert.equal(native.test("abc"), false);

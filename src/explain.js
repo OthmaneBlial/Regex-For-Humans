@@ -73,7 +73,7 @@ function describeNode(node, flags, hasFollowingRule) {
   }
 
   const caseNote = flags.includes("i") ? ", ignoring case (i)" : "";
-  const optional = /^(?:lazy\s+)?optional\s/iu.test(node.text);
+  const optional = /^(?:lazy\s+)?(?:optional|maybe)\s/iu.test(node.text);
 
   if (node.kind === "backreference") {
     return (
@@ -183,6 +183,9 @@ function describeNode(node, flags, hasFollowingRule) {
       const shorthandMeanings = {
         [PATH_SEGMENT_SOURCE]:
           "Path segment character: excludes slash, backslash, NUL and line breaks.",
+        "[A-Za-z0-9]": flags.includes("i")
+          ? "ASCII letter or digit. With i, a few Unicode equivalents also match."
+          : "ASCII letter or digit.",
         "\\w":
           "Word character: ASCII letter, digit or underscore. With i, a few Unicode equivalents match.",
         "\\W": flags.includes("i")

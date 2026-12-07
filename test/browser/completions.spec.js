@@ -403,3 +403,19 @@ test("a completed rule persists in an opted-in draft, while a flag or recipe cha
   await page.locator("#example-list button").first().click();
   await expect(page.locator("#rule-completions")).toBeHidden();
 });
+
+test("everyday phrasing builds the same pattern and explains optional plurals", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const editor = page.locator("#rules-input");
+  await editor.fill('begins with "INV-"\n5 or more numbers\nend');
+  await expect(page.locator("#regex-output")).toHaveText(String.raw`/^INV-\d{5,}$/u`);
+  await editor.fill("optional digits");
+  await expect(
+    page.getByText("An optional plural could mean zero or one item", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByText("zero or more digits", { exact: false })).toBeVisible();
+  await editor.fill("zero or more digits");
+  await expect(page.locator("#regex-output")).toHaveText(String.raw`/\d*/u`);
+});

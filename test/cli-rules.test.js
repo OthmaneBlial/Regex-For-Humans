@@ -110,8 +110,8 @@ test("CLI reports an unknown rule with position and nonzero status", () => {
   assert.equal(misleading.status, 1);
   assert.match(misleading.stderr, /Unsupported rule: "alphanumeric character"/u);
   const article = run(["-"], "a digit");
-  assert.equal(article.status, 1);
-  assert.match(article.stderr, /Unsupported rule: "a digit"/u);
+  assert.equal(article.status, 0);
+  assert.equal(article.stdout, "/\\d/u\n");
   const malformedQuote = run(["-"], String.raw`"bad\q"`);
   assert.equal(malformedQuote.status, 1);
   assert.match(malformedQuote.stderr, /Line 1, column 5: Invalid JSON escape/u);
