@@ -118,3 +118,76 @@ for (const [scenario, value, key] of [
         expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
       }
     });
+
+test("failed examples show verified progress and offer a change without applying it automatically", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const rules = page.locator("#rules-input");
+  const row = page.locator(".test-row").first();
+  const input = row.locator("textarea");
+  const panel = row.locator(".match-diagnosis");
+  const check = panel.getByRole("button", { name: "Check this mismatch" });
+  const apply = panel.getByRole("button", { name: "Apply this change" });
+  await rules.fill('start\n"INV-"\n5 or more digits\nend');
+  await input.fill("INV-20A7");
+  await check.click();
+  await expect(panel.getByRole("status")).toHaveText(
+    'Got as far as "INV-20". The next check, "\\d{5,}", could not continue at "A".',
+  );
+  await expect(row.locator(".match-caret")).toBeVisible();
+  await expect(apply).toHaveCount(0);
+
+  await rules.fill('start\n"SKU-"\ndigits\nend');
+  await input.fill("sku-2");
+  await check.click();
+  await expect(panel).toContainText("Verified for this example: Ignore letter case");
+  await expect(page.locator("#ignore-case")).not.toBeChecked();
+  await apply.click();
+  await expect(page.locator("#ignore-case")).toBeChecked();
+  await expect(row).toHaveAttribute("data-result", "pass");
+
+  await rules.fill("start\n4 digits\nend");
+  await input.fill("1234\n");
+  await check.click();
+  await expect(panel).toContainText("Remove trailing whitespace from the example");
+  await expect(input).toHaveValue("1234\n");
+  await apply.click();
+  await expect(input).toHaveValue("1234");
+  await expect(input).toBeFocused();
+  await expect(row).toHaveAttribute("data-result", "pass");
+
+  await rules.fill('start\n"example"\nany character\n"com"\nend');
+  await row.locator("select").selectOption("false");
+  await input.fill("example-com");
+  await check.click();
+  await expect(panel).toContainText("Verified for this example: Match a literal dot");
+  await apply.click();
+  await expect(row).toHaveAttribute("data-result", "pass");
+  await expect(page.locator("#regex-output")).toContainText("/^example\\.com$/");
+});
+
+test("a stalled diagnosis leaves native results usable and disappears after an edit", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const NativeWorker = window.Worker;
+    window.Worker = class extends NativeWorker {
+      postMessage(data, ...options) {
+        if (!data.diagnose) super.postMessage(data, ...options);
+      }
+    };
+  });
+  await page.goto("/");
+  const row = page.locator(".test-row").first();
+  await page.locator("#rules-input").fill("start\n4 digits\nend");
+  await row.locator("textarea").fill("123x");
+  await row.getByRole("button", { name: "Check this mismatch" }).click();
+  await expect(row.locator(".match-diagnosis")).toContainText(
+    "This check took too long and was stopped.",
+  );
+  await expect(row).toHaveAttribute("data-result", "fail");
+  await row.locator("textarea").fill("1234");
+  await expect(row).toHaveAttribute("data-result", "pass");
+  await expect(row.locator(".match-diagnosis")).toBeEmpty();
+});

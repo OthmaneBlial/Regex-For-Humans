@@ -1317,6 +1317,22 @@ a {
   font: 11px / 1.45 var(--mono);
   overflow-wrap: anywhere;
 }
+.match-diagnosis {
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.match-diagnosis:empty,
+.match-diagnosis p:empty {
+  display: none;
+}
+.match-diagnosis button {
+  margin-top: 6px;
+}
+.match-diagnosis p {
+  margin: 6px 0 0;
+}
 .match-preview {
   display: block;
   margin-top: 4px;

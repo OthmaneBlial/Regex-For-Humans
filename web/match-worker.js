@@ -1,6 +1,7 @@
 import { escapeControls, quoteText } from "../src/display.js";
 import { LIMITS } from "../src/limits.js";
 import { expectationChecks, readExpectation } from "./expectations.js";
+import { diagnoseMatch } from "./match-diagnosis.js";
 import { OUTPUT_LIMIT_MESSAGE, OUTPUT_LIMITS, OutputBudget } from "./output-budget.js";
 import { replaceBounded } from "./replacement.js";
 
@@ -14,7 +15,7 @@ const MAX_MATCHES = 100;
 
 /** @param {MessageEvent<TestRequest>} event */
 self.onmessage = (event) => {
-  const { id, source, flags, mode, cases, captureCount } = event.data ?? {};
+  const { id, source, flags, mode, cases, captureCount, diagnose } = event.data ?? {};
   try {
     if (
       typeof source !== "string" ||
@@ -27,6 +28,8 @@ self.onmessage = (event) => {
     if (!Array.isArray(cases) || cases.length > MAX_CASES || !["full", "search"].includes(mode)) {
       throw new Error("Invalid example test request.");
     }
+    if (diagnose !== undefined && (diagnose !== true || cases.length !== 1))
+      throw new Error("Diagnose one example at a time.");
     if (
       captureCount !== undefined &&
       (!Number.isSafeInteger(captureCount) || captureCount < 0 || captureCount > 100)
@@ -146,15 +149,28 @@ self.onmessage = (event) => {
         expected === undefined
           ? undefined
           : expectationChecks(expected, matches, replacement, !matchesTruncated);
+      const pass = actual === sample.expected && Object.values(checks ?? {}).every(Boolean);
       return {
         id: sample.id,
         actual,
-        pass: actual === sample.expected && Object.values(checks ?? {}).every(Boolean),
+        pass,
         detail,
         matchRange: match ? { start: match.index, end: match.index + match[0].length } : null,
         ...(checks === undefined ? {} : { checks }),
         ...(replacement === undefined ? {} : { replacement }),
         ...(preciseMatches ? { matchesTruncated } : {}),
+        ...(diagnose
+          ? {
+              diagnosis: pass
+                ? {}
+                : diagnoseMatch(
+                    new RegExp(source, flags),
+                    mode,
+                    { ...sample, expect: expected },
+                    actual,
+                  ),
+            }
+          : {}),
         ...(explore
           ? {
               matches,

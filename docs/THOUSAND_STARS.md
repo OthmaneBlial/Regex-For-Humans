@@ -11,22 +11,23 @@ Start from the source and public behavior observed on 7 December 2026 at `60847e
 | npm downloads, month | 301 | 301 | npm, 7 November to 6 December 2026 |
 | Everyday 100 read | 0/50 | 50/50 | `npm run everyday` |
 | Everyday 100 write | 2/35 | 32/35 | `npm run everyday` |
-| Everyday 100 broken | 4/15 | 4/15 | `npm run everyday` |
+| Everyday 100 broken | 4/15 | 13/15 | `npm run everyday` |
 | Seconds from landing to first reading | Unmeasured | Unmeasured | First-use timing |
 | Issues opened by strangers | 0 | 0 | GitHub issues |
 
-Read coverage compares native matches, captures and cursor behavior on fixed inputs and derived edge cases. Eight patterns whose editable forms differ or are unavailable have reviewed readings with complete original source ranges. The write score includes the usefulness of suggestions. The broken score credits specific existing diagnostics whose meaning agrees with the fixture.
+Read coverage compares native matches, captures and cursor behavior on fixed inputs and derived edge cases. Eight patterns whose editable forms differ or are unavailable have reviewed readings with complete original source ranges. The write score includes the usefulness of suggestions. The broken score credits specific proofs, native prefix evidence and fixes that pass the fixture after applying the change.
 
 ## Next
 
 1. Verify and publish the Rosetta build with no-flag translation.
-2. Improve rule phrasing, failure and review views, recipes and sharing. Reach 32/35 write and 12/15 broken.
+2. Show surprising accepted examples in review and improve share links, Markdown and code comments.
 3. Redesign the arrival, README and workshop. Verify the public deployment.
 4. Ship search resources and prepare integrations, then rehearse the 0.1.0 release and launch.
 
 ## Done
 
-- The source workshop includes eight new recipes and offers editable rules and examples for prompts such as “email”. The write score is 32/35.
+- The source workshop checks mismatch progress and verifies possible changes before offering them. The broken score rose from 4/15 to 13/15.
+- `443ffd1` adds eight recipes and offers editable rules and examples for prompts such as “email”. The write score is 32/35.
 - `1182934` adds quoted alternatives on a single line. The write score rose to 26/35.
 
 - `408218a` rejects oversized draft fields before scheduling serialization. The storage regression passed on desktop and phone layouts.

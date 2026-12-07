@@ -5,12 +5,13 @@ import { CompileError, compile, explain, regexToRules, toRegExp } from "../index
 import { parseRegexLiteral } from "../src/regex-literal.js";
 import { explainMismatch, failureRequirements } from "../web/failure-reasons.js";
 import { recipeForPrompt } from "../web/library.js";
+import { diagnoseMatch, repairMatch } from "../web/match-diagnosis.js";
 
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/everyday.json", import.meta.url)));
 const recipes = JSON.parse(
   readFileSync(new URL("./fixtures/product-scenarios.json", import.meta.url)),
 );
-const floors = { read: 50, write: 32, broken: 4 };
+const floors = { read: 50, write: 32, broken: 13 };
 
 function* probes(examples) {
   yield "";
@@ -123,7 +124,17 @@ function writeCase({ phrases, positive, negative }) {
   }
 }
 
-function brokenCase({ regex, text, expected, actual, diagnostic, lastIndex }) {
+function brokenCase({
+  regex,
+  text,
+  expected,
+  actual,
+  diagnostic,
+  lastIndex,
+  repair,
+  progress,
+  spans,
+}) {
   const original = parseRegexLiteral(regex);
   original.lastIndex = lastIndex ?? 0;
   const match = original.exec(text);
@@ -133,6 +144,24 @@ function brokenCase({ regex, text, expected, actual, diagnostic, lastIndex }) {
     "Stale native fixture outcome",
   );
   assert.notEqual(expected, actual, "Fixture must describe an actual mismatch");
+  if (repair || progress) {
+    const sample = {
+      id: 1,
+      text,
+      expected: Boolean(expected),
+      expect: spans ? { spans } : undefined,
+    };
+    const evidence = diagnoseMatch(original, "search", sample, Boolean(actual));
+    if (repair) {
+      assert.equal(evidence.fix?.kind, repair);
+      const change = repairMatch(original.source, original.flags, text, evidence.fix);
+      const candidate = new RegExp(change.source, change.flags);
+      const fixed = candidate.exec(change.text);
+      assert.equal(typeof expected === "boolean" ? Boolean(fixed) : fixed?.[0], expected);
+    }
+    if (progress) assert.deepEqual(evidence.progress, progress);
+    return;
+  }
   assert.ok(diagnostic, "No verified diagnostic for this cause yet");
   const { rules, flags } = regexToRules(original);
   assert.deepEqual(

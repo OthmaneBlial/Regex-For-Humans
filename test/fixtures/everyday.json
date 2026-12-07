@@ -636,7 +636,8 @@
       "text": "example-com",
       "expected": false,
       "actual": true,
-      "cause": "The dot matches any non-line-terminator character."
+      "cause": "The dot matches any non-line-terminator character.",
+      "repair": "literal-dot"
     },
     {
       "task": "An HTML-like tag search spans two elements",
@@ -644,7 +645,9 @@
       "text": "<b>x</b>",
       "expected": "<b>",
       "actual": "<b>x</b>",
-      "cause": "The greedy repetition consumes through the last closing angle bracket."
+      "cause": "The greedy repetition consumes through the last closing angle bracket.",
+      "repair": "lazy-dot",
+      "spans": [[0, 3], [4, 8]]
     },
     {
       "task": "A global validator fails on the second call",
@@ -677,7 +680,8 @@
       "text": "header\nID-42",
       "expected": true,
       "actual": false,
-      "cause": "Without m, the start anchor checks the start of the entire input."
+      "cause": "Without m, the start anchor checks the start of the entire input.",
+      "repair": "line-anchors"
     },
     {
       "task": "Wrong case in a fixed prefix",
@@ -685,7 +689,8 @@
       "text": "sku-2",
       "expected": true,
       "actual": false,
-      "cause": "The case-sensitive prefix SKU- is absent."
+      "cause": "The case-sensitive prefix SKU- is absent.",
+      "repair": "ignore-case"
     },
     {
       "task": "An invisible newline after the digits",
@@ -693,7 +698,8 @@
       "text": "1234\n",
       "expected": true,
       "actual": false,
-      "cause": "The end anchor requires the input to end immediately after the four digits."
+      "cause": "The end anchor requires the input to end immediately after the four digits.",
+      "repair": "trim-end"
     },
     {
       "task": "The username class forgets the hyphen",
@@ -701,7 +707,8 @@
       "text": "dev-team",
       "expected": true,
       "actual": false,
-      "cause": "The class at the fourth input character excludes a hyphen."
+      "cause": "The class at the fourth input character excludes a hyphen.",
+      "repair": "class-hyphen"
     },
     {
       "task": "A word boundary fails before an accented letter",
@@ -717,7 +724,8 @@
       "text": "redder",
       "expected": false,
       "actual": true,
-      "cause": "The start anchor applies only to red and the end anchor only to blue."
+      "cause": "The start anchor applies only to red and the end anchor only to blue.",
+      "repair": "anchor-choice"
     },
     {
       "task": "A fixed prefix is missing",
@@ -754,7 +762,12 @@
       "text": "INV-20A7",
       "expected": true,
       "actual": false,
-      "cause": "At position 6 (zero based), A is the third character of a five-digit minimum."
+      "cause": "At position 6 (zero based), A is the third character of a five-digit minimum.",
+      "progress": {
+        "offset": 6,
+        "start": 5,
+        "end": 11
+      }
     },
     {
       "task": "A literal suffix appears in the middle",
@@ -776,7 +789,12 @@
       "text": "##",
       "expected": true,
       "actual": false,
-      "cause": "The second # cannot match the class requiring at least one non-# character."
+      "cause": "The second # cannot match the class requiring at least one non-# character.",
+      "progress": {
+        "offset": 1,
+        "start": 2,
+        "end": 7
+      }
     }
   ]
 }

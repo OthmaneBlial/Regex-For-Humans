@@ -27,6 +27,7 @@ import { initializeLanguage, message, setAttribute, setText } from "./i18n.js";
 import { insertRule } from "./insert-rule.js";
 import { categories, filterRecipes, levels, recipeForPrompt } from "./library.js";
 import { createMarkdownReport } from "./markdown-report.js";
+import { repairMatch } from "./match-diagnosis.js";
 import { colorKeys } from "./rosetta.js";
 import { ruleCompletions } from "./rule-completions.js";
 import { initializeSyntaxEditor } from "./syntax.js";
@@ -218,6 +219,7 @@ let copySequence = 0;
 const testRunner = new TestRunner(
   () => new Worker(new URL("./match-worker.js", import.meta.url), { type: "module" }),
 );
+const diagnosisRunner = new TestRunner(testRunner.factory);
 
 /**
  * @template {keyof HTMLElementTagNameMap} K
@@ -1108,14 +1110,141 @@ function renderMatchPreview(row, input, range, label) {
   preview.hidden = false;
 }
 
+/** @returns {import("./worker-protocol.d.ts").MatchMode} */
 function selectedMatchMode() {
   if (ui.matchMode.value === "full") return "full";
   if (ui.matchMode.value === "search") return "search";
   throw new Error(`Unknown match mode: ${ui.matchMode.value}`);
 }
 
+const repairLabels = {
+  "ignore-case": "Ignore letter case",
+  "line-anchors": "Match at the edges of a line",
+  "trim-end": "Remove trailing whitespace from the example",
+  "whole-input": "Require the entire input",
+  "anchor-choice": "Apply the anchors to every alternative",
+  "class-hyphen": "Include a hyphen in the character class",
+  "literal-dot": "Match a literal dot",
+  "lazy-dot": "Try the shortest match first",
+};
+
+/** @param {HTMLDivElement} row @param {TestCase} sample @param {number} captureCount */
+function offerDiagnosis(row, sample, captureCount) {
+  const panel = row.querySelector(".match-diagnosis");
+  if (!(panel instanceof HTMLElement) || !compiled) return;
+  const { source, flags } = compiled;
+  const mode = selectedMatchMode();
+  const revision = fixtureRevision;
+  const trigger = make("button", "secondary-button", message("Check this mismatch"));
+  trigger.type = "button";
+  const status = make("p", "");
+  status.setAttribute("role", "status");
+  trigger.addEventListener("click", async () => {
+    trigger.disabled = true;
+    setText(status, message("Checking this mismatch…"));
+    try {
+      const request = { source, flags, mode, cases: [sample], captureCount };
+      const [result] = await diagnosisRunner.run({ ...request, diagnose: true });
+      if (revision !== fixtureRevision) return;
+      const { progress, fix } = result?.diagnosis ?? {};
+      if (progress) {
+        const { offset, start, end } = progress;
+        const point = sample.text.codePointAt(offset);
+        const prefix = sample.text.slice(Math.max(0, offset - 64), offset);
+        setText(
+          status,
+          message(
+            "Got as far as {prefix}. The next check, {fragment}, could not continue at {found}.",
+            {
+              prefix: (offset > 64 ? "…" : "") + quoteText(prefix),
+              fragment: `"${escapeControls(source.slice(start, end))}"`,
+              found:
+                point === undefined
+                  ? message("the end of the input")
+                  : quoteText(String.fromCodePoint(point)),
+            },
+          ),
+        );
+        renderMatchPreview(
+          row,
+          sample.text,
+          { start: offset, end: offset },
+          message("Stopped here: "),
+        );
+      } else {
+        setText(status, message("No more precise explanation for this example."));
+      }
+      if (!fix) return;
+      const change = repairMatch(source, flags, sample.text, fix);
+      let rules = ui.rules.value;
+      if (fix.kind !== "ignore-case" && fix.kind !== "trim-end") {
+        try {
+          rules = regexToRules(new RegExp(change.source, change.flags)).rules;
+        } catch (error) {
+          if (error instanceof CompileError) return;
+          throw error;
+        }
+      }
+      const candidate = compile(rules, { flags: change.flags });
+      const [checked] = await diagnosisRunner.run({
+        ...request,
+        source: candidate.source,
+        flags: candidate.flags,
+        cases: [{ ...sample, text: change.text }],
+        captureCount: candidate.segments.filter(
+          (segment) => segment.kind === "group" && segment.edge === "start" && segment.capturing,
+        ).length,
+      });
+      if (revision !== fixtureRevision || !checked?.pass) return;
+      if (!progress) setText(status, "");
+      panel.append(
+        make(
+          "p",
+          "",
+          message("Verified for this example: {change}", {
+            change: message(repairLabels[fix.kind]),
+          }),
+        ),
+      );
+      const apply = make("button", "secondary-button", message("Apply this change"));
+      apply.type = "button";
+      apply.addEventListener("click", () => {
+        if (revision !== fixtureRevision) return;
+        if (fix.kind === "trim-end") {
+          sample.text = change.text;
+          const index = testCases.indexOf(sample);
+          renderTests();
+          ui.testList.querySelectorAll("textarea")[index]?.focus();
+          updateTestResults();
+          return;
+        }
+        replaceRules(rules);
+        for (const [flag, input] of Object.entries(flagInputs))
+          input.checked = candidate.flags.includes(flag);
+        hasEdits = true;
+        compileRules();
+        ui.rules.focus({ preventScroll: true });
+      });
+      panel.append(apply);
+    } catch (error) {
+      if (revision !== fixtureRevision) return;
+      setText(
+        status,
+        message(
+          error instanceof TestRunError && error.code === "TIMEOUT"
+            ? "This check took too long and was stopped."
+            : "This mismatch could not be checked.",
+        ),
+      );
+      trigger.disabled = false;
+    }
+  });
+  panel.append(trigger, status);
+}
+
 async function updateTestResults() {
   fixtureRevision++;
+  diagnosisRunner.cancel();
   scheduleDraft();
   if (!ui.fixtureLinkOutput.hidden) {
     ui.fixtureLinkOutput.hidden = true;
@@ -1128,6 +1257,7 @@ async function updateTestResults() {
   );
   for (const row of rows) {
     row.querySelector(".expectation-checks")?.replaceChildren();
+    row.querySelector(".match-diagnosis")?.replaceChildren();
     const reason = row.querySelector(".failure-reason");
     if (reason instanceof HTMLElement) {
       reason.replaceChildren();
@@ -1257,6 +1387,7 @@ async function updateTestResults() {
         setText(explanation, message(reason.key, values));
         explanation.hidden = false;
       }
+      if (!evaluation.pass) offerDiagnosis(row, testCases[index], captures.length);
       const checks = row.querySelector(".expectation-checks");
       if (checks) {
         for (const [key, label] of [
@@ -1417,7 +1548,7 @@ function renderTests() {
     const reason = make("p", "failure-reason");
     reason.id = `example-reason-${sample.id}`;
     reason.hidden = true;
-    feedback.append(result, preview, reason);
+    feedback.append(result, preview, reason, make("div", "match-diagnosis"));
     const remove = make("button", "remove-example", "×");
     remove.type = "button";
     setAttribute(remove, "aria-label", message("Remove example {index}", { index: number }));

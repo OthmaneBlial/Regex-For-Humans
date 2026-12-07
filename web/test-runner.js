@@ -7,7 +7,46 @@ import { OUTPUT_LIMITS, OutputBudget } from "./output-budget.js";
 /** @typedef {import("./worker-protocol.d.ts").WorkerReply} WorkerReply */
 /** @typedef {import("./worker-protocol.d.ts").MatchRange} MatchRange */
 /** @typedef {import("./worker-protocol.d.ts").MatchMode} MatchMode */
+/** @typedef {import("./worker-protocol.d.ts").Diagnosis} Diagnosis */
 /** @typedef {"CANCELLED" | "TIMEOUT" | "WORKER_ERROR"} TestRunErrorCode */
+
+/** @param {Diagnosis} value @param {string} source @param {number} length */
+function validDiagnosis(value, source, length) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const { progress, fix } = value;
+  if (
+    progress !== undefined &&
+    (!progress ||
+      typeof progress !== "object" ||
+      !Number.isSafeInteger(progress.start) ||
+      !Number.isSafeInteger(progress.end) ||
+      progress.start < 0 ||
+      progress.end <= progress.start ||
+      progress.end > source.length ||
+      !Number.isSafeInteger(progress.offset) ||
+      progress.offset < 0 ||
+      progress.offset > length)
+  )
+    return false;
+  if (fix === undefined) return true;
+  if (!fix || typeof fix !== "object") return false;
+  switch (fix.kind) {
+    case "ignore-case":
+    case "line-anchors":
+    case "trim-end":
+    case "whole-input":
+    case "anchor-choice":
+      return true;
+    case "class-hyphen":
+      return Number.isSafeInteger(fix.at) && source[fix.at] === "]";
+    case "literal-dot":
+      return Number.isSafeInteger(fix.at) && source[fix.at] === ".";
+    case "lazy-dot":
+      return Number.isSafeInteger(fix.at) && ["+", "*"].includes(source[fix.at - 1]);
+    default:
+      return false;
+  }
+}
 
 /** @param {unknown} value @param {MatchRange | null | undefined} range @param {string} text */
 function validSpan(value, range, text) {
@@ -239,6 +278,16 @@ export class TestRunner {
           }
           ids.add(result.id);
           const text = caseTexts?.get(result.id);
+          if (
+            payload.diagnose
+              ? !result.diagnosis ||
+                length === undefined ||
+                !validDiagnosis(result.diagnosis, payload.source, length)
+              : result.diagnosis !== undefined
+          ) {
+            invalid();
+            return;
+          }
           if (
             captureCount !== undefined
               ? typeof text !== "string" || !validMatches(result, text, captureCount, mode, budget)

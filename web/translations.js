@@ -758,6 +758,76 @@ export const translations = {
     "Regex literal de JavaScript",
     "Regex littérale JavaScript",
   ],
+  "Check this mismatch": ["检查匹配差异", "Revisar esta discrepancia", "Examiner cet écart"],
+  "Checking this mismatch…": [
+    "正在检查匹配差异…",
+    "Revisando esta discrepancia…",
+    "Analyse de cet écart…",
+  ],
+  "Got as far as {prefix}. The next check, {fragment}, could not continue at {found}.": [
+    "已匹配到 {prefix}。下一个片段 {fragment} 在 {found} 处停止。",
+    "La coincidencia llegó hasta {prefix}. La siguiente comprobación, {fragment}, se detuvo en {found}.",
+    "La correspondance a atteint {prefix}. La vérification suivante, {fragment}, s’est arrêtée à {found}.",
+  ],
+  "the end of the input": ["输入末尾", "el final del texto", "la fin du texte"],
+  "Stopped here: ": ["在此停止：", "Se detuvo aquí: ", "Arrêt ici : "],
+  "No more precise explanation for this example.": [
+    "此示例没有更精确的解释。",
+    "No hay una explicación más precisa para este ejemplo.",
+    "Aucune explication plus précise pour cet exemple.",
+  ],
+  "Verified for this example: {change}": [
+    "已对此示例验证：{change}",
+    "Verificado para este ejemplo: {change}",
+    "Vérifié sur cet exemple : {change}",
+  ],
+  "Apply this change": ["应用此修改", "Aplicar este cambio", "Appliquer cette modification"],
+  "This check took too long and was stopped.": [
+    "检查超时并已停止。",
+    "La comprobación tardó demasiado y se detuvo.",
+    "La vérification a été interrompue après un délai trop long.",
+  ],
+  "This mismatch could not be checked.": [
+    "无法检查此匹配差异。",
+    "No se pudo revisar esta discrepancia.",
+    "Impossible d’examiner cet écart.",
+  ],
+  "Ignore letter case": ["忽略大小写", "Ignorar mayúsculas y minúsculas", "Ignorer la casse"],
+  "Match at the edges of a line": [
+    "在行首和行尾匹配",
+    "Buscar en los extremos de una línea",
+    "Vérifier le début et la fin d’une ligne",
+  ],
+  "Remove trailing whitespace from the example": [
+    "删除示例末尾的空白",
+    "Quitar los espacios finales del ejemplo",
+    "Supprimer les espaces en fin d’exemple",
+  ],
+  "Require the entire input": [
+    "要求匹配整个输入",
+    "Exigir una coincidencia de todo el texto",
+    "Exiger une correspondance sur tout le texte",
+  ],
+  "Apply the anchors to every alternative": [
+    "将锚点应用于每个选项",
+    "Aplicar las anclas a cada alternativa",
+    "Appliquer les ancres à chaque alternative",
+  ],
+  "Include a hyphen in the character class": [
+    "在字符类中加入连字符",
+    "Incluir un guion en la clase de caracteres",
+    "Inclure un trait d’union dans la classe de caractères",
+  ],
+  "Match a literal dot": [
+    "匹配句点本身",
+    "Buscar un punto literal",
+    "Rechercher un point littéral",
+  ],
+  "Try the shortest match first": [
+    "先尝试最短匹配",
+    "Probar primero la coincidencia más corta",
+    "Essayer d’abord la correspondance la plus courte",
+  ],
   "Load recipe and examples: {recipe}": [
     "载入配方及示例：{recipe}",
     "Cargar receta y ejemplos: {recipe}",
