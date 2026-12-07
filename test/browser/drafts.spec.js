@@ -154,6 +154,8 @@ test("corrupt, denied and oversized draft storage leaves editing and old data in
   expect(await stored(page)).toBe("{broken");
   await page.locator("#draft-save").check();
   const old = await stored(page);
+  // Storage is under test here. Keep the synthetic 4 MiB field out of the paint path.
+  await page.locator("#reverse-translator > summary").press("Enter");
   await page.evaluate((limit) => {
     const input = document.querySelector("#reverse-regex");
     input.value = "a".repeat(limit);
@@ -165,8 +167,11 @@ test("corrupt, denied and oversized draft storage leaves editing and old data in
     Storage.prototype.setItem = () => {
       throw new DOMException("Quota exceeded", "QuotaExceededError");
     };
+    // Replace the oversized value without asking the browser to lay out its native selection.
+    const input = document.querySelector("#reverse-regex");
+    input.value = "/A/u";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  await page.locator("#reverse-regex").fill("/A/u");
   await expect(page.locator("#draft-status")).toContainText("Quota exceeded");
   expect(await stored(page)).toBe(old);
   await page.locator("#rules-input").fill('"still editable"');
