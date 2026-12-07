@@ -121,7 +121,7 @@ Node.js 22+、実行時依存なし、TypeScript 宣言付きの ESM。ライブ
 
 `either { … }` のようなブロックでは、波括弧の中に 1 行 1 ルールで書きます。すべてのルール、フラグ、Unicode クラス、先読み・後読み、制限は[言語ガイド](../LANGUAGE.md)にあります。
 
-## すぐ開ける 34 のレシピ
+## すぐ開けるレシピ
 
 | レシピ | 確認すること |
 | --- | --- |
@@ -132,7 +132,7 @@ Node.js 22+、実行時依存なし、TypeScript 宣言付きの ESM。ライブ
 | [ログ断片から名前付きフィールドを抽出する](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=log-fields) | レベルとコードを名前で |
 | [繰り返された単語に一致させる](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=repeated-word) | ある単語のあとに同じ単語 |
 
-どのレシピにも、一致すべき例と一致してはいけない例、そして確認しない点についての注記があります。[34 のレシピすべて](../RECIPES.md)と、**35 件の受理・拒否ケース**を含む 4 つの[複雑な例](../COMPLEX-EXAMPLES.md)をご覧ください。
+どのレシピにも、一致すべき例と一致してはいけない例、そして確認しない点についての注記があります。[すべてのレシピ](../RECIPES.md)と、**35 件の受理・拒否ケース**を含む 4 つの[複雑な例](../COMPLEX-EXAMPLES.md)をご覧ください。
 
 ## 出力を信頼できる理由
 

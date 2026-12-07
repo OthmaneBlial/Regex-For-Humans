@@ -355,12 +355,12 @@ test("live 9-language export tabs emit readable code and honest refusals", async
   await expect(page.locator("#export-code")).toContainText("backreference");
 });
 
-test("recipe cards cover all 34 recipes, filter by category, and open in the workshop", async ({
+test("recipe cards cover every shared recipe, filter by category, and open in the workshop", async ({
   page,
 }) => {
   await page.goto("/");
   const cards = page.locator("#recipe-grid > li");
-  await expect(cards).toHaveCount(34);
+  await expect(cards).toHaveCount(recipes.length);
   const ids = await page
     .locator(".recipe-card")
     .evaluateAll((els) => els.map((el) => new URL(el.href).searchParams.get("example")));
@@ -370,10 +370,10 @@ test("recipe cards cover all 34 recipes, filter by category, and open in the wor
     await page.locator(`.recipe-filter [data-group="${group}"]`).click();
     const visibleCount = await page.locator("#recipe-grid > li:not([hidden])").count();
     expect(visibleCount).toBeGreaterThan(0);
-    expect(visibleCount).toBeLessThan(34);
+    expect(visibleCount).toBeLessThan(recipes.length);
   }
   await page.locator('.recipe-filter [data-group=""]').click();
-  await expect(page.locator("#recipe-grid > li:not([hidden])")).toHaveCount(34);
+  await expect(page.locator("#recipe-grid > li:not([hidden])")).toHaveCount(recipes.length);
 
   await page.locator('.recipe-card[href*="calendar-date"]').click();
   expect(new URL(page.url()).searchParams.get("example")).toBe("calendar-date");

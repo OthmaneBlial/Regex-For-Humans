@@ -45,6 +45,14 @@ const GROUPS = {
   "unicode-word": "text",
   "log-fields": "captures",
   "replace-word": "text",
+  "email-address-shape": "text",
+  "web-url-shape": "text",
+  "password-with-digit": "ids",
+  "trim-whitespace": "text",
+  "between-markers": "captures text",
+  "double-quoted-text": "captures text",
+  "duplicate-line": "captures text",
+  "after-last-slash": "text",
 };
 
 const CATEGORY_LABELS = {
@@ -189,6 +197,10 @@ function replaceBlock(html, marker, content) {
 
 const homepagePath = join(root, "site", "index.html");
 let html = readFileSync(homepagePath, "utf8");
+html = html.replace(
+  /(All <span class="chip-count">)\d+(<\/span>)/u,
+  (_match, before, after) => `${before}${recipes.length}${after}`,
+);
 html = replaceBlock(html, "recipes", renderRecipes());
 html = replaceBlock(html, "vocab", renderVocab());
 writeFileSync(homepagePath, html);

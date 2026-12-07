@@ -758,6 +758,11 @@ export const translations = {
     "Regex literal de JavaScript",
     "Regex littérale JavaScript",
   ],
+  "Load recipe and examples: {recipe}": [
+    "载入配方及示例：{recipe}",
+    "Cargar receta y ejemplos: {recipe}",
+    "Charger la recette et ses exemples : {recipe}",
+  ],
   "Translate to rules": ["转换为规则", "Traducir a reglas", "Traduire en règles"],
   "Go to regex error": ["定位正则错误", "Ir al error de la regex", "Aller à l’erreur de la regex"],
   "Understand the pattern": ["理解匹配模式", "Entiende el patrón", "Comprenez le motif"],
@@ -1519,6 +1524,94 @@ export const translations = {
       "恰好 40 或 64 个 ASCII 十六进制字符，对应 SHA-1 或 SHA-256 对象名称格式。不检查算法、对象是否存在或缩写名称。",
       "Exactamente 40 o 64 caracteres hexadecimales ASCII para formas de nombres SHA-1 o SHA-256. No comprueba el algoritmo, la existencia del objeto ni nombres abreviados.",
       "Exactement 40 ou 64 caractères hexadécimaux ASCII pour les formes de noms d’objets SHA-1 ou SHA-256. Ne vérifie pas l’algorithme, l’existence de l’objet ni les noms abrégés.",
+    ],
+  "Check an email address shape": [
+    "检查电子邮件地址格式",
+    "Comprobar el formato de un correo electrónico",
+    "Vérifier la forme d’une adresse e-mail",
+  ],
+  "Checks for a local part, @ and a dotted ASCII domain. Only a confirmation message proves someone can receive mail at the address.":
+    [
+      "检查本地部分、@ 和带点的 ASCII 域名。只有发送确认邮件才能验证该地址可以收信。",
+      "Comprueba la parte local, la arroba y un dominio ASCII con puntos. Solo un mensaje de confirmación demuestra que se puede recibir correo en la dirección.",
+      "Vérifie la partie locale, le @ et un domaine ASCII contenant un point. Seul un message de confirmation prouve que cette adresse peut recevoir du courrier.",
+    ],
+  "Check an HTTP or HTTPS URL shape": [
+    "检查 HTTP 或 HTTPS 网址格式",
+    "Comprobar el formato de una URL HTTP o HTTPS",
+    "Vérifier la forme d’une URL HTTP ou HTTPS",
+  ],
+  "Accepts a lowercase HTTP or HTTPS scheme, an ASCII hostname or localhost, and an optional port and path. Use a URL parser for full validation and port ranges.":
+    [
+      "接受小写的 HTTP 或 HTTPS 协议、ASCII 主机名或 localhost，以及可选的端口和路径。使用 URL 解析器进行完整验证并检查端口范围。",
+      "Admite un esquema HTTP o HTTPS en minúsculas, un host ASCII o localhost y un puerto y una ruta opcionales. Usa un analizador de URL para la validación completa y los rangos de puertos.",
+      "Accepte un schéma HTTP ou HTTPS en minuscules, un hôte ASCII ou localhost, ainsi qu’un port et un chemin facultatifs. Utilisez un analyseur d’URL pour la validation complète et la plage de ports.",
+    ],
+  "Require a capital, a digit, and eight characters": [
+    "要求至少八个字符及一个大写字母和一个数字",
+    "Exigir una mayúscula, un dígito y ocho caracteres",
+    "Exiger une majuscule, un chiffre et huit caractères",
+  ],
+  "Demonstrates two lookaheads and a minimum length. Counts Unicode code points and excludes line breaks. A shape check does not measure password strength.":
+    [
+      "演示两个前瞻断言和最小长度。按 Unicode 码点计数，排除换行符。格式检查无法衡量密码强度。",
+      "Muestra dos aserciones de anticipación y una longitud mínima. Cuenta puntos de código Unicode y excluye saltos de línea. El formato no mide la fortaleza de la contraseña.",
+      "Illustre deux assertions d’anticipation et une longueur minimale. Compte les points de code Unicode et exclut les sauts de ligne. La forme ne mesure pas la robustesse du mot de passe.",
+    ],
+  "Find whitespace at both ends": [
+    "查找首尾空白",
+    "Buscar espacios en los extremos",
+    "Repérer les espaces aux extrémités",
+  ],
+  "Finds whitespace at either input edge. Replace every match with an empty string to trim and preserve interior whitespace.":
+    [
+      "查找输入开头或结尾的空白。将所有匹配替换为空字符串，可删除首尾空白并保留内部空白。",
+      "Encuentra espacios en los extremos. Sustituye cada coincidencia por una cadena vacía para recortar el texto y conservar los espacios interiores.",
+      "Repère les espaces au début ou à la fin de la saisie. Remplacez chaque correspondance par une chaîne vide pour conserver les espaces internes.",
+    ],
+  "Capture text between two markers": [
+    "捕获两个标记之间的文本",
+    "Capturar texto entre dos delimitadores",
+    "Capturer le texte entre deux délimiteurs",
+  ],
+  "Captures the shortest text between BEGIN[ and ]END on one line. The first closing marker ends the capture.":
+    [
+      "捕获同一行中 BEGIN[ 和 ]END 之间最短的文本。捕获在第一个结束标记处停止。",
+      "Captura el texto más corto entre BEGIN[ y ]END en una sola línea. El primer delimitador de cierre termina la captura.",
+      "Capture le texte le plus court entre BEGIN[ et ]END sur une seule ligne. Le premier marqueur de fermeture termine la capture.",
+    ],
+  "Match text between double quotes": [
+    "匹配双引号之间的文本",
+    "Reconocer texto entre comillas dobles",
+    "Reconnaître le texte entre guillemets doubles",
+  ],
+  "Accepts a complete quoted field, including an empty field. An embedded quote ends the field. Use a string or CSV parser when escape rules matter.":
+    [
+      "接受带双引号的完整字段，也允许空字段。遇到内部引号时结束字段。需要处理转义规则时，请使用字符串或 CSV 解析器。",
+      "Admite un campo completo entre comillas, incluso vacío. Una comilla interna cierra el campo. Usa un analizador de cadenas o de CSV cuando importen las reglas de escape.",
+      "Accepte un champ complet entre guillemets, même vide. Un guillemet interne termine le champ. Utilisez un analyseur de chaînes ou de CSV pour gérer les échappements.",
+    ],
+  "Find a line that appears again": [
+    "查找后面重复出现的行",
+    "Encontrar una línea que se repite más adelante",
+    "Repérer une ligne qui se répète plus loin",
+  ],
+  "Finds a nonempty line followed by another identical line. This example uses LF line endings and case-sensitive comparison.":
+    [
+      "查找后面再次出现的非空行。此示例使用 LF 换行符并区分大小写。",
+      "Busca una línea no vacía seguida más adelante de otra idéntica. Este ejemplo usa saltos de línea LF y distingue mayúsculas de minúsculas.",
+      "Repère une ligne non vide suivie plus loin d’une ligne identique. Cet exemple utilise les fins de ligne LF et tient compte de la casse.",
+    ],
+  "Read the text after the last slash": [
+    "读取最后一个斜杠之后的文本",
+    "Leer el texto después de la última barra",
+    "Lire le texte après la dernière barre oblique",
+  ],
+  "Finds a nonempty suffix after the last slash. A slash at the end leaves an empty suffix and produces no match.":
+    [
+      "查找最后一个斜杠之后的非空后缀。如果输入以斜杠结尾，后缀为空，不会匹配。",
+      "Busca un sufijo no vacío después de la última barra. Una barra al final deja el sufijo vacío y no produce coincidencias.",
+      "Repère un suffixe non vide après la dernière barre oblique. Une barre oblique finale laisse un suffixe vide et ne produit aucune correspondance.",
     ],
   "Match two repeated words": [
     "匹配两个重复单词",

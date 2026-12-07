@@ -1,6 +1,6 @@
 import { translate } from "./i18n.js";
 
-/** @typedef {{id: string, title: string, note: string, rules: string, source: string, flags: string, matchMode: "full" | "search", categories: string[], level: string, positive: string[], negative: string[], expectations?: import('./worker-protocol.d.ts').ExpectedDetails[]}} ProductScenario */
+/** @typedef {{id: string, title: string, note: string, rules: string, source: string, flags: string, matchMode: "full" | "search", categories: string[], level: string, positive: string[], negative: string[], keywords?: string[], expectations?: import('./worker-protocol.d.ts').ExpectedDetails[]}} ProductScenario */
 
 export const categories = [
   ["usernames", "Usernames"],
@@ -35,6 +35,15 @@ export const levels = [
   ["expert", "Expert"],
 ];
 
+/** @param {ProductScenario[]} recipes @param {string} prompt */
+export function recipeForPrompt(recipes, prompt) {
+  const keyword = prompt
+    .trim()
+    .toLowerCase()
+    .replace(/[^\S\r\n]+/gu, " ");
+  return recipes.find((recipe) => recipe.keywords?.includes(keyword));
+}
+
 /** @param {ProductScenario[]} recipes @param {string} query @param {string} category @param {string} level @param {string} locale */
 export function filterRecipes(recipes, query, category, level, locale) {
   const terms = query.trim().toLocaleLowerCase(locale).split(/\s+/u).filter(Boolean);
@@ -48,6 +57,7 @@ export function filterRecipes(recipes, query, category, level, locale) {
       translate(locale, recipe.title),
       translate(locale, recipe.note),
       recipe.rules,
+      ...(recipe.keywords ?? []),
       ...categories
         .filter(([id]) => recipe.categories.includes(id))
         .flatMap(([, label]) => [label, translate(locale, label)]),

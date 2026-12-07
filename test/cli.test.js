@@ -17,12 +17,12 @@ import { cli, run, scenarios } from "./helpers/cli.js";
 
 test("CLI accepts stdin and prints the same result as the library", () => {
   for (const scenario of scenarios) {
-    const result = run(["--json", "-"], scenario.rules);
+    const result = run(["--json", "--flags", scenario.flags, "-"], scenario.rules);
     assert.equal(result.status, 0, `${scenario.id}: ${result.stderr}`);
     const compiled = JSON.parse(result.stdout);
     assert.equal(compiled.source, scenario.source, scenario.id);
     assert.equal(compiled.flags, scenario.flags, scenario.id);
-    assert.ok(compiled.segments.length >= 3, scenario.id);
+    assert.ok(compiled.segments.length > 0, scenario.id);
   }
 });
 

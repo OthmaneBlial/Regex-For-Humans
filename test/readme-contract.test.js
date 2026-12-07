@@ -30,7 +30,7 @@ test("security policy distinguishes the published preview from stable support", 
 test("the recipe guide links every shared recipe exactly once", () => {
   const ids = [
     ...recipeGuide.matchAll(
-      /^\| \[[^\]]+\]\(https:\/\/othmaneblial\.github\.io\/Regex-For-Humans\/workshop\/\?example=([a-z0-9-]+)\) \|/gmu,
+      /^\| \[[^\]]+\]\((?:https:\/\/othmaneblial\.github\.io\/Regex-For-Humans|http:\/\/127\.0\.0\.1:4188)\/workshop\/\?example=([a-z0-9-]+)\) \|/gmu,
     ),
   ].map(([, id]) => id);
   assert.deepEqual(ids.sort(), recipes.map(({ id }) => id).sort());

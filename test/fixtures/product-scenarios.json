@@ -71,7 +71,8 @@
       "26-01-01",
       "2026/01/01",
       "2026-01-01\n"
-    ]
+    ],
+    "keywords": ["date", "iso date", "year-month-day"]
   },
   {
     "id": "version-shape",
@@ -146,7 +147,8 @@
       "{f81d4fae-7dec-11d0-a765-00a0c91e6bf6}",
       "١81d4fae-7dec-11d0-a765-00a0c91e6bf6",
       "f81d4fae-7dec-11d0-a765-00a0c91e6bf6\n"
-    ]
+    ],
+    "keywords": ["uuid", "a uuid"]
   },
   {
     "id": "product-code-shape",
@@ -267,7 +269,8 @@
       "١٢٣٤٥٦٧",
       "+1234567\n",
       "1234567+"
-    ]
+    ],
+    "keywords": ["phone", "phone number", "international phone number"]
   },
   {
     "id": "ipv4-shape",
@@ -310,7 +313,8 @@
       "999.999.999.999",
       "192.168.1.1\n",
       "١٩٢.168.1.1"
-    ]
+    ],
+    "keywords": ["ipv4", "ipv4 address", "ip address"]
   },
   {
     "id": "filename-shape",
@@ -650,5 +654,122 @@
         }
       }
     ]
+  },
+  {
+    "id": "email-address-shape",
+    "title": "Check an email address shape",
+    "note": "Checks for a local part, @ and a dotted ASCII domain. Only a confirmation message proves someone can receive mail at the address.",
+    "categories": ["identifiers"],
+    "level": "beginner",
+    "rules": "start\none or more not character class: space, \"@\"\n\"@\"\none or more character class: range \"A\" to \"Z\", range \"a\" to \"z\", digit, \"-\"\none or more group {\n  \".\"\n  one or more character class: range \"A\" to \"Z\", range \"a\" to \"z\", digit, \"-\"\n}\nend",
+    "flags": "u",
+    "source": "^[^\\s@]+@[A-Za-z\\d\\-]+(?:\\.[A-Za-z\\d\\-]+)+$",
+    "matchMode": "full",
+    "positive": ["a+tag@example.com", "a@b.test"],
+    "negative": ["@example.com", "a@x", "a b@c.test", "a@b..test"],
+    "keywords": ["email", "an email address", "email address", "regex for email"]
+  },
+  {
+    "id": "web-url-shape",
+    "title": "Check an HTTP or HTTPS URL shape",
+    "note": "Accepts a lowercase HTTP or HTTPS scheme, an ASCII hostname or localhost, and an optional port and path. Use a URL parser for full validation and port ranges.",
+    "categories": ["urls"],
+    "level": "beginner",
+    "rules": "start \"http\"\noptional \"s\"\n\"://\"\none or more alphanumeric\nzero or more group {\n  one of: \".\", \"-\"\n  one or more alphanumeric\n}\noptional group {\n  \":\"\n  between 1 and 5 digits\n}\noptional group {\n  one of: \"/\", \"?\", \"#\"\n  zero or more not space\n}\nend",
+    "flags": "u",
+    "source": "^https?:\\/\\/[A-Za-z0-9]+(?:[.\\-][A-Za-z0-9]+)*(?::\\d{1,5})?(?:[\\/?#]\\S*)?$",
+    "matchMode": "full",
+    "positive": ["https://example.test", "http://localhost:3000", "https://a-b.test/a?x=1"],
+    "negative": ["ftp://host", "https://", "not a URL", "https://a.test:x"],
+    "keywords": ["url", "a web address", "http url", "https url", "web address"]
+  },
+  {
+    "id": "password-with-digit",
+    "title": "Require a capital, a digit, and eight characters",
+    "note": "Demonstrates two lookaheads and a minimum length. Counts Unicode code points and excludes line breaks. A shape check does not measure password strength.",
+    "categories": ["identifiers"],
+    "level": "intermediate",
+    "rules": "start\nfollowed by {\n  any text\n  uppercase letter\n}\nfollowed by {\n  any text\n  digit\n}\nat least 8 any character\nend",
+    "flags": "u",
+    "source": "^(?=.*[A-Z])(?=.*\\d).{8,}$",
+    "matchMode": "full",
+    "positive": ["Sunrise7", "DAYBREAK9"],
+    "negative": ["sunrise7", "NightSky", "Day7", "Night\n7"],
+    "keywords": ["password", "password rules", "password with a digit", "password strength"]
+  },
+  {
+    "id": "trim-whitespace",
+    "title": "Find whitespace at both ends",
+    "note": "Finds whitespace at either input edge. Replace every match with an empty string to trim and preserve interior whitespace.",
+    "categories": ["search-replacement"],
+    "level": "beginner",
+    "rules": "either {\n  group {\n    start\n    spaces\n  }\n  group {\n    spaces\n    end\n  }\n}",
+    "flags": "gu",
+    "source": "(?:^\\s+|\\s+$)",
+    "matchMode": "search",
+    "positive": ["  keep this  ", "\tname\n"],
+    "negative": ["keep this", ""],
+    "keywords": ["trim", "trim whitespace", "remove leading and trailing spaces"]
+  },
+  {
+    "id": "between-markers",
+    "title": "Capture text between two markers",
+    "note": "Captures the shortest text between BEGIN[ and ]END on one line. The first closing marker ends the capture.",
+    "categories": ["named-fields"],
+    "level": "intermediate",
+    "rules": "\"BEGIN[\"\ncapture \"text\" {\n  lazy any text\n}\n\"]END\"",
+    "flags": "u",
+    "source": "BEGIN\\[(?<text>.*?)\\]END",
+    "matchMode": "search",
+    "positive": ["BEGIN[sample]END", "prefix BEGIN[]END suffix"],
+    "negative": ["BEGIN[unfinished", "BEGIN[first\nsecond]END"],
+    "keywords": ["between markers", "between two markers", "text between two strings"]
+  },
+  {
+    "id": "double-quoted-text",
+    "title": "Match text between double quotes",
+    "note": "Accepts a complete quoted field, including an empty field. An embedded quote ends the field. Use a string or CSV parser when escape rules matter.",
+    "categories": ["named-fields"],
+    "level": "beginner",
+    "rules": "start\n\"\\\"\" \ntext without: \"\\\"\"\n\"\\\"\"\nend",
+    "flags": "u",
+    "source": "^\"[^\"]*\"$",
+    "matchMode": "full",
+    "positive": ["\"abc\"", "\"\""],
+    "negative": ["\"a\"b\"", "\"open"],
+    "keywords": [
+      "between quotes",
+      "text between double quotes",
+      "double quotes",
+      "double-quoted text"
+    ]
+  },
+  {
+    "id": "duplicate-line",
+    "title": "Find a line that appears again",
+    "note": "Finds a nonempty line followed by another identical line. This example uses LF line endings and case-sensitive comparison.",
+    "categories": ["duplicate-detection"],
+    "level": "expert",
+    "rules": "line start\ncapture \"line\" {\n  one or more not character class: \"\\n\", \"\\r\"\n}\nfollowed by {\n  \"\\n\"\n  zero or more group {\n    zero or more not character class: \"\\n\", \"\\r\"\n    \"\\n\"\n  }\n  same as capture \"line\"\n  line end\n}",
+    "flags": "mu",
+    "source": "^(?<line>[^\\n\\r]+)(?=\\n(?:[^\\n\\r]*\\n)*\\k<line>$)",
+    "matchMode": "search",
+    "positive": ["alpha\nbeta\nalpha", "same\nsame"],
+    "negative": ["alpha\nbeta\ngamma", "x\nxyz"],
+    "keywords": ["duplicate lines", "find duplicate lines", "repeated lines"]
+  },
+  {
+    "id": "after-last-slash",
+    "title": "Read the text after the last slash",
+    "note": "Finds a nonempty suffix after the last slash. A slash at the end leaves an empty suffix and produces no match.",
+    "categories": ["filenames"],
+    "level": "intermediate",
+    "rules": "preceded by {\n  \"/\"\n}\none or more none of: \"/\"\nend",
+    "flags": "u",
+    "source": "(?<=\\/)[^\\/]+$",
+    "matchMode": "search",
+    "positive": ["folder/example.txt", "/projects/drafts/April"],
+    "negative": ["filename", "folder/"],
+    "keywords": ["after last slash", "everything after the last slash", "last path component"]
   }
 ]

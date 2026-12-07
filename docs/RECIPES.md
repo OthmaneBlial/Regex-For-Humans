@@ -41,7 +41,22 @@ Recipes named *shape* check a layout, not the meaning: IPv4 shape accepts `999.9
 | [Extract named fields from a log fragment](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=log-fields) | `INFO code=200` | Named level and code from a searched fragment |
 | [Search and replace a typo](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=replace-word) | `teh then teh → the then teh` | Exact spans, captures and non-global replacement expectations |
 
-The library contains **34 recipes across 24 categories and three difficulty levels**. Search titles, limitations and rules in the four interface languages, then combine category and difficulty filters. See the [library guide](EXAMPLE_LIBRARY.md) for scope and limits.
+## Additional recipes in the source checkout
+
+Build the source with `npm run build:pages` and serve it with `node scripts/serve-dist.js 4188 site` to open these recipes locally.
+
+| Try this | Example | What it checks |
+| --- | --- | --- |
+| [Email address shape](http://127.0.0.1:4188/workshop/?example=email-address-shape) | `a+tag@example.com` | Local part, @ and a dotted ASCII domain |
+| [HTTP or HTTPS URL shape](http://127.0.0.1:4188/workshop/?example=web-url-shape) | `http://localhost:3000` | Scheme, ASCII hostname and optional port and path |
+| [Password shape with two lookaheads](http://127.0.0.1:4188/workshop/?example=password-with-digit) | `Sunrise7` | A capital, a digit and eight Unicode code points |
+| [Trim whitespace](http://127.0.0.1:4188/workshop/?example=trim-whitespace) | `  keep this  ` | Find whitespace at both input edges |
+| [Capture text between markers](http://127.0.0.1:4188/workshop/?example=between-markers) | `BEGIN[sample]END` | Capture the shortest text between two markers on one line |
+| [Double-quoted text](http://127.0.0.1:4188/workshop/?example=double-quoted-text) | `"sample"` | A quoted field without embedded quotes |
+| [Find duplicate lines](http://127.0.0.1:4188/workshop/?example=duplicate-line) | Two identical LF-separated lines | Find a nonempty line that occurs again later |
+| [Read the last path component](http://127.0.0.1:4188/workshop/?example=after-last-slash) | `folder/example.txt` | Find a nonempty suffix after the last slash |
+
+The source catalog contains **42 recipes across 24 categories and three difficulty levels**. Search titles, everyday terms, limitations and rules, then combine category and difficulty filters. See the [library guide](EXAMPLE_LIBRARY.md) for scope and limits.
 
 Failed examples also receive [evidence-based explanations](FAILURE_EXPLANATIONS.md): native match ranges, a provable minimum length or an absent required literal. When the precise failing step is unknown, the workshop says so.
 

@@ -163,7 +163,7 @@ printf 'start "ABC"\n3 digits\nend\n' | npx --yes --package=regex-for-humans@pre
 
 تضم الكتل مثل <code dir="ltr">either { … }</code> قاعدة واحدة في كل سطر بين القوسين. يشرح [دليل اللغة](../LANGUAGE.md) كل قاعدة وعلامة وفئة Unicode وتأكيد وحدّ.
 
-## 34 وصفة جاهزة للفتح
+## وصفات جاهزة للفتح
 
 | الوصفة | ما تتحقق منه |
 | --- | --- |
@@ -174,7 +174,7 @@ printf 'start "ABC"\n3 digits\nend\n' | npx --yes --package=regex-for-humans@pre
 | [استخراج حقول مسماة من سجل](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=log-fields) | المستوى والرمز باسميهما |
 | [مطابقة كلمة مكررة](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=repeated-word) | كلمة ثم الكلمة نفسها |
 
-تأتي كل وصفة بأمثلة يجب أن تطابق وأخرى يجب ألا تطابق، وبملاحظة عمّا لا تتحقق منه. راجع [الوصفات الـ34 كلها](../RECIPES.md) وأربعة [أمثلة معقدة](../COMPLEX-EXAMPLES.md) فيها **35 حالة مقبولة أو مرفوضة**.
+تأتي كل وصفة بأمثلة يجب أن تطابق وأخرى يجب ألا تطابق، وبملاحظة عمّا لا تتحقق منه. راجع [كل الوصفات](../RECIPES.md) وأربعة [أمثلة معقدة](../COMPLEX-EXAMPLES.md) فيها **35 حالة مقبولة أو مرفوضة**.
 
 ## لماذا يمكنك الوثوق بالناتج
 

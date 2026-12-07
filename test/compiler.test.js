@@ -172,14 +172,19 @@ test("time-shape keeps formatting separate from clock-value validation", () => {
 
 test("reference scenarios compile to exact source and flags and match both ways", () => {
   for (const scenario of scenarios) {
-    const result = compile(scenario.rules);
+    const result = compile(scenario.rules, { flags: scenario.flags });
     assert.equal(result.source, scenario.source, scenario.id);
     assert.equal(result.flags, scenario.flags, scenario.id);
     const regex = toRegExp(result);
-    for (const sample of scenario.positive)
-      assert.equal(regex.test(sample), true, `${scenario.id}: ${JSON.stringify(sample)}`);
-    for (const sample of scenario.negative)
-      assert.equal(regex.test(sample), false, `${scenario.id}: ${JSON.stringify(sample)}`);
+    for (const [cases, expected] of [
+      [scenario.positive, true],
+      [scenario.negative, false],
+    ]) {
+      for (const sample of cases) {
+        regex.lastIndex = 0;
+        assert.equal(regex.test(sample), expected, `${scenario.id}: ${JSON.stringify(sample)}`);
+      }
+    }
     assert.equal(regexMatchingThroughLines(scenario.rules), scenario.source, scenario.id);
   }
 });

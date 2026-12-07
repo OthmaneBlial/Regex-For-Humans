@@ -5,6 +5,10 @@ import { compile } from "../../index.js";
 import { fixtureStorageKey, shareLinkLimit } from "../../web/fixtures.js";
 import { translate } from "../../web/i18n.js";
 
+const recipeCount = JSON.parse(
+  await readFile(new URL("../fixtures/product-scenarios.json", import.meta.url), "utf8"),
+).length;
+
 const fixture = {
   format: "regex-for-humans-tests",
   version: 1,
@@ -139,7 +143,7 @@ test("shared initialization precedes delayed recipes and recipe selection remove
   await expect(page.locator(".test-row").first()).toHaveAttribute("data-result", "pass");
   await page.locator("#rules-input").fill('start\n"newer"\nend');
   release();
-  await expect(page.locator("#example-list button")).toHaveCount(34);
+  await expect(page.locator("#example-list button")).toHaveCount(recipeCount);
   await expect(page.locator("#rules-input")).toHaveValue('start\n"newer"\nend');
   await expect(page.locator(".test-row")).toHaveCount(2);
   await page.locator("#example-list button").first().click();

@@ -121,7 +121,7 @@ Node.js 22+, sin dependencias en tiempo de ejecución, ESM con declaraciones de 
 
 Los bloques como `either { … }` llevan una regla por línea dentro de las llaves. La [guía del lenguaje](../LANGUAGE.md) cubre cada regla, flag, clase Unicode, aserción y límite.
 
-## 34 recetas listas para abrir
+## Recetas listas para abrir
 
 | Receta | Qué comprueba |
 | --- | --- |
@@ -132,7 +132,7 @@ Los bloques como `either { … }` llevan una regla por línea dentro de las llav
 | [Extraer campos con nombre de un registro](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=log-fields) | Nivel y código, por nombre |
 | [Detectar una palabra repetida](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=repeated-word) | Una palabra y luego la misma palabra |
 
-Cada receta incluye ejemplos que deben y no deben coincidir, y una nota sobre lo que no comprueba. Consulta [las 34 recetas](../RECIPES.md) y cuatro [ejemplos complejos](../COMPLEX-EXAMPLES.md) con **35 casos aceptados o rechazados**.
+Cada receta incluye ejemplos que deben y no deben coincidir, y una nota sobre lo que no comprueba. Consulta [todas las recetas](../RECIPES.md) y cuatro [ejemplos complejos](../COMPLEX-EXAMPLES.md) con **35 casos aceptados o rechazados**.
 
 ## Por qué fiarte del resultado
 

@@ -999,7 +999,11 @@ test("phone shape teaches the optional modifier and supports requiring its liter
 });
 
 for (const scenario of scenarios) {
-  test(`${scenario.id} loads the same pattern and preserves every sample`, async ({ page }) => {
+  test(`${scenario.id} loads the same pattern and preserves every sample`, async ({
+    page,
+    baseURL,
+  }) => {
+    const origin = new URL(baseURL).origin;
     const browserErrors = [];
     const remoteRequests = [];
     const failedResponses = [];
@@ -1009,8 +1013,8 @@ for (const scenario of scenarios) {
       if (message.type() === "error") browserErrors.push(message.text());
     });
     page.on("request", (request) => {
-      if (!request.url().startsWith("http://127.0.0.1:4175/")) remoteRequests.push(request.url());
       const url = new URL(request.url());
+      if (url.origin !== origin) remoteRequests.push(request.url());
       if (/\.(?:css|html|js|json|svg)$/u.test(url.pathname) && !url.searchParams.has("v")) {
         unversionedAssets.push(url.pathname);
       }
@@ -1031,7 +1035,7 @@ for (const scenario of scenarios) {
     await expect(page.locator("#recipe-count")).toHaveText(
       `01—${String(scenarios.length).padStart(2, "0")}`,
     );
-    const segments = compile(scenario.rules).segments;
+    const segments = compile(scenario.rules, { flags: scenario.flags }).segments;
     const trace = page.locator("#trace-list button");
     await expect(trace).toHaveCount(segments.length);
     for (const [index, segment] of segments.entries()) {

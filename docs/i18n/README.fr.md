@@ -121,7 +121,7 @@ Node.js 22+, aucune dépendance à l’exécution, ESM avec déclarations TypeSc
 
 Les blocs comme `either { … }` contiennent une règle par ligne entre les accolades. Le [guide du langage](../LANGUAGE.md) décrit chaque règle, option, classe Unicode, assertion et limite.
 
-## 34 recettes prêtes à ouvrir
+## Recettes prêtes à ouvrir
 
 | Recette | Ce qu’elle vérifie |
 | --- | --- |
@@ -132,7 +132,7 @@ Les blocs comme `either { … }` contiennent une règle par ligne entre les acco
 | [Extraire des champs nommés d’un journal](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=log-fields) | Niveau et code, par leur nom |
 | [Repérer un mot répété](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=repeated-word) | Un mot, puis ce même mot |
 
-Chaque recette fournit des exemples qui doivent et ne doivent pas correspondre, et une note sur ce qu’elle ne vérifie pas. Voir [les 34 recettes](../RECIPES.md) et quatre [exemples complexes](../COMPLEX-EXAMPLES.md) avec **35 cas acceptés ou refusés**.
+Chaque recette fournit des exemples qui doivent et ne doivent pas correspondre, et une note sur ce qu’elle ne vérifie pas. Voir [toutes les recettes](../RECIPES.md) et quatre [exemples complexes](../COMPLEX-EXAMPLES.md) avec **35 cas acceptés ou refusés**.
 
 ## Pourquoi vous fier au résultat
 

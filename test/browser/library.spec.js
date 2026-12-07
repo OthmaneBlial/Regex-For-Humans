@@ -1,6 +1,11 @@
+import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { translate } from "../../web/i18n.js";
+
+const recipes = JSON.parse(
+  readFileSync(new URL("../fixtures/product-scenarios.json", import.meta.url), "utf8"),
+);
 
 test("library filters preserve the workspace and selected recipe through empty results", async ({
   page,
@@ -16,7 +21,7 @@ test("library filters preserve the workspace and selected recipe through empty r
   );
   await page.locator("#recipe-level").selectOption("beginner");
   await expect(page.locator("#example-list button")).toHaveCount(0);
-  await expect(page.locator("#recipe-results")).toHaveText("0 of 34 recipes");
+  await expect(page.locator("#recipe-results")).toHaveText(`0 of ${recipes.length} recipes`);
   await expect(page.locator("#example-list")).toHaveText("No recipes match. Try fewer filters.");
   await page.locator("#recipe-search").fill('<img onerror="alert(1)">');
   await expect(page.locator("#example-list img")).toHaveCount(0);
@@ -25,7 +30,7 @@ test("library filters preserve the workspace and selected recipe through empty r
   await expect(page).toHaveURL(/example=unicode-word/u);
   await page.locator("#recipe-clear").click();
   await expect(page.locator("#recipe-search")).toBeFocused();
-  await expect(page.locator("#example-list button")).toHaveCount(34);
+  await expect(page.locator("#example-list button")).toHaveCount(recipes.length);
   await expect(page.locator('[data-scenario="unicode-word"]')).toHaveAttribute(
     "aria-current",
     "true",
@@ -61,7 +66,7 @@ test("translated search, keyboard selection and palette controls keep the DSL in
     await page.locator("#recipe-level").selectOption("expert");
     await page.locator("#recipe-search").fill(query);
     await expect(page.locator("#recipe-results")).toHaveText(
-      translate(locale, "{count} of {total} recipes", { count: 1, total: 34 }),
+      translate(locale, "{count} of {total} recipes", { count: 1, total: recipes.length }),
     );
     const recipe = page.locator('[data-scenario="semantic-version"]');
     await expect(recipe).toHaveAccessibleDescription(translate(locale, "Expert"));
@@ -136,8 +141,26 @@ test("delayed catalog keeps filters disabled and binds options in the chosen lan
       "Versions sémantiques",
     );
     await expect(page.locator("#rules-input")).toHaveValue('start "ABC"\n3 digits\nend');
-    await expect(page.locator("#recipe-results")).toHaveText("Recettes : 34 sur 34");
+    await expect(page.locator("#recipe-results")).toHaveText(
+      `Recettes : ${recipes.length} sur ${recipes.length}`,
+    );
   } finally {
     release();
   }
+});
+
+test("everyday search terms and prompts open recipes with their original flags and cases", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
+  const rules = page.locator("#rules-input");
+  await rules.fill("an email address");
+  await page.getByRole("button", { name: /Load recipe and examples.*email/u }).click();
+  await expect(page.locator("#recipe-note")).toContainText("Only a confirmation message");
+  await expect(page.locator("#test-summary")).toHaveText("6 of 6 examples behave as expected");
+  await page.locator("#recipe-search").fill("duplicate lines");
+  await page.locator('[data-scenario="duplicate-line"]').click();
+  await expect(page.locator("#multiline-flag")).toBeChecked();
+  await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
 });

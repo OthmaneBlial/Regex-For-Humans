@@ -4,9 +4,13 @@ import test from "node:test";
 import { CompileError, compile, explain, regexToRules, toRegExp } from "../index.js";
 import { parseRegexLiteral } from "../src/regex-literal.js";
 import { explainMismatch, failureRequirements } from "../web/failure-reasons.js";
+import { recipeForPrompt } from "../web/library.js";
 
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/everyday.json", import.meta.url)));
-const floors = { read: 50, write: 26, broken: 4 };
+const recipes = JSON.parse(
+  readFileSync(new URL("./fixtures/product-scenarios.json", import.meta.url)),
+);
+const floors = { read: 50, write: 32, broken: 4 };
 
 function* probes(examples) {
   yield "";
@@ -84,16 +88,21 @@ function readCase(fixture) {
 
 function writeCase({ phrases, positive, negative }) {
   const attempts = phrases.map((phrase) => {
+    let compiled;
     try {
-      const pattern = toRegExp(compile(phrase));
-      return (
-        positive.every((text) => pattern.test(text)) &&
-        negative.every((text) => !pattern.test(text))
-      );
+      compiled = compile(phrase);
     } catch (error) {
       if (!(error instanceof CompileError)) throw error;
-      return error.hint ?? "";
+      const recipe = recipeForPrompt(recipes, phrase);
+      if (!recipe) return error.hint ?? "";
+      compiled = compile(recipe.rules, { flags: recipe.flags });
     }
+    const pattern = toRegExp(compiled);
+    const matches = (text) => {
+      pattern.lastIndex = 0;
+      return pattern.test(text);
+    };
+    return positive.every(matches) && negative.every((text) => !matches(text));
   });
   const working = phrases.filter((_, index) => attempts[index] === true);
   assert.ok(working.length, "No phrasing matches all examples");

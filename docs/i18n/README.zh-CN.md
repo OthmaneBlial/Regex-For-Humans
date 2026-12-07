@@ -121,7 +121,7 @@ printf 'start "ABC"\n3 digits\nend\n' | npx --yes --package=regex-for-humans@pre
 
 像 `either { … }` 这样的块，花括号内每行一条规则。[语言指南](../LANGUAGE.md)涵盖每条规则、标志、Unicode 类、环视断言和限制。
 
-## 34 个现成配方
+## 现成配方
 
 | 配方 | 检查什么 |
 | --- | --- |
@@ -132,7 +132,7 @@ printf 'start "ABC"\n3 digits\nend\n' | npx --yes --package=regex-for-humans@pre
 | [从日志片段提取命名字段](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=log-fields) | 按名称提取级别和代码 |
 | [匹配重复的单词](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=repeated-word) | 一个单词，后面跟着同一个单词 |
 
-每个配方都带有必须匹配和必须不匹配的示例，以及一条说明它不检查什么的备注。查看[全部 34 个配方](../RECIPES.md)，以及包含 **35 个接受或拒绝用例**的四个[复杂示例](../COMPLEX-EXAMPLES.md)。
+每个配方都带有必须匹配和必须不匹配的示例，以及一条说明它不检查什么的备注。查看[全部配方](../RECIPES.md)，以及包含 **35 个接受或拒绝用例**的四个[复杂示例](../COMPLEX-EXAMPLES.md)。
 
 ## 为什么可以信任输出
 

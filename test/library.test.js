@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { compile } from "../index.js";
 import { readExpectation } from "../web/expectations.js";
-import { categories, filterRecipes, levels } from "../web/library.js";
+import { categories, filterRecipes, levels, recipeForPrompt } from "../web/library.js";
 import { translations } from "../web/translations.js";
 
 const recipes = JSON.parse(
@@ -33,7 +33,9 @@ test("every requested category and difficulty has a valid shared recipe and loca
     assert.equal(new Set(recipe.categories).size, recipe.categories.length);
     assert.ok(recipe.categories.every((id) => categories.some(([known]) => id === known)));
     assert.ok(levels.some(([id]) => id === recipe.level));
-    assert.equal(compile(recipe.rules).source, recipe.source, recipe.id);
+    const compiled = compile(recipe.rules, { flags: recipe.flags });
+    assert.equal(compiled.source, recipe.source, recipe.id);
+    assert.equal(compiled.flags, recipe.flags, recipe.id);
   }
 });
 
@@ -57,6 +59,9 @@ test("library search combines literal terms, translated text and filters without
   assert.deepEqual(ids("Unicode", "unicode-text", "beginner", "en"), []);
   assert.deepEqual(ids(".*", "", "", "en"), []);
   assert.deepEqual(ids('<img onerror="alert(1)">', "", "", "en"), []);
+  assert.ok(ids("everything after the last slash", "", "", "en").includes("after-last-slash"));
+  assert.equal(recipeForPrompt(recipes, " AN  email address ")?.id, "email-address-shape");
+  assert.equal(recipeForPrompt(recipes, "email\nend"), undefined);
   assert.equal(JSON.stringify(recipes), snapshot);
 });
 

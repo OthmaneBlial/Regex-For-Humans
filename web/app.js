@@ -25,7 +25,7 @@ import {
 } from "./fixtures.js";
 import { initializeLanguage, message, setAttribute, setText } from "./i18n.js";
 import { insertRule } from "./insert-rule.js";
-import { categories, filterRecipes, levels } from "./library.js";
+import { categories, filterRecipes, levels, recipeForPrompt } from "./library.js";
 import { createMarkdownReport } from "./markdown-report.js";
 import { colorKeys } from "./rosetta.js";
 import { ruleCompletions } from "./rule-completions.js";
@@ -1880,6 +1880,20 @@ function compileRules() {
         jump.type = "button";
         jump.addEventListener("click", () => selectLine(error.line, error.column, error.endColumn));
         ui.diagnostic.append(jump);
+        const recipe = recipeForPrompt(scenarios, rules);
+        if (recipe) {
+          const use = make(
+            "button",
+            "secondary-button",
+            message("Load recipe and examples: {recipe}", { recipe: message(recipe.title) }),
+          );
+          use.type = "button";
+          use.addEventListener("click", () => {
+            useScenario(recipe);
+            ui.rules.focus();
+          });
+          ui.diagnostic.append(use);
+        }
       }
     }
     renderTrace(null);
@@ -1912,8 +1926,9 @@ function useScenario(scenario) {
   replaceRules(scenario.rules);
   ui.rules.setSelectionRange(0, 0);
   ui.rules.scrollTop = 0;
-  for (const input of Object.values(flagInputs)) input.checked = false;
-  ui.unicodeMode.value = "u";
+  for (const [flag, input] of Object.entries(flagInputs))
+    input.checked = scenario.flags.includes(flag);
+  ui.unicodeMode.value = scenario.flags.includes("v") ? "v" : "u";
   ui.matchMode.value = scenario.matchMode;
   testCases = [
     ...scenario.positive.map((text, index) => ({
@@ -2729,6 +2744,14 @@ try {
       !scenario.title.trim() ||
       typeof scenario.note !== "string" ||
       typeof scenario.rules !== "string" ||
+      typeof scenario.flags !== "string" ||
+      (scenario.keywords !== undefined &&
+        (!Array.isArray(scenario.keywords) ||
+          scenario.keywords.length > 20 ||
+          scenario.keywords.some(
+            (/** @type {unknown} */ keyword) =>
+              typeof keyword !== "string" || !keyword.trim() || keyword.length > 80,
+          ))) ||
       !Array.isArray(scenario.categories) ||
       !scenario.categories.length ||
       scenario.categories.length > categories.length ||
@@ -2747,7 +2770,7 @@ try {
     ) {
       throw new Error("Invalid example recipe data");
     }
-    compile(scenario.rules);
+    compile(scenario.rules, { flags: scenario.flags });
     if (scenario.expectations !== undefined) {
       if (
         !Array.isArray(scenario.expectations) ||

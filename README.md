@@ -121,7 +121,7 @@ Node.js 22+, no runtime dependencies, ESM with TypeScript declarations. The libr
 
 Blocks such as `either { … }` put one rule per line inside the braces. The [language guide](docs/LANGUAGE.md) covers every rule, flag, Unicode class, lookaround and limit.
 
-## 34 recipes, ready to open
+## Recipes to try
 
 | Recipe | What it checks |
 | --- | --- |
@@ -132,7 +132,7 @@ Blocks such as `either { … }` put one rule per line inside the braces. The [la
 | [Extract named fields from a log fragment](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=log-fields) | Level and code, by name |
 | [Match two repeated words](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=repeated-word) | A word, then the same word again |
 
-Every recipe comes with examples that must and must not match, and a note on what it does not check. See [all 34 recipes](docs/RECIPES.md) and four [complex examples](docs/COMPLEX-EXAMPLES.md) with **35 accepted/rejected cases**.
+Every recipe comes with examples that must and must not match, and a note on what it does not check. See [the recipe catalog](docs/RECIPES.md) and four [complex examples](docs/COMPLEX-EXAMPLES.md) with **35 accepted/rejected cases**.
 
 ## Why you can trust the output
 

@@ -121,7 +121,7 @@ Node.js 22+, keine Laufzeitabhängigkeiten, ESM mit TypeScript-Deklarationen. Bi
 
 Blöcke wie `either { … }` enthalten eine Regel pro Zeile zwischen den Klammern. Der [Sprachleitfaden](../LANGUAGE.md) beschreibt jede Regel, jedes Flag, Unicode-Klassen, Lookarounds und Grenzen.
 
-## 34 Rezepte zum Öffnen
+## Rezepte zum Öffnen
 
 | Rezept | Was es prüft |
 | --- | --- |
@@ -132,7 +132,7 @@ Blöcke wie `either { … }` enthalten eine Regel pro Zeile zwischen den Klammer
 | [Benannte Felder aus einem Log lesen](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=log-fields) | Level und Code, mit Namen |
 | [Ein wiederholtes Wort finden](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=repeated-word) | Ein Wort, dann dasselbe Wort noch einmal |
 
-Jedes Rezept bringt Beispiele mit, die passen und nicht passen müssen, und einen Hinweis, was es nicht prüft. Siehe [alle 34 Rezepte](../RECIPES.md) und vier [komplexe Beispiele](../COMPLEX-EXAMPLES.md) mit **35 akzeptierten oder abgelehnten Fällen**.
+Jedes Rezept bringt Beispiele mit, die passen und nicht passen müssen, und einen Hinweis, was es nicht prüft. Siehe [alle Rezepte](../RECIPES.md) und vier [komplexe Beispiele](../COMPLEX-EXAMPLES.md) mit **35 akzeptierten oder abgelehnten Fällen**.
 
 ## Warum man dem Ergebnis trauen kann
 

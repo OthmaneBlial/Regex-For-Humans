@@ -121,7 +121,7 @@ Node.js 22+, sem dependências em tempo de execução, ESM com declarações Typ
 
 Blocos como `either { … }` têm uma regra por linha dentro das chaves. O [guia da linguagem](../LANGUAGE.md) cobre cada regra, flag, classe Unicode, asserção e limite.
 
-## 34 receitas prontas para abrir
+## Receitas prontas para abrir
 
 | Receita | O que verifica |
 | --- | --- |
@@ -132,7 +132,7 @@ Blocos como `either { … }` têm uma regra por linha dentro das chaves. O [guia
 | [Extrair campos nomeados de um log](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=log-fields) | Nível e código, pelo nome |
 | [Encontrar uma palavra repetida](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=repeated-word) | Uma palavra e depois a mesma palavra |
 
-Cada receita traz exemplos que devem e não devem casar, e uma nota sobre o que ela não verifica. Veja [as 34 receitas](../RECIPES.md) e quatro [exemplos complexos](../COMPLEX-EXAMPLES.md) com **35 casos aceitos ou recusados**.
+Cada receita traz exemplos que devem e não devem casar, e uma nota sobre o que ela não verifica. Veja [todas as receitas](../RECIPES.md) e quatro [exemplos complexos](../COMPLEX-EXAMPLES.md) com **35 casos aceitos ou recusados**.
 
 ## Por que confiar no resultado
 
