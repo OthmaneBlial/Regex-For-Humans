@@ -25,7 +25,8 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
-- The pull request action reads changed JavaScript and TypeScript literals, tests before-and-after examples, and uses summaries for forks. Local API tests passed. GitHub Actions remains disabled.
+- The workshop can open the exact original regex from a fragment link, including a reading without an editable translation. Opening a link preserves a previously saved draft.
+- `884784a` adds the pull request action with before-and-after examples, and summaries for forks. Local API tests passed. GitHub Actions remains disabled.
 - `8e62d62` adds `llms.txt` and a verification skill with matching and failing CLI examples.
 - `03606c5` adds a JavaScript cheat sheet with 36 live examples and a one-page A4 print layout.
 - `0fe453b` adds eight guides for syntax and failed matches, with checked examples, railroad diagrams and preloaded workshop tests.

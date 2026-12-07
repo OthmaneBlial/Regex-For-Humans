@@ -238,7 +238,7 @@ try {
   const { parseRegexClipboard, REGEX_LITERAL_INPUT_LIMIT } = await import(
     `./workshop/src/regex-literal.js${assetSearch}`
   );
-  const { createFixtureLink, shareLinkLimit } = await import(
+  const { createFixtureLink, readingFragment, readReadingLink, shareLinkLimit } = await import(
     `./workshop/web/fixtures.js${assetSearch}`
   );
 
@@ -963,7 +963,7 @@ try {
     const text = textTextarea?.value ?? "";
     if (!originalPattern || !regexInput || text.length > 2048) return;
     const url = new URL(window.location.pathname, window.location.origin);
-    url.hash = `read=${encodeURIComponent(JSON.stringify({ pattern: regexInput.value, text }))}`;
+    url.hash = readingFragment(regexInput.value, text);
     if (url.href.length > shareLinkLimit) return;
     readingLink.value = url.href;
     copyReading.disabled = false;
@@ -1042,15 +1042,7 @@ try {
   loadExample("hex-color");
   if (window.location.hash.startsWith("#read=") && regexInput && textTextarea) {
     try {
-      if (window.location.hash.length > shareLinkLimit) throw new RangeError();
-      const { pattern, text } = JSON.parse(decodeURIComponent(window.location.hash.slice(6)));
-      if (
-        typeof pattern !== "string" ||
-        pattern.length > REGEX_LITERAL_INPUT_LIMIT ||
-        typeof text !== "string" ||
-        text.length > 2048
-      )
-        throw new TypeError();
+      const { pattern, text } = readReadingLink(window.location.hash);
       regexInput.value = pattern;
       textTextarea.value = text;
       setMode("read", false);

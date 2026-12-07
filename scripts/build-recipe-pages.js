@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { compile, exportRegex, regexToRules, toRegExp, toSVG } from "../index.js";
 import { quoteText } from "../src/display.js";
-import { createFixtureLink } from "../web/fixtures.js";
+import { createFixtureLink, readingFragment } from "../web/fixtures.js";
 import { sheet } from "./cheat-sheet.js";
 import { colorSegments, escapeHtml as html, renderColoredRegex } from "./site-pattern.js";
 
@@ -245,7 +245,7 @@ function sheetExample([token, , source, input, expected, flags = "u", kind, repl
   }
   if (regex) assert.equal(regex.exec(input)?.[0], expected, token);
   return {
-    href: `../#read=${encodeURIComponent(JSON.stringify({ pattern: literal, text: input }))}`,
+    href: `../${readingFragment(literal, input)}`,
     text: `${quoteText(input)} → ${quoteText(expected)}`,
   };
 }

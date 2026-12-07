@@ -22,6 +22,7 @@ import {
   parseDraft,
   parseFixture,
   readFixtureLink,
+  readReadingLink,
 } from "./fixtures.js";
 import { initializeLanguage, message, setAttribute, setText } from "./i18n.js";
 import { insertRule } from "./insert-rule.js";
@@ -1876,12 +1877,12 @@ function scheduleDraft() {
   }
 }
 
-function initializeDraft() {
+function initializeDraft(preserveSavedDraft = false) {
   ui.draftSave.checked = false;
   ui.draftSave.disabled = false;
   try {
     savedDraftText = localStorage.getItem(draftStorageKey);
-    if (savedDraftText === null) return;
+    if (savedDraftText === null || preserveSavedDraft) return;
     const draft = parseDraft(savedDraftText);
     const requested = new URLSearchParams(window.location.search).get("example");
     const restore = !hasEdits && (!requested || requested === draft.example);
@@ -3038,17 +3039,30 @@ ui.copy.addEventListener("click", async () => {
   }, 1800);
 });
 
+let loadedReading = false;
 try {
+  const sharedReading = !hasEdits && readReadingLink(window.location.hash);
+  if (sharedReading) {
+    loadedReading = true;
+    hasEdits = true;
+    workspaceInput.value = sharedReading.pattern;
+    workspaceKind.value = "regex";
+    updateWorkspaceEntry();
+    requiredElement("reverse-translator", HTMLDetailsElement).open = true;
+    ui.reverseRegex.value = sharedReading.pattern;
+    ui.reverseButton.click();
+    ui.reverseRegex.focus();
+  }
   if (hasEdits && window.location.hash.startsWith("#tests=")) {
     noticeSharedLink();
     compileRules();
-  } else if (!loadSharedFixture() && hasEdits) compileRules();
+  } else if (!loadedReading && !loadSharedFixture() && hasEdits) compileRules();
 } catch (error) {
   fixtureError(error);
   requiredElement("test-fixtures", HTMLDetailsElement).open = true;
   if (hasEdits) compileRules();
 }
-initializeDraft();
+initializeDraft(loadedReading);
 
 try {
   const response = await fetch(new URL("../test/fixtures/product-scenarios.json", import.meta.url));

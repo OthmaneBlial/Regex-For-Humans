@@ -569,3 +569,30 @@ test("reading links reopen the unmodified clipboard pattern and sample in a new 
   await expect(reader.locator("#pg-verdict")).toHaveText("✓ Match");
   await expect(reader.locator("#pg-read-status")).toContainText('literal text "a"');
 });
+
+test("workshop reading link opens exact legacy source and keeps a saved draft", async ({
+  page,
+}) => {
+  const stored = JSON.stringify({
+    format: "regex-for-humans-draft",
+    version: 1,
+    rules: 'start "saved" end',
+    flags: "u",
+    mode: "full",
+    reverseRegex: "",
+    example: null,
+    cases: [],
+  });
+  await page.addInitScript(
+    (draft) => localStorage.setItem("regex-for-humans:draft.v1", draft),
+    stored,
+  );
+  const pattern = String.raw`/^\141$/`;
+  const fragment = encodeURIComponent(JSON.stringify({ pattern, text: "" }));
+  await page.goto(`/workshop/#read=${fragment}`);
+  await expect(page.locator("#reverse-regex")).toHaveValue(pattern);
+  await expect(page.locator("#reverse-reading")).toBeVisible();
+  await expect(page.locator("#reverse-reading-summary")).toContainText('literal text "a"');
+  await expect(page.locator("#reverse-reading-fragments")).toContainText(String.raw`\141`);
+  expect(await page.evaluate(() => localStorage.getItem("regex-for-humans:draft.v1"))).toBe(stored);
+});
