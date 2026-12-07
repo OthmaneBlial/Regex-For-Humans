@@ -163,6 +163,7 @@ const pgError = document.getElementById("pg-error");
 const modeWriteBtn = document.getElementById("mode-write");
 const modeReadBtn = document.getElementById("mode-read");
 const pgBody = document.getElementById("pg-body");
+const playground = document.getElementById("playground");
 const pgReadBox = document.getElementById("pg-read");
 const regexInput = /** @type {HTMLInputElement | null} */ (
   document.getElementById("pg-regex-input")
@@ -984,14 +985,17 @@ try {
   }
 
   regexInput?.addEventListener("input", () => {
+    playground?.classList.remove("is-unfolding");
     resetCopyButtons();
     translateRegexInput();
     updateReadingLink();
   });
 
-  function setMode(nextMode) {
+  function setMode(nextMode, focus = true) {
     mode = nextMode;
     const isRead = mode === "read";
+    if (!isRead) playground?.classList.remove("is-unfolding");
+    if (playground) playground.dataset.direction = mode;
     modeWriteBtn?.setAttribute("aria-selected", String(!isRead));
     modeReadBtn?.setAttribute("aria-selected", String(isRead));
     pgBody?.setAttribute("aria-labelledby", isRead ? "mode-read" : "mode-write");
@@ -1003,7 +1007,7 @@ try {
       }
       if (regexInput.value.trim()) translateRegexInput();
       updateReadingLink();
-      regexInput.focus();
+      if (focus) regexInput.focus({ preventScroll: true });
     } else if (rulesTextarea && (!currentCompiled || originalPattern)) {
       rulesTextarea.closest(".pg-rules-pane")?.removeAttribute("hidden");
       compileAndRender(rulesTextarea.value, currentFlags, null);
@@ -1012,6 +1016,20 @@ try {
 
   modeWriteBtn?.addEventListener("click", () => setMode("write"));
   modeReadBtn?.addEventListener("click", () => setMode("read"));
+  document.addEventListener("paste", (event) => {
+    if (
+      event.defaultPrevented ||
+      !regexInput ||
+      (event.target instanceof Element &&
+        event.target.closest("input, textarea, [contenteditable]"))
+    )
+      return;
+    const text = event.clipboardData?.getData("text/plain");
+    if (!text || text.length > REGEX_LITERAL_INPUT_LIMIT) return;
+    event.preventDefault();
+    regexInput.value = text;
+    setMode("read");
+  });
 
   for (const tab of exportTabs) {
     tab.addEventListener("click", () => {
@@ -1044,9 +1062,15 @@ try {
         throw new TypeError();
       regexInput.value = pattern;
       textTextarea.value = text;
-      setMode("read");
+      setMode("read", false);
     } catch {
       showToast("This reading link could not be opened.");
+    }
+  } else {
+    setMode("read", !window.location.hash && window.matchMedia("(min-width: 760px)").matches);
+    if (!reducedMotion) {
+      playground?.classList.add("is-unfolding");
+      window.setTimeout(() => playground?.classList.remove("is-unfolding"), 1400);
     }
   }
 } catch {

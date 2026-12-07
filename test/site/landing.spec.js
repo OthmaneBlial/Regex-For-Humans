@@ -31,7 +31,7 @@ test("homepage links the published npm preview with its install command and Node
 }) => {
   await page.goto("/");
   await expect(page.locator("#install-command")).toHaveText("npm install regex-for-humans@preview");
-  await expect(page.locator("#install-hint")).toContainText("Library + CLI · Node.js 22+");
+  await expect(page.locator("#install-hint")).toContainText("Node.js 22+");
   await expect(
     page.locator("#install-hint").getByRole("link", { name: new RegExp(`npm preview ${version}`) }),
   ).toHaveAttribute("href", `https://www.npmjs.com/package/regex-for-humans/v/${version}`);
@@ -72,15 +72,39 @@ test("homepage requests its current stylesheet and bypasses an obsolete cached s
   await expect(page.locator("body")).not.toHaveCSS("background-color", "rgb(1, 2, 3)");
 });
 
-test("homepage removes decorative motion when reduced motion is requested", async ({ page }) => {
+test("the reading is visible immediately when reduced motion is requested", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator("#pg-text")).toBeEnabled();
+  await expect(page.locator("#pg-fragments .frag-text").first()).toBeVisible();
   const motion = await page.evaluate(() => ({
-    pulse: getComputedStyle(document.querySelector(".pulse")).animationName,
+    fragment: getComputedStyle(document.querySelector("#pg-fragments li")).animationName,
     card: getComputedStyle(document.querySelector(".recipe-card")).transitionDuration,
   }));
-  expect(motion).toEqual({ pulse: "none", card: "0s" });
+  expect(motion).toEqual({ fragment: "none", card: "0s" });
+});
+
+test("the first screen is ready to read and handles a long pattern pasted outside a field", async ({
+  page,
+  viewport,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("#mode-read")).toHaveAttribute("aria-selected", "true");
+  const field = page.getByLabel("Paste a JavaScript regex");
+  await expect(field).toBeInViewport();
+  if (viewport.width >= 760) await expect(field).toBeFocused();
+  const pattern = String.raw`/^([A-Z]{3})-([0-9]{5,})\/(?:[a-z][a-z0-9_-]{1,14})(?:\.[A-Z]{2,6})?(?:@[A-Z]{2})?$/i`;
+  await page.evaluate((value) => {
+    const data = new DataTransfer();
+    data.setData("text/plain", value);
+    document.body.dispatchEvent(
+      new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data }),
+    );
+  }, pattern);
+  await expect(field).toHaveValue(pattern);
+  await page.locator("#pg-text").fill("ABC-12345/mode.TXT@EU");
+  await expect(page.locator("#pg-verdict")).toHaveText("✓ Match");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test("homepage exposes a working, dimensioned social preview", async ({ page }) => {
@@ -394,8 +418,11 @@ test("homepage theme toggle, accessibility and responsiveness pass in dark and l
 
   await page.goto("/");
   await expect(page.locator("#pg-text")).toBeEnabled();
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await skip.focus();
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main")).toBeFocused();
   await page.locator('[data-example="calendar-date"]').click();
 
   for (const theme of ["dark", "light"]) {

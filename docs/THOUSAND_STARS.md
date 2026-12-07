@@ -25,6 +25,8 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
+- The homepage opens on the reader. The paste field fits in the first screen at 1440 × 900 and 390 × 844, and the browser checked a long pasted pattern without page overflow.
+- `f3c892a` keeps parsing off the ordinary matching worker's initial load.
 - `b1703e6` preserves the original clipboard input and sample in homepage reading links. The workshop copies the reading as Markdown or a code comment.
 - `7e597d6` adds native boundary examples to pattern review.
 - `b121af7` adds mismatch progress and verifies possible changes before offering them. The broken score rose from 4/15 to 13/15.

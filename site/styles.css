@@ -3,9 +3,9 @@
    Tokens are documented in DESIGN.md. Dark is the default; light follows the system or the toggle. */
 
 @font-face {
-  font-family: "Inter";
-  src: url("./assets/fonts/inter-latin-var.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "IBM Plex Sans";
+  src: url("./assets/fonts/ibm-plex-sans-latin-var.woff2") format("woff2");
+  font-weight: 100 700;
   font-style: normal;
   font-display: swap;
 }
@@ -25,7 +25,8 @@
 }
 
 :root {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans:
+    "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
@@ -51,10 +52,10 @@
   --text: #eef0f6;
   --text-2: #b0b6c6;
   --text-3: #8189a0;
-  --accent: #9d8cff;
-  --accent-2: #c3b8ff;
-  --accent-ink: #0b0a16;
-  --accent-wash: rgb(157 140 255 / 0.14);
+  --accent: #e0e5ef;
+  --accent-2: #f3f5fa;
+  --accent-ink: #14171c;
+  --accent-wash: rgb(224 229 239 / 0.14);
   --ok: #5fe0a2;
   --bad: #ff7f90;
 
@@ -84,10 +85,10 @@
   --text: #0c0e16;
   --text-2: #444b5f;
   --text-3: #5f667a;
-  --accent: #5a43ef;
-  --accent-2: #4330c9;
+  --accent: #303842;
+  --accent-2: #202831;
   --accent-ink: #ffffff;
-  --accent-wash: rgb(90 67 239 / 0.09);
+  --accent-wash: rgb(48 56 66 / 0.12);
   /* Rosetta, darkened to keep >=4.5:1 text contrast on white and on its own tint. */
   --ok: #08633c;
   --bad: #a91d36;
@@ -370,9 +371,7 @@ button {
   top: 0;
   z-index: 50;
   border-bottom: 1px solid transparent;
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
-  backdrop-filter: saturate(1.4) blur(14px);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  background: var(--bg);
   transition: border-color 0.2s;
 }
 .site-header.scrolled {
@@ -460,83 +459,51 @@ button {
     margin-left: auto;
   }
 }
-@media (max-width: 480px) {
-  .header-actions .button-small {
-    display: none;
-  }
-}
-
 /* ---------- Hero ---------- */
 
 .hero {
-  position: relative;
-  padding: clamp(48px, 9vw, 112px) 0 clamp(40px, 6vw, 80px);
-  isolation: isolate;
+  padding: clamp(32px, 6vw, 88px) 0 clamp(40px, 6vw, 80px);
+}
+.hero-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.55fr);
+  align-items: start;
+  gap: clamp(28px, 4vw, 64px);
 }
 .hero-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.hero-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 26px;
-  padding: 7px 14px 7px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--panel) 80%, transparent);
-  color: var(--text-2);
-  font-size: 13.5px;
-  font-weight: 500;
-}
-.pulse {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--ok);
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent);
-  animation: pulse 2.4s infinite;
-}
-@keyframes pulse {
-  70% {
-    box-shadow: 0 0 0 8px transparent;
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
+  padding-block-start: clamp(16px, 4vw, 64px);
 }
 .hero h1 {
-  max-width: 14ch;
   margin: 0;
-  font-size: clamp(46px, 8.2vw, 104px);
-  font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
-}
-.hero h1 .serif {
-  display: block;
-  font-size: 1.08em;
-  letter-spacing: -0.025em;
-  padding-bottom: 0.06em;
+  font-size: clamp(44px, 5vw, 76px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
 }
 .hero-summary {
-  max-width: 60ch;
-  margin: 26px 0 0;
+  max-width: 30ch;
+  margin: 20px 0 0;
   color: var(--text-2);
-  font-size: clamp(17px, 1.8vw, 20px);
-  line-height: 1.55;
-  text-wrap: pretty;
+  font-size: clamp(16px, 1.5vw, 20px);
+  line-height: 1.45;
 }
 .hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 32px;
+  margin-block-start: 24px;
+}
+@media (max-width: 850px) {
+  .hero-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-inner {
+    padding-block-start: 0;
+  }
+  .hero h1 {
+    font-size: clamp(38px, 7vw, 60px);
+  }
+  .hero-actions,
+  .hero-summary {
+    margin-block-start: 12px;
+  }
 }
 .install-pill {
   display: inline-flex;
@@ -576,18 +543,12 @@ button {
 /* ---------- Playground ---------- */
 
 .playground {
-  margin-top: clamp(40px, 6vw, 72px);
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-xl);
-  background: color-mix(in srgb, var(--panel) 88%, transparent);
-  box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.04) inset,
-    0 30px 80px -30px rgb(0 0 0 / 0.55);
-  text-align: left;
-}
-:root[data-theme="light"] .playground {
-  box-shadow: 0 30px 80px -40px rgb(30 30 80 / 0.28);
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--panel);
+  text-align: start;
 }
 .pg-toolbar {
   display: flex;
@@ -601,14 +562,14 @@ button {
   display: inline-flex;
   padding: 4px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 8px;
   background: var(--bg-2);
 }
 .segmented button {
   min-height: 34px;
   padding: 0 14px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-2);
   font-size: 14px;
@@ -624,7 +585,7 @@ button {
   display: flex;
   gap: 8px;
   min-width: 0;
-  margin: 0;
+  margin: 12px 0 0;
   padding: 0;
   border: 0;
   overflow-x: auto;
@@ -632,8 +593,9 @@ button {
   max-width: 100%;
 }
 .pg-examples .chip {
-  min-height: 32px;
-  padding: 0 12px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 5px;
   font-size: 13px;
 }
 
@@ -1047,6 +1009,101 @@ button {
   margin-top: 14px;
   font-size: 14px;
   font-weight: 500;
+}
+
+.playground[data-direction="read"] .pg-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.playground[data-direction="read"] .pg-rules-pane {
+  display: none;
+}
+.playground[data-direction="read"] .pg-regex-pane {
+  padding: 16px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.pg-regex-pane > .pane-head {
+  margin-block: 4px 0;
+}
+.playground[data-direction="read"] .regex-view {
+  padding: 14px 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  font-size: clamp(21px, 4.2vw, 50px);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.playground[data-direction="read"] .regex-view .mark {
+  text-decoration: underline;
+  text-decoration-color: var(--c);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+.playground[data-direction="read"] .regex-view:has(.mark:nth-child(9)) {
+  font-size: clamp(17px, 2.8vw, 36px);
+}
+.playground[data-direction="read"] .fragment-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+.playground[data-direction="read"] .fragment-list li {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 0;
+  border-top: 2px solid var(--c);
+}
+.playground[data-direction="read"] .fragment-list .frag-code {
+  border-inline-start: 0;
+  padding: 0;
+}
+.playground[data-direction="read"] .frag-took:empty {
+  display: none;
+}
+.pg-read-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.pg-read-heading label {
+  font-size: 15px;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .playground.is-unfolding .regex-view .mark {
+    animation: unfold-mark 700ms var(--ease) both;
+  }
+  .playground.is-unfolding .fragment-list li {
+    animation: unfold-meaning 600ms var(--ease) 260ms both;
+  }
+  .playground.is-unfolding .fragment-list li:nth-child(2) {
+    animation-delay: 375ms;
+  }
+  .playground.is-unfolding .fragment-list li:nth-child(3) {
+    animation-delay: 490ms;
+  }
+  .playground.is-unfolding .fragment-list li:nth-child(4) {
+    animation-delay: 605ms;
+  }
+}
+@keyframes unfold-mark {
+  from {
+    color: var(--text);
+    text-decoration-color: transparent;
+  }
+}
+@keyframes unfold-meaning {
+  from {
+    transform: translateY(-4px);
+  }
 }
 
 @media (max-width: 860px) {
