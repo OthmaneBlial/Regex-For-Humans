@@ -1,0 +1,23 @@
+# Regex For Humans
+
+> Read a JavaScript regex in plain English, try it on examples, and edit supported patterns as deterministic rules. The browser runs tests on the device.
+
+## Start here
+
+- [Reader](https://othmaneblial.github.io/Regex-For-Humans/#playground): paste a regex with its original flags and add sample text.
+- [Workshop](https://othmaneblial.github.io/Regex-For-Humans/workshop/): edit rules, test matches, inspect captures and export to supported targets.
+- [Recipes and vocabulary](https://othmaneblial.github.io/Regex-For-Humans/recipes.html): browse examples and the rules that generate them.
+- [CLI guide](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/CLI.md): use the terminal or machine-readable JSON.
+- [Rule reference](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/LANGUAGE.md): rules, flags and engine export limits.
+- [Verification skill](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/skills/verify-regex/SKILL.md): check a regex and report results after writing it.
+
+## Try it from a source checkout
+
+```sh
+node bin/regex-for-humans.js --regex '/^[A-Z]{2}-\d{4}$/' 'AB-2026'
+printf 'start\n3 digits\nend\n' | node bin/regex-for-humans.js --explain
+```
+
+`start` and `end` anchor the entire input. `3 digits` matches exactly three ASCII digits. Use `capture "id" { … }` for a named group and put each rule on its own line inside the block.
+
+The published npm preview uses `--reverse -` for supported literals with Unicode flags. The current source adds original-source readings for ordinary no-flag JavaScript patterns. Verify behavior in the target engine before using a generated export. Structural warnings identify review points, and match tests have runtime and input limits.

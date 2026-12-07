@@ -25,7 +25,8 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
-- The JavaScript cheat sheet opens 36 live examples and fits on one A4 page.
+- The site includes `llms.txt` and the repository includes a verification skill with a matching and a failing CLI example.
+- `03606c5` adds a JavaScript cheat sheet with 36 live examples and a one-page A4 print layout.
 - `0fe453b` adds eight guides for syntax and failed matches, with checked examples, railroad diagrams and preloaded workshop tests.
 - `b02aa33` adds twelve JavaScript recipe guides with local testing and generated Python, Go and Java code where supported.
 - `21a4d9d` opens the README with a regex reading and a tested npm preview command. `ef3b28f` moves the historical research under `docs/research/`.

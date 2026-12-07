@@ -80,3 +80,14 @@ node bin/regex-for-humans.js --regex 'const pin = new RegExp("^\\d{4}$");'
 ```
 
 A slash-delimited argument opens the reader when there is no file at that path. Use `--regex` for a bare pattern, a quoted constructor, or a Python raw string interpreted with JavaScript matching. Use `--` before a file path to skip automatic detection. The optional second argument is tested in a separate worker, with a 2,048-unit input limit and a 1.2-second deadline. A completed test reports its result with exit code 0, including when there was no match. `--json` returns the summary, fragment offsets and test result. Piped output and terminals with `NO_COLOR` use plain text.
+
+## Use the verification skill
+
+Copy the [verify-regex skill](https://github.com/OthmaneBlial/Regex-For-Humans/tree/main/skills/verify-regex) into your assistant's skills folder. In Codex, run this from a clone of the project:
+
+```sh
+mkdir -p ~/.agents/skills
+cp -R skills/verify-regex ~/.agents/skills/
+```
+
+Ask the assistant to use `verify-regex` after writing or reviewing a pattern. The skill uses the CLI to check the original flags and report what the examples actually match.
