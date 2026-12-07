@@ -1597,10 +1597,29 @@ function pauseDraft() {
   ui.draftStatus.dataset.state = "error";
 }
 
+function draftFieldExceedsLimit() {
+  return ui.rules.value.length >= fixtureLimit || ui.reverseRegex.value.length >= fixtureLimit;
+}
+
+/** @param {string} error */
+function reportDraftError(error) {
+  setText(
+    ui.draftStatus,
+    message("Draft not saved: {error}. Current work and the last saved draft are unchanged.", {
+      error: message(error),
+    }),
+  );
+  ui.draftStatus.dataset.state = "error";
+}
+
 function saveDraft() {
   window.clearTimeout(draftTimer);
   draftTimer = 0;
   if (!ui.draftSave.checked) return;
+  if (draftFieldExceedsLimit()) {
+    reportDraftError("Draft exceeds the 4 MiB limit.");
+    return;
+  }
   try {
     if (localStorage.getItem(draftStorageKey) !== savedDraftText) {
       pauseDraft();
@@ -1627,19 +1646,18 @@ function saveDraft() {
     setText(ui.draftStatus, message("Draft saved in this browser."));
     delete ui.draftStatus.dataset.state;
   } catch (error) {
-    setText(
-      ui.draftStatus,
-      message("Draft not saved: {error}. Current work and the last saved draft are unchanged.", {
-        error: error instanceof Error ? message(error.message) : String(error),
-      }),
-    );
-    ui.draftStatus.dataset.state = "error";
+    reportDraftError(error instanceof Error ? error.message : String(error));
   }
 }
 
 function scheduleDraft() {
   if (!ui.draftSave.checked) return;
   window.clearTimeout(draftTimer);
+  if (draftFieldExceedsLimit()) {
+    draftTimer = 0;
+    reportDraftError("Draft exceeds the 4 MiB limit.");
+    return;
+  }
   draftTimer = window.setTimeout(saveDraft, 300);
   if (ui.draftStatus.dataset.state !== "pending") {
     setText(ui.draftStatus, message("Draft has unsaved changes."));
