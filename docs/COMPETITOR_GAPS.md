@@ -1,6 +1,6 @@
 # Competitor gaps and priorities
 
-Last primary-source review: 2026-10-10. This is a living implementation checklist, not a claim of competitor runtime parity. Publisher documentation verifies the capabilities below; complete runtime behavior, safety and accessibility were not audited. Detailed sources and parser decisions are in [research findings](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/research_regex/findings.md).
+Last primary-source review: 2026-10-10. This is a living implementation checklist, not a claim of competitor runtime parity. Publisher documentation verifies the capabilities below; complete runtime behavior, safety and accessibility were not audited. Detailed sources and parser decisions are in [research findings](research/regex/findings.md).
 
 ## What users can already find elsewhere
 

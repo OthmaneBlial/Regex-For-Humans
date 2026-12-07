@@ -1,6 +1,6 @@
 # Engine export research plan
 
-Historical research snapshot used before implementing the source export wave. The resulting profiles, compatibility diagnostics and runtime evidence are maintained in [the language contract](../docs/LANGUAGE.md#engine-exports) and [compatibility evidence](../docs/COMPATIBILITY.md#engine-export-evidence).
+Historical research snapshot used before implementing the source export wave. The resulting profiles, compatibility diagnostics and runtime evidence are maintained in [the language contract](../../LANGUAGE.md#engine-exports) and [compatibility evidence](../../COMPATIBILITY.md#engine-export-evidence).
 
 Question: which source-checkout regex AST features can be translated exactly into each requested target engine, and which must fail with a precise diagnostic?
 

@@ -1,6 +1,6 @@
 # Engine export decisions before implementation
 
-Historical status at research time: no cross-engine implementation or native parity had been completed. The subsequent source wave implements the profiles in [the language contract](../docs/LANGUAGE.md#engine-exports) and records 7,388 comparisons across six installed engines in [compatibility evidence](../docs/COMPATIBILITY.md#engine-export-evidence). PHP remains unverified. The proposed decisions below explain the constraints evaluated before implementation; source-string quoting alone does not convert regex semantics.
+Historical status at research time: no cross-engine implementation or native parity had been completed. The subsequent source wave implements the profiles in [the language contract](../../LANGUAGE.md#engine-exports) and records 7,388 comparisons across six installed engines in [compatibility evidence](../../COMPATIBILITY.md#engine-export-evidence). PHP remains unverified. The proposed decisions below explain the constraints evaluated before implementation; source-string quoting alone does not convert regex semantics.
 
 ## Proposed contract
 

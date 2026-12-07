@@ -25,7 +25,7 @@ The product names are resolved to the linked publishers above; similarly named t
 | [redos-detector](https://github.com/tjenkinson/redos-detector), [license](https://github.com/tjenkinson/redos-detector/blob/master/LICENSE) | Analysis scores/trails, step and time limits, and an explicit pattern-downgrade result. MIT. | Treat time/step exhaustion and unsupported or downgraded patterns as inconclusive. Prevent analysis itself from blocking the UI; preserve the original expression. |
 | [Google RE2](https://github.com/google/re2) | The engine documents linear input-time matching and resource budgets, while rejecting backreferences and lookaround. | Changing engines changes syntax and semantics. It cannot transparently execute a language that promises native JavaScript captures/backreferences/lookaround. |
 
-Keep [our worker deadline and validation limits](../docs/SECURITY_MODEL.md). Static warnings complement execution isolation; neither gives a general safety guarantee for a copied regex.
+Keep [our worker deadline and validation limits](../../SECURITY_MODEL.md). Static warnings complement execution isolation; neither gives a general safety guarantee for a copied regex.
 
 ## ECMAScript behavior to preserve
 

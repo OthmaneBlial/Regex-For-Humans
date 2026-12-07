@@ -1,6 +1,6 @@
 # Local runtime feasibility
 
-This inventory is the preimplementation feasibility snapshot. Subsequent generated-code comparisons are recorded in [the engine evidence](../docs/COMPATIBILITY.md#engine-export-evidence); runtime availability alone is not compatibility evidence.
+This inventory is the preimplementation feasibility snapshot. Subsequent generated-code comparisons are recorded in [the engine evidence](../../COMPATIBILITY.md#engine-export-evidence); runtime availability alone is not compatibility evidence.
 
 Read-only version probes on 10 October 2026, run while the structural-review verification gate continued. These versions identify feasible future tests, not proven cross-engine equivalence.
 
