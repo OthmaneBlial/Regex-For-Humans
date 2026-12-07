@@ -1,0 +1,661 @@
+{
+  "read": [
+    {
+      "task": "Check an email address's shape",
+      "regex": "/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/",
+      "examples": ["me+tag@a.test", "a@b", "a b@c.test", "\ud83d\ude00@a.test"]
+    },
+    {
+      "task": "Recognize a web URL",
+      "regex": "/^https?:\\/\\/[\\w.-]+(?:[\\w/?.#=\\+%-]*)$/i",
+      "examples": [
+        "https://example.test/a?x=a+b",
+        "HTTP://a.test",
+        "ftp://a.test",
+        "http://\u212a.test"
+      ]
+    },
+    {
+      "task": "Check an international phone number's shape",
+      "regex": "/^\\+?[1-9]\\d{6,14}$/",
+      "examples": ["+33123456789", "0123456789", "+1", "33123456789"]
+    },
+    {
+      "task": "Require an uppercase letter, a digit, and eight characters",
+      "regex": "/^(?=.*[A-Z])(?=.*\\d).{8,}$/",
+      "examples": ["Sunrise7", "sunrise7", "Ab3\ud83d\ude00\ud83d\ude00\ud83d\ude00", "VeryLong"]
+    },
+    {
+      "task": "Validate a UUID shape",
+      "regex": "/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i",
+      "examples": [
+        "e83cc946-9111-4dcc-a598-66b814ca1c92",
+        "ABCDEF00-0000-0000-0000-000000000000",
+        "xyz"
+      ]
+    },
+    {
+      "task": "Check the shape of an IPv4 address",
+      "regex": "/^(?:\\d{1,3}\\.){3}\\d{1,3}$/",
+      "examples": ["192.168.1.1", "999.0.0.1", "1.2.3"]
+    },
+    {
+      "task": "Read a CSS hex color",
+      "regex": "/^#(?:[\\da-f]{3}|[\\da-f]{6})$/i",
+      "examples": ["#AbF", "#09c0FF", "#secret", "#aabb"]
+    },
+    {
+      "task": "Validate a URL slug",
+      "regex": "/^[a-z0-9]+(?:-[a-z0-9]+)*$/",
+      "examples": ["build-a-tool", "build--a-tool", "-test"]
+    },
+    {
+      "task": "Capture an ISO date",
+      "regex": "/^(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})$/",
+      "examples": ["2026-07-12", "2026-99-99", "06-01-02"]
+    },
+    {
+      "task": "Recognize 24-hour time",
+      "regex": "/^(?:[01]\\d|2[0-3]):[0-5]\\d$/",
+      "examples": ["23:59", "24:00", "1:30"]
+    },
+    {
+      "task": "Read a release version with an optional prerelease and build suffix",
+      "regex": "/^v?(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-([\\w.-]+))?(?:\\+([\\w.-]+))?$/",
+      "examples": ["v2.0.1-rc.3+sha", "01.2.0", "1.2.3"]
+    },
+    {
+      "task": "Check a card number's shape before a checksum",
+      "regex": "/^(?:\\d{4}[- ]?){3}\\d{4}$/",
+      "examples": ["1234-5678-9876-1234", "1234567890123456", "1234"]
+    },
+    {
+      "task": "Validate a username",
+      "regex": "/^[a-z]\\w{2,15}$/i",
+      "examples": ["Nia_8", "0a9", "Jo", "\u017fam"]
+    },
+    {
+      "task": "Recognize US ZIP and ZIP+4 codes",
+      "regex": "/^\\d{5}(?:-\\d{4})?$/",
+      "examples": ["02139", "02139-1234", "2139"]
+    },
+    {
+      "task": "Recognize Canadian postal codes",
+      "regex": "/^[A-Z]\\d[A-Z] ?\\d[A-Z]\\d$/i",
+      "examples": ["K1A 0B1", "k1a0b1", "12345"]
+    },
+    {
+      "task": "Trim whitespace from both ends",
+      "regex": "/^\\s+|\\s+$/g",
+      "examples": ["  inner spaces \n", "\u00a0text", "none"]
+    },
+    {
+      "task": "Split a comma-delimited list with optional padding",
+      "regex": "/\\s*,\\s*/",
+      "examples": ["apple , pear, fig", "apple", "a,b,c"]
+    },
+    {
+      "task": "Find commas outside simple quoted CSV fields",
+      "regex": "/,(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)/",
+      "examples": ["a,\"b,c\",d", "\"one,two\"", "a,"]
+    },
+    {
+      "task": "Find the split in camelCase",
+      "regex": "/([a-z\\d])([A-Z])/g",
+      "examples": ["myURL", "line2Number", "UPPER"]
+    },
+    {
+      "task": "Place thousands separators",
+      "regex": "/\\B(?=(\\d{3})+(?!\\d))/g",
+      "examples": ["1234567", "123", "id: 1000000"]
+    },
+    {
+      "task": "Strip tag-shaped HTML fragments",
+      "regex": "/<[^>]+>/g",
+      "examples": ["<p>Hello <b>world</b></p>", "x < y", "<\ud83d\ude00>"]
+    },
+    {
+      "task": "Find regex metacharacters before escaping them",
+      "regex": "/[.*+?^${}()|[\\]\\\\]/g",
+      "examples": ["a.[b]+\\c", "a-b", "{}"]
+    },
+    {
+      "task": "Get the extension at the end of a path",
+      "regex": "/\\.([^.\\/]+)$/",
+      "examples": ["dir/archive.tar.gz", "dir.with.dot/file", "file.\ud83d\ude00"]
+    },
+    {
+      "task": "Read query string key-value pairs",
+      "regex": "/(?:^|[?&])([^=&]+)=([^&]*)/g",
+      "examples": ["q=search&page=2", "?q=a%26b", "flag"]
+    },
+    {
+      "task": "Find template placeholders",
+      "regex": "/\\{\\{\\s*(\\w+)\\s*\\}\\}/g",
+      "examples": ["Dear {{ name }}", "{{total_1}}", "{{ price-usd }}"]
+    },
+    {
+      "task": "Extract Markdown link text and destination",
+      "regex": "/\\[([^\\]]+)\\]\\(([^)]+)\\)/g",
+      "examples": ["[docs](./readme.md)", "![alt](img.png)", "[incomplete]"]
+    },
+    {
+      "task": "Find ATX Markdown heading lines",
+      "regex": "/^#{1,6}\\s+(.+)$/gm",
+      "examples": ["# One\n## Two", "####### Seven", "#no-gap"]
+    },
+    {
+      "task": "Find block comments",
+      "regex": "/\\/\\*[\\s\\S]*?\\*\\//g",
+      "examples": ["/* a\nb */ code /* c */", "// line", "/* \ud83d\ude00 */"]
+    },
+    {
+      "task": "Read a quoted string while skipping escapes",
+      "regex": "/\"(?:[^\"\\\\]|\\\\.)*\"/g",
+      "examples": ["key=\"a\\\"b\"", "\"unterminated", "\"\ud83d\ude00\""]
+    },
+    {
+      "task": "Normalize Windows and old Mac line endings",
+      "regex": "/\\r\\n?/g",
+      "examples": ["a\r\nb\rc\n", "a\nb"]
+    },
+    {
+      "task": "Select JavaScript and TypeScript test files",
+      "regex": "/\\.(?:spec|test)\\.[jt]sx?$/",
+      "examples": ["math.spec.ts", "view.test.jsx", "sample.test.js.bak"]
+    },
+    {
+      "task": "Exclude dependencies from a path filter",
+      "regex": "/(?:^|[\\/\\\\])node_modules(?:[\\/\\\\]|$)/",
+      "examples": ["a/node_modules/x", "a\\node_modules\\x", "my_node_modules/x"]
+    },
+    {
+      "task": "Validate a feature or bugfix branch name",
+      "regex": "/^(?:feature|fix)\\/[a-z\\d]+(?:-[a-z\\d]+)*$/",
+      "examples": ["feature/read-regex", "fix/date", "chore/update", "fix/a--b"]
+    },
+    {
+      "task": "Read a Conventional Commit header shape",
+      "regex": "/^(feat|fix|docs|test)(?:\\(([\\w.-]+)\\))?!?: .+$/",
+      "examples": ["feat(parser)!: simplify", "docs: update", "update docs"]
+    },
+    {
+      "task": "Lint use of a TODO without a ticket",
+      "regex": "/\\bTODO\\b(?!\\s*\\([A-Z]+-\\d+\\))/",
+      "examples": ["TODO clean up", "TODO (ABC-42) clean up", "TODOS"]
+    },
+    {
+      "task": "Recognize a route with a numeric user ID",
+      "regex": "/^\\/users\\/(\\d+)(?:\\/settings)?\\/?$/",
+      "examples": ["/users/42/settings", "/users/0/", "/users/me"]
+    },
+    {
+      "task": "Read an HTTP access-log line",
+      "regex": "/^(\\S+) \\S+ \\S+ \\[([^\\]]+)\\] \"([^\"]+)\" (\\d{3}) (\\d+|-)$/",
+      "examples": [
+        "127.0.0.1 - - [10/Oct/2000:13:55:36 -0700] \"GET / HTTP/1.1\" 200 123",
+        "invalid"
+      ]
+    },
+    {
+      "task": "Read file, line, and column from a stack frame",
+      "regex": "/^\\s*at .*?\\((.+):(\\d+):(\\d+)\\)$/m",
+      "examples": ["Error\n    at work (src/jobs.js:19:7)", "at work (native)"]
+    },
+    {
+      "task": "Extract log key-value pairs",
+      "regex": "/\\b(\\w+)=(\"[^\"]*\"|\\S+)/g",
+      "examples": ["level=info msg=\"work done\"", "no fields", "user=\ud83d\ude00"]
+    },
+    {
+      "task": "Check a UTC timestamp's shape",
+      "regex": "/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$/",
+      "examples": ["2026-12-07T08:30:01.394Z", "2026-12-07T08:30:01+00:00"]
+    },
+    {
+      "task": "Check the tag part of a container image reference",
+      "regex": "/^[\\w][\\w.-]{0,127}$/",
+      "examples": ["rc-2.0", ".hidden", "", "\u212a"]
+    },
+    {
+      "task": "Read an environment-variable assignment",
+      "regex": "/^([A-Z_][A-Z_0-9]*)=(.*)$/m",
+      "examples": ["ENV=production\nPORT=8080", "export ENV=test", "EMPTY="]
+    },
+    {
+      "task": "Read an unnecessarily escaped punctuation character",
+      "regex": "/^foo\\-bar\\!$/",
+      "examples": ["foo-bar!", "foobar!"]
+    },
+    {
+      "task": "Read the legacy any-code-unit class",
+      "regex": "/^[^]$/",
+      "examples": ["\n", "X", "\ud83d\ude00", ""]
+    },
+    {
+      "task": "Read a legacy identity escape",
+      "regex": "/^\\q\\_\\;$/",
+      "examples": ["q_;", "\\q_;"]
+    },
+    {
+      "task": "Read a legacy octal escape",
+      "regex": "/^\\141\\11$/",
+      "examples": ["a\t", "a11", ""]
+    },
+    {
+      "task": "Read a lone opening brace and closing bracket",
+      "regex": "/^{tag]$/",
+      "examples": ["{tag]", "tag"]
+    },
+    {
+      "task": "Identify a numbered backreference to a duplicated word",
+      "regex": "/\\b(\\w+)\\s+\\1\\b/gi",
+      "examples": ["is is", "Word word", "two words", "\u017f s"]
+    },
+    {
+      "task": "Review nested repetition in an email local part",
+      "regex": "/^([a-z0-9._%+-]+)+@[a-z0-9.-]+\\.[a-z]{2,}$/i",
+      "examples": ["me+tag@example.test", "ab!@example.test", "no domain"]
+    },
+    {
+      "task": "Review the canonical nested quantifier",
+      "regex": "/^(a+)+$/",
+      "examples": ["aaaa", "aab", ""]
+    }
+  ],
+  "write": [
+    {
+      "task": "Four-digit door PIN",
+      "phrases": ["start\n4 digits\nend", "exactly 4 numbers"],
+      "positive": ["0123", "5506"],
+      "negative": ["123", "12345", "pin 0123"]
+    },
+    {
+      "task": "An order number with three capitals, a dash, and at least five digits",
+      "phrases": [
+        "start\n3 uppercase letters\n\"-\"\nat least 5 digits\nend",
+        "start\n3 capital letters\n\"-\"\n5 or more numbers\nend"
+      ],
+      "positive": ["ORD-12345", "ABC-1234567"],
+      "negative": ["ord-12345", "ABC-1234"]
+    },
+    {
+      "task": "A three-letter lowercase country alias",
+      "phrases": ["start\n3 lowercase letters\nend", "start\nexactly 3 lowercase letters\nend"],
+      "positive": ["fra", "can"],
+      "negative": ["FRA", "fr", "cann"]
+    },
+    {
+      "task": "An ID that starts with INV- and has a numeric tail",
+      "phrases": ["start \"INV-\"\ndigits\nend", "begins with \"INV-\"\none or more numbers\nend"],
+      "positive": ["INV-8", "INV-590"],
+      "negative": ["INV-", "MY-INV-2", "INV-2a"]
+    },
+    {
+      "task": "A hex color with exactly six hex digits after #",
+      "phrases": ["start \"#\"\n6 hex digits\nend", "starts with \"#\"\nexactly 6 hex digits\nend"],
+      "positive": ["#00aaff", "#123ABF"],
+      "negative": ["#fff", "#00000z"]
+    },
+    {
+      "task": "A range of two to five digits",
+      "phrases": ["start\nbetween 2 and 5 digits\nend", "start\n2 to 5 numbers\nend"],
+      "positive": ["00", "01234"],
+      "negative": ["1", "123456"]
+    },
+    {
+      "task": "Zero to three digits including empty",
+      "phrases": ["start\nbetween 0 and 3 digits\nend", "start\nup to 3 digits\nend"],
+      "positive": ["", "8", "123"],
+      "negative": ["1234", "x"]
+    },
+    {
+      "task": "Digits with an optional plus sign",
+      "phrases": ["start\noptional \"+\"\ndigits\nend", "start\nmaybe \"+\"\nnumbers\nend"],
+      "positive": ["+123", "123"],
+      "negative": ["++123", "123+", ""]
+    },
+    {
+      "task": "Zero or more ASCII letters across the entire input",
+      "phrases": ["start\nzero or more letters\nend", "start\nany number of letters\nend"],
+      "positive": ["", "AbZ"],
+      "negative": ["A7", "\u00e9"]
+    },
+    {
+      "task": "A required ID- prefix with a numeric tail that may be empty",
+      "phrases": ["start \"ID-\"\nzero or more digits\nend", "start \"ID-\"\noptional digits\nend"],
+      "positive": ["ID-", "ID-7", "ID-782"],
+      "negative": ["ID-x", "XID-2"]
+    },
+    {
+      "task": "A single whitespace character",
+      "phrases": ["start\nspace\nend", "start\nwhitespace\nend"],
+      "positive": [" ", "\t", "\n", "\u00a0"],
+      "negative": ["", "  ", "x"]
+    },
+    {
+      "task": "A tab, with no other characters",
+      "phrases": ["start\n\"\\t\"\nend", "start\ntab\nend"],
+      "positive": ["\t"],
+      "negative": [" ", "\t\t", "\n"]
+    },
+    {
+      "task": "A single newline",
+      "phrases": ["start\n\"\\n\"\nend", "start\nnew line\nend"],
+      "positive": ["\n"],
+      "negative": ["\r", "\t", "\n\n"]
+    },
+    {
+      "task": "Any amount of text on a single line, including empty",
+      "phrases": ["start\nany text\nend", "start\nanything\nend"],
+      "positive": ["", "x y", "\ud83d\ude00"],
+      "negative": ["x\ny", "\n"]
+    },
+    {
+      "task": "Letters or digits only, no underscores",
+      "phrases": [
+        "start\none or more character class: range \"A\" to \"Z\", range \"a\" to \"z\", digit\nend",
+        "start\none or more alphanumeric\nend"
+      ],
+      "positive": ["A9", "a", "5"],
+      "negative": ["", "a_b", "\u00e9"]
+    },
+    {
+      "task": "Only cat or dog",
+      "phrases": [
+        "start\neither {\n\"cat\"\n\"dog\"\n}\nend",
+        "start\none of: \"cat\", \"dog\"\nend"
+      ],
+      "positive": ["cat", "dog"],
+      "negative": ["catdog", "cats", "do"]
+    },
+    {
+      "task": "Only a or b",
+      "phrases": ["start\none of: \"a\", \"b\"\nend", "start\n\"a\" or \"b\"\nend"],
+      "positive": ["a", "b"],
+      "negative": ["ab", "c", ""]
+    },
+    {
+      "task": "A case-sensitive .csv extension at the end of text",
+      "phrases": ["\".csv\"\nend", "ends with \".csv\""],
+      "positive": ["report.csv", ".csv"],
+      "negative": ["reportXcsv", "report.csv.tmp", "report.CSV"]
+    },
+    {
+      "task": "A field before the first comma, with a comma required",
+      "phrases": ["start\ntext without: \",\"\n\",\"", "start\nanything until \",\"\n\",\""],
+      "positive": ["name,rest", ",empty"],
+      "negative": ["name", ""]
+    },
+    {
+      "task": "Any single character except comma",
+      "phrases": ["start\nnone of: \",\"\nend", "start\nanything except \",\"\nend"],
+      "positive": ["a", "\ud83d\ude00", "\n"],
+      "negative": [",", "", "ab"]
+    },
+    {
+      "task": "An email-shaped string",
+      "phrases": ["email", "an email address"],
+      "positive": ["a+tag@example.com", "a@b.test"],
+      "negative": ["@example.com", "a@x", "a b@c.test"]
+    },
+    {
+      "task": "An HTTP or HTTPS URL with a hostname",
+      "phrases": ["url", "a web address"],
+      "positive": ["https://example.test", "http://localhost:3000"],
+      "negative": ["ftp://host", "https://", "not a URL"]
+    },
+    {
+      "task": "A UUID in its usual dashed form",
+      "phrases": ["uuid", "a UUID"],
+      "positive": ["e83cc946-9111-4dcc-a598-66b814ca1c92"],
+      "negative": ["e83cc94691114dcca59866b814ca1c92", "g83cc946-9111-4dcc-a598-66b814ca1c92"]
+    },
+    {
+      "task": "An ISO calendar-date shape",
+      "phrases": ["iso date", "year-month-day"],
+      "positive": ["2026-12-07", "2000-02-29"],
+      "negative": ["2026/12/07", "26-12-07", "2026-99-99"]
+    },
+    {
+      "task": "A valid four-part IPv4 address",
+      "phrases": ["ipv4 address", "IPv4"],
+      "positive": ["127.0.0.1", "255.0.1.2"],
+      "negative": ["256.0.0.1", "127.1", "01.0.0.1"]
+    },
+    {
+      "task": "A digit at the end of a line of text",
+      "phrases": ["digit\nend", "ends with a digit"],
+      "positive": ["last2", "3"],
+      "negative": ["2last", "2\n"]
+    },
+    {
+      "task": "Text inside double quotes, with no embedded quote",
+      "phrases": [
+        "start\n\"\\\"\"\ntext without: \"\\\"\"\n\"\\\"\"\nend",
+        "text between double quotes"
+      ],
+      "positive": ["\"abc\"", "\"\""],
+      "negative": ["\"a\"b\"", "\"open"]
+    },
+    {
+      "task": "A log level followed by exactly one space then a message",
+      "phrases": [
+        "start\neither {\n\"INFO\"\n\"WARN\"\n}\n\" \"\none or more any character\nend",
+        "\"INFO\" or \"WARN\"\n\" \"\none or more any character\nend"
+      ],
+      "positive": ["INFO started", "WARN low disk"],
+      "negative": ["DEBUG started", "INFO ", "WARN\nlow disk"]
+    },
+    {
+      "task": "A nonempty underscore-separated ASCII identifier",
+      "phrases": [
+        "start\nletters\nzero or more group {\n  \"_\"\n  letters\n}\nend",
+        "start\nletters\nany number of group {\n  \"_\"\n  letters\n}\nend"
+      ],
+      "positive": ["foo", "a_b_c"],
+      "negative": ["", "_foo", "a__b", "a_"]
+    },
+    {
+      "task": "IPv4 octet from zero to 255 without leading zeros",
+      "phrases": ["number from 0 to 255", "an integer between 0 and 255"],
+      "positive": ["0", "17", "255"],
+      "negative": ["256", "00", "-1", "a99"]
+    },
+    {
+      "task": "Two repeated words separated by a single space",
+      "phrases": [
+        "start\ncapture \"word\" {\nletters\n}\n\" \"\nsame as capture \"word\"\nend",
+        "start\ncapture \"word\" {\nletters\n}\n\" \"\nrepeat \"word\"\nend"
+      ],
+      "positive": ["yes yes", "no no"],
+      "negative": ["yes no", "no  no", "YES yes"]
+    },
+    {
+      "task": "One printable ASCII letter or digit",
+      "phrases": [
+        "start\ncharacter class: range \"a\" to \"z\", range \"A\" to \"Z\", digit\nend",
+        "start\nletter or digit\nend"
+      ],
+      "positive": ["Z", "j", "5"],
+      "negative": ["_", "\u00e9", "xx"]
+    },
+    {
+      "task": "Literal parentheses around digits",
+      "phrases": [
+        "start \"(\" \ndigits\n\")\"\nend",
+        "starts with \"(\" \nnumbers\nends with \")\""
+      ],
+      "positive": ["(1)", "(800)"],
+      "negative": ["800", "(x)", "(2)z"]
+    },
+    {
+      "task": "A nonempty relative path segment without slash, backslash, NUL or line breaks",
+      "phrases": [
+        "start\npath segment characters\nend",
+        "start\none or more none of: \"/\", \"\\\\\", \"\\u0000\", \"\\n\", \"\\r\", \"\\u2028\", \"\\u2029\"\nend"
+      ],
+      "positive": ["docs.md", "folder 3"],
+      "negative": ["", "a/b", "a\\b", "a\n"]
+    },
+    {
+      "task": "A whole input containing at least one digit but no whitespace",
+      "phrases": [
+        "start\nfollowed by {\n  zero or more not space\n  digit\n}\none or more not space\nend",
+        "a digit somewhere, without spaces"
+      ],
+      "positive": ["r2d2", "5"],
+      "negative": ["abc", " 1", "1\n"]
+    }
+  ],
+  "broken": [
+    {
+      "task": "A domain check accepts a dash where a dot was expected",
+      "regex": "/^example.com$/u",
+      "text": "example-com",
+      "expected": false,
+      "actual": true,
+      "cause": "The dot matches any non-line-terminator character."
+    },
+    {
+      "task": "An HTML-like tag search spans two elements",
+      "regex": "/<.*>/u",
+      "text": "<b>x</b>",
+      "expected": "<b>",
+      "actual": "<b>x</b>",
+      "cause": "The greedy repetition consumes through the last closing angle bracket."
+    },
+    {
+      "task": "A global validator fails on the second call",
+      "regex": "/^\\d+$/g",
+      "text": "42",
+      "expected": true,
+      "actual": false,
+      "cause": "The global regex starts the second call at lastIndex 2.",
+      "lastIndex": 2
+    },
+    {
+      "task": "An ID validator matches in the middle",
+      "regex": "/INV-\\d+/u",
+      "text": "xINV-42x",
+      "expected": false,
+      "actual": true,
+      "cause": "The regex has no start or end anchor.",
+      "diagnostic": {
+        "key": "The native engine matched [{start}, {end}); this example expects no match.",
+        "values": {
+          "start": 1,
+          "end": 7,
+          "length": 8
+        }
+      }
+    },
+    {
+      "task": "A line anchor cannot find an ID on line two",
+      "regex": "/^ID-\\d+$/u",
+      "text": "header\nID-42",
+      "expected": true,
+      "actual": false,
+      "cause": "Without m, the start anchor checks the start of the entire input."
+    },
+    {
+      "task": "Wrong case in a fixed prefix",
+      "regex": "/^SKU-\\d+$/u",
+      "text": "sku-2",
+      "expected": true,
+      "actual": false,
+      "cause": "The case-sensitive prefix SKU- is absent."
+    },
+    {
+      "task": "An invisible newline after the digits",
+      "regex": "/^\\d{4}$/u",
+      "text": "1234\n",
+      "expected": true,
+      "actual": false,
+      "cause": "The end anchor requires the input to end immediately after the four digits."
+    },
+    {
+      "task": "The username class forgets the hyphen",
+      "regex": "/^[a-z0-9_]+$/u",
+      "text": "dev-team",
+      "expected": true,
+      "actual": false,
+      "cause": "The class at the fourth input character excludes a hyphen."
+    },
+    {
+      "task": "A word boundary fails before an accented letter",
+      "regex": "/\\b\u00e9clair\\b/u",
+      "text": "\u00e9clair",
+      "expected": true,
+      "actual": false,
+      "cause": "JavaScript's word class does not include \u00e9 in this mode."
+    },
+    {
+      "task": "Alternation escapes the outer anchors",
+      "regex": "/^red|blue$/u",
+      "text": "redder",
+      "expected": false,
+      "actual": true,
+      "cause": "The start anchor applies only to red and the end anchor only to blue."
+    },
+    {
+      "task": "A fixed prefix is missing",
+      "regex": "/^INV-\\d{5}$/u",
+      "text": "ORD-20077",
+      "expected": true,
+      "actual": false,
+      "cause": "Required literal INV- is absent.",
+      "diagnostic": {
+        "key": "Required literal {literal} is absent from the input.",
+        "values": {
+          "literal": "INV-"
+        }
+      }
+    },
+    {
+      "task": "A fixed-width code is one digit short",
+      "regex": "/^\\d{5}$/u",
+      "text": "2026",
+      "expected": true,
+      "actual": false,
+      "cause": "The pattern needs at least five input units.",
+      "diagnostic": {
+        "key": "Any match needs at least {minimum} UTF-16 units; this input has {length}.",
+        "values": {
+          "minimum": 5,
+          "length": 4
+        }
+      }
+    },
+    {
+      "task": "An invoice runs out of digits at a letter",
+      "regex": "/^INV-\\d{5,}$/u",
+      "text": "INV-20A7",
+      "expected": true,
+      "actual": false,
+      "cause": "At position 6 (zero based), A is the third character of a five-digit minimum."
+    },
+    {
+      "task": "A literal suffix appears in the middle",
+      "regex": "/^[a-z.]+\\.csv$/u",
+      "text": "report.csv.bak",
+      "expected": true,
+      "actual": false,
+      "cause": "The input must end with .csv.",
+      "diagnostic": {
+        "key": "The input must end with {literal}.",
+        "values": {
+          "literal": ".csv"
+        }
+      }
+    },
+    {
+      "task": "A negated class stops on the wrong side of a delimiter",
+      "regex": "/^#[^#]+#/u",
+      "text": "##",
+      "expected": true,
+      "actual": false,
+      "cause": "The second # cannot match the class requiring at least one non-# character."
+    }
+  ]
+}

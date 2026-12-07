@@ -50,7 +50,8 @@
     "test:browser": "playwright test",
     "test:compat": "playwright test --config=playwright.compat.config.js",
     "verify": "npm run check && npm test && npm run build:pages && npm run test:package && npm run test:browser && npm run test:compat && npm run build:share-card && npm run test:site && npm audit --audit-level=moderate",
-    "test:site": "playwright test --config=playwright.site.config.js"
+    "test:site": "playwright test --config=playwright.site.config.js",
+    "everyday": "node test/everyday.test.js --list-failures"
   },
   "files": [
     "index.js",
