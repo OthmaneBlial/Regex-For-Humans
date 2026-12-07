@@ -50,7 +50,11 @@ test("README points to the complex-examples guide and states its case count", ()
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
   const cases = [...guide.matchAll(/^\| (?:✅ Match|❌ No match) \|/gmu)].length;
   assert.ok(readme.includes(`**${cases} accepted/rejected cases**`));
-  assert.ok(readme.includes("(docs/COMPLEX-EXAMPLES.md)"));
+  assert.ok(
+    readme.includes(
+      "(https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/COMPLEX-EXAMPLES.md)",
+    ),
+  );
 });
 
 for (const [, id, section] of examples) {
