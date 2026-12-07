@@ -393,9 +393,9 @@ function renderExport() {
   }
 }
 
-/** @param {string} text @param {string} filename @param {string} type */
-function downloadText(text, filename, type) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
+/** @param {Blob} blob @param {string} filename */
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
   const link = make("a");
   link.href = url;
   link.download = filename;
@@ -403,6 +403,11 @@ function downloadText(text, filename, type) {
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** @param {string} text @param {string} filename @param {string} type */
+function downloadText(text, filename, type) {
+  downloadBlob(new Blob([text], { type }), filename);
 }
 
 /** @param {number} number @param {number} [column] @param {number} [endColumn] */
@@ -2983,6 +2988,28 @@ for (const panel of ["reverse", "review"]) {
   let latest = 0;
   const status = panel === "reverse" ? ui.reverseCopyStatus : ui.reviewCopyStatus;
   const getReading = () => (panel === "reverse" ? originalReading : compiledReading);
+  requiredElement(`${panel}-download-image`, HTMLButtonElement).addEventListener(
+    "click",
+    async () => {
+      const current = getReading();
+      if (!current) return;
+      const request = ++latest;
+      const reading = "reading" in current ? current.reading : current;
+      try {
+        const { readingImage } = await import("./reading-image.js");
+        const image = await readingImage(
+          reading,
+          document.documentElement.dataset.theme === "dark",
+        );
+        if (getReading() !== current || request !== latest) return;
+        downloadBlob(image, "regex-reading.png");
+        setText(status, message("Reading image ready."));
+      } catch (error) {
+        if (getReading() === current && request === latest)
+          setText(status, message(error instanceof Error ? error.message : String(error)));
+      }
+    },
+  );
   for (const kind of ["markdown", "comment"]) {
     const button = requiredElement(`${panel}-copy-${kind}`, HTMLButtonElement);
     button.addEventListener("click", async () => {

@@ -759,6 +759,21 @@ export const translations = {
     "Regex littérale JavaScript",
   ],
   "Regex workshop": ["正则工作台", "Taller de expresiones regulares", "Atelier regex"],
+  "Download reading image": [
+    "下载解读图片",
+    "Descargar imagen de la explicación",
+    "Télécharger l’image de la lecture",
+  ],
+  "Reading image ready.": [
+    "解读图片已就绪。",
+    "La imagen está lista.",
+    "L’image de la lecture est prête.",
+  ],
+  "This reading is too long to save as one image. Copy the Markdown reading instead.": [
+    "解读过长，无法保存为一张图片。可以复制 Markdown 格式的解读。",
+    "La explicación es demasiado larga para una sola imagen. Puedes copiarla en Markdown.",
+    "La lecture est trop longue pour une seule image. Vous pouvez la copier en Markdown.",
+  ],
   Replace: ["替换", "Reemplazar", "Remplacer"],
   "Find and replace": ["查找与替换", "Buscar y reemplazar", "Rechercher et remplacer"],
   "Start from a replacement": ["使用替换示例", "Empezar con un ejemplo", "Partir d’un exemple"],

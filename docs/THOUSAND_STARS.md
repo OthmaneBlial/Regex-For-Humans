@@ -25,7 +25,8 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
-- The CLI and browser import Python named captures and tested default Unicode digit, dot and anchor behavior. Both show that tests run on the JavaScript translation.
+- Original and compiled readings download as PNGs in the current theme. Desktop and phone tests checked the real files and their dimensions.
+- `5e87d39` imports Python named captures and labels the JavaScript test engine. The decimal digit, dot and anchor examples agreed with Python.
 - `681daf5` previews find and replace with named parts, five presets and JavaScript, Python and numbered replacement templates.
 - `44c8e1b` adds extraction to CSV and JSON with formula neutralization and a visible 100-match limit.
 - `55d71f6` packages an extension tested in VS Code 1.148 on macOS with and without Workspace Trust.
