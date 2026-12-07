@@ -1205,8 +1205,8 @@ test("editing rules reports errors without stale output and recovers", async ({ 
   );
   await expect(page.locator("#regex-output")).toHaveText("No pattern generated");
   await editor.fill("a digit");
-  await expect(page.locator("#diagnostic")).toContainText('Unsupported rule: "a digit".');
-  await expect(page.locator("#regex-output")).toHaveText("No pattern generated");
+  await expect(page.locator("#regex-output")).toHaveText("/\\d/u");
+  await expect(page.locator("#diagnostic")).toBeHidden();
   await editor.fill("digit\n  unsupported words");
   await expect(editor).toHaveAttribute("aria-invalid", "true");
   await expect(editor).toHaveAttribute("aria-describedby", "rules-help recipe-note diagnostic");
