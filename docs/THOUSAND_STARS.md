@@ -25,7 +25,7 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
-- Homepage reading links preserve the original clipboard input and sample. The workshop copies the reading as Markdown or a code comment.
+- `b1703e6` preserves the original clipboard input and sample in homepage reading links. The workshop copies the reading as Markdown or a code comment.
 - `7e597d6` adds native boundary examples to pattern review.
 - `b121af7` adds mismatch progress and verifies possible changes before offering them. The broken score rose from 4/15 to 13/15.
 - `443ffd1` adds eight recipes and offers editable rules and examples for prompts such as “email”. The write score is 32/35.
@@ -47,6 +47,18 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 - `8e2fcfc` adds the Everyday 100 fixtures, scoring command and regression floors.
 
 - `60847e3` is the recorded pre-change baseline. Local checks and Node suite passed with 447 passes and four existing skips.
+
+### Design audit
+
+The local homepage at 1440 × 900 and 390 × 844 places the reader below the first screen. Centered display type, the status pill, three adjacent actions and six example chips compete with the regex. The first release pass already removed the gradient headline, glows and scroll-hidden sections. Forty-two cards and the vocabulary section extend the route well beyond the first task.
+
+The workshop puts a 380 px recipe panel, interface settings, a preview badge and two headings before the paste field on the phone. Numbered circles, colored states, tracked labels and the purple mark compete with the useful fragment colors. The README banner already links regex, meaning and consumed text. It gives the first line to package mechanics. The cycling illustration fades almost completely on some frames, including a captured initial view. Keep the fragment correspondence in both assets.
+
+- **Product** helps developers understand, change and test a JavaScript regex from their clipboard.
+- **Character** is exact, playful in the example and calm in the controls.
+- **World** is a code proof with wide margins, crisp type and dark and light neutral surfaces.
+- **Moment** is a dense regex opening into a line of short explanations and a real matched sample.
+- **Signature** is a colored underline joined to its explanation and repeated under the text that fragment matches.
 
 ## Needs Othmane
 
