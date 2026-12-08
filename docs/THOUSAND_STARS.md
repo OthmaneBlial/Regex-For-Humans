@@ -12,6 +12,7 @@ Start from the source and public behavior observed on 7 December 2026 at `60847e
 | Everyday 100 read | 0/50 | 50/50 | `npm run everyday` |
 | Everyday 100 write | 2/35 | 34/35 | `npm run everyday` |
 | Everyday 100 broken | 4/15 | 14/15 | `npm run everyday` |
+| Workshop recipes | 34 | 60 | [Live catalog](https://othmaneblial.github.io/Regex-For-Humans/recipes.html) |
 | Seconds from landing to first reading | Unmeasured | Unmeasured | First-use timing |
 | Issues opened by strangers | 0 | 0 | GitHub issues |
 
@@ -24,7 +25,8 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
-- `a7108ae` passed the full release gate for the two new recipes and the leading word-boundary diagnosis. Pages commit `055d29c` serves the verified build. [Release record](DISTRIBUTION.md)
+- `a1904ca` added 16 recipes with 123 examples. `eeab452` passed the full release gate, and Pages commit `bcebd06` serves all 60 recipes. [Release record](DISTRIBUTION.md)
+- `a7108ae` passed the full release gate for two new recipes and the leading word-boundary diagnosis, published at Pages commit `055d29c`.
 - `b7fe26d` passed the full release gate before the initial Pages deployment at `339f450`. Public Chrome checks passed at desktop and phone widths.
 - `dfa628d` preserves clipboard formats for original readings and supported edits. `3a9c616` records the resulting clipboard workflow.
 - `ad3ebb3` records a real read, edit and test in both video orientations, plus a six-second GIF. The [launch kit](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md) includes three technical drafts, a Show HN briefing and ten first-issue drafts.

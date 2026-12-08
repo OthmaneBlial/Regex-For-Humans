@@ -1,5 +1,11 @@
 # Distribution decision record
 
+## Sixty-recipe catalog
+
+On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=2 npm run verify` exited successfully at source commit `eeab452`. The gate ran 472 passing Node tests, four existing scoped-native skips, 854 Chromium checks, 538 Firefox and WebKit checks and 66 homepage and guide checks. One WebKit case passed on its configured retry and passed three more times in isolation with retries disabled. The audit found zero vulnerabilities.
+
+GitHub built Pages commit [bcebd06](https://github.com/OthmaneBlial/OthmaneBlial.github.io/commit/bcebd069eb18d947e08f714822e0afbca63995f0). All 158 public files matched the verified build by SHA-256. Chrome at desktop and phone widths verified 60 catalog cards and all 123 examples from the 16 new recipes. The public reader, sharing, editing, replacement, extraction, guides and `llms.txt` also passed live checks. [Public catalog](https://othmaneblial.github.io/Regex-For-Humans/recipes.html)
+
 ## Recipe and diagnosis update
 
 On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=2 npm run verify` exited successfully at source commit `a7108ae`. The gate ran 472 passing Node tests, four existing scoped-native skips, 822 Chromium workshop checks, 538 Firefox and WebKit checks and 66 homepage and guide checks. One WebKit case passed on its configured retry and passed three more times in isolation with retries disabled. The audit reported zero vulnerabilities.
