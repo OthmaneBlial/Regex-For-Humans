@@ -20,11 +20,11 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Next
 
-1. Publish the verified npm archive and run the direct reader command from a clean directory.
-2. Run first-use sessions when participants are available, then follow the [launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md).
+1. Run first-use sessions when participants are available, then follow the [launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md).
 
 ## Done
 
+- npm serves 0.1.0 as `latest`. A narrated explainer and a redesigned README went out with it.
 - `520e5af` and `6c17bed` turn readings into plain English sentences, speed up the homepage and suggest fixes for rule typos. Pages published the build at `4bd13da`. [Release record](DISTRIBUTION.md)
 - `cb461e1` rebuilt the homepage and README around a wildcard price regex. The homepage action makes the dot literal and reruns the same example. Pages published the verified build at `07c8ec9`. `21989db` records the new workflow in the launch clips. [Release record](DISTRIBUTION.md)
 - `03bd6af` made the homepage reader hand off verified example verdicts to the workshop. Othmane asked for another visual direction after reviewing the invoice layout.

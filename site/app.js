@@ -1063,6 +1063,7 @@ try {
     setMode("write", false);
     rulesTextarea.value = rulesTextarea.value.replace(/^any character$/mu, '"."');
     rulesTextarea.dispatchEvent(new Event("input"));
+    renderSampleChips(["12.34"], ["12x34"]);
     rulesTextarea.focus({ preventScroll: true });
   });
   bindTabKeys([modeReadBtn, modeWriteBtn]);

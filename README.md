@@ -1,40 +1,57 @@
+<div align="center">
+
+<a href="https://othmaneblial.github.io/Regex-For-Humans/">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/hero-dark.png">
+<img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/hero-light.png" width="880" alt="Regex For Humans. Read between the slashes. The ZIP code regex is labelled in English: the whole text must be 5 digits, then optionally a dash and 4 digits.">
+</picture>
+</a>
+
 # Regex For Humans
 
-**Paste a regex. Read it in plain English.** Then change the English and get the regex back.
+**Paste a regex. Read it in plain English.**<br>
+Then test it, fix it, or write a new one in words.
 
-<!-- readings -->
-```text
-/^(?=.*[A-Z])(?=.*\d).{8,}$/
-The whole text must be 8 or more characters (no line breaks); it must contain an uppercase letter (A–Z) and a digit.
+**[Try it in your browser →](https://othmaneblial.github.io/Regex-For-Humans/)**
 
-/^\d{5}(?:-\d{4})?$/
-The whole text must be 5 digits, then optionally ("-", then 4 digits).
+[Watch the video](https://othmaneblial.github.io/Regex-For-Humans/assets/explainer.mp4) · [Workshop](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [60 recipes](https://othmaneblial.github.io/Regex-For-Humans/recipes.html) · [Cheat sheet](https://othmaneblial.github.io/Regex-For-Humans/cheat-sheet/) · [npm](https://www.npmjs.com/package/regex-for-humans)
 
-/^\s+|\s+$/g
-Finds either one or more whitespace characters at the start of the text or one or more whitespace characters at the end of the text.
+<sub>Free and open source. Nothing to install. Your pattern never leaves your device.</sub>
 
-/^#(?:[\da-f]{3}|[\da-f]{6})$/i
-The whole text must be "#", then (either (3 characters from 0–9 or a–f) or (6 characters from 0–9 or a–f)), ignoring case.
-```
+<a href="https://othmaneblial.github.io/Regex-For-Humans/assets/explainer.mp4"><img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/video.jpg" width="880" alt="Play the video: Regex For Humans explained in 98 seconds, with sound"></a>
 
-**[Read yours in the browser](https://othmaneblial.github.io/Regex-For-Humans/)**. There is nothing to install, and your pattern never leaves your device. [Workshop](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [60 recipes](https://othmaneblial.github.io/Regex-For-Humans/recipes.html) · [Cheat sheet](https://othmaneblial.github.io/Regex-For-Humans/cheat-sheet/) · [npm](https://www.npmjs.com/package/regex-for-humans)
+</div>
 
 ## Catch the bug you can't see
 
 Did an AI write your regex? Read it before you ship it. The price pattern `/^\d+.\d{2}$/u` accepts `12x34`, because its dot means "any character".
 
-[![The wildcard pattern accepts 12x34. With a literal decimal point, the edited pattern rejects 12x34.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
+<a href="https://othmaneblial.github.io/Regex-For-Humans/">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/bug-dark.png">
+<img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/bug-light.png" width="880" alt="With a bare dot, the price pattern matches both 12.34 and 12x34. With an escaped dot, it matches 12.34 and rejects 12x34.">
+</picture>
+</a>
 
-## Read a pattern
+## Read any pattern
 
-Paste one from a pull request or run this in the terminal.
+<!-- readings -->
+| You see | It says |
+| --- | --- |
+| `/^(?=.*[A-Z])(?=.*\d).{8,}$/` | The whole text must be 8 or more characters (no line breaks); it must contain an uppercase letter (A–Z) and a digit. |
+| `/^\d{5}(?:-\d{4})?$/` | The whole text must be 5 digits, then optionally ("-", then 4 digits). |
+| `/^\s+\|\s+$/g` | Finds either one or more whitespace characters at the start of the text or one or more whitespace characters at the end of the text. |
+| `/^#(?:[\da-f]{3}\|[\da-f]{6})$/i` | The whole text must be "#", then (either (3 characters from 0–9 or a–f) or (6 characters from 0–9 or a–f)), ignoring case. |
+
+Got a nastier one? Try `/\B(?=(\d{3})+(?!\d))/g`. It finds where the commas go, so `1234567` becomes `1,234,567`.
+
+<details>
+<summary><b>Do it from the terminal or your code</b></summary>
 
 ```sh
 printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
   npx --yes regex-for-humans --reverse -
 ```
-
-Two uppercase ASCII letters, a dash and four digits cover the whole string. `regexToRules()` gives you the corresponding rules and flags.
 
 ```js
 import { regexToRules } from 'regex-for-humans';
@@ -50,11 +67,19 @@ start
 end
 ```
 
-Try the less friendly `/\B(?=(\d{3})+(?!\d))/g`. On a string of digits it finds the empty positions for thousands separators. Replace them with commas and `1234567` becomes `1,234,567`.
+</details>
 
 ## Write one from words
 
-For `INV-` followed by two to six ASCII digits, write three lines.
+<a href="https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=invoice-number">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/write-dark.png">
+<img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/write-light.png" width="880" alt="You write three lines: start INV-, between 2 and 6 digits, end. You get the regex ^INV-\d{2,6}$ with the u flag.">
+</picture>
+</a>
+
+<details>
+<summary><b>Copy this example</b></summary>
 
 <!-- example:invoice -->
 ```text
@@ -69,11 +94,13 @@ end
 
 Matches `INV-12` and `INV-123456`. Rejects `INV-1` and `INV-1234567`.
 
-Change `between 2 and 6 digits` to `between 4 and 6 digits`. The resulting regex contains `\d{4,6}`. The workshop shows both patterns and marks examples whose results changed. [Open the invoice recipe](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=invoice-number)
+Change `between 2 and 6 digits` to `between 4 and 6 digits`. The resulting regex contains `\d{4,6}`. [Open the invoice recipe](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=invoice-number)
+
+</details>
 
 ## When it fails
 
-Try `INV-1`. `INV-` matches, then the digit rule needs another digit. The workshop shows where it can prove a match stopped and checks proposed repairs against your examples. [Match failure examples](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/FAILURE_EXPLANATIONS.md)
+Test `INV-1` and the workshop points at the part that stopped: `INV-` matched, then the digits ran out. It can suggest a repair and check it against your examples. [See more failures explained](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/FAILURE_EXPLANATIONS.md)
 
 ## Use it anywhere
 
@@ -93,15 +120,18 @@ console.log(toRegExp(result).test('123'));  // true
 printf 'start "ABC"\n3 digits\nend\n' | npx --yes regex-for-humans --explain
 ```
 
-| Where | What to open |
+| Where | What you get |
 | --- | --- |
-| Browser | Read, test, edit, replace, extract or export in the [workshop](https://othmaneblial.github.io/Regex-For-Humans/workshop/). |
-| Terminal | Compile and translate from stdin or a file. The source checkout also reads a pasted regex directly. [CLI guide](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/CLI.md) |
-| JavaScript or TypeScript | Import the library on Node.js 22+. It uses ESM and has no runtime dependencies. [API reference](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/ARCHITECTURE.md) |
-| VS Code | Build the extension to read regexes on hover. [Extension source](https://github.com/OthmaneBlial/Regex-For-Humans/tree/main/editors/vscode) |
-| Pull request | Set up the review action to see changed JavaScript regexes with examples. [Review action](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/PULL_REQUESTS.md) |
+| **[Browser](https://othmaneblial.github.io/Regex-For-Humans/workshop/)** | Read, test, edit, replace, extract, and export to Python, Go, Rust, Java and more |
+| **[Terminal](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/CLI.md)** | Compile and translate from a file or a pipe |
+| **[JavaScript & TypeScript](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/ARCHITECTURE.md)** | An ESM library for Node.js 22+ with zero dependencies |
+| **[VS Code](https://github.com/OthmaneBlial/Regex-For-Humans/tree/main/editors/vscode)** | Hover a regex to read it (build from source) |
+| **[Pull requests](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/PULL_REQUESTS.md)** | An action that explains every changed JavaScript regex |
 
 ## Keep the parts you capture
+
+<details>
+<summary><b>Pull the year, month and day out of a date</b></summary>
 
 Give each date field a name and use the groups from the native match result. This checks the date’s shape. Use the calendar recipe for range checks.
 
@@ -126,6 +156,8 @@ end
 toRegExp(compile(rules)).exec('2026-10-10').groups;
 // { year: '2026', month: '10', day: '10' }
 ```
+
+</details>
 
 ## The syntax at a glance
 
@@ -157,14 +189,20 @@ Recipes include passing and failing strings and say what falls outside their che
 
 ## What the tool checks
 
-Use a chatbot to suggest a regex if you like. Paste its output here to get a reproducible reading and test it against the strings that matter to you. Regex101 is useful when you need an engine-specific debugger, including PCRE2. [Regex101](https://regex101.com/)
+- **The same answer every time.** A parser reads your regex, so the explanation never changes between runs. Let a chatbot write the pattern, then check it here.
+- **Your flags stay put.** Reading keeps them. Editable rules use Unicode mode, and you're told when that could change a match. Some patterns are read-only.
+- **No frozen tabs.** Browser tests run in a time-limited worker. A copied regex runs under your own app's limits.
 
-The reader keeps the original flags. Editable rules use Unicode mode and flag possible differences. Some patterns are readable only. The workshop runs examples inside a time-limited worker in your browser. Copied regexes run under your application’s own runtime limits. [Compatibility](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/COMPATIBILITY.md) · [Security model](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/SECURITY_MODEL.md)
+Need a PCRE2 debugger? [Regex101](https://regex101.com/) is great at that. [Compatibility](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/COMPATIBILITY.md) · [Security model](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/SECURITY_MODEL.md)
 
-To contribute, open a recipe and find one input worth adding to its tests. [Contributing guide](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [MIT](LICENSE)
+---
 
-### Languages
+<div align="center">
+
+**Did it save you some squinting? [Leave a star](https://github.com/OthmaneBlial/Regex-For-Humans) so the next person finds it.**
+
+[Contributing guide](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [MIT](LICENSE)
 
 [English](README.md) · [简体中文](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/i18n/README.zh-CN.md) · [Español](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/i18n/README.es.md) · [Français](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/i18n/README.fr.md) · [Português do Brasil](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/i18n/README.pt-BR.md) · [日本語](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/i18n/README.ja.md) · [Deutsch](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/i18n/README.de.md) · [हिन्दी](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/i18n/README.hi.md) · [العربية](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/i18n/README.ar.md) · [اردو](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/i18n/README.ur.md)
 
-If a rule here saved you some squinting, a star helps other developers find it.
+</div>

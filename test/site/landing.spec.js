@@ -130,6 +130,7 @@ test("the starter regex reveals why a dot accepts x and tests the literal-dot ed
   await expect(page.locator("#pg-verdict")).toHaveText("× No match");
   await expect(page.locator("#pg-trace")).toContainText("matched “12”");
   expect(await workshopCases()).toEqual([{ text: "12x34", expected: false }]);
+  await expect(page.getByRole("button", { name: "Try 12x34 (expected no match)" })).toBeVisible();
   await text.fill("12.34");
   await expect(page.locator("#pg-verdict")).toHaveText("✓ Match");
   expect(await workshopCases()).toEqual([{ text: "12.34", expected: true }]);

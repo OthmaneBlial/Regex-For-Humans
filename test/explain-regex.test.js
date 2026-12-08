@@ -156,8 +156,11 @@ test("fragments report how deeply they are nested", () => {
 
 test("the readings at the top of the README are the real ones", () => {
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-  const block = /<!-- readings -->\n```text\n([\s\S]*?)\n```/u.exec(readme)?.[1] ?? "";
-  const readings = block.split("\n\n").map((entry) => entry.split("\n"));
+  const block = /<!-- readings -->\n([\s\S]*?)\n\n/u.exec(readme)?.[1] ?? "";
+  const readings = [...block.matchAll(/^\| `(.+)` \| (.+) \|$/gmu)].map(([, literal, summary]) => [
+    literal.replaceAll("\\|", "|"),
+    summary,
+  ]);
   assert.equal(readings.length, 4);
   for (const [literal, summary] of readings)
     assert.equal(explain(parseRegexLiteral(literal)).summary, summary);

@@ -8,7 +8,7 @@ Readings are now sentences, such as `The whole text must be 4 digits.` The homep
 
 GitHub built Pages commit [4bd13da](https://github.com/OthmaneBlial/OthmaneBlial.github.io/commit/4bd13da60068eefcb7a997359a50e57135b35ffc). All 158 public files matched the build. Chromium opened the live homepage and workshop at desktop and phone widths without errors.
 
-The current 0.1.0 artifacts are in `artifacts/release-0.1.0-plain-english/` with `SHA256SUMS`. The 91,303-byte npm archive has SHA-256 `9d5ff1a018e45029f15b75cc8b68554a8d347a0e113bf5d0fa057518413c7fc9` and passed a clean install. The 1,086,685-byte VSIX has SHA-256 `bfb82981a3c59f05d852443bf2faf55711848b492085ea10feff6ccb2cb7d135` and has not been run in VS Code. The npm registry still serves `0.1.0-dev.13`.
+The current 0.1.0 artifacts are in `artifacts/release-0.1.0-plain-english/` with `SHA256SUMS`. The 91,303-byte npm archive has SHA-256 `9d5ff1a018e45029f15b75cc8b68554a8d347a0e113bf5d0fa057518413c7fc9` and passed a clean install. The 1,086,685-byte VSIX has SHA-256 `bfb82981a3c59f05d852443bf2faf55711848b492085ea10feff6ccb2cb7d135` and has not been run in VS Code. npm published that archive as `latest` the same day.
 
 ## The interactive decimal-point reader
 

@@ -1,0 +1,119 @@
+1
+00:00:00,000 --> 00:00:03,380
+You've seen one of these before. Someone wrote it.
+
+2
+00:00:03,413 --> 00:00:05,410
+Maybe an AI wrote it.
+
+3
+00:00:05,410 --> 00:00:09,336
+It's in your code, and nobody on the team can read it.
+
+4
+00:00:09,683 --> 00:00:12,666
+Now paste it into Regex For Humans.
+
+5
+00:00:12,666 --> 00:00:14,189
+It becomes a sentence.
+
+6
+00:00:14,280 --> 00:00:18,287
+Eight or more characters, with an uppercase letter, and a digit.
+
+7
+00:00:18,541 --> 00:00:21,433
+It's a password rule. That's all it ever was.
+
+8
+00:00:21,513 --> 00:00:22,860
+Try another one.
+
+9
+00:00:22,860 --> 00:00:27,459
+Five digits, then, optionally, a dash and four more.
+
+10
+00:00:27,539 --> 00:00:29,617
+It's a U.S. zip code.
+
+11
+00:00:29,617 --> 00:00:30,872
+And this one?
+
+12
+00:00:30,952 --> 00:00:35,447
+It finds spaces at the start of your text, or at the end.
+
+13
+00:00:35,596 --> 00:00:37,988
+But reading is only half of it.
+
+14
+00:00:37,988 --> 00:00:40,347
+The other half is catching bugs.
+
+15
+00:00:40,496 --> 00:00:42,342
+Here's a pattern for prices.
+
+16
+00:00:42,342 --> 00:00:46,128
+Digits, a dot, two digits. It looks right.
+
+17
+00:00:46,370 --> 00:00:50,912
+Now test it with twelve, x, thirty-four. It matches.
+
+18
+00:00:50,991 --> 00:00:54,404
+Because in a regex, a dot means any character.
+
+19
+00:00:54,404 --> 00:00:58,398
+So we click once, to require a real decimal point.
+
+20
+00:00:58,398 --> 00:00:59,745
+And the bug is gone.
+
+21
+00:00:59,745 --> 00:01:01,383
+It works the other way, too.
+
+22
+00:01:01,625 --> 00:01:04,321
+Write what you want, in plain English.
+
+23
+00:01:04,342 --> 00:01:09,903
+Start with I N V, dash. Between two and six digits.
+
+24
+00:01:09,903 --> 00:01:12,841
+End. And there's your regex.
+
+25
+00:01:12,841 --> 00:01:16,115
+Or start from one of sixty ready-made recipes.
+
+26
+00:01:16,115 --> 00:01:21,455
+Then export it to Python, Go, Rust, Java, and more.
+
+27
+00:01:21,455 --> 00:01:23,603
+It's free. It's open source.
+
+28
+00:01:23,603 --> 00:01:28,236
+And it runs in your browser, so your pattern never leaves your device.
+
+29
+00:01:28,236 --> 00:01:31,881
+Regex For Humans. Paste the worst one you've got.
+
+30
+00:01:31,881 --> 00:01:35,365
+And if it helps, leave us a star on GitHub.
