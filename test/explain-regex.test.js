@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 import { explain, regexToRules } from "../index.js";
+import { supportsModifiers } from "../src/flags.js";
 import { LIMITS } from "../src/limits.js";
 
 test("the summary and fragment locations refer to the unmodified native pattern", () => {
@@ -36,16 +37,21 @@ test("short readings describe the contents and repeat count of small consuming g
     'Match the whole input with a capture named "separator" containing (literal text "-", then exactly 2 digits (0–9)), between 2 and 3 times (try the fewest repetitions first).',
   );
   assert.equal(
-    explain(/^(?s:.)+$/u).summary,
-    'Match the whole input with a group with local flags "s" containing (any Unicode code point, including line breaks), one or more times.',
-  );
-  assert.equal(
     explain(/^(?:red|blue)+$/u).summary,
     "Match the whole input with a group without capturing, one or more times.",
   );
   assert.equal(
     explain(/^(?:\d-\d-\d)*$/u).summary,
     "Match the whole input with a group without capturing, zero or more times.",
+  );
+});
+
+test("short readings honor flags inside a small group", { skip: !supportsModifiers() }, () => {
+  // biome-ignore lint/complexity/useRegexLiterals: Node 22 must parse the test without scoped support.
+  const scoped = new RegExp("^(?s:.)+$", "u");
+  assert.equal(
+    explain(scoped).summary,
+    'Match the whole input with a group with local flags "s" containing (any Unicode code point, including line breaks), one or more times.',
   );
 });
 
