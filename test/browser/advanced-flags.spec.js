@@ -118,6 +118,43 @@ test("worker combines requested d/g/y flags once, resets every example and respe
   expect(proof).toBe(512);
 });
 
+test("the workshop shows two native test calls on one global or sticky expression", async ({
+  page,
+}) => {
+  await page.goto("/?example=four-digit-pin");
+  await expect(page.locator("#test-summary")).toHaveText("8 of 8 examples behave as expected");
+  const row = page.locator(".test-row").first();
+  const editor = page.locator("#rules-input");
+  const input = row.locator("textarea");
+  const panel = row.locator(".match-diagnosis");
+  const run = panel.getByRole("button", { name: "Run test() twice", exact: true });
+
+  await editor.fill("start\ndigits\nend");
+  await input.fill("42");
+  await expect(run).toHaveCount(0);
+  await page.locator("#global-flag").check();
+  await run.click();
+  await expect(panel.getByRole("status")).toHaveText(
+    "The first test() returned true. The second call started at lastIndex 2 and returned false.",
+  );
+  await expect(row).toHaveAttribute("data-result", "pass");
+
+  await editor.fill("digits");
+  await page.locator("#match-mode").selectOption("search");
+  await input.fill("12 34");
+  await run.click();
+  await expect(panel.getByRole("status")).toContainText(
+    "The second call started at lastIndex 2 and returned true.",
+  );
+  await page.locator("#global-flag").uncheck();
+  await page.locator("#sticky-flag").check();
+  await run.click();
+  await expect(panel.getByRole("status")).toContainText(
+    "The second call started at lastIndex 2 and returned false.",
+  );
+  await expect(row).toHaveAttribute("data-result", "pass");
+});
+
 test("absolute input anchors never accept a position inside an astral character with m", async ({
   page,
 }) => {

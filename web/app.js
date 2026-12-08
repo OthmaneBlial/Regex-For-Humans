@@ -1230,25 +1230,53 @@ const repairLabels = {
   "lazy-dot": "Try the shortest match first",
 };
 
-/** @param {HTMLDivElement} row @param {TestCase} sample @param {number} captureCount */
-function offerDiagnosis(row, sample, captureCount) {
+/** @param {HTMLDivElement} row @param {TestCase} sample @param {number} captureCount
+ * @param {"mismatch" | "repeat"} [kind]
+ */
+function offerDiagnosis(row, sample, captureCount, kind = "mismatch") {
   const panel = row.querySelector(".match-diagnosis");
   if (!(panel instanceof HTMLElement) || !compiled) return;
   const { source, flags } = compiled;
   const mode = selectedMatchMode();
   const revision = fixtureRevision;
-  const trigger = make("button", "secondary-button", message("Check this mismatch"));
+  const repeat = kind === "repeat";
+  const trigger = make(
+    "button",
+    "secondary-button",
+    message(repeat ? "Run test() twice" : "Check this mismatch"),
+  );
   trigger.type = "button";
   const status = make("p", "");
   status.setAttribute("role", "status");
   trigger.addEventListener("click", async () => {
     trigger.disabled = true;
-    setText(status, message("Checking this mismatch…"));
+    setText(status, message(repeat ? "Checking both calls…" : "Checking this mismatch…"));
     try {
-      const request = { source, flags, mode, cases: [sample], captureCount };
-      const [result] = await diagnosisRunner.run({ ...request, diagnose: true });
+      /** @type {import("./worker-protocol.d.ts").TestPayload} */
+      const request = repeat
+        ? {
+            source,
+            flags,
+            mode: "search",
+            cases: [{ id: sample.id, text: sample.text, expected: sample.expected }],
+          }
+        : { source, flags, mode, cases: [sample], captureCount };
+      const [result] = await diagnosisRunner.run({
+        ...request,
+        diagnose: repeat ? "repeat" : true,
+      });
       if (revision !== fixtureRevision) return;
-      const { progress, wordBoundaryAt, fix } = result?.diagnosis ?? {};
+      const { progress, wordBoundaryAt, fix, repeat: calls } = result?.diagnosis ?? {};
+      if (calls) {
+        setText(
+          status,
+          message(
+            "The first test() returned {first}. The second call started at lastIndex {index} and returned {second}.",
+            { first: String(calls.first), index: calls.secondStart, second: String(calls.second) },
+          ),
+        );
+        return;
+      }
       if (wordBoundaryAt !== undefined) {
         const reason = row.querySelector(".failure-reason");
         if (reason instanceof HTMLElement) reason.hidden = true;
@@ -1351,7 +1379,9 @@ function offerDiagnosis(row, sample, captureCount) {
         message(
           error instanceof TestRunError && error.code === "TIMEOUT"
             ? "This check took too long and was stopped."
-            : "This mismatch could not be checked.",
+            : repeat
+              ? "The two calls could not be checked."
+              : "This mismatch could not be checked.",
         ),
       );
       trigger.disabled = false;
@@ -1455,13 +1485,14 @@ async function updateTestResults() {
   setText(ui.testSummary, message("Checking examples…"));
   ui.testSummary.dataset.state = "neutral";
   try {
+    const { flags } = compiled;
     const captures = compiled.segments.flatMap((segment) =>
       segment.kind === "group" && segment.edge === "start" && segment.capturing ? [segment] : [],
     );
-    const required = failureRequirements(ui.rules.value, compiled.flags);
+    const required = failureRequirements(ui.rules.value, flags);
     const results = await testRunner.run({
       source: compiled.source,
-      flags: compiled.flags,
+      flags,
       mode: selectedMatchMode(),
       cases: testCases.map(({ id, text, expected, expect }) => ({
         id,
@@ -1510,6 +1541,8 @@ async function updateTestResults() {
         explanation.hidden = false;
       }
       if (!evaluation.pass) offerDiagnosis(row, testCases[index], captures.length);
+      else if (evaluation.actual && /[gy]/u.test(flags))
+        offerDiagnosis(row, testCases[index], captures.length, "repeat");
       const checks = row.querySelector(".expectation-checks");
       if (checks) {
         for (const [key, label] of [

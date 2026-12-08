@@ -27,8 +27,13 @@ self.onmessage = async (event) => {
     if (!Array.isArray(cases) || cases.length > MAX_CASES || !["full", "search"].includes(mode)) {
       throw new Error("Invalid example test request.");
     }
-    if (diagnose !== undefined && (diagnose !== true || cases.length !== 1))
+    if (
+      diagnose !== undefined &&
+      ((diagnose !== true && diagnose !== "repeat") || cases.length !== 1)
+    )
       throw new Error("Diagnose one example at a time.");
+    if (diagnose === "repeat" && (mode !== "search" || !/[gy]/u.test(flags)))
+      throw new Error("Check repeated calls with the global or sticky flag.");
     if (
       captureCount !== undefined &&
       (!Number.isSafeInteger(captureCount) || captureCount < 0 || captureCount > 100)
@@ -60,9 +65,7 @@ self.onmessage = async (event) => {
         throw new Error("Detailed match expectations require capture metadata.");
       expectations.set(sample.id, expected);
     }
-    const diagnoseMatch = diagnose
-      ? (await import("./match-diagnosis.js")).diagnoseMatch
-      : undefined;
+    const diagnostics = diagnose ? await import("./match-diagnosis.js") : undefined;
     const explore = captureCount !== undefined;
     let indicesAvailable = false;
     if (explore) {
@@ -152,6 +155,22 @@ self.onmessage = async (event) => {
           ? undefined
           : expectationChecks(expected, matches, replacement, !matchesTruncated);
       const pass = actual === sample.expected && Object.values(checks ?? {}).every(Boolean);
+      /** @type {import("./worker-protocol.d.ts").Diagnosis | undefined} */
+      let diagnosis;
+      if (diagnostics) {
+        if (diagnose === "repeat") {
+          diagnosis = { repeat: diagnostics.testTwice(new RegExp(source, flags), sample.text) };
+        } else {
+          diagnosis = pass
+            ? {}
+            : diagnostics.diagnoseMatch(
+                new RegExp(source, flags),
+                mode,
+                { ...sample, expect: expected },
+                actual,
+              );
+        }
+      }
       return {
         id: sample.id,
         actual,
@@ -161,18 +180,7 @@ self.onmessage = async (event) => {
         ...(checks === undefined ? {} : { checks }),
         ...(replacement === undefined ? {} : { replacement }),
         ...(preciseMatches ? { matchesTruncated } : {}),
-        ...(diagnoseMatch
-          ? {
-              diagnosis: pass
-                ? {}
-                : diagnoseMatch(
-                    new RegExp(source, flags),
-                    mode,
-                    { ...sample, expect: expected },
-                    actual,
-                  ),
-            }
-          : {}),
+        ...(diagnosis ? { diagnosis } : {}),
         ...(explore
           ? {
               matches,

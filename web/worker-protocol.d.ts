@@ -25,7 +25,7 @@ export type TestPayload = {
   mode: MatchMode;
   cases: TestCase[];
   captureCount?: number;
-  diagnose?: boolean;
+  diagnose?: true | "repeat";
 };
 
 export type TestRequest = TestPayload & { id: number };
@@ -35,6 +35,7 @@ export type MatchRange = { start: number; end: number };
 export type Diagnosis = {
   progress?: MatchRange & { offset: number };
   wordBoundaryAt?: number;
+  repeat?: { first: boolean; secondStart: number; second: boolean };
   fix?:
     | { kind: "ignore-case" | "line-anchors" | "trim-end" | "whole-input" | "anchor-choice" }
     | { kind: "class-hyphen" | "literal-dot" | "lazy-dot"; at: number };

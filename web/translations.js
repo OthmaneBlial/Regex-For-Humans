@@ -979,6 +979,23 @@ export const translations = {
     "Revisando esta discrepancia…",
     "Analyse de cet écart…",
   ],
+  "Run test() twice": ["运行两次 test()", "Ejecutar test() dos veces", "Exécuter test() deux fois"],
+  "Checking both calls…": [
+    "正在检查两次调用…",
+    "Comprobando ambas llamadas…",
+    "Vérification des deux appels…",
+  ],
+  "The first test() returned {first}. The second call started at lastIndex {index} and returned {second}.":
+    [
+      "第一次 test() 返回 {first}。第二次调用从 lastIndex {index} 开始，返回 {second}。",
+      "La primera llamada a test() devolvió {first}. La segunda empezó en lastIndex {index} y devolvió {second}.",
+      "Le premier appel à test() a renvoyé {first}. Le second a commencé à lastIndex {index} et a renvoyé {second}.",
+    ],
+  "The two calls could not be checked.": [
+    "无法检查这两次调用。",
+    "No se pudieron comprobar las dos llamadas.",
+    "Les deux appels n’ont pas pu être vérifiés.",
+  ],
   "Got as far as {prefix}. The next check, {fragment}, could not continue at {found}.": [
     "已匹配到 {prefix}。下一个片段 {fragment} 在 {found} 处停止。",
     "La coincidencia llegó hasta {prefix}. La siguiente comprobación, {fragment}, se detuvo en {found}.",

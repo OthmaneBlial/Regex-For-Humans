@@ -66,6 +66,32 @@ test("isolated runner stops a worker that does not answer", async () => {
   assert.equal(worker.terminated, true);
 });
 
+test("repeated-call evidence must agree with the first result and input length", async () => {
+  const repeat = { first: true, secondStart: 1, second: false };
+  for (const [evidence, valid] of [
+    [repeat, true],
+    [{ ...repeat, first: false }, false],
+    [{ ...repeat, secondStart: 2 }, false],
+    [{ ...repeat, secondStart: -1 }, false],
+    [{ ...repeat, second: "false" }, false],
+  ]) {
+    const worker = new FakeWorker(false);
+    const runner = new TestRunner(() => worker, 100);
+    const pending = runner.run({ ...normal, flags: "gu", mode: "search", diagnose: "repeat" });
+    worker.onmessage({
+      data: {
+        id: worker.request.id,
+        results: [
+          { id: 1, actual: true, pass: true, detail: "Matched", diagnosis: { repeat: evidence } },
+        ],
+      },
+    });
+    if (valid) assert.deepEqual((await pending)[0].diagnosis.repeat, repeat);
+    else await assert.rejects(pending, { code: "WORKER_ERROR" });
+    runner.cancel();
+  }
+});
+
 test("isolated runner reports non-Error worker failures", async () => {
   const worker = new FakeWorker();
   worker.postMessage = () => {

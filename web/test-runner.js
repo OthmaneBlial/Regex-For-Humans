@@ -10,10 +10,27 @@ import { OUTPUT_LIMITS, OutputBudget } from "./output-budget.js";
 /** @typedef {import("./worker-protocol.d.ts").Diagnosis} Diagnosis */
 /** @typedef {"CANCELLED" | "TIMEOUT" | "WORKER_ERROR"} TestRunErrorCode */
 
-/** @param {Diagnosis} value @param {string} source @param {number} length */
-function validDiagnosis(value, source, length) {
+/** @param {Diagnosis} value @param {string} source @param {number} length
+ * @param {boolean | undefined} firstCall
+ */
+function validDiagnosis(value, source, length, firstCall) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const { progress, wordBoundaryAt, fix } = value;
+  const { progress, wordBoundaryAt, fix, repeat } = value;
+  if (firstCall !== undefined)
+    return (
+      !!repeat &&
+      typeof repeat === "object" &&
+      !Array.isArray(repeat) &&
+      progress === undefined &&
+      wordBoundaryAt === undefined &&
+      fix === undefined &&
+      repeat.first === firstCall &&
+      Number.isSafeInteger(repeat.secondStart) &&
+      repeat.secondStart >= 0 &&
+      repeat.secondStart <= length &&
+      typeof repeat.second === "boolean"
+    );
+  if (repeat !== undefined) return false;
   if (
     wordBoundaryAt !== undefined &&
     (progress !== undefined ||
@@ -291,7 +308,12 @@ export class TestRunner {
             payload.diagnose
               ? !result.diagnosis ||
                 length === undefined ||
-                !validDiagnosis(result.diagnosis, payload.source, length)
+                !validDiagnosis(
+                  result.diagnosis,
+                  payload.source,
+                  length,
+                  payload.diagnose === "repeat" ? result.actual : undefined,
+                )
               : result.diagnosis !== undefined
           ) {
             invalid();

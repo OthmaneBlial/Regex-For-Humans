@@ -5,13 +5,13 @@ import { CompileError, compile, explain, regexToRules, toRegExp } from "../index
 import { parseRegexLiteral } from "../src/regex-literal.js";
 import { explainMismatch, failureRequirements } from "../web/failure-reasons.js";
 import { recipeForPrompt } from "../web/library.js";
-import { diagnoseMatch, repairMatch } from "../web/match-diagnosis.js";
+import { diagnoseMatch, repairMatch, testTwice } from "../web/match-diagnosis.js";
 
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/everyday.json", import.meta.url)));
 const recipes = JSON.parse(
   readFileSync(new URL("./fixtures/product-scenarios.json", import.meta.url)),
 );
-const floors = { read: 50, write: 34, broken: 14 };
+const floors = { read: 50, write: 34, broken: 15 };
 
 function* probes(examples) {
   yield "";
@@ -145,6 +145,14 @@ function brokenCase({
     "Stale native fixture outcome",
   );
   assert.notEqual(expected, actual, "Fixture must describe an actual mismatch");
+  if (lastIndex !== undefined) {
+    assert.deepEqual(testTwice(parseRegexLiteral(regex), text), {
+      first: expected,
+      secondStart: lastIndex,
+      second: actual,
+    });
+    return;
+  }
   if (repair || progress || wordBoundaryAt !== undefined) {
     const sample = {
       id: 1,

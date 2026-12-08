@@ -11,7 +11,7 @@ Start from the source and public behavior observed on 7 December 2026 at `60847e
 | npm downloads, month | 301 | 301 | npm, comparable 30-day count ending 7 December 2026 |
 | Everyday 100 read | 0/50 | 50/50 | `npm run everyday` |
 | Everyday 100 write | 2/35 | 34/35 | `npm run everyday` |
-| Everyday 100 broken | 4/15 | 14/15 | `npm run everyday` |
+| Everyday 100 broken | 4/15 | 15/15 | `npm run everyday` |
 | Workshop recipes | 34 | 60 | [Live catalog](https://othmaneblial.github.io/Regex-For-Humans/recipes.html) |
 | Seconds from landing to first reading | Unmeasured | Unmeasured | First-use timing |
 | Issues opened by strangers | 0 | 0 | GitHub issues |
