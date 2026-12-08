@@ -106,6 +106,8 @@ test("rejected insertions retain source, selection and examples; manual repairs 
 test("construction controls and feedback stay accessible in all locales and palettes at 320px", async ({
   page,
 }, testInfo) => {
+  // Eight accessibility scans plus two full-page captures can exceed the default on Firefox.
+  test.setTimeout(60_000);
   await page.setViewportSize({ width: 320, height: 900 });
   await ready(page);
   const editor = page.locator("#rules-input");
