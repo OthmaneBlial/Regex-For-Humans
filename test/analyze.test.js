@@ -131,3 +131,15 @@ test("analysis metadata remains bounded and valid across the shared native flag 
     }
   }
 });
+
+test("a repeated group with optional neighbours is reported like the bare repetition", () => {
+  const codes = (rules) => analyze(rules).warnings.map(({ code }) => code);
+  assert.ok(
+    codes("zero or more capture {\none or more word\noptional space\n}").includes(
+      "NESTED_REPETITION",
+    ),
+  );
+  assert.ok(
+    !codes('zero or more group {\n"-"\none or more digits\n}').includes("NESTED_REPETITION"),
+  );
+});

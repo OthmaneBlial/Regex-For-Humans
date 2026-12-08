@@ -474,7 +474,7 @@ button {
 }
 .hero h1 {
   margin: 0;
-  font: italic 400 clamp(66px, 10.1vw, 140px) / 0.8 var(--font-serif);
+  font: italic 400 clamp(60px, 8vw, 112px) / 0.84 var(--font-serif);
   letter-spacing: -0.035em;
 }
 .hero-summary {
@@ -1101,6 +1101,32 @@ button {
 .playground[data-direction="read"] .frag-took:empty {
   display: none;
 }
+/* The sentence is the answer people came for, so it outranks everything but the headline. */
+#pg-read-status {
+  max-width: 62ch;
+  margin: 16px 0 8px;
+  color: var(--text);
+  font-size: clamp(18px, 1.75vw, 24px);
+  line-height: 1.4;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+/* A long pattern reads as an indented outline, because a grid hides its groups. */
+.playground[data-direction="read"] .fragment-list:has(li:nth-child(10)) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  max-height: none;
+  font-size: 15px;
+}
+.playground[data-direction="read"] .fragment-list:has(li:nth-child(10)) li {
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 16px;
+  padding: 7px 10px;
+  padding-inline-start: calc(10px + var(--depth, 0) * 24px);
+  border-top: 0;
+  border-inline-start: 3px solid var(--c);
+}
 .pg-read-heading {
   display: flex;
   justify-content: space-between;
@@ -1156,6 +1182,11 @@ button {
 @media (max-width: 560px) {
   .fragment-list li {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .playground[data-direction="read"] .fragment-list:has(li:nth-child(10)) li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding-inline-start: calc(10px + var(--depth, 0) * 12px);
   }
   .pg-footer .pg-open {
     min-height: 36px;

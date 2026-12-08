@@ -4,9 +4,29 @@
 
 اقرأ تعبير JavaScript المنتظم بإنجليزية بسيطة. اعرف الجزء الذي يطابق نصك، ثم عدّل النمط بتغيير كلمات القواعد.
 
-يطابق نمط السعر <code dir="ltr">12x34</code>. اجعل النقطة حرفية حتى يتطلب النمط فاصلة عشرية فعلية.
+<div dir="ltr" align="left">
+
+```text
+/^(?=.*[A-Z])(?=.*\d).{8,}$/
+The whole text must be 8 or more characters (no line breaks); it must contain an uppercase letter (A–Z) and a digit.
+
+/^\d{5}(?:-\d{4})?$/
+The whole text must be 5 digits, then optionally ("-", then 4 digits).
+
+/^\s+|\s+$/g
+Finds either one or more whitespace characters at the start of the text or one or more whitespace characters at the end of the text.
+
+/^#(?:[\da-f]{3}|[\da-f]{6})$/i
+The whole text must be "#", then (either (3 characters from 0–9 or a–f) or (6 characters from 0–9 or a–f)), ignoring case.
+```
+
+</div>
 
 [جرّب الورشة](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [الموقع](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [الصياغة](../LANGUAGE.md)
+
+## اكتشف الخطأ الخفي
+
+يطابق نمط السعر <code dir="ltr">12x34</code>. اجعل النقطة حرفية حتى يتطلب النمط فاصلة عشرية فعلية.
 
 [![تقبل النقطة غير المسبوقة بشرطة مائلة عكسية 12x34. عند اشتراط نقطة عشرية حرفية لا يتطابق هذا المثال.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 

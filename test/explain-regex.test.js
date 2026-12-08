@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 import { explain, regexToRules } from "../index.js";
 import { LIMITS } from "../src/limits.js";
+import { parseRegexLiteral } from "../src/regex-literal.js";
 
 test("the summary and fragment locations refer to the unmodified native pattern", () => {
   const regex = runInNewContext(String.raw`/^\d{4}$/`);
@@ -150,4 +152,13 @@ test("fragments report how deeply they are nested", () => {
       [")+", 0],
     ],
   );
+});
+
+test("the readings at the top of the README are the real ones", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  const block = /<!-- readings -->\n```text\n([\s\S]*?)\n```/u.exec(readme)?.[1] ?? "";
+  const readings = block.split("\n\n").map((entry) => entry.split("\n"));
+  assert.equal(readings.length, 4);
+  for (const [literal, summary] of readings)
+    assert.equal(explain(parseRegexLiteral(literal)).summary, summary);
 });

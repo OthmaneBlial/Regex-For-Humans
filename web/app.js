@@ -131,6 +131,7 @@ const ui = {
   reviewStatus: requiredElement("review-status", HTMLParagraphElement),
   reviewFindings: requiredElement("review-findings", HTMLDivElement),
   reviewLimits: requiredElement("review-limitations", HTMLUListElement),
+  patternReading: requiredElement("pattern-reading", HTMLParagraphElement),
   reviewReading: requiredElement("review-reading", HTMLParagraphElement),
   reviewCopyActions: requiredElement("review-copy-actions", HTMLDivElement),
   reviewCopyStatus: requiredElement("review-copy-status", HTMLParagraphElement),
@@ -540,6 +541,17 @@ function renderTrace(segments) {
   }
 }
 
+/** A reading can be refused for patterns over its limits. @param {ReturnType<typeof compile>} pattern */
+function readCompiled(pattern) {
+  try {
+    return explain(new RegExp(pattern.source, pattern.flags));
+  } catch (error) {
+    // This browser may also lack a newer flag or scoped syntax that the compiler can write.
+    if (error instanceof CompileError || error instanceof SyntaxError) return null;
+    throw error;
+  }
+}
+
 /** @param {HTMLButtonElement} button @param {RuleFocus} rule */
 function connectRuleButton(button, rule) {
   Object.assign(button.dataset, {
@@ -578,12 +590,10 @@ function renderReview() {
   }
   try {
     reviewResult ??= analyze(ui.rules.value, { flags: compiled.flags });
-    try {
-      compiledReading = explain(new RegExp(compiled.source, compiled.flags));
+    compiledReading = readCompiled(compiled);
+    if (compiledReading) {
       ui.reviewReading.textContent = compiledReading.summary;
       ui.reviewCopyActions.hidden = false;
-    } catch (error) {
-      if (!(error instanceof CompileError)) throw error;
     }
     const count = reviewResult.warnings.length;
     setText(
@@ -2287,8 +2297,10 @@ function compileRules(compareEdit = false, importedForm) {
     ui.copyHint.hidden = copyText !== undefined;
     setCompileState("Compiled", "success");
     setDiagnostic("");
+    ui.patternReading.textContent = readCompiled(compiled)?.summary ?? "";
     renderTrace(compiled.segments);
   } catch (error) {
+    ui.patternReading.textContent = "";
     if (error instanceof CompileError && error.code !== "EMPTY_SOURCE") ruleError = error;
     compiled = null;
     hidePatternChange();
@@ -3123,8 +3135,9 @@ ui.reverseButton.addEventListener("click", () => {
           ? `${reading.summary} Read as JavaScript.`
           : reading.summary;
     const fragments = document.createDocumentFragment();
-    for (const { source, meaning } of reading.fragments) {
+    for (const { source, meaning, depth } of reading.fragments) {
       const row = document.createElement("li");
+      row.style.setProperty("--depth", String(Math.min(depth, 6)));
       const code = document.createElement("code");
       code.textContent = escapeControls(source);
       code.dir = "ltr";

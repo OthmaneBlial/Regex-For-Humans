@@ -1,7 +1,7 @@
 @font-face {
-  font-family: "Inter";
-  src: url("./assets/inter-latin-var.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "IBM Plex Sans";
+  src: url("./assets/ibm-plex-sans-latin-var.woff2") format("woff2");
+  font-weight: 100 700;
   font-style: normal;
   font-display: swap;
 }
@@ -27,8 +27,8 @@
   --paper: #f6f7fb;
   --paper-light: #ffffff;
   --line: #d6dae6;
-  --gold: #c3b8ff;
-  --orange: #5a43ef;
+  --gold: #e0e5ef;
+  --orange: #2a3241;
   --green: #08633c;
   --red: #a91d36;
   --shell: #0e1017;
@@ -37,7 +37,7 @@
   --input-paper: #ffffff;
   --input-line: #b4bacb;
   --placeholder: #555c70;
-  --rule-mark: #e8e5ff;
+  --rule-mark: #e4ebf7;
   --editor-hint: #555c70;
   --divider: #e0e3ed;
   --control-paper: #ffffff;
@@ -46,9 +46,9 @@
   --row-paper: #f4f5fa;
   --row-control-line: #c7ccdb;
   --toggle-paper: #dfe2ec;
-  --toggle-on: #5a43ef;
+  --toggle-on: #2a3241;
   --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --body: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --syntax-keyword: #4330c9;
   --syntax-string: #9b1c31;
@@ -58,7 +58,7 @@
   --syntax-alternation: #5e29b8;
   --syntax-comment: #4e5468;
   --syntax-invalid: #9b1c31;
-  --focus: #5a43ef;
+  --focus: #1a56bd;
 }
 
 :root[data-theme="dark"] {
@@ -69,8 +69,8 @@
   --paper: #0a0b10;
   --paper-light: #12141c;
   --line: #282d3d;
-  --gold: #c3b8ff;
-  --orange: #9d8cff;
+  --gold: #e0e5ef;
+  --orange: #e0e5ef;
   --green: #5fe0a2;
   --red: #ff7f90;
   --shell: #10121b;
@@ -79,7 +79,7 @@
   --input-paper: #0e1016;
   --input-line: #3b4156;
   --placeholder: #9097ad;
-  --rule-mark: #232046;
+  --rule-mark: #1c2738;
   --editor-hint: #9aa2b8;
   --divider: #242836;
   --control-paper: #1b1f2c;
@@ -88,7 +88,7 @@
   --row-paper: #181b25;
   --row-control-line: #3b4156;
   --toggle-paper: #2c3142;
-  --toggle-on: #7c6cff;
+  --toggle-on: #6f7c96;
   --syntax-keyword: #b3a6ff;
   --syntax-string: #ff9fc0;
   --syntax-capture: #ffe082;
@@ -97,7 +97,7 @@
   --syntax-alternation: #d6baff;
   --syntax-comment: #b5bdd1;
   --syntax-invalid: #ff99a8;
-  --focus: #9d8cff;
+  --focus: #7db5ff;
 }
 
 * {
@@ -1053,6 +1053,16 @@ a {
   font: 600 clamp(16px, 2.2vw, 26px) / 1.35 var(--mono);
   white-space: pre;
 }
+.pattern-reading {
+  margin: 14px 0 0;
+  color: #eef0f6;
+  font-size: 17px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.pattern-reading:empty {
+  display: none;
+}
 .result-actions {
   display: flex;
   align-items: center;
@@ -1310,11 +1320,11 @@ a {
 .diagram-viewport rect.scope.is-related,
 .diagram-viewport .diagram-rule.is-related > .tile {
   fill: #e8e5ff;
-  stroke: #5a43ef;
+  stroke: #1a56bd;
   stroke-width: 3;
 }
 .diagram-viewport .diagram-rule:focus-visible {
-  outline: 3px solid #5a43ef;
+  outline: 3px solid #1a56bd;
   outline-offset: 3px;
 }
 .diagram-message {
@@ -2093,4 +2103,12 @@ a {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.4rem;
   }
+}
+
+#reverse-reading-summary {
+  font-size: 17px;
+  line-height: 1.45;
+}
+#reverse-reading-fragments li {
+  padding-inline-start: calc(var(--depth, 0) * 18px);
 }

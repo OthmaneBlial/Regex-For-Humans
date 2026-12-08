@@ -2,9 +2,25 @@
 
 Leia uma regex de JavaScript em inglês simples. Veja qual trecho corresponde ao seu texto e mude o padrão editando as palavras.
 
-O padrão de preços aceita `12x34`. Use um ponto literal para exigir o separador decimal.
+```text
+/^(?=.*[A-Z])(?=.*\d).{8,}$/
+The whole text must be 8 or more characters (no line breaks); it must contain an uppercase letter (A–Z) and a digit.
+
+/^\d{5}(?:-\d{4})?$/
+The whole text must be 5 digits, then optionally ("-", then 4 digits).
+
+/^\s+|\s+$/g
+Finds either one or more whitespace characters at the start of the text or one or more whitespace characters at the end of the text.
+
+/^#(?:[\da-f]{3}|[\da-f]{6})$/i
+The whole text must be "#", then (either (3 characters from 0–9 or a–f) or (6 characters from 0–9 or a–f)), ignoring case.
+```
 
 [Experimentar a oficina](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Site](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [Sintaxe](../LANGUAGE.md)
+
+## Encontre o erro que não aparece
+
+O padrão de preços aceita `12x34`. Use um ponto literal para exigir o separador decimal.
 
 [![O ponto sem escape permite 12x34. O ponto literal rejeita esse exemplo.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 

@@ -127,6 +127,58 @@ const PLURAL_SHORTHANDS = new Map([
 
 // Workshop suggestions use the parser's own vocabulary; acceptance still goes through parse.
 export const SHORTHAND_RULES = Object.freeze([...SHORTHANDS.keys(), ...SHORTHAND_ALIASES.keys()]);
+const SUGGESTED_RULES = [
+  ...SHORTHAND_RULES,
+  ...["start", "end", "line start", "line end", "word boundary"],
+  ...["any character", "any text", "anything", "tab", "new line"],
+];
+const PUNCTUATION = new Map(
+  Object.entries({
+    comma: ",",
+    colon: ":",
+    semicolon: ";",
+    slash: "/",
+    underscore: "_",
+    dash: "-",
+    hyphen: "-",
+    dot: ".",
+    period: ".",
+  }),
+);
+
+/** Edits needed to turn one short phrase into another. @param {string} left @param {string} right */
+function editDistance(left, right) {
+  let previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+  for (let row = 1; row <= left.length; row += 1) {
+    const current = [row];
+    for (let column = 1; column <= right.length; column += 1)
+      current[column] = Math.min(
+        previous[column] + 1,
+        current[column - 1] + 1,
+        previous[column - 1] + (left[row - 1] === right[column - 1] ? 0 : 1),
+      );
+    previous = current;
+  }
+  return previous[right.length];
+}
+
+/** The closest rule to a phrase nobody recognizes. @param {string} text */
+function suggestRule(text) {
+  const fallback = "Try `line start`, `any text` or `3 digits`.";
+  if (text.length > 32) return fallback;
+  const phrase = text.toLowerCase().replace(/^(?:an?|the)\s+/u, "");
+  const mark = PUNCTUATION.get(phrase);
+  if (mark) return `Put the character itself in quotes: \`"${mark}"\`.`;
+  if (phrase.startsWith("at most ")) return `Did you mean \`up to ${phrase.slice(8)}\`?`;
+  let best = "";
+  let distance = phrase.length < 5 ? 2 : 3;
+  for (const rule of SUGGESTED_RULES) {
+    const edits = editDistance(phrase, rule);
+    if (edits < distance) [best, distance] = [rule, edits];
+  }
+  return best ? `Did you mean \`${best}\`?` : fallback;
+}
+
 export const BACKREFERENCE_RULE = "same as capture";
 const BACKREFERENCE_PREFIX = new RegExp(`^${BACKREFERENCE_RULE}(?:\\s+|$)`, "iu");
 
@@ -1045,7 +1097,7 @@ function parseItem(text, location, rawLine, inClass = false) {
                     ? "Use `space` for one whitespace character or `spaces` for one or more, including line breaks."
                     : /^words?(?:\s|$)/i.test(remaining)
                       ? "Use `word character` for one ASCII letter, digit or underscore, or `word characters` for one or more."
-                      : "Try `line start`, `any text` or `3 digits`.",
+                      : suggestRule(remaining),
   );
 }
 

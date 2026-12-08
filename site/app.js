@@ -230,36 +230,37 @@ textTextarea?.addEventListener("scroll", () => syncScroll(textTextarea, textPain
 if (verdictEl) verdictEl.textContent = "Loading…";
 
 try {
-  const { compile, explain, regexToRules, exportRegex } = await import(
-    `./workshop/index.js${assetSearch}`
-  );
-  const { parseRegexClipboard, PYTHON_IMPORT_NOTE, REGEX_LITERAL_INPUT_LIMIT } = await import(
-    `./workshop/src/regex-literal.js${assetSearch}`
-  );
-  const { copyPatternInForm } = await import(`./workshop/web/copy-pattern.js${assetSearch}`);
-  const { createFixtureLink, readingFragment, readReadingLink, shareLinkLimit } = await import(
-    `./workshop/web/fixtures.js${assetSearch}`
-  );
-  const { readExportTarget, saveExportTarget } = await import(
-    `./workshop/web/export-preference.js${assetSearch}`
-  );
-  const { initializePatternReport } = await import(
-    `./workshop/web/pattern-report.js${assetSearch}`
-  );
-  const showPatternReport = initializePatternReport();
-
-  let recipes = [];
-  try {
+  // Load everything at once: a chain of awaits left the first screen empty for seconds.
+  const load = (path) => import(`./workshop/${path}${assetSearch}`);
+  const loadRecipes = async () => {
     const recipeUrl = new URL("./workshop/test/fixtures/product-scenarios.json", import.meta.url);
     recipeUrl.search = assetSearch;
-    const response = await fetch(recipeUrl);
-    if (response.ok) {
-      const parsed = await response.json();
-      if (Array.isArray(parsed)) recipes = parsed;
+    try {
+      const response = await fetch(recipeUrl);
+      const parsed = response.ok ? await response.json() : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return []; // Keep built-in fallback samples if recipe JSON fails to load.
     }
-  } catch {
-    // Keep built-in fallback samples if recipe JSON fails to load.
-  }
+  };
+  const [
+    { compile, explain, regexToRules, exportRegex },
+    { parseRegexClipboard, PYTHON_IMPORT_NOTE, REGEX_LITERAL_INPUT_LIMIT },
+    { copyPatternInForm },
+    { createFixtureLink, readingFragment, readReadingLink, shareLinkLimit },
+    { readExportTarget, saveExportTarget },
+    { initializePatternReport },
+    recipes,
+  ] = await Promise.all([
+    load("index.js"),
+    load("src/regex-literal.js"),
+    load("web/copy-pattern.js"),
+    load("web/fixtures.js"),
+    load("web/export-preference.js"),
+    load("web/pattern-report.js"),
+    loadRecipes(),
+  ]);
+  const showPatternReport = initializePatternReport();
 
   const recipeMap = new Map(recipes.map((recipe) => [recipe.id, recipe]));
 
@@ -429,6 +430,7 @@ try {
       if (!segment.source && !segment.explanation) return;
       const li = document.createElement("li");
       li.dataset.seg = String(segIndex);
+      li.style.setProperty("--depth", String(Math.min(segment.depth ?? 0, 6)));
       li.dataset.c = color;
 
       const code = document.createElement("code");
@@ -754,8 +756,9 @@ try {
   }
 
   function readingSegments(reading) {
-    return reading.fragments.map(({ source, meaning }) => ({
+    return reading.fragments.map(({ source, meaning, depth }) => ({
       source,
+      depth,
       explanation: meaning,
       kind: source === "^" || source === "$" ? "anchor" : "atom",
     }));
@@ -813,6 +816,7 @@ try {
           ? compiled.segments.map((segment, index) => ({
               ...segment,
               explanation: nativeSegments[index].explanation,
+              depth: nativeSegments[index].depth,
             }))
           : (nativeSegments ?? compiled.segments);
       currentColors = colorSegments(segments);

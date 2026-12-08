@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -38,9 +38,34 @@ if (!stylesheetReference.test(homepage))
 const previewReference = /<img src="\.\/assets\/workshop-preview\.png(?:\?[^"\s]*)?"[^>]*>/u;
 if (!previewReference.test(homepage))
   throw new Error("The homepage workshop screenshot reference is missing.");
+// Preload the compiler's whole import graph, so the reader starts after one round trip.
+const preloads = new Set();
+function preload(path, search) {
+  const url = `./workshop/${path}?v=${search}`;
+  if (preloads.has(url)) return;
+  preloads.add(url);
+  const source = readFileSync(join(output, path), "utf8");
+  for (const [, specifier] of source.matchAll(/\bfrom "(\.{1,2}\/[^"?]+)\?v=[^"]+"/gu))
+    preload(normalize(join(dirname(path), specifier)), workshopVersion);
+}
+for (const path of [
+  "index.js",
+  "src/regex-literal.js",
+  "web/copy-pattern.js",
+  "web/fixtures.js",
+  "web/export-preference.js",
+  "web/pattern-report.js",
+])
+  preload(path, appVersion);
+const preloadBlock = /(<!-- modulepreload:start -->)[\s\S]*?(<!-- modulepreload:end -->)/u;
+if (!preloadBlock.test(homepage)) throw new Error("The homepage module preload block is missing.");
 writeFileSync(
   homepagePath,
   homepage
+    .replace(
+      preloadBlock,
+      `$1\n${[...preloads].map((url) => `  <link rel="modulepreload" href="${url}">\n`).join("")}  $2`,
+    )
     .replace(appReference, `src="./app.js?v=${appVersion}"`)
     .replace(stylesheetReference, `href="./styles.css?v=${stylesheetVersion}"`)
     .replace(previewReference, (image) =>

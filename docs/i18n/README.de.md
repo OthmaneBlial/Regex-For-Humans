@@ -2,9 +2,25 @@
 
 Lies einen JavaScript-RegEx in einfachem Englisch. Prüfe, welche Teile auf deinen Text passen, und ändere das Muster über die Regeln.
 
-Der RegEx für Preise akzeptiert `12x34`. Ein maskierter Punkt verlangt das Dezimaltrennzeichen.
+```text
+/^(?=.*[A-Z])(?=.*\d).{8,}$/
+The whole text must be 8 or more characters (no line breaks); it must contain an uppercase letter (A–Z) and a digit.
+
+/^\d{5}(?:-\d{4})?$/
+The whole text must be 5 digits, then optionally ("-", then 4 digits).
+
+/^\s+|\s+$/g
+Finds either one or more whitespace characters at the start of the text or one or more whitespace characters at the end of the text.
+
+/^#(?:[\da-f]{3}|[\da-f]{6})$/i
+The whole text must be "#", then (either (3 characters from 0–9 or a–f) or (6 characters from 0–9 or a–f)), ignoring case.
+```
 
 [Werkstatt ausprobieren](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Website](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [Syntax](../LANGUAGE.md)
+
+## Den unsichtbaren Fehler finden
+
+Der RegEx für Preise akzeptiert `12x34`. Ein maskierter Punkt verlangt das Dezimaltrennzeichen.
 
 [![Der Platzhalter-Punkt akzeptiert 12x34. Ein wörtlicher Punkt lehnt diesen Text ab.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 

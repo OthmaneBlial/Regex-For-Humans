@@ -296,10 +296,10 @@ test("a failed homepage compiler keeps copy and workshop navigation available an
   await expect(page.locator("#pg-verdict")).toHaveText("Demo unavailable");
   await expect(page.locator("#pg-trace")).toContainText("The live compiler could not load");
   await expect(page.locator('[data-example="hex-color"]')).toBeDisabled();
-  for (const target of ["pg-rules", "pg-regex-text"]) {
-    await page.locator(`[data-copy="${target}"]`).click();
-    await expect(page.locator(`[data-copy="${target}"]`)).toHaveText("Copied ✓");
-  }
+  await expect(page.locator("#pg-read-status")).toContainText("The whole text must be");
+  const copy = page.locator('[data-copy="pg-regex-text"]');
+  await copy.click();
+  await expect(copy).toHaveText("Copied ✓");
   await expect(page.locator("#pg-open")).toHaveAttribute("href", "./workshop/");
   expect(errors).toEqual([]);
   await page.unroute("**/workshop/index.js*");

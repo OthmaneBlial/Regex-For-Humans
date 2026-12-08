@@ -2,9 +2,25 @@
 
 JavaScript regex को सरल अंग्रेज़ी में पढ़ें। देखें कि आपके टेक्स्ट का कौन-सा हिस्सा किस टुकड़े से मिला, फिर शब्द बदलकर पैटर्न संपादित करें।
 
-कीमत वाला पैटर्न `12x34` का भी मिलान करता है। दशमलव बिंदु को अनिवार्य करने के लिए डॉट को एस्केप करें।
+```text
+/^(?=.*[A-Z])(?=.*\d).{8,}$/
+The whole text must be 8 or more characters (no line breaks); it must contain an uppercase letter (A–Z) and a digit.
+
+/^\d{5}(?:-\d{4})?$/
+The whole text must be 5 digits, then optionally ("-", then 4 digits).
+
+/^\s+|\s+$/g
+Finds either one or more whitespace characters at the start of the text or one or more whitespace characters at the end of the text.
+
+/^#(?:[\da-f]{3}|[\da-f]{6})$/i
+The whole text must be "#", then (either (3 characters from 0–9 or a–f) or (6 characters from 0–9 or a–f)), ignoring case.
+```
 
 [वर्कशॉप आज़माएँ](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [वेबसाइट](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [सिंटैक्स](../LANGUAGE.md)
+
+## छिपी हुई गलती पकड़ें
+
+कीमत वाला पैटर्न `12x34` का भी मिलान करता है। दशमलव बिंदु को अनिवार्य करने के लिए डॉट को एस्केप करें।
 
 [![बिना एस्केप किया डॉट 12x34 को स्वीकार करता है। शाब्दिक डॉट लगाने पर यह मिलान नहीं होता।](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 

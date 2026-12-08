@@ -1,12 +1,29 @@
 # Regex For Humans
 
-**Read between the slashes.** Paste a JavaScript regex to see what each part does on real text.
+**Paste a regex. Read it in plain English.** Then change the English and get the regex back.
 
-The price pattern `/^\d+.\d{2}$/u` accepts `12x34`. A dot matches the `x` just as happily as it matches a decimal point. Give the dot a backslash and the unwanted match disappears.
+<!-- readings -->
+```text
+/^(?=.*[A-Z])(?=.*\d).{8,}$/
+The whole text must be 8 or more characters (no line breaks); it must contain an uppercase letter (A–Z) and a digit.
+
+/^\d{5}(?:-\d{4})?$/
+The whole text must be 5 digits, then optionally ("-", then 4 digits).
+
+/^\s+|\s+$/g
+Finds either one or more whitespace characters at the start of the text or one or more whitespace characters at the end of the text.
+
+/^#(?:[\da-f]{3}|[\da-f]{6})$/i
+The whole text must be "#", then (either (3 characters from 0–9 or a–f) or (6 characters from 0–9 or a–f)), ignoring case.
+```
+
+**[Read yours in the browser](https://othmaneblial.github.io/Regex-For-Humans/)**. There is nothing to install, and your pattern never leaves your device. [Workshop](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [60 recipes](https://othmaneblial.github.io/Regex-For-Humans/recipes.html) · [Cheat sheet](https://othmaneblial.github.io/Regex-For-Humans/cheat-sheet/) · [npm](https://www.npmjs.com/package/regex-for-humans)
+
+## Catch the bug you can't see
+
+Did an AI write your regex? Read it before you ship it. The price pattern `/^\d+.\d{2}$/u` accepts `12x34`, because its dot means "any character".
 
 [![The wildcard pattern accepts 12x34. With a literal decimal point, the edited pattern rejects 12x34.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
-
-**[Try it on the website](https://othmaneblial.github.io/Regex-For-Humans/)** · [Open the workshop](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [npm](https://www.npmjs.com/package/regex-for-humans)
 
 ## Read a pattern
 

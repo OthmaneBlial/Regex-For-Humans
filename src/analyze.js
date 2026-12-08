@@ -290,7 +290,10 @@ export function analyze(source, options = {}) {
       if (max === 0) continue;
       const repeated = repeatedParent || max > 1;
       if (node.kind === "group") {
-        const child = node.nodes.length === 1 ? node.nodes[0] : null;
+        // Optional neighbours can match nothing, so (\w+\s?)* repeats like (\w+)*.
+        const required = node.nodes.filter((part) => bounds(part)[0] > 0);
+        const child =
+          required.length === 1 ? required[0] : node.nodes.length === 1 ? node.nodes[0] : null;
         if (max > 1 && child && unitKey(child) !== null) {
           const [childMin, childMax] = unitBounds(child);
           if (childMax > childMin)
@@ -298,7 +301,7 @@ export function analyze(source, options = {}) {
               node,
               "NESTED_REPETITION",
               "warning",
-              "A repeated group contains a variable repetition of the same matching unit.",
+              "A repetition inside a repetition can split the same text many ways. Long text that almost matches may take very long.",
               "Review ways to divide input between iterations. Consider one repetition or a disjoint delimiter; preserve required capture and reference behavior.",
             );
         }
@@ -373,7 +376,7 @@ export function analyze(source, options = {}) {
             node,
             "ADJACENT_REPETITIONS",
             "warning",
-            "Adjacent variable repetitions share matching units and may create multiple ways to divide input.",
+            "Two neighboring repetitions can match the same characters. Long text that almost matches may take very long.",
             "Combine bounds only when that preserves your intent and captures, or separate fields with a delimiter their repeated units cannot match.",
           );
       }

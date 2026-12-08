@@ -28,9 +28,35 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preload" href="./assets/fonts/ibm-plex-sans-latin-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=10ab61bba915">
+  <link rel="stylesheet" href="./styles.css?v=038bdb7add94">
+  <!-- modulepreload:start -->
+  <link rel="modulepreload" href="./workshop/index.js?v=7e514fa3d675">
+  <link rel="modulepreload" href="./workshop/src/compiler.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/src/ast.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/src/diagnostics.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/src/display.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/src/explain.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/src/flags.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/src/parser.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/src/limits.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/src/analyze.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/src/diagram.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/src/edit-group.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/src/export.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/src/regex-to-rules.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/src/reading-words.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/src/regex-literal.js?v=7e514fa3d675">
+  <link rel="modulepreload" href="./workshop/src/python-regex.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/web/copy-pattern.js?v=7e514fa3d675">
+  <link rel="modulepreload" href="./workshop/index.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/web/fixtures.js?v=7e514fa3d675">
+  <link rel="modulepreload" href="./workshop/src/regex-literal.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/web/expectations.js?v=d11ce06eb930">
+  <link rel="modulepreload" href="./workshop/web/export-preference.js?v=7e514fa3d675">
+  <link rel="modulepreload" href="./workshop/web/pattern-report.js?v=7e514fa3d675">
+  <!-- modulepreload:end -->
   <script src="./theme.js"></script>
-  <script type="module" src="./app.js?v=2d2a6ab79c75"></script>
+  <script type="module" src="./app.js?v=7e514fa3d675"></script>
 </head>
 <body class="homepage">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -64,16 +90,16 @@
           <p class="hero-summary">Paste a JavaScript regex, read it in plain English, and see what it does on your text.</p>
         </div>
 
-        <section class="playground" id="playground" aria-labelledby="playground-title">
+        <section class="playground" id="playground" data-direction="read" aria-labelledby="playground-title">
           <h2 id="playground-title" class="sr-only">Regex reader and editor</h2>
           <div class="pg-toolbar">
             <div class="segmented" role="tablist" aria-label="Direction">
-              <button type="button" role="tab" id="mode-read" aria-selected="false" aria-controls="pg-body">Read regex</button>
-              <button type="button" role="tab" id="mode-write" aria-selected="true" aria-controls="pg-body">Edit rules</button>
+              <button type="button" role="tab" id="mode-read" aria-selected="true" aria-controls="pg-body">Read regex</button>
+              <button type="button" role="tab" id="mode-write" aria-selected="false" tabindex="-1" aria-controls="pg-body">Edit rules</button>
             </div>
           </div>
 
-          <div class="pg-body" id="pg-body" role="tabpanel" aria-labelledby="mode-write">
+          <div class="pg-body" id="pg-body" role="tabpanel" aria-labelledby="mode-read">
             <div class="pg-pane pg-rules-pane">
               <div class="pane-head">
                 <span class="pane-title"><span class="dot dot-human" aria-hidden="true"></span><label for="pg-rules">Rules</label></span>
@@ -93,13 +119,13 @@ end</textarea>
             </div>
 
             <div class="pg-pane pg-regex-pane">
-              <div class="pg-read" id="pg-read" hidden>
+              <div class="pg-read" id="pg-read">
                 <div class="pg-read-heading">
                   <label for="pg-regex-input">Paste a regex</label>
                   <button id="pg-copy-reading" type="button" class="ghost-button" data-copy="pg-reading-link" disabled>Copy reading link</button>
                 </div>
-                <input id="pg-regex-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" dir="ltr" placeholder="/^\d+.\d{2}$/u" aria-describedby="pg-read-status">
-                <p id="pg-read-status" class="pane-foot" role="status">Paste a regex, a RegExp constructor or a Python raw string.</p>
+                <input id="pg-regex-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" dir="ltr" placeholder="/^\d+.\d{2}$/u" value="/^\d+.\d{2}$/u" aria-describedby="pg-read-status">
+                <p id="pg-read-status" class="pane-foot" role="status">The whole text must be one or more digits, then any character except a line break, then 2 digits.</p>
                 <details id="pattern-report" class="pattern-report" hidden>
                   <summary>Report this pattern</summary>
                   <p id="pattern-report-help">Opening GitHub sends the pattern shown below to prefill a public issue. Replace private text with a short example. Any test text stays here.</p>

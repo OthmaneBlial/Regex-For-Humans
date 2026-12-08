@@ -2,9 +2,25 @@
 
 Lisez un regex JavaScript en anglais simple. Voyez quelle partie correspond à votre texte, puis modifiez le motif en changeant les mots.
 
-Le motif de prix accepte `12x34`. Rendez le point littéral pour exiger le séparateur décimal.
+```text
+/^(?=.*[A-Z])(?=.*\d).{8,}$/
+The whole text must be 8 or more characters (no line breaks); it must contain an uppercase letter (A–Z) and a digit.
+
+/^\d{5}(?:-\d{4})?$/
+The whole text must be 5 digits, then optionally ("-", then 4 digits).
+
+/^\s+|\s+$/g
+Finds either one or more whitespace characters at the start of the text or one or more whitespace characters at the end of the text.
+
+/^#(?:[\da-f]{3}|[\da-f]{6})$/i
+The whole text must be "#", then (either (3 characters from 0–9 or a–f) or (6 characters from 0–9 or a–f)), ignoring case.
+```
 
 [Essayer l’atelier](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Site](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [Syntaxe](../LANGUAGE.md)
+
+## Repérer l’erreur invisible
+
+Le motif de prix accepte `12x34`. Rendez le point littéral pour exiger le séparateur décimal.
 
 [![Sans échappement, le point accepte le x de 12x34. Une fois le point rendu littéral, cet exemple échoue.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 

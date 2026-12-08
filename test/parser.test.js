@@ -872,3 +872,19 @@ test("everyday aliases use the same atoms, counts and anchors as canonical rules
   assert.throws(() => parse("3 to 2 numbers"), { code: "INVALID_RANGE", column: 6 });
   assert.throws(() => parse("exactly -3 numbers"), { code: "INVALID_REPETITION", column: 9 });
 });
+
+test("a mistyped rule suggests the one that was meant", () => {
+  for (const [rule, hint] of [
+    ["whitespce", "Did you mean `whitespace`?"],
+    ["3 digts", "Did you mean `digits`?"],
+    ["a space", "Did you mean `space`?"],
+    ["at most 3 digits", "Did you mean `up to 3 digits`?"],
+    ["comma", 'Put the character itself in quotes: `","`.'],
+    ["zebra", "Try `line start`, `any text` or `3 digits`."],
+  ])
+    assert.throws(
+      () => parse(rule),
+      (error) => error instanceof CompileError && error.hint === hint,
+      rule,
+    );
+});

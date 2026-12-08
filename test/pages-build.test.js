@@ -25,6 +25,17 @@ test("Pages app and stylesheet URLs change with their inputs and stay stable oth
     }
     const previewPath = join(root, "site", "assets", "workshop-preview.png");
     cpSync(new URL("../site/assets/workshop-preview.png", import.meta.url), previewPath);
+    for (const name of [
+      "index.js",
+      "src/regex-literal.js",
+      "web/copy-pattern.js",
+      "web/fixtures.js",
+      "web/export-preference.js",
+      "web/pattern-report.js",
+    ]) {
+      mkdirSync(join(root, "dist", name, ".."), { recursive: true });
+      writeFileSync(join(root, "dist", name), "export {};\n");
+    }
     const workshopPath = join(root, "dist", "index.html");
     const workshopHtml = (version) =>
       `<script type="module" src="./web/app.js?v=${version}"></script>`;
