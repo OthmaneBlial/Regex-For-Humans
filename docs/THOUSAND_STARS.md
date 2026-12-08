@@ -20,15 +20,14 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Next
 
-1. Publish the rebuilt homepage and workshop copy-format update after the complete gate passes.
-2. Publish the verified npm archive and run the direct reader command from a clean directory.
-3. Run first-use sessions when participants are available, then follow the [launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md).
+1. Publish the verified npm archive and run the direct reader command from a clean directory.
+2. Run first-use sessions when participants are available, then follow the [launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md).
 
 ## Done
 
-- `cb461e1` rebuilt the homepage and README around a wildcard price regex. The homepage action makes the dot literal and reruns the same example. The site suite and the README example checks passed, and the complete deployment gate is running.
+- `cb461e1` rebuilt the homepage and README around a wildcard price regex. The homepage action makes the dot literal and reruns the same example. Pages published the verified build at `07c8ec9`. `21989db` records the new workflow in the launch clips. [Release record](DISTRIBUTION.md)
 - `03bd6af` made the homepage reader hand off verified example verdicts to the workshop. Othmane asked for another visual direction after reviewing the invoice layout.
-- `f2cffbb` keeps the RegExp constructor or Python string format when copying a supported workshop edit. The copy format survives local draft recovery. Focused Chromium, Firefox, WebKit and homepage tests passed. Python edits that need an export review show a message beside the disabled copy button.
+- `f2cffbb` keeps the RegExp constructor or Python string format when copying a supported workshop edit. The copy format survives local draft recovery. Python edits that need an export review show a message beside the disabled copy button. Live desktop and mobile-width Chrome checked the clipboard and export guidance after Pages published `07c8ec9`.
 - `a355948` and `c6ebb3e` show the previous and current regex after a rule or flag edit. The comparison resumes from the last valid pattern after a rule error. Pages published the verified build at `3373403`. [Release record](DISTRIBUTION.md)
 - `93aa774` verified the examples and command selectors in the newcomer [issue drafts](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/issues.md).
 - `b0eb7b3` explains the contents of small groups in the shared short reading. Pages published the verified build at `c744c04`. `0fafa64` points the launch commands to the refreshed npm archive and VSIX. [Release record](DISTRIBUTION.md)

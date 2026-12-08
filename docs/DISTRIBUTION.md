@@ -1,5 +1,15 @@
 # Distribution decision record
 
+## The interactive decimal-point reader
+
+On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=2 npm run verify` passed at `cb461e1` with 479 passing Node tests, four existing skips, 866 Chromium checks, 548 Firefox and WebKit checks and 70 homepage and guide checks. The browser checks passed without retries. The audit found zero vulnerabilities. The Everyday 100 passed all 50 readings, 35 authoring tasks and 15 failure diagnoses.
+
+The redesigned homepage and README open with the price pattern `/^\d+.\d{2}$/u`. The browser shows the wildcard matching `x` in `12x34`. **Require a decimal point** edits the pattern, checks the same input again and leaves `12.34` passing. The site uses a large serif headline and a charcoal pattern panel in both color schemes. `21989db` records the same workflow and the real clipboard output in the launch videos.
+
+GitHub built Pages commit [07c8ec9](https://github.com/OthmaneBlial/OthmaneBlial.github.io/commit/07c8ec9b308260d53a086ae28b5a072d337794e4). All 159 public files matched the built SHA-256. Chrome, Firefox and WebKit verified the decimal-point edit at desktop and phone widths. Firefox and WebKit also verified the example and verdict in the workshop after opening the edited reading. Live Chrome checked clipboard formats after workshop edits, the export guidance for unsupported Python edits, the previous and current patterns, sharing, replacement, extraction, guides and `llms.txt`.
+
+The 0.1.0 artifacts are in `artifacts/release-0.1.0-price-reader/` with `SHA256SUMS`. The 86,789-byte npm archive has SHA-256 `f38481ff405d340c5c4e9625a8ab15cbea73b48ba8e388c043a5bd9d57a880fa`. Clean consumers passed on Node 22.23.3, 24.21.0, 25.9.0 and 26.11.1. A fresh install verified both launch reading commands and the README CLI examples. The 1,084,486-byte VSIX is byte-identical to the installed, tested grouped-reading candidate, with SHA-256 `bdd9da981f5b20c060498f5d67fb997ed20038556df8c4b5031cc9f59bcf9e77`. The npm registry still serves `0.1.0-dev.13`, and independent first-use timings remain unmeasured. [Launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md)
+
 ## Before and after the last regex edit
 
 On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=2 npm run verify` passed at `c6ebb3e` with 478 passing Node tests, four existing skips, 864 Chromium checks, 548 Firefox and WebKit checks and 68 homepage and guide checks. The audit found zero vulnerabilities, and the clean npm consumer verified the same 0.1.0 package bytes as the grouped-reading candidate. An earlier three-worker run timed out during a builder screenshot. That case passed twice in isolation at this revision and passed in the full two-worker run.
@@ -14,7 +24,7 @@ On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=3 npm run verify` passed at `b0eb7b
 
 GitHub built Pages commit [c744c04](https://github.com/OthmaneBlial/OthmaneBlial.github.io/commit/c744c04b149610844308fcb8f4d8714283762685). All 158 public files matched the verified build by SHA-256. Chrome at 1280 and 390 pixels showed the repeated dash and letters on the homepage and in the workshop and checked six slug examples. WebKit at both widths reopened the same shared pattern and sample. The public reader, sharing, editing, replacement, extraction, guides and `llms.txt` passed live Chrome checks.
 
-The current 0.1.0 artifacts are in `artifacts/release-0.1.0-group-readings/` with `SHA256SUMS`. The npm archive is 87,014 bytes with SHA-256 `cec6977f528009dab06f74dfb3baa093f94e58077bc7cbec02f7ce8288865a0d`. Clean consumers on Node 22.23.3, 24.21.0, 25.9.0 and 26.11.1 verified the archive and the slug reading. The 1,084,486-byte VSIX has SHA-256 `bdd9da981f5b20c060498f5d67fb997ed20038556df8c4b5031cc9f59bcf9e77`. VS Code 1.148.0 ran the installed bundle in trusted and restricted test profiles and verified the expanded hover, share link and copy command. The npm registry still serves `0.1.0-dev.13`. [Launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md)
+The grouped-reading 0.1.0 artifacts are in `artifacts/release-0.1.0-group-readings/` with `SHA256SUMS`. The npm archive is 87,014 bytes with SHA-256 `cec6977f528009dab06f74dfb3baa093f94e58077bc7cbec02f7ce8288865a0d`. Clean consumers on Node 22.23.3, 24.21.0, 25.9.0 and 26.11.1 verified the archive and the slug reading. The 1,084,486-byte VSIX has SHA-256 `bdd9da981f5b20c060498f5d67fb997ed20038556df8c4b5031cc9f59bcf9e77`. VS Code 1.148.0 ran the installed bundle in trusted and restricted test profiles and verified the expanded hover, share link and copy command. The npm registry still serves `0.1.0-dev.13`. [Launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md)
 
 ## Match changes after editing
 
