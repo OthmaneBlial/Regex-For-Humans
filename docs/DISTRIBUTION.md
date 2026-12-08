@@ -1,8 +1,12 @@
 # Distribution decision record
 
-## 0.1.0 candidate
+## 0.1.0 browser release and npm candidate
 
-Source commit `ad3ebb3` includes the release-ready README and package. Its retained npm archive is `artifacts/release-0.1.0/regex-for-humans-0.1.0.tgz` (86,801 bytes, SHA-256 `f6612833a378d90f8178db68cd19b37982371b4383bc6b990ec41789a607cc3d`). The installed package passes clean-consumer checks, including original-source CLI reading. The 8 December registry check still returned `0.1.0-dev.13` on `latest`. See the [launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md) for publication and clean-registry verification.
+On 8 December 2026, `REGEX_TEST_WORKERS=2 CI=1 npm run verify` exited successfully at source commit `b7fe26d`. The gate ran 472 passing Node tests, four existing scoped-native skips, 814 Chromium workshop checks, 534 Firefox and WebKit checks and 66 homepage and guide checks. The dependency audit reported zero vulnerabilities. The successful compatibility run needed no retry.
+
+Pages commit [339f450](https://github.com/OthmaneBlial/OthmaneBlial.github.io/commit/339f4508647292a394b30b0a7d2bebd18595c660) was built by GitHub. All 158 files at the [public site](https://othmaneblial.github.io/Regex-For-Humans/) matched the verified build by SHA-256. Fresh Chrome profiles verified the reader, original-source links, edited regex clipboard, replace, extract, guides and `llms.txt` at desktop and phone widths. The eight new recipes loaded their own examples and passed their match checks.
+
+The verified build includes the release-ready README and package. Its retained npm archive is `artifacts/release-0.1.0/regex-for-humans-0.1.0.tgz` (86,801 bytes, SHA-256 `f6612833a378d90f8178db68cd19b37982371b4383bc6b990ec41789a607cc3d`). The installed package passes clean-consumer checks, including original-source CLI reading. The 8 December registry check still returned `0.1.0-dev.13` on `latest`. See the [launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md) for publication and clean-registry verification.
 
 The same archive passed the installed JavaScript, TypeScript and CLI checks on Node 22.23.3, 24.21.0, 25.9.0 and 26.11.1. Node 20.20.2 differed on a native `v` round trip. On `a`, the original `/[^[\q{a|ab|}&&\p{ASCII}]]/dgiv` matched and the recompiled form with separate string-set members returned `null`. The package keeps Node 22 as its minimum. [Node.js release status](https://nodejs.org/en/about/previous-releases)
 

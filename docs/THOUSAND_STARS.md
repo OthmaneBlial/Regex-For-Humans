@@ -19,11 +19,13 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Next
 
-1. Finish `npm run verify` on the release build and publish it to the existing Pages path.
-2. Run the public reader and npm checks, then follow the [launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md).
+1. Publish the verified npm archive and run the direct reader command from a clean directory.
+2. Run first-use sessions when participants are available, then follow the [launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md).
 
 ## Done
 
+- `b7fe26d` passed the full release gate. Pages commit `339f450` serves the verified build. Public Chrome checks passed at desktop and phone widths. See the [release record](DISTRIBUTION.md).
+- `dfa628d` preserves clipboard formats for original readings and supported edits. `3a9c616` records the resulting clipboard workflow.
 - `ad3ebb3` records a real read, edit and test in both video orientations, plus a six-second GIF. The [launch kit](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md) includes three technical drafts, a Show HN briefing and ten first-issue drafts.
 - `16271cf` prepares 0.1.0, documents the rule compatibility promise and leaves guides out of the npm archive. The retained package passes clean installs on Node 22.23.3 and 25.9.0. The public registry still serves dev.13.
 - `70de7aa` and `e908d32` let readers review and edit a pattern before opening its GitHub issue. Browser tests verified the draft fields and keyboard interactions without creating an issue.
