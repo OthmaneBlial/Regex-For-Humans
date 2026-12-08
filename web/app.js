@@ -1249,6 +1249,8 @@ function offerDiagnosis(row, sample, captureCount) {
       if (revision !== fixtureRevision) return;
       const { progress, wordBoundaryAt, fix } = result?.diagnosis ?? {};
       if (wordBoundaryAt !== undefined) {
+        const reason = row.querySelector(".failure-reason");
+        if (reason instanceof HTMLElement) reason.hidden = true;
         setText(
           status,
           message(

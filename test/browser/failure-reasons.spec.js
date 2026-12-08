@@ -183,6 +183,7 @@ test("word boundary diagnosis marks the position of a verified match without the
     "Removing the first \\b allows a match at 3.",
   );
   await expect(row.locator(".match-caret")).toBeVisible();
+  await expect(row.locator(".failure-reason")).toBeHidden();
   await expect(panel.getByRole("button", { name: "Apply this change" })).toHaveCount(0);
   await expect(row).toHaveAttribute("data-result", "fail");
   await input.fill("😺 éclairx");
@@ -190,6 +191,7 @@ test("word boundary diagnosis marks the position of a verified match without the
   await expect(panel.getByRole("status")).toHaveText(
     "No more precise explanation for this example.",
   );
+  await expect(row.locator(".failure-reason")).toBeVisible();
 });
 
 test("a stalled diagnosis leaves native results usable and disappears after an edit", async ({
