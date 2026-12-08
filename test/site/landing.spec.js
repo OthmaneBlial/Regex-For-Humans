@@ -225,6 +225,8 @@ test("homepage waits for its app before enabling controls or claiming a match", 
     await started;
     await expect(page.locator("#pg-text")).toBeDisabled();
     await expect(page.locator("#pg-verdict")).toHaveText("Not checked");
+    const exportTabs = page.locator("#export-tabs").getByRole("tab");
+    for (const tab of await exportTabs.all()) await expect(tab).toBeDisabled();
     for (const button of await page.locator("[data-copy]").all())
       await expect(button).toBeDisabled();
     await expect(
@@ -232,6 +234,7 @@ test("homepage waits for its app before enabling controls or claiming a match", 
     ).toBeVisible();
     release();
     await expect(page.locator("#pg-text")).toBeEnabled();
+    for (const tab of await exportTabs.all()) await expect(tab).toBeEnabled();
     await expect(page.locator("#pg-verdict")).toHaveText("✓ Match");
   } finally {
     release();
@@ -613,7 +616,9 @@ test("the reader imports Python named captures and tests Unicode decimal digits"
 
 test("export target is remembered across the homepage and workshop", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: "TypeScript", exact: true }).click();
+  const typescript = page.getByRole("tab", { name: "TypeScript", exact: true });
+  await typescript.click();
+  await expect(typescript).toHaveAttribute("aria-selected", "true");
   await page.goto("/workshop/");
   await page.getByRole("link", { name: "Export", exact: true }).click();
   const target = page.locator("#export-target");

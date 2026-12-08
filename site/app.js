@@ -1100,6 +1100,7 @@ try {
     });
   }
   bindTabKeys(exportTabs);
+  for (const tab of exportTabs) tab.removeAttribute("disabled");
 
   window.addEventListener("resize", () => {
     syncScrollFocus(regexContainer);
