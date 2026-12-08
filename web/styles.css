@@ -1411,6 +1411,18 @@ a {
   font: 11px / 1.35 var(--mono);
   overflow-wrap: anywhere;
 }
+.match-change {
+  display: block;
+  color: var(--ink);
+  font: 700 11px / 1.4 var(--mono);
+  overflow-wrap: anywhere;
+}
+.test-feedback .match-change:not(:empty) {
+  margin-block-start: 4px;
+}
+#match-change-summary:not(:empty) {
+  margin-block-end: 8px;
+}
 .failure-reason {
   margin: 6px 0 0;
   color: var(--ink-soft);

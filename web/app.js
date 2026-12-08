@@ -158,6 +158,7 @@ const ui = {
   matchMode: requiredElement("match-mode", HTMLSelectElement),
   addExample: requiredElement("add-example", HTMLButtonElement),
   testSummary: requiredElement("test-summary", HTMLDivElement),
+  matchChangeSummary: requiredElement("match-change-summary", HTMLDivElement),
   testList: requiredElement("test-list", HTMLDivElement),
   fixtureFile: requiredElement("fixture-file", HTMLInputElement),
   fixtureImport: requiredElement("fixture-import", HTMLButtonElement),
@@ -196,6 +197,8 @@ let scenarios = [];
 let selectedScenarioId = null;
 /** @type {TestCase[]} */
 let testCases = [];
+/** @type {{source: string, flags: string, mode: import('./worker-protocol.d.ts').MatchMode, samples: Map<number, {text: string, actual: boolean}>} | undefined} */
+let previousTestRun;
 let nextTestId = 1;
 let fixtureRevision = 0;
 let shareSequence = 0;
@@ -1464,6 +1467,7 @@ async function updateTestResults() {
   ui.reviewExamples.replaceChildren();
   ui.reviewExamplesStatus.textContent = "";
   ui.reviewExamplesButton.disabled = !compiled;
+  ui.matchChangeSummary.replaceChildren();
   scheduleDraft();
   if (!ui.fixtureLinkOutput.hidden) {
     ui.fixtureLinkOutput.hidden = true;
@@ -1475,6 +1479,7 @@ async function updateTestResults() {
     (row) => row instanceof HTMLDivElement,
   );
   for (const row of rows) {
+    row.querySelector(".match-change")?.replaceChildren();
     row.querySelector(".expectation-checks")?.replaceChildren();
     row.querySelector(".match-diagnosis")?.replaceChildren();
     const reason = row.querySelector(".failure-reason");
@@ -1552,14 +1557,14 @@ async function updateTestResults() {
   setText(ui.testSummary, message("Checking examples…"));
   ui.testSummary.dataset.state = "neutral";
   try {
-    const { flags } = compiled;
+    const { source, flags } = compiled;
     const mode = selectedMatchMode();
     const captures = compiled.segments.flatMap((segment) =>
       segment.kind === "group" && segment.edge === "start" && segment.capturing ? [segment] : [],
     );
     const required = failureRequirements(ui.rules.value, flags);
     const results = await testRunner.run({
-      source: compiled.source,
+      source,
       flags,
       mode,
       cases: testCases.map(({ id, text, expected, expect }) => ({
@@ -1572,9 +1577,18 @@ async function updateTestResults() {
     });
     const byId = new Map(results.map((result) => [result.id, result]));
     const anchorExampleId = mode === "full" ? wholeInputAnchorExample(results) : undefined;
+    const before =
+      previousTestRun?.mode === mode &&
+      (previousTestRun.source !== source || previousTestRun.flags !== flags)
+        ? previousTestRun.samples
+        : undefined;
+    /** @type {Map<number, {text: string, actual: boolean}>} */
+    const samples = new Map();
     let passed = 0;
+    let changed = 0;
     rows.forEach((row, index) => {
-      const evaluation = byId.get(testCases[index].id);
+      const sample = testCases[index];
+      const evaluation = byId.get(sample.id);
       if (!evaluation) throw new Error(`No result was returned for example ${index + 1}.`);
       if (evaluation.pass) passed += 1;
       row.dataset.result = evaluation.pass ? "pass" : "fail";
@@ -1594,6 +1608,13 @@ async function updateTestResults() {
           },
         ),
       );
+      samples.set(sample.id, { text: sample.text, actual: evaluation.actual });
+      const previous = before?.get(sample.id);
+      const change = row.querySelector(".match-change");
+      if (change && previous?.text === sample.text && previous.actual !== evaluation.actual) {
+        setText(change, message(evaluation.actual ? "Now matches" : "No longer matches"));
+        changed++;
+      }
       renderMatchPreview(row, testCases[index].text, evaluation.matchRange);
       renderCaptureExplorer(row, evaluation, captures, testCases[index].text);
       const reason = explainMismatch(
@@ -1677,6 +1698,17 @@ async function updateTestResults() {
       }),
     );
     ui.testSummary.dataset.state = passed === testCases.length ? "success" : "error";
+    if (changed)
+      setText(
+        ui.matchChangeSummary,
+        message(
+          changed === 1 ? "Match changed for 1 example." : "Match changed for {count} examples.",
+          {
+            count: changed,
+          },
+        ),
+      );
+    previousTestRun = { source, flags, mode, samples };
   } catch (error) {
     if (error instanceof TestRunError && error.code === "CANCELLED") return;
     rows.forEach((row) => {
@@ -1731,7 +1763,7 @@ function renderTests() {
     setAttribute(input, "aria-label", message("Example {index} string", { index: number }));
     input.setAttribute(
       "aria-describedby",
-      `example-limits example-result-${sample.id} example-reason-${sample.id}`,
+      `example-limits example-result-${sample.id} example-change-${sample.id} example-reason-${sample.id}`,
     );
     input.addEventListener("input", () => {
       exactCaseText.delete(sample.id);
@@ -1748,7 +1780,7 @@ function renderTests() {
     );
     expected.setAttribute(
       "aria-describedby",
-      `example-result-${sample.id} example-reason-${sample.id}`,
+      `example-result-${sample.id} example-change-${sample.id} example-reason-${sample.id}`,
     );
     for (const [value, label] of [
       ["true", "Should match"],
@@ -1766,6 +1798,8 @@ function renderTests() {
 
     const result = make("span", "test-result");
     result.id = `example-result-${sample.id}`;
+    const change = make("span", "match-change");
+    change.id = `example-change-${sample.id}`;
     const preview = make("span", "match-preview");
     preview.hidden = true;
     preview.setAttribute("aria-hidden", "true");
@@ -1773,7 +1807,7 @@ function renderTests() {
     const reason = make("p", "failure-reason");
     reason.id = `example-reason-${sample.id}`;
     reason.hidden = true;
-    feedback.append(result, preview, reason, make("div", "match-diagnosis"));
+    feedback.append(result, change, preview, reason, make("div", "match-diagnosis"));
     const remove = make("button", "remove-example", "×");
     remove.type = "button";
     setAttribute(remove, "aria-label", message("Remove example {index}", { index: number }));

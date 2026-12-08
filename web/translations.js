@@ -1,6 +1,18 @@
 // Each entry contains Simplified Chinese, Spanish and French; English is the key.
 /** @type {Record<string, [string, string, string]>} */
 export const translations = {
+  "Now matches": ["现在匹配", "Ahora coincide", "Correspond désormais"],
+  "No longer matches": ["不再匹配", "Ya no coincide", "Ne correspond plus"],
+  "Match changed for 1 example.": [
+    "1 个示例的匹配结果已改变。",
+    "Cambió la coincidencia de 1 ejemplo.",
+    "La correspondance a changé pour 1 exemple.",
+  ],
+  "Match changed for {count} examples.": [
+    "{count} 个示例的匹配结果已改变。",
+    "Cambió la coincidencia de {count} ejemplos.",
+    "La correspondance a changé pour {count} exemples.",
+  ],
   "Complete a rule": ["补全规则", "Completar una regla", "Compléter une règle"],
   "Rule suggestions": ["规则建议", "Sugerencias de reglas", "Suggestions de règles"],
   "Suggested rule:": ["建议规则：", "Regla sugerida:", "Règle proposée :"],
