@@ -260,7 +260,6 @@ button {
   cursor: pointer;
   transition:
     transform 0.15s var(--ease),
-    background 0.15s,
     border-color 0.15s;
 }
 .button:hover {
@@ -345,10 +344,7 @@ button {
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s,
-    border-color 0.15s;
+  transition: border-color 0.15s;
 }
 .chip:hover {
   color: var(--text);
@@ -770,9 +766,7 @@ button {
   background: color-mix(in srgb, var(--c) var(--tint), transparent);
   box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--c) 70%, transparent);
   color: var(--c);
-  transition:
-    background 0.15s,
-    box-shadow 0.15s;
+  transition: box-shadow 0.15s;
 }
 .paint .mark {
   color: var(--text);
