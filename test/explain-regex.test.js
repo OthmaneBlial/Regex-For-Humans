@@ -10,11 +10,11 @@ test("the summary and fragment locations refer to the unmodified native pattern"
   assert.deepEqual(explain(regex), {
     source: String.raw`^\d{4}$`,
     flags: "",
-    summary: "Match the whole input with exactly 4 digits (0–9).",
+    summary: "The whole text must be 4 digits.",
     fragments: [
-      { start: 0, end: 1, source: "^", meaning: "start of the input" },
-      { start: 1, end: 6, source: String.raw`\d{4}`, meaning: "exactly 4 digits (0–9)" },
-      { start: 6, end: 7, source: "$", meaning: "end of the input" },
+      { start: 0, end: 1, source: "^", meaning: "the start of the text", depth: 0 },
+      { start: 1, end: 6, source: String.raw`\d{4}`, meaning: "4 digits", depth: 0 },
+      { start: 6, end: 7, source: "$", meaning: "the end of the text", depth: 0 },
     ],
   });
   assert.equal(regex.lastIndex, 5);
@@ -25,7 +25,7 @@ test("short readings describe the contents and repeat count of small consuming g
   const reading = explain(slug);
   assert.equal(
     reading.summary,
-    'Match the whole input with a letter from a to z, one or more times, then the sequence (literal text "-", then a letter from a to z, one or more times), zero or more times.',
+    'The whole text must be one or more lowercase letters (a–z), then ("-", then one or more lowercase letters (a–z)), repeated zero or more times.',
   );
   assert.deepEqual(
     reading.fragments.map(({ source }) => source),
@@ -33,15 +33,15 @@ test("short readings describe the contents and repeat count of small consuming g
   );
   assert.equal(
     explain(/^(?<separator>-\d{2}){2,3}?$/u).summary,
-    'Match the whole input with a capture named "separator" containing (literal text "-", then exactly 2 digits (0–9)), between 2 and 3 times (try the fewest repetitions first).',
+    'The whole text must be ("-", then 2 digits) as "separator", repeated 2 to 3 times, as few as possible.',
   );
   assert.equal(
     explain(/^(?:red|blue)+$/u).summary,
-    "Match the whole input with a group without capturing, one or more times.",
+    'The whole text must be (either "red" or "blue"), repeated one or more times.',
   );
   assert.equal(
     explain(/^(?:\d-\d-\d)*$/u).summary,
-    "Match the whole input with a group without capturing, zero or more times.",
+    'The whole text must be (a digit, then "-", then a digit, then "-", then a digit), repeated zero or more times.',
   );
 });
 
@@ -58,18 +58,18 @@ test("short readings honor flags inside a small group", (t) => {
   assert.equal(scoped.test("\n"), true);
   assert.equal(
     explain(scoped).summary,
-    'Match the whole input with a group with local flags "s" containing (any Unicode code point, including line breaks), one or more times.',
+    "The whole text must be any character, even a line break, repeated one or more times.",
   );
 });
 
 test("reading is independent of editable rules", () => {
   for (const [source, flags, expected] of [
-    [String.raw`^\141\11$`, "", 'literal text "a\\t"'],
-    [String.raw`^\1(a)$`, "u", "same as capture 1"],
+    [String.raw`^\141\11$`, "", '"a\\t"'],
+    [String.raw`^\1(a)$`, "u", "the same text as group 1"],
     ["a[]", "u", "an empty class that never matches"],
-    ["a^b", "u", "start of the input"],
-    ["a{1001}", "u", "exactly 1001 times"],
-    [String.raw`\u{2}`, "", 'literal text "u", exactly 2 times'],
+    ["a^b", "u", "the start of the text"],
+    ["a{1001}", "u", "1001 times"],
+    [String.raw`\u{2}`, "", '"u" 2 times'],
   ]) {
     const original = new RegExp(source, flags);
     assert.throws(() => regexToRules(original));
@@ -98,20 +98,56 @@ test("the compiler's extra scalar wrapper remains readable at maximum group dept
 
 test("captures, alternatives, legacy units and Unicode classes get distinct readings", () => {
   const legacy = explain(/^(?<name>😀+|\w)\k<name>$/i);
-  assert.ok(
-    legacy.fragments.some(
-      ({ source, meaning }) => source === "|" && meaning.includes("alternative"),
-    ),
-  );
-  assert.ok(legacy.fragments.some(({ meaning }) => meaning === 'capture #1 named "name"'));
+  assert.ok(legacy.fragments.some(({ source, meaning }) => source === "|" && meaning === "or"));
+  assert.ok(legacy.fragments.some(({ meaning }) => meaning === 'capture as "name":'));
   assert.ok(legacy.fragments.some(({ source }) => source === "\ude00+"));
-  assert.ok(
-    legacy.fragments.some(({ meaning }) => meaning === "an ASCII letter, digit or underscore"),
-  );
+  assert.ok(legacy.fragments.some(({ meaning }) => meaning.startsWith("a word character")));
   assert.equal(explain(/😀+/u).fragments[0].source, "😀+");
   assert.match(
     explain(/^[\p{ASCII}&&\p{Letter}]$/v).fragments[1].meaning,
-    /intersection.*ASCII.*Letter/u,
+    /intersection.*ASCII.*letter/u,
   );
-  assert.match(explain(/^.$/s).fragments[1].meaning, /UTF-16 code unit, including line breaks/u);
+  assert.match(explain(/^.$/s).fragments[1].meaning, /any character, even a line break/u);
+});
+
+test("summaries read as one unambiguous English sentence", () => {
+  for (const [regex, summary] of [
+    [
+      /^foo|bar$/i,
+      'Finds either "foo" at the start of the text or "bar" at the end of the text, ignoring case.',
+    ],
+    [
+      /^(?=.*[a-z])(?=.*\d).{8,}$/,
+      "The whole text must be 8 or more characters (no line breaks); it must contain a lowercase letter (a–z) and a digit.",
+    ],
+    [
+      /^(?!.*\.\.)\w+$/,
+      'The whole text must be one or more word characters (a–z, A–Z, 0–9 or _); it must not contain "..".',
+    ],
+    [
+      /^(?:[01]\d|2[0-3])$/,
+      'The whole text must be either ("0" or "1", then a digit) or ("2", then a digit from 0 to 3).',
+    ],
+    [/(?<=\$)\d+/, 'Finds a spot preceded by "$", then one or more digits.'],
+    [/"[^"]*"/, "Finds '\"', then zero or more characters other than '\"', then '\"'."],
+    [/constructor/, 'Finds "constructor".'],
+    [/^$/, "Only empty text matches."],
+    [/^#.*$/m, 'Finds a whole line of: "#", then any text on one line (or nothing).'],
+  ])
+    assert.equal(explain(regex).summary, summary);
+});
+
+test("fragments report how deeply they are nested", () => {
+  assert.deepEqual(
+    explain(/a(?:b(?=c))+/).fragments.map(({ source, depth }) => [source, depth]),
+    [
+      ["a", 0],
+      ["(?:", 0],
+      ["b", 1],
+      ["(?=", 1],
+      ["c", 2],
+      [")", 1],
+      [")+", 0],
+    ],
+  );
 });

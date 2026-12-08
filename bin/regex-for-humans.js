@@ -4,6 +4,7 @@ import { createReadStream, existsSync, readFileSync } from "node:fs";
 import { stderr, stdin, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 import {
+  analyze,
   CompileError,
   compile,
   explain as explainRegex,
@@ -68,12 +69,23 @@ function printReading(result) {
     20,
     Math.max(...result.fragments.map(({ source }) => escapeControls(source).length)),
   );
-  result.fragments.forEach(({ source, meaning }, index) => {
+  result.fragments.forEach(({ source, meaning, depth }, index) => {
     const safe = escapeControls(source);
     if (safe.length > width) stdout.write(`  ${fragment(source, index)}\n  `);
     else stdout.write(`  ${fragment(source, index)}${" ".repeat(width - safe.length + 2)}`);
-    stdout.write(`→ ${escapeControls(meaning)}\n`);
+    stdout.write(`→ ${"  ".repeat(depth)}${escapeControls(meaning)}\n`);
   });
+}
+
+/** Structural warnings, when the pattern has editable rules to inspect. @param {RegExp} regex */
+function readWarnings(regex) {
+  try {
+    const { rules, flags } = regexToRules(regex);
+    return analyze(rules, { flags }).warnings.filter(({ severity }) => severity === "warning");
+  } catch (error) {
+    if (error instanceof CompileError) return [];
+    throw error;
+  }
 }
 
 async function main() {
@@ -219,7 +231,9 @@ async function main() {
     (!reverse &&
       !forcedPath &&
       file !== undefined &&
-      /^\/[\s\S]*\/[dgimsuvy]*$/u.test(file) &&
+      /^\s*(?:\/[\s\S]*\/[dgimsuvy]*;?|(?:[\w$ ]+=\s*)?new\s+RegExp\s*\([\s\S]*|[\w$ ]+=\s*(?:\/|[rR]["'])[\s\S]*)\s*$/u.test(
+        file,
+      ) &&
       !existsSync(file));
   if (directRegex && (reverse || explain || flagsSupplied || target !== undefined))
     return usageError("Reading a regex argument accepts --json and an optional test string.");
@@ -285,6 +299,8 @@ async function main() {
         stdout.write(`${escapeControls(JSON.stringify({ ...reading, note, test: checked }))}\n`);
       } else {
         printReading(reading);
+        for (const { message } of readWarnings(regex))
+          stdout.write(`Careful: ${escapeControls(message)}\n`);
         if (note) stdout.write(`${note}\n`);
         if (checked === null) stdout.write("No match.\n");
         else if (checked)

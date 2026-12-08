@@ -16,23 +16,20 @@
       ],
       "reading": {
         "review": "Start, http with optional s, protocol separator, then one or more ASCII word characters, dots or hyphens. The remaining set allows the quoted punctuation, including the escaped plus as data. The i flag permits uppercase ASCII without Unicode folding.",
-        "summary": "Match the whole input with literal text \"http\", then literal text \"s\", optionally, then literal text \"://\", then a character class, one or more times, then a group without capturing, ignoring case.",
+        "summary": "The whole text must be \"http\", then an optional \"s\", then \"://\", then one or more characters from a–z, A–Z, 0–9, _, \".\" or \"-\", then zero or more characters from a–z, A–Z, 0–9, _, \"/\", \"?\", \".\", \"#\", \"=\", \"+\", \"%\" or \"-\", ignoring case.",
         "fragments": [
-          ["^", "start of the input"],
-          ["http", "literal text \"http\""],
-          ["s?", "literal text \"s\", optionally"],
-          [":\\/\\/", "literal text \"://\""],
-          [
-            "[\\w.-]+",
-            "one UTF-16 code unit from the following class: word, \".\", \"-\", one or more times"
-          ],
-          ["(?:", "a group without capturing"],
+          ["^", "the start of the text"],
+          ["http", "\"http\""],
+          ["s?", "an optional \"s\""],
+          [":\\/\\/", "\"://\""],
+          ["[\\w.-]+", "one or more characters from a–z, A–Z, 0–9, _, \".\" or \"-\""],
+          ["(?:", "group:"],
           [
             "[\\w/?.#=\\+%-]*",
-            "one UTF-16 code unit from the following class: word, \"/\", \"?\", \".\", \"#\", \"=\", \"+\", \"%\", \"-\", zero or more times"
+            "zero or more characters from a–z, A–Z, 0–9, _, \"/\", \"?\", \".\", \"#\", \"=\", \"+\", \"%\" or \"-\""
           ],
-          [")", "end of this group"],
-          ["$", "end of the input"]
+          [")", "end of group"],
+          ["$", "the end of the text"]
         ]
       }
     },
@@ -47,19 +44,19 @@
       "examples": ["Sunrise7", "sunrise7", "Ab3😀😀😀", "VeryLong"],
       "reading": {
         "review": "Two positive checks require a capital and a digit on the same line. At least eight legacy UTF-16 code units follow, excluding line breaks.",
-        "summary": "Match the whole input with positive lookahead, checking without consuming text, then positive lookahead, checking without consuming text, then any UTF-16 code unit except a line break, at least 8 times.",
+        "summary": "The whole text must be 8 or more characters (no line breaks); it must contain an uppercase letter (A–Z) and a digit.",
         "fragments": [
-          ["^", "start of the input"],
-          ["(?=", "positive lookahead, checking without consuming text"],
-          [".*", "any UTF-16 code unit except a line break, zero or more times"],
-          ["[A-Z]", "a letter from A to Z"],
-          [")", "end of this group"],
-          ["(?=", "positive lookahead, checking without consuming text"],
-          [".*", "any UTF-16 code unit except a line break, zero or more times"],
-          ["\\d", "a digit from 0 to 9"],
-          [")", "end of this group"],
-          [".{8,}", "any UTF-16 code unit except a line break, at least 8 times"],
-          ["$", "end of the input"]
+          ["^", "the start of the text"],
+          ["(?=", "check that what comes next is:"],
+          [".*", "any text on one line (or nothing)"],
+          ["[A-Z]", "an uppercase letter (A–Z)"],
+          [")", "end of check"],
+          ["(?=", "check that what comes next is:"],
+          [".*", "any text on one line (or nothing)"],
+          ["\\d", "a digit"],
+          [")", "end of check"],
+          [".{8,}", "8 or more characters (no line breaks)"],
+          ["$", "the end of the text"]
         ]
       }
     },
@@ -113,12 +110,12 @@
       "examples": ["Nia_8", "0a9", "Jo", "ſam"],
       "reading": {
         "review": "An ASCII letter in either case followed by 2–15 ASCII word code units. Long s stays outside the class.",
-        "summary": "Match the whole input with a letter from A to Z in either case, then an ASCII letter, digit or underscore, between 2 and 15 times, ignoring case.",
+        "summary": "The whole text must be a letter (a–z, either case), then 2 to 15 word characters (a–z, A–Z, 0–9 or _), ignoring case.",
         "fragments": [
-          ["^", "start of the input"],
-          ["[a-z]", "a letter from A to Z in either case"],
-          ["\\w{2,15}", "an ASCII letter, digit or underscore, between 2 and 15 times"],
-          ["$", "end of the input"]
+          ["^", "the start of the text"],
+          ["[a-z]", "a letter (a–z, either case)"],
+          ["\\w{2,15}", "2 to 15 word characters (a–z, A–Z, 0–9 or _)"],
+          ["$", "the end of the text"]
         ]
       }
     },
@@ -133,17 +130,17 @@
       "examples": ["K1A 0B1", "k1a0b1", "12345"],
       "reading": {
         "review": "ASCII letters in either case and digits alternate. A single literal space is optional between the two halves.",
-        "summary": "Match the whole input with 7 parts in sequence, ignoring case.",
+        "summary": "The whole text must be a letter (a–z, either case), then a digit, then a letter (a–z, either case), then an optional space, then a digit, then a letter (a–z, either case), then a digit, ignoring case.",
         "fragments": [
-          ["^", "start of the input"],
-          ["[A-Z]", "a letter from A to Z in either case"],
-          ["\\d", "a digit from 0 to 9"],
-          ["[A-Z]", "a letter from A to Z in either case"],
-          [" ?", "literal text \" \", optionally"],
-          ["\\d", "a digit from 0 to 9"],
-          ["[A-Z]", "a letter from A to Z in either case"],
-          ["\\d", "a digit from 0 to 9"],
-          ["$", "end of the input"]
+          ["^", "the start of the text"],
+          ["[A-Z]", "a letter (a–z, either case)"],
+          ["\\d", "a digit"],
+          ["[A-Z]", "a letter (a–z, either case)"],
+          [" ?", "an optional space"],
+          ["\\d", "a digit"],
+          ["[A-Z]", "a letter (a–z, either case)"],
+          ["\\d", "a digit"],
+          ["$", "the end of the text"]
         ]
       }
     },
@@ -296,11 +293,11 @@
       "examples": ["\n", "X", "😀", ""],
       "reading": {
         "review": "Exactly one legacy UTF-16 code unit, including a line break. A complete emoji like 😀 needs two.",
-        "summary": "Match the whole input with any UTF-16 code unit, including line breaks.",
+        "summary": "The whole text must be any character, even a line break.",
         "fragments": [
-          ["^", "start of the input"],
-          ["[^]", "any UTF-16 code unit, including line breaks"],
-          ["$", "end of the input"]
+          ["^", "the start of the text"],
+          ["[^]", "any character, even a line break"],
+          ["$", "the end of the text"]
         ]
       }
     },
@@ -315,11 +312,11 @@
       "examples": ["a\t", "a11", ""],
       "reading": {
         "review": "Two octal escapes stand for the literal a and a tab.",
-        "summary": "Match the whole input with literal text \"a\\t\".",
+        "summary": "The whole text must be \"a\\t\".",
         "fragments": [
-          ["^", "start of the input"],
-          ["\\141\\11", "literal text \"a\\t\""],
-          ["$", "end of the input"]
+          ["^", "the start of the text"],
+          ["\\141\\11", "\"a\\t\""],
+          ["$", "the end of the text"]
         ]
       }
     },
@@ -334,21 +331,15 @@
       "examples": ["is is", "Word word", "two words", "ſ s"],
       "reading": {
         "review": "ASCII word boundaries surround one captured ASCII word, whitespace, and capture 1 again. The original i enables legacy case-insensitive comparison.",
-        "summary": "Match word boundary, then a numbered capture containing (an ASCII letter, digit or underscore, one or more times), then a whitespace character, including line breaks, one or more times, then same as capture 1, then word boundary, ignoring case.",
+        "summary": "Finds the edge of a word, then one or more word characters (a–z, A–Z, 0–9 or _), then one or more whitespace characters, then the same text as group 1, then the edge of a word, ignoring case.",
         "fragments": [
-          [
-            "\\b",
-            "the position where a JavaScript word character meets a non-word character or input edge (ASCII letters, digits and underscore count as word characters)"
-          ],
-          ["(", "capture #1"],
-          ["\\w+", "an ASCII letter, digit or underscore, one or more times"],
-          [")", "end of this group"],
-          ["\\s+", "a whitespace character, including line breaks, one or more times"],
-          ["\\1", "same as capture 1 (an unmatched capture counts as empty text)"],
-          [
-            "\\b",
-            "the position where a JavaScript word character meets a non-word character or input edge (ASCII letters, digits and underscore count as word characters)"
-          ]
+          ["\\b", "the edge of a word (words are made of a–z, A–Z, 0–9 and _)"],
+          ["(", "capture as group 1:"],
+          ["\\w+", "one or more word characters (a–z, A–Z, 0–9 or _)"],
+          [")", "end of capture"],
+          ["\\s+", "one or more whitespace characters"],
+          ["\\1", "the same text as group 1 (nothing, if it didn’t match)"],
+          ["\\b", "the edge of a word (words are made of a–z, A–Z, 0–9 and _)"]
         ]
       }
     },
@@ -358,23 +349,20 @@
       "examples": ["me+tag@example.test", "ab!@example.test", "no domain"],
       "reading": {
         "review": "A repeated capture contains one or more characters from the written ASCII local-part class. @, a hostname-shaped run, a literal dot and at least two ASCII letters follow. The legacy i flag applies throughout.",
-        "summary": "Match the whole input with a numbered capture, one or more times, then literal text \"@\", then a character class, one or more times, then literal text \".\", then a letter from A to Z in either case, at least 2 times, ignoring case.",
+        "summary": "The whole text must be (one or more characters from a–z, 0–9, \".\", \"_\", \"%\", \"+\" or \"-\"), repeated one or more times, then \"@\", then one or more characters from a–z, 0–9, \".\" or \"-\", then \".\", then 2 or more letters (a–z, either case), ignoring case.",
         "fragments": [
-          ["^", "start of the input"],
-          ["(", "capture #1"],
+          ["^", "the start of the text"],
+          ["(", "capture as group 1:"],
           [
             "[a-z0-9._%+-]+",
-            "one UTF-16 code unit from the following class: range \"a\" to \"z\", range \"0\" to \"9\", \".\", \"_\", \"%\", \"+\", \"-\", one or more times"
+            "one or more characters from a–z, 0–9, \".\", \"_\", \"%\", \"+\" or \"-\""
           ],
-          [")+", "repeat the entire group one or more times"],
-          ["@", "literal text \"@\""],
-          [
-            "[a-z0-9.-]+",
-            "one UTF-16 code unit from the following class: range \"a\" to \"z\", range \"0\" to \"9\", \".\", \"-\", one or more times"
-          ],
-          ["\\.", "literal text \".\""],
-          ["[a-z]{2,}", "a letter from A to Z in either case, at least 2 times"],
-          ["$", "end of the input"]
+          [")+", "end of capture, repeated one or more times"],
+          ["@", "\"@\""],
+          ["[a-z0-9.-]+", "one or more characters from a–z, 0–9, \".\" or \"-\""],
+          ["\\.", "\".\""],
+          ["[a-z]{2,}", "2 or more letters (a–z, either case)"],
+          ["$", "the end of the text"]
         ]
       }
     },

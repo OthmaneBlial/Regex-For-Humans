@@ -40,7 +40,7 @@ const slug = /^[a-z]+(?:-[a-z]+)*$/;`;
   assert.match(await hover(document.positionAt(content.indexOf("/^(a+)") + 2)), /\*\*Review\*\*/u);
   const slugPosition = document.positionAt(content.indexOf("/^[a-z]") + 2);
   const slugReading = (await hover(slugPosition)).replaceAll("&nbsp;", " ");
-  assert.match(slugReading, /then the sequence[^\n]+literal text[^\n]+a letter from a to z/u);
+  assert.match(slugReading, /one or more lowercase letters[^\n]+repeated zero or more times/u);
 
   const clipboard = await vscode.env.clipboard.readText();
   try {

@@ -246,6 +246,8 @@ export interface RegexFragment {
   end: number;
   source: string;
   meaning: string;
+  /** How many groups or lookarounds enclose this fragment. */
+  depth: number;
 }
 export interface RegexExplanation {
   source: string;

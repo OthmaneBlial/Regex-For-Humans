@@ -30,14 +30,14 @@ test("the first screen routes a recipe, editable rules, and an original regex", 
   await input.fill(String.raw`/^\141$/`);
   await expect(status).toHaveText("Read as a JavaScript regex.");
   await open.click();
-  await expect(page.locator("#reverse-reading-summary")).toContainText('literal text "a"');
+  await expect(page.locator("#reverse-reading-summary")).toContainText('"a"');
   await expect(editor).toHaveValue("start\n4 digits\nend");
 
   await input.fill("hello");
   await expect(status).toHaveText("Search the recipes.");
   await kind.selectOption("regex");
   await open.click();
-  await expect(page.locator("#reverse-reading-summary")).toContainText('literal text "hello"');
+  await expect(page.locator("#reverse-reading-summary")).toContainText('"hello"');
 });
 
 test("actions open the existing panels and recipes can collapse and reopen", async ({ page }) => {

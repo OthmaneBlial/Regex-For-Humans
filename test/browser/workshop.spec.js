@@ -2873,9 +2873,7 @@ test("workshop reads the original even when translation cannot replace the rules
   const field = page.locator("#reverse-regex");
   await field.fill(String.raw`const letter = new RegExp("^\\141$");`);
   await page.locator("#reverse-button").click();
-  await expect(page.locator("#reverse-reading-summary")).toHaveText(
-    'Match the whole input with literal text "a".',
-  );
+  await expect(page.locator("#reverse-reading-summary")).toHaveText('The whole text must be "a".');
   await expect(editor).toHaveValue(original);
   await expect(page.locator("#reverse-reading-fragments code")).toHaveText([
     "^",
@@ -2885,7 +2883,7 @@ test("workshop reads the original even when translation cannot replace the rules
   await field.fill(String.raw`pin = r'^\d{4}$'`);
   await page.locator("#reverse-button").click();
   await expect(page.locator("#reverse-reading-summary")).toHaveText(
-    "Match the whole input with exactly 4 digits (0–9). Read as JavaScript.",
+    "The whole text must be 4 digits. Read as JavaScript.",
   );
   await expect(editor).toHaveValue("start\n4 digit\nend");
 });

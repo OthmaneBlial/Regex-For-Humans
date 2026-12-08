@@ -3,6 +3,13 @@ import { CompileError, fail } from "./diagnostics.js";
 import { quoteText } from "./display.js";
 import { applyModifiers } from "./flags.js";
 import { LIMITS, parse } from "./parser.js";
+import {
+  combineLiterals,
+  fragmentMeaning,
+  groupClosing,
+  groupOpening,
+  summarize,
+} from "./reading-words.js";
 
 const ESCAPED_ATOMS = new Map([
   ["d", "digit"],
@@ -41,7 +48,7 @@ const UNSUPPORTED_HINT =
 const LINE_TERMINATORS = ["\n", "\r", "\u2028", "\u2029"];
 
 /** @typedef {{legacy: boolean, captureCount: number, hasNamedCapture: boolean}} Reading */
-/** @typedef {{end: number, index?: number, literal?: string, phrase?: string, strings?: {value: string, codePoints?: string[]}[], classSet?: {operation: import('./ast.js').ClassSetOperation, negative: boolean, members: SetOperandToken[], close: number}, empty?: boolean, allCharacters?: boolean, nativeDot?: boolean, category?: string, set?: {values: string[], negative: boolean}, group?: {capturing: boolean, name: string|null, modifiers?: string, atoms: PositionedAtom[], close: number, openEnd?: number}, assertion?: {direction: 'ahead'|'behind', negative: boolean, atoms: PositionedAtom[], close: number, openEnd?: number}, alternation?: {branches: {atoms: PositionedAtom[], index: number}[], close: number}}} AtomToken */
+/** @typedef {{end: number, index?: number, literal?: string, phrase?: string, strings?: {value: string, codePoints?: string[]}[], classSet?: {operation: import('./ast.js').ClassSetOperation, negative: boolean, members: SetOperandToken[], close: number}, empty?: boolean, allCharacters?: boolean, nativeDot?: boolean, category?: string, set?: {values: string[], negative: boolean}, classMembers?: {members: string[], negative: boolean}, group?: {capturing: boolean, name: string|null, modifiers?: string, atoms: PositionedAtom[], close: number, openEnd?: number}, assertion?: {direction: 'ahead'|'behind', negative: boolean, atoms: PositionedAtom[], close: number, openEnd?: number}, alternation?: {branches: {atoms: PositionedAtom[], index: number}[], close: number}}} AtomToken */
 /** @typedef {AtomToken & {index: number}} SetOperandToken */
 /** @typedef {{end: number, kind: 'zeroOrMore'|'oneOrMore'|'optional'|'exact'|'range'|'atLeast'|null, min?: number, max?: number, lazy?: boolean}} QuantifierToken */
 /** @typedef {AtomToken & QuantifierToken & {index: number}} PositionedAtom */
@@ -398,6 +405,7 @@ function readCharacterClass(source, start, unicodeSets = false, depth = 0, readi
     return {
       end: end + 1,
       phrase: `${negative ? "not " : ""}character class: ${members.join(", ")}`,
+      classMembers: { members, negative },
     };
   if (negative) {
     const excluded = new Set(values);
@@ -1085,182 +1093,6 @@ function captureShape(source) {
   return { captureCount, hasNamedCapture };
 }
 
-/** @param {PositionedAtom} atom @param {string} source */
-function repeatMeaning(atom, source) {
-  switch (atom.kind) {
-    case "zeroOrMore":
-      return "zero or more times";
-    case "oneOrMore":
-      return "one or more times";
-    case "optional":
-      return "optionally";
-    case "exact":
-      return Number.isSafeInteger(atom.min)
-        ? `exactly ${atom.min} times`
-        : `with count from ${quoteText(source)}`;
-    case "range":
-      return Number.isSafeInteger(atom.min) && Number.isSafeInteger(atom.max)
-        ? `between ${atom.min} and ${atom.max} times`
-        : `with count from ${quoteText(source)}`;
-    case "atLeast":
-      return Number.isSafeInteger(atom.min)
-        ? `at least ${atom.min} times`
-        : `with count from ${quoteText(source)}`;
-    default:
-      return "";
-  }
-}
-
-/** @param {string} base @param {PositionedAtom} atom @param {string} source */
-function repeatDescription(base, atom, source) {
-  const count = repeatMeaning(atom, source);
-  if (!count) return base;
-  if (atom.phrase === "digit" && atom.kind === "exact" && Number.isSafeInteger(atom.min)) {
-    return `exactly ${atom.min} ${atom.min === 1 ? "digit" : "digits"} (0–9)`;
-  }
-  return `${base}, ${count}${atom.lazy ? " (try the fewest repetitions first)" : ""}`;
-}
-
-/** @type {Record<string, string>} */
-const ASCII_SHORTHANDS = {
-  digit: "a digit from 0 to 9",
-  "not digit": "anything except a digit from 0 to 9",
-  "hex digit": "a hexadecimal digit (0–9, A–F, a–f)",
-  "uppercase letter": "a letter from A to Z",
-  "lowercase letter": "a letter from a to z",
-  letter: "an ASCII letter",
-  word: "an ASCII letter, digit or underscore",
-  "not word": "anything outside the JavaScript word class",
-  space: "a whitespace character, including line breaks",
-  "not space": "a non-whitespace character",
-};
-
-/** @type {Record<string, string>} */
-const ANCHOR_MEANINGS = {
-  start: "start of the input",
-  end: "end of the input",
-  "line start": "start of a line",
-  "line end": "end of a line",
-  "word boundary":
-    "the position where a JavaScript word character meets a non-word character or input edge",
-  "not word boundary":
-    "the position where both sides have the same JavaScript word-character status",
-};
-
-/** @param {AtomToken} atom @param {string} flags @returns {string} */
-function meaningOfAtom(atom, flags) {
-  if (atom.literal !== undefined) return `literal text ${quoteText(atom.literal)}`;
-  const unit = /[uv]/u.test(flags) ? "Unicode code point" : "UTF-16 code unit";
-  if (atom.allCharacters) return `any ${unit}, including line breaks`;
-  if (atom.nativeDot) {
-    return `any ${unit}${flags.includes("s") ? ", including line breaks" : " except a line break"}`;
-  }
-  if (atom.classSet) {
-    const { operation, negative, members } = atom.classSet;
-    const set = members.length
-      ? `the ${operation} of ${members.map((member) => meaningOfAtom(member, flags)).join(" and ")}`
-      : "the empty set";
-    return negative ? `the complement of ${set}` : set;
-  }
-  if (atom.strings)
-    return `one of the strings ${atom.strings.map(({ value }) => quoteText(value)).join(", ")}`;
-  if (atom.set) {
-    return `one ${unit} ${atom.set.negative ? "other than" : "from"} ${atom.set.values.map(quoteText).join(", ")}`;
-  }
-  const phrase = atom.phrase ?? (atom.category ? (ESCAPED_ATOMS.get(atom.category) ?? "") : "");
-  const unicodeCase = /[uv]/u.test(flags) && flags.includes("i");
-  if (Object.hasOwn(ANCHOR_MEANINGS, phrase)) {
-    const boundary = phrase.endsWith("boundary");
-    return boundary
-      ? `${ANCHOR_MEANINGS[phrase]} (ASCII letters, digits and underscore count as word characters${unicodeCase ? ", as do a few Unicode case equivalents" : ""})`
-      : ANCHOR_MEANINGS[phrase];
-  }
-  if (phrase.startsWith("same as capture "))
-    return `${phrase} (an unmatched capture counts as empty text)`;
-  if (phrase === "not word" && unicodeCase)
-    return "a character outside the ASCII word class and its Unicode case equivalents";
-  if (phrase === "word" && unicodeCase)
-    return `${ASCII_SHORTHANDS.word}, or a Unicode case equivalent`;
-  if (flags.includes("i") && ["uppercase letter", "lowercase letter", "letter"].includes(phrase)) {
-    return `a letter from A to Z in either case${unicodeCase ? ", including Unicode case equivalents" : ""}`;
-  }
-  if (Object.hasOwn(ASCII_SHORTHANDS, phrase)) return ASCII_SHORTHANDS[phrase];
-  if (phrase === "empty character class") return "an empty class that never matches";
-  if (phrase.startsWith("not character class:"))
-    return phrase.replace("not character class:", `one ${unit} excluded from the following class:`);
-  if (phrase.startsWith("character class:"))
-    return phrase.replace("character class:", `one ${unit} from the following class:`);
-  return phrase;
-}
-
-/** @param {PositionedAtom} atom @param {number} [number] */
-function groupMeaning(atom, number) {
-  if (atom.assertion)
-    return `${atom.assertion.negative ? "negative" : "positive"} look${atom.assertion.direction}, checking without consuming text`;
-  if (atom.group?.capturing) {
-    const name = atom.group.name ? ` named ${quoteText(atom.group.name)}` : "";
-    return number ? `capture #${number}${name}` : name ? `a capture${name}` : "a numbered capture";
-  }
-  if (atom.group?.modifiers) return `a group with local flags ${quoteText(atom.group.modifiers)}`;
-  return "a group without capturing";
-}
-
-/** @param {PositionedAtom} atom @param {string} flags @param {string} source @returns {string} */
-function summaryShape(atom, flags, source) {
-  if (atom.group) {
-    const { atoms, capturing, modifiers } = atom.group;
-    const label = groupMeaning(atom);
-    const members = combineLiterals(atoms);
-    if (
-      !members.length ||
-      members.length > 3 ||
-      members.some((member) => member.group || member.assertion || member.alternation) ||
-      members.every((member) => member.phrase?.includes("character class:") || member.classSet)
-    )
-      return label;
-    const innerFlags = modifiers ? applyModifiers(flags, modifiers) : flags;
-    const contents = members
-      .map((member) =>
-        repeatDescription(
-          summaryShape(member, innerFlags, source),
-          member,
-          source.slice(member.index, member.end),
-        ),
-      )
-      .join(", then ");
-    if (contents.length > 120) return label;
-    return `${capturing || modifiers ? `${label} containing` : "the sequence"} (${contents})`;
-  }
-  if (atom.assertion) return groupMeaning(atom);
-  if (atom.phrase?.endsWith("boundary") || atom.phrase?.startsWith("same as capture "))
-    return atom.phrase;
-  if (atom.phrase?.includes("character class:") || atom.classSet) return "a character class";
-  if (atom.literal && atom.literal.length > 32)
-    return `literal text spanning ${atom.literal.length} UTF-16 units`;
-  return meaningOfAtom(atom, flags);
-}
-
-/** @param {PositionedAtom[]} sequence */
-function combineLiterals(sequence) {
-  /** @type {PositionedAtom[]} */
-  const parts = [];
-  for (const atom of sequence) {
-    const previous = parts.at(-1);
-    if (
-      previous?.literal !== undefined &&
-      atom.literal !== undefined &&
-      previous.kind === null &&
-      atom.kind === null
-    ) {
-      previous.literal += atom.literal;
-      previous.end = atom.end;
-    } else {
-      parts.push({ ...atom });
-    }
-  }
-  return parts;
-}
-
 /** @param {RegExp} regex @returns {import('../index.d.ts').RegexExplanation} */
 export function explain(regex) {
   const { source, flags } = nativeRegexInfo(regex);
@@ -1274,71 +1106,34 @@ export function explain(regex) {
   if (end !== source.length) unsupported("The regex contains unsupported syntax.", end);
   /** @type {import('../index.d.ts').RegexFragment[]} */
   const fragments = [];
-  /** @param {number} start @param {number} end @param {string} meaning */
-  const add = (start, end, meaning) => {
-    fragments.push({ start, end, source: source.slice(start, end), meaning });
-  };
   let captureNumber = 0;
-  /** @param {PositionedAtom[]} sequence @param {string} activeFlags */
-  const visit = (sequence, activeFlags) => {
+  /** @param {PositionedAtom[]} sequence @param {string} activeFlags @param {number} depth */
+  const visit = (sequence, activeFlags, depth) => {
+    /** @param {number} start @param {number} end @param {string} meaning */
+    const add = (start, end, meaning) => {
+      fragments.push({ start, end, source: source.slice(start, end), meaning, depth });
+    };
     for (const atom of combineLiterals(sequence)) {
       const inner = atom.group ?? atom.assertion;
       if (atom.alternation) {
         for (const [index, branch] of atom.alternation.branches.entries()) {
-          if (index > 0) add(branch.index - 1, branch.index, "try the next alternative if needed");
-          visit(branch.atoms, activeFlags);
+          if (index > 0) add(branch.index - 1, branch.index, "or");
+          visit(branch.atoms, activeFlags, depth);
         }
       } else if (inner?.openEnd !== undefined) {
-        add(
-          atom.index,
-          inner.openEnd,
-          groupMeaning(atom, atom.group?.capturing ? ++captureNumber : undefined),
-        );
+        const number = atom.group?.capturing ? ++captureNumber : undefined;
+        add(atom.index, inner.openEnd, groupOpening(atom, number));
         visit(
           inner.atoms,
           atom.group?.modifiers ? applyModifiers(activeFlags, atom.group.modifiers) : activeFlags,
+          depth + 1,
         );
-        add(
-          inner.close,
-          atom.end,
-          atom.kind === null
-            ? "end of this group"
-            : `repeat the entire group ${repeatMeaning(atom, source.slice(inner.close + 1, atom.end))}${atom.lazy ? " (try the fewest repetitions first)" : ""}`,
-        );
+        add(inner.close, atom.end, groupClosing(atom, source));
       } else {
-        const meaning = meaningOfAtom(atom, activeFlags);
-        add(
-          atom.index,
-          atom.end,
-          repeatDescription(meaning, atom, source.slice(atom.index, atom.end)),
-        );
+        add(atom.index, atom.end, fragmentMeaning(atom, activeFlags, source));
       }
     }
   };
-  visit(atoms, flags);
-  const wholeInput = atoms[0]?.phrase === "start" && atoms.at(-1)?.phrase === "end";
-  const content = combineLiterals(wholeInput ? atoms.slice(1, -1) : atoms);
-  const structure = captureNumber
-    ? ` with ${captureNumber} ${captureNumber === 1 ? "capture" : "captures"}`
-    : "";
-  const outline =
-    content.length > 5
-      ? `${content.length} parts in sequence${structure}`
-      : content
-          .map((atom) => {
-            if (atom.alternation) return `${atom.alternation.branches.length} ordered alternatives`;
-            const shape = summaryShape(atom, flags, source);
-            return repeatDescription(shape, atom, source.slice(atom.index, atom.end));
-          })
-          .join(", then ");
-  const sentence = wholeInput
-    ? outline
-      ? `Match the whole input with ${outline}.`
-      : "Match only empty input."
-    : `Match ${outline || "an empty position"}.`;
-  const summary =
-    flags.includes("i") && sentence.endsWith(".") && sentence !== "Match only empty input."
-      ? `${sentence.slice(0, -1)}, ignoring case.`
-      : sentence;
-  return { source, flags, summary, fragments };
+  visit(atoms, flags, 0);
+  return { source, flags, summary: summarize(atoms, flags, source), fragments };
 }

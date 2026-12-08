@@ -565,7 +565,7 @@ The regex source and the translated rules are each limited to 16,384 UTF-16 code
 
 ### Read a pattern as written
 
-Use `explain(regex)` when you need the meaning of the original JavaScript pattern. Its `summary` gives the overall shape and its `fragments` contain the original spelling, a plain-English meaning and UTF-16 `start` / `end` offsets. The end offset is exclusive. The reading keeps the original flags, so a dot in a legacy regex describes one UTF-16 code unit. Translation to editable rules remains a separate call to `regexToRules(regex)`. Both use the same source and nesting budgets.
+Use `explain(regex)` when you need the meaning of the original JavaScript pattern. Its `summary` gives the overall shape and its `fragments` contain the original spelling, a plain-English meaning, the nesting `depth` and UTF-16 `start` / `end` offsets. The end offset is exclusive. The reading keeps the original flags, so a dot in a regex without `u` or `v` counts an emoji as two characters. Translation to editable rules remains a separate call to `regexToRules(regex)`. Both use the same source and nesting budgets.
 
 ## Errors and future syntax
 

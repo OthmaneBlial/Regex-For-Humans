@@ -558,7 +558,7 @@ test("the homepage reads and tests a pattern even without editable rules", async
   const field = page.locator("#pg-regex-input");
   await field.fill(String.raw`const letter = new RegExp("^\\141$");`);
   await expect(field).toHaveAttribute("aria-invalid", "false");
-  await expect(page.locator("#pg-read-status")).toContainText('literal text "a"');
+  await expect(page.locator("#pg-read-status")).toContainText('"a"');
   await expect(page.locator("#pg-fragments .frag-code")).toHaveText(["^", String.raw`\141`, "$"]);
   await expect(page.locator("#pg-rules")).toBeHidden();
   await page.locator("#pg-text").fill("a");
@@ -571,7 +571,7 @@ test("the homepage reads and tests a pattern even without editable rules", async
 test("the homepage and workshop name the contents of the same repeated group", async ({ page }) => {
   const pattern = "/^[a-z]+(?:-[a-z]+)*$/";
   const sequence =
-    'then the sequence (literal text "-", then a letter from a to z, one or more times), zero or more times';
+    'then ("-", then one or more lowercase letters (a–z)), repeated zero or more times';
   await page.goto("/");
   await page.locator("#mode-read").click();
   await page.locator("#pg-regex-input").fill(pattern);
@@ -616,7 +616,7 @@ test("reading links reopen the unmodified clipboard pattern and sample in a new 
   await expect(reader.locator("#pg-regex-input")).toHaveValue(pattern);
   await expect(reader.locator("#pg-text")).toHaveValue("a");
   await expect(reader.locator("#pg-verdict")).toHaveText("✓ Match");
-  await expect(reader.locator("#pg-read-status")).toContainText('literal text "a"');
+  await expect(reader.locator("#pg-read-status")).toContainText('"a"');
 });
 
 test("workshop reading link opens exact legacy source and keeps a saved draft", async ({
@@ -641,7 +641,7 @@ test("workshop reading link opens exact legacy source and keeps a saved draft", 
   await page.goto(`/workshop/#read=${fragment}`);
   await expect(page.locator("#reverse-regex")).toHaveValue(pattern);
   await expect(page.locator("#reverse-reading")).toBeVisible();
-  await expect(page.locator("#reverse-reading-summary")).toContainText('literal text "a"');
+  await expect(page.locator("#reverse-reading-summary")).toContainText('"a"');
   await expect(page.locator("#reverse-reading-fragments")).toContainText(String.raw`\141`);
   expect(await page.evaluate(() => localStorage.getItem("regex-for-humans:draft.v1"))).toBe(stored);
 });

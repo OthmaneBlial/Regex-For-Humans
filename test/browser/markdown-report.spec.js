@@ -214,14 +214,14 @@ test("copy reading keeps original regex flags and uses the selected comment synt
   await expect(page.locator("#reverse-copy-status")).toHaveText("Reading copied.");
   const markdown = await page.evaluate(() => window.copiedReading);
   expect(markdown).toContain(String.raw`/^\141$/`);
-  expect(markdown).toContain('Match the whole input with literal text "a".');
+  expect(markdown).toContain('The whole text must be "a".');
   expect(markdown).toContain("| Fragment | Meaning |");
   await field.fill(String.raw`r'^\d{4}$'`);
   await page.locator("#reverse-button").click();
   await reading.getByRole("button", { name: "Copy code comment" }).click();
   await expect(page.locator("#reverse-copy-status")).toHaveText("Reading copied.");
   expect(await page.evaluate(() => window.copiedReading)).toBe(
-    "# Match the whole input with exactly 4 digits (0–9).\n",
+    "# The whole text must be 4 digits.\n",
   );
 
   await page.locator("#language-export summary").click();

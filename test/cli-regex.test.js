@@ -14,7 +14,7 @@ test("one-line CLI reads the native pattern and tests the original flags", () =>
   const pattern = String.raw`/^\d{4}$/`;
   const printed = run(pattern, "2026");
   assert.equal(printed.status, 0, printed.stderr);
-  assert.match(printed.stdout, /exactly 4 digits/u);
+  assert.match(printed.stdout, /must be 4 digits/u);
   assert.match(printed.stdout, /Matched "2026" at index 0/u);
   assert.equal(printed.stdout.includes("\x1b"), false);
 
@@ -24,14 +24,14 @@ test("one-line CLI reads the native pattern and tests the original flags", () =>
 
   const original = run("/^.$/", "😀");
   assert.equal(original.status, 0, original.stderr);
-  assert.match(original.stdout, /UTF-16 code unit/u);
+  assert.match(original.stdout, /any character except a line break/u);
   assert.match(original.stdout, /No match/u);
 });
 
 test("explicit reading accepts clipboard forms without needing editable rules", () => {
   const result = run("--regex", String.raw`const letter = new RegExp("^\\141$");`, "a");
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /literal text "a"/u);
+  assert.match(result.stdout, /must be "a"/u);
   assert.match(result.stdout, /Matched "a"/u);
 
   const invalid = run("--json", "--regex", "new RegExp(work())");
@@ -65,4 +65,14 @@ test("one-line CLI labels Python imports and tests their converted native patter
   const result = JSON.parse(output.stdout);
   assert.match(result.note, /Imported Python named groups/u);
   assert.deepEqual(result.test, { value: "٢٠٢٦", index: 0 });
+});
+
+test("one-line CLI reads a pasted assignment and warns about slow patterns", () => {
+  for (const pasted of ["const re = /^foo$/i;", 'new RegExp("^foo$", "i")']) {
+    const result = run(pasted);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /must be "foo", ignoring case/u);
+  }
+  assert.match(run("/^(a+)+$/").stdout, /Careful: /u);
+  assert.doesNotMatch(run(String.raw`/^\d{4}$/`).stdout, /Careful/u);
 });
