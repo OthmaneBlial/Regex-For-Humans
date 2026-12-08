@@ -20,11 +20,15 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Next
 
-1. Publish the verified npm archive and run the direct reader command from a clean directory.
-2. Run first-use sessions when participants are available, then follow the [launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md).
+1. Deploy the workshop comparison and copy-format updates after their complete release checks pass.
+2. Publish the verified npm archive and run the direct reader command from a clean directory.
+3. Run first-use sessions when participants are available, then follow the [launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md).
 
 ## Done
 
+- `f2cffbb` keeps the RegExp constructor or Python string format when copying a supported workshop edit. The copy format survives local draft recovery. Focused Chromium, Firefox, WebKit and homepage tests passed. Python edits that need an export review show a message beside the disabled copy button.
+- `a355948` and `c6ebb3e` show the previous and current regex after a rule or flag edit. The comparison resumes from the last valid pattern after a rule error.
+- `93aa774` verified the examples and command selectors in the newcomer [issue drafts](../launch/issues.md).
 - `b0eb7b3` explains the contents of small groups in the shared short reading. Pages published the verified build at `c744c04`. `0fafa64` points the launch commands to the refreshed npm archive and VSIX. [Release record](DISTRIBUTION.md)
 - `527569d` marks examples that start or stop matching after an edit. `7b8e7f6` fixed a transient Copy regex contrast issue and passed the full gate before Pages published both at `2e8c716`. [Release record](DISTRIBUTION.md)
 - `ee9f979` adds timed reading and tested writing prompts to the [first-use protocol](USABILITY-STUDY.md). The prompts were rehearsed against the live tool. Participant timings remain unmeasured.
