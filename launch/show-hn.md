@@ -1,12 +1,12 @@
 # Show HN briefing
 
-Use the [interactive reader](https://othmaneblial.github.io/Regex-For-Humans/#playground) once the new Pages build has passed its live checks. A visitor can paste a regex straight away without an account or download. In your own title, describe reading a JavaScript regex in plain English. Lead with the task and keep the name, version and grammar jargon optional.
+Use the [interactive reader](https://othmaneblial.github.io/Regex-For-Humans/#playground). The current Pages build passed its live checks. A visitor can paste a regex straight away without an account or download. In your own title, describe reading a JavaScript regex in plain English. Lead with the task and keep the name, version and grammar jargon optional.
 
 Write the submission and every reply in your own words. Plan for a weekday US morning when you can spend several hours with the thread. Ask for no votes or comments in advance. If someone finds a bug, get a short public example, turn it into a test, and link to the fix after it reaches the live tool. [Show HN guidelines](https://news.ycombinator.com/showhn.html) · [HN guidelines](https://news.ycombinator.com/newsguidelines.html)
 
 | Likely question | Facts to draw on |
 | --- | --- |
-| What can I try in ten seconds? | Paste `/^\d+.\d{2}$/` with `12x34`. The unescaped dot accepts the `x`. Change `any character` to `"."` in Edit rules and try `12.34`. |
+| What can I try in ten seconds? | The reader opens with `/^\d+.\d{2}$/u` and `12x34`. The unescaped dot accepts the `x`. Select **Require a decimal point** to reject that input, then try `12.34`. |
 | How does it compare with regex101? | regex101 has several native flavors, token explanations, diagrams, code export and a PCRE2 debugger. Our narrower path starts with an existing JavaScript pattern and lets you edit supported parts as executable English rules. [regex101](https://regex101.com/) |
 | Why use this alongside an LLM? | The parser produces repeatable fragments with source positions. Tests run on the device in the native JavaScript engine. Use the actual match and capture results to check any generated suggestion. |
 | Why not verbose mode or comments? | Both work well when supported and maintained. JavaScript has no native free-spacing `x` flag. Here, words compile to a native JavaScript regex and stay tied to their output fragments. [JavaScript flags](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions) |
