@@ -28,7 +28,7 @@ Used in an editor, a terminal (`npx regex-for-humans`), or the browser workshop 
 
 - Library `compile()`, `toRegExp()`, `explain()`, `regexToRules()`, `analyze()`, `exportRegex()`, `toSVG()`; The source CLI reads a regex in one command. The workshop includes recipe search, mismatch checks, verified pattern review, sharing, captures, replacement and four interface languages.
 - Reverse translation accepts common JavaScript patterns as pasted. Editable rules use Unicode mode and flag possible differences from legacy matching.
-- 42 recipes. Several are deliberately *shape* checks (IPv4 shape accepts `999.999.999.999`); validating versions exist for IPv4, 24-hour time and calendar dates.
+- The [recipe catalog](docs/RECIPES.md) includes shape checks and range-checked versions for IPv4, 24-hour time and calendar dates. The IPv4 shape accepts `999.999.999.999`.
 - See [npm versions](https://www.npmjs.com/package/regex-for-humans?activeTab=versions) for the published package. GitHub Pages site is published from the `OthmaneBlial.github.io` repository under `Regex-For-Humans/`.
 
 ## Brand Commitments
