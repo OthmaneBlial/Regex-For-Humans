@@ -2196,8 +2196,10 @@ function useScenario(scenario) {
     })),
     ...scenario.negative.map((text) => ({ id: nextTestId++, text, expected: false })),
   ];
+  // Exact expectations describe the original sample, including its line endings.
   for (const sample of testCases)
-    if (sample.text.length <= MAX_EXAMPLE_TEXT_LENGTH) exactCaseText.add(sample.id);
+    if (sample.expect && sample.text.length <= MAX_EXAMPLE_TEXT_LENGTH)
+      exactCaseText.add(sample.id);
   const url = new URL(window.location.href);
   url.searchParams.set("example", scenario.id);
   if (url.hash.startsWith("#tests=")) url.hash = "";
