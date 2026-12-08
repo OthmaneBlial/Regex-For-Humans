@@ -24,7 +24,8 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
-- `b7fe26d` passed the full release gate. Pages commit `339f450` serves the verified build. Public Chrome checks passed at desktop and phone widths. See the [release record](DISTRIBUTION.md).
+- `a7108ae` passed the full release gate for the two new recipes and the leading word-boundary diagnosis. Pages commit `055d29c` serves the verified build. [Release record](DISTRIBUTION.md)
+- `b7fe26d` passed the full release gate before the initial Pages deployment at `339f450`. Public Chrome checks passed at desktop and phone widths.
 - `dfa628d` preserves clipboard formats for original readings and supported edits. `3a9c616` records the resulting clipboard workflow.
 - `ad3ebb3` records a real read, edit and test in both video orientations, plus a six-second GIF. The [launch kit](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md) includes three technical drafts, a Show HN briefing and ten first-issue drafts.
 - `16271cf` prepares 0.1.0, documents the rule compatibility promise and leaves guides out of the npm archive. The retained package passes clean installs on Node 22.23.3 and 25.9.0. The public registry still serves dev.13.

@@ -1,5 +1,11 @@
 # Distribution decision record
 
+## Recipe and diagnosis update
+
+On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=2 npm run verify` exited successfully at source commit `a7108ae`. The gate ran 472 passing Node tests, four existing scoped-native skips, 822 Chromium workshop checks, 538 Firefox and WebKit checks and 66 homepage and guide checks. One WebKit case passed on its configured retry and passed three more times in isolation with retries disabled. The audit reported zero vulnerabilities.
+
+GitHub built Pages commit [055d29c](https://github.com/OthmaneBlial/OthmaneBlial.github.io/commit/055d29c5b54954e5e1e8b62ddd6953afca0c9cc1). All 158 public files matched the verified build by SHA-256. Chrome at desktop and phone widths verified the two recipe searches, all 33 examples, and the leading word-boundary diagnosis. The reader, original-source links, edited regex clipboard, replace, extract, guides and `llms.txt` also passed live checks. [Public site](https://othmaneblial.github.io/Regex-For-Humans/)
+
 ## 0.1.0 browser release and npm candidate
 
 On 8 December 2026, `REGEX_TEST_WORKERS=2 CI=1 npm run verify` exited successfully at source commit `b7fe26d`. The gate ran 472 passing Node tests, four existing scoped-native skips, 814 Chromium workshop checks, 534 Firefox and WebKit checks and 66 homepage and guide checks. The dependency audit reported zero vulnerabilities. The successful compatibility run needed no retry.
