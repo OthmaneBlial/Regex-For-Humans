@@ -771,5 +771,43 @@
     "positive": ["folder/example.txt", "/projects/drafts/April"],
     "negative": ["filename", "folder/"],
     "keywords": ["after last slash", "everything after the last slash", "last path component"]
+  },
+  {
+    "id": "ipv4-octet",
+    "title": "Validate one IPv4 octet",
+    "note": "One ASCII decimal integer from 0 to 255. Zero stands alone and other values have no leading zeros.",
+    "categories": ["ipv4"],
+    "level": "intermediate",
+    "rules": "start\neither {\n  group {\n    \"25\"\n    range \"0\" to \"5\"\n  }\n  group {\n    \"2\"\n    range \"0\" to \"4\"\n    digit\n  }\n  group {\n    \"1\"\n    2 digits\n  }\n  group {\n    optional range \"1\" to \"9\"\n    digit\n  }\n}\nend",
+    "flags": "u",
+    "source": "^(?:25[0-5]|2[0-4]\\d|1\\d{2}|[1-9]?\\d)$",
+    "matchMode": "full",
+    "positive": ["0", "9", "10", "99", "100", "199", "200", "249", "250", "255"],
+    "negative": ["", "00", "01", "099", "256", "1260", "-1", "+1", "1.0", "255\n", "٢٥٥"],
+    "keywords": [
+      "ipv4 octet",
+      "number from 0 to 255",
+      "an integer between 0 and 255",
+      "0 to 255 without leading zeros"
+    ]
+  },
+  {
+    "id": "digit-without-whitespace",
+    "title": "Require a digit without whitespace",
+    "note": "Requires at least one ASCII digit and rejects whitespace anywhere in the input. Other non-whitespace characters are allowed.",
+    "categories": ["identifiers"],
+    "level": "intermediate",
+    "rules": "start\nfollowed by {\n  zero or more not space\n  digit\n}\none or more not space\nend",
+    "flags": "u",
+    "source": "^(?=\\S*\\d)\\S+$",
+    "matchMode": "full",
+    "positive": ["5", "r2d2", "café9", "✅1"],
+    "negative": ["", "abc", " 1", "1 2", "1\t", "1\n", "a 1", "١"],
+    "keywords": [
+      "a digit somewhere, without spaces",
+      "a digit somewhere without spaces",
+      "digit without whitespace",
+      "at least one digit and no whitespace"
+    ]
   }
 ]

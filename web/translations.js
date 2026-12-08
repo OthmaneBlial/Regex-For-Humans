@@ -1892,6 +1892,28 @@ export const translations = {
     "Leer el texto después de la última barra",
     "Lire le texte après la dernière barre oblique",
   ],
+  "Validate one IPv4 octet": [
+    "验证一个 IPv4 八位组",
+    "Validar un octeto de IPv4",
+    "Valider un octet IPv4",
+  ],
+  "One ASCII decimal integer from 0 to 255. Zero stands alone and other values have no leading zeros.":
+    [
+      "一个介于 0 和 255 之间的 ASCII 十进制整数。0 单独书写，其他数值不允许前导零。",
+      "Un entero decimal ASCII entre 0 y 255. El cero se escribe solo y los demás valores no admiten ceros iniciales.",
+      "Un entier décimal ASCII de 0 à 255. Le zéro s’écrit seul et les autres valeurs ne commencent pas par zéro.",
+    ],
+  "Require a digit without whitespace": [
+    "要求至少一个数字且不含空白",
+    "Exigir un dígito sin espacios en blanco",
+    "Exiger un chiffre sans caractère d’espacement",
+  ],
+  "Requires at least one ASCII digit and rejects whitespace anywhere in the input. Other non-whitespace characters are allowed.":
+    [
+      "要求至少一个 ASCII 数字，且输入中任何位置都不能有空白。允许其他非空白字符。",
+      "Exige al menos un dígito ASCII y rechaza los espacios en blanco en cualquier parte de la entrada. Admite otros caracteres que no sean espacios en blanco.",
+      "Exige au moins un chiffre ASCII et refuse les caractères d’espacement où qu’ils se trouvent dans la saisie. Les autres caractères sont autorisés.",
+    ],
   "Finds a nonempty suffix after the last slash. A slash at the end leaves an empty suffix and produces no match.":
     [
       "查找最后一个斜杠之后的非空后缀。如果输入以斜杠结尾，后缀为空，不会匹配。",

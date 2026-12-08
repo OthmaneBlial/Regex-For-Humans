@@ -11,7 +11,7 @@ const fixtures = JSON.parse(readFileSync(new URL("./fixtures/everyday.json", imp
 const recipes = JSON.parse(
   readFileSync(new URL("./fixtures/product-scenarios.json", import.meta.url)),
 );
-const floors = { read: 50, write: 32, broken: 13 };
+const floors = { read: 50, write: 34, broken: 13 };
 
 function* probes(examples) {
   yield "";

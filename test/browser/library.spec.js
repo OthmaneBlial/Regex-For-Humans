@@ -164,3 +164,19 @@ test("everyday search terms and prompts open recipes with their original flags a
   await expect(page.locator("#multiline-flag")).toBeChecked();
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
 });
+
+test("the workshop opens everyday IPv4 octet and whitespace recipes", async ({ page }) => {
+  for (const [prompt, id, summary] of [
+    ["an integer between 0 and 255", "ipv4-octet", "21 of 21"],
+    ["a digit somewhere, without spaces", "digit-without-whitespace", "12 of 12"],
+  ]) {
+    await page.goto("/");
+    await expect(page.locator("#recipe-search")).toBeEnabled();
+    await page.locator("#workspace-input").fill(prompt);
+    await page.locator("#workspace-open").click();
+    await expect(page.locator(`[data-scenario="${id}"]`)).toHaveAttribute("aria-current", "true");
+    await expect(page.locator("#test-summary")).toHaveText(
+      `${summary} examples behave as expected`,
+    );
+  }
+});

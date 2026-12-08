@@ -56,6 +56,8 @@ const GROUPS = {
   "double-quoted-text": "captures text",
   "duplicate-line": "captures text",
   "after-last-slash": "text",
+  "ipv4-octet": "ids",
+  "digit-without-whitespace": "ids text",
 };
 
 const CATEGORY_LABELS = {

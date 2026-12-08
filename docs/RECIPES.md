@@ -48,8 +48,10 @@ Recipes named *shape* check a layout, not the meaning: IPv4 shape accepts `999.9
 | [Double-quoted text](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=double-quoted-text) | `"sample"` | A quoted field without embedded quotes |
 | [Find duplicate lines](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=duplicate-line) | Two identical LF-separated lines | Find a nonempty line that occurs again later |
 | [Read the last path component](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=after-last-slash) | `folder/example.txt` | Find a nonempty suffix after the last slash |
+| [Validate one IPv4 octet](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=ipv4-octet) | `255` | One ASCII decimal integer from 0 to 255 without leading zeros |
+| [Require a digit without whitespace](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=digit-without-whitespace) | `r2d2` | At least one ASCII digit and no whitespace |
 
-The catalog contains **42 recipes across 24 categories and three difficulty levels**. Search titles, everyday terms, limitations and rules, then combine category and difficulty filters. See the [library guide](EXAMPLE_LIBRARY.md) for scope and limits.
+The catalog contains **44 recipes across 24 categories and three difficulty levels**. Search titles, everyday terms, limitations and rules, then combine category and difficulty filters. See the [library guide](EXAMPLE_LIBRARY.md) for scope and limits.
 
 Failed examples also receive [evidence-based explanations](FAILURE_EXPLANATIONS.md): native match ranges, a provable minimum length or an absent required literal. When the precise failing step is unknown, the workshop says so.
 
