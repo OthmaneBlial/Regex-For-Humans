@@ -1,5 +1,13 @@
 # Distribution decision record
 
+## Small groups in short readings
+
+On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=3 npm run verify` passed at `b0eb7b3` with 477 passing Node tests, four existing skips, 862 Chromium checks, 546 Firefox and WebKit checks and 68 homepage and guide checks. The browser checks passed without retries. The audit found zero vulnerabilities. The test-only follow-ups through `1e50eed` produced the same npm archive and all 158 Pages files byte for byte. The full Node 22.23.3 suite passed with 477 tests and five unsupported-feature skips, including the scoped-flag reading test. That test passed on Node 25.9.0.
+
+GitHub built Pages commit [c744c04](https://github.com/OthmaneBlial/OthmaneBlial.github.io/commit/c744c04b149610844308fcb8f4d8714283762685). All 158 public files matched the verified build by SHA-256. Chrome at 1280 and 390 pixels showed the repeated dash and letters on the homepage and in the workshop and checked six slug examples. WebKit at both widths reopened the same shared pattern and sample. The public reader, sharing, editing, replacement, extraction, guides and `llms.txt` passed live Chrome checks.
+
+The current 0.1.0 artifacts are in `artifacts/release-0.1.0-group-readings/` with `SHA256SUMS`. The npm archive is 87,014 bytes with SHA-256 `cec6977f528009dab06f74dfb3baa093f94e58077bc7cbec02f7ce8288865a0d`. Clean consumers on Node 22.23.3, 24.21.0, 25.9.0 and 26.11.1 verified the archive and the slug reading. The 1,084,486-byte VSIX has SHA-256 `bdd9da981f5b20c060498f5d67fb997ed20038556df8c4b5031cc9f59bcf9e77`. VS Code 1.148.0 ran the installed bundle in trusted and restricted test profiles and verified the expanded hover, share link and copy command. The npm registry still serves `0.1.0-dev.13`. [Launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md)
+
 ## Match changes after editing
 
 On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=3 npm run verify` passed at source commit `7b8e7f6`. The gate ran 476 passing Node tests, four existing scoped-native skips, 862 Chromium checks, 546 Firefox and WebKit checks and 66 homepage and guide checks. The browser checks passed without retries. The audit found zero vulnerabilities, and the clean consumer verified the same 0.1.0 package SHA-256 as the retained archive.
