@@ -25,7 +25,7 @@ That distinction made a simple pattern routine. `/^\d{4}$/` means the same thing
 
 ## Give different wins different scores
 
-On 8 December 2026, the fixture score was 50/50 for reading, 34/35 for writing and 15/15 for failed matches. “Read” counts 42 patterns that round-trip against native match arrays, capture offsets and cursor behavior on fixed inputs and derived edge cases. Eight have reviewed fragment readings with original source offsets. Some of those eight still have no equivalent rule or require attention to the flags before editing.
+On 8 December 2026, the fixture score was 50/50 for reading, 35/35 for writing and 15/15 for failed matches. The writing score includes the tested input-anchor suggestion for a four-digit PIN. “Read” counts 42 patterns that round-trip against native match arrays, capture offsets and cursor behavior on fixed inputs and derived edge cases. Eight have reviewed fragment readings with original source offsets. Some of those eight still have no equivalent rule or require attention to the flags before editing.
 
 The fastest way to apply this to another tool is to keep a dozen ordinary examples in their original form, flags and all. Add a reference run in the target engine before testing the rewrite. Put an emoji, a line break and one malformed near miss among the examples. The shortest regex in that set may reveal the hardest product assumption.
 

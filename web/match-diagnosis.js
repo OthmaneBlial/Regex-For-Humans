@@ -6,6 +6,26 @@ import { explain } from "../src/regex-to-rules.js";
 /** @typedef {import("./worker-protocol.d.ts").Diagnosis} Diagnosis */
 /** @typedef {import("../index.d.ts").RegexFragment} Fragment */
 
+/** @param {import("./worker-protocol.d.ts").TestResult[]} results from Entire string mode */
+export function wholeInputAnchorExample(results) {
+  if (!results.every(({ pass }) => pass)) return undefined;
+  return results.find(({ actual, matchRange }) => !actual && matchRange)?.id;
+}
+
+/** @param {string} rules @param {import("../index.d.ts").CompileResult} compiled */
+export function wholeInputRules(rules, compiled) {
+  const first = compiled.segments[0];
+  const last = compiled.segments.at(-1);
+  if (
+    (first?.kind === "anchor" && first.mode === "line") ||
+    (last?.kind === "anchor" && last.mode === "line")
+  )
+    return `start\ngroup {\n${rules}\n}\nend`;
+  const start = first?.kind === "anchor" && first.edge === "start" ? "" : "start\n";
+  const end = last?.kind === "anchor" && last.edge === "end" ? "" : "\nend";
+  return start + rules + end;
+}
+
 /** Run inside a deadline-controlled worker with a fresh expression.
  * @param {RegExp} regex @param {string} text
  */
@@ -17,7 +37,7 @@ export function testTwice(regex, text) {
 }
 
 /** @param {RegExp} regex @param {MatchMode} mode @param {string} text */
-function firstMatch(regex, mode, text) {
+export function firstMatch(regex, mode, text) {
   regex.lastIndex = 0;
   let match = regex.exec(text);
   if (mode === "search") return match;

@@ -979,6 +979,41 @@ export const translations = {
     "Revisando esta discrepancia…",
     "Analyse de cet écart…",
   ],
+  "The copied regex matches part of this example. Entire string mode rejects that match.": [
+    "复制的正则表达式会匹配此示例的一部分。整串模式会拒绝该匹配。",
+    "La expresión regular copiada coincide con parte de este ejemplo. El modo Cadena completa rechaza esa coincidencia.",
+    "La regex copiée correspond à une partie de cet exemple. Le mode Chaîne entière rejette cette correspondance.",
+  ],
+  "Check input anchors": [
+    "检查输入边界锚点",
+    "Comprobar límites de entrada",
+    "Vérifier les ancres de saisie",
+  ],
+  "Checking input anchors…": [
+    "正在检查输入边界锚点…",
+    "Comprobando los límites de entrada…",
+    "Vérification des ancres de saisie…",
+  ],
+  "At least one example would change with input anchors.": [
+    "添加输入边界锚点会改变至少一个示例的结果。",
+    "Los límites de entrada cambiarían el resultado de al menos un ejemplo.",
+    "Les ancres de saisie modifieraient le résultat d’au moins un exemple.",
+  ],
+  "Verified for all {count} examples in Search anywhere mode.": [
+    "已在搜索任意位置模式下验证全部 {count} 个示例。",
+    "Verificado en los {count} ejemplos en el modo Buscar en cualquier posición.",
+    "Vérifié sur les {count} exemples en mode Rechercher partout.",
+  ],
+  "Add input anchors": [
+    "添加输入边界锚点",
+    "Añadir límites de entrada",
+    "Ajouter les ancres de saisie",
+  ],
+  "Input anchors could not be checked for these rules.": [
+    "无法验证这些规则的输入边界锚点。",
+    "No se pudieron comprobar los límites de entrada de estas reglas.",
+    "Impossible de vérifier les ancres de saisie pour ces règles.",
+  ],
   "Run test() twice": ["运行两次 test()", "Ejecutar test() dos veces", "Exécuter test() deux fois"],
   "Checking both calls…": [
     "正在检查两次调用…",

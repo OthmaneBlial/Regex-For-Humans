@@ -10,13 +10,13 @@ Start from the source and public behavior observed on 7 December 2026 at `60847e
 | Unique repository visitors, 14 days | 2 | 2 | GitHub traffic, 24 views on 8 December |
 | npm downloads, month | 301 | 301 | npm, comparable 30-day count ending 7 December 2026 |
 | Everyday 100 read | 0/50 | 50/50 | `npm run everyday` |
-| Everyday 100 write | 2/35 | 34/35 | `npm run everyday` |
+| Everyday 100 write | 2/35 | 35/35 | `npm run everyday` |
 | Everyday 100 broken | 4/15 | 15/15 | `npm run everyday` |
 | Workshop recipes | 34 | 60 | [Live catalog](https://othmaneblial.github.io/Regex-For-Humans/recipes.html) |
 | Seconds from landing to first reading | Unmeasured | Unmeasured | First-use timing |
 | Issues opened by strangers | 0 | 0 | GitHub issues |
 
-Read coverage compares native matches, captures and cursor behavior on fixed inputs and derived edge cases. Eight patterns whose editable forms differ or are unavailable have reviewed readings with complete original source ranges. The write score includes the usefulness of suggestions. The broken score credits specific proofs, native prefix evidence and fixes that pass the fixture after applying the change.
+Read coverage compares native matches, captures and cursor behavior on fixed inputs and derived edge cases. Eight patterns whose editable forms differ or are unavailable have reviewed readings with complete original source ranges. The write score includes suggestions that produce a regex that passes the examples, including the verified input-anchor repair for a four-digit PIN. The broken score credits specific proofs, native prefix evidence and fixes that pass the fixture after applying the change.
 
 ## Next
 

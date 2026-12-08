@@ -34,7 +34,7 @@ import { initializeLanguage, message, setAttribute, setText } from "./i18n.js";
 import { insertRule } from "./insert-rule.js";
 import { categories, filterRecipes, levels, recipeForPrompt } from "./library.js";
 import { createMarkdownReport, readingComment, readingMarkdown } from "./markdown-report.js";
-import { repairMatch } from "./match-diagnosis.js";
+import { repairMatch, wholeInputAnchorExample, wholeInputRules } from "./match-diagnosis.js";
 import { initializePatternReport } from "./pattern-report.js";
 import { initializeReplaceTool } from "./replace-tool.js";
 import { reviewExamples } from "./review-examples.js";
@@ -1390,6 +1390,73 @@ function offerDiagnosis(row, sample, captureCount, kind = "mismatch") {
   panel.append(trigger, status);
 }
 
+/** @param {HTMLDivElement} row @param {number} captureCount */
+function offerWholeInputAnchors(row, captureCount) {
+  const panel = row.querySelector(".match-diagnosis");
+  if (!(panel instanceof HTMLElement) || !compiled) return;
+  const flags = compiled.flags;
+  const rules = wholeInputRules(ui.rules.value, compiled);
+  const revision = fixtureRevision;
+  const summary = make(
+    "p",
+    "",
+    message(
+      "The copied regex matches part of this example. Entire string mode rejects that match.",
+    ),
+  );
+  const check = make("button", "secondary-button", message("Check input anchors"));
+  check.type = "button";
+  const status = make("p", "");
+  status.setAttribute("role", "status");
+  check.addEventListener("click", async () => {
+    check.disabled = true;
+    setText(status, message("Checking input anchors…"));
+    try {
+      const candidate = compile(rules, { flags });
+      const results = await diagnosisRunner.run({
+        source: candidate.source,
+        flags: candidate.flags,
+        mode: "search",
+        cases: testCases,
+        captureCount,
+      });
+      if (revision !== fixtureRevision) return;
+      if (results.some(({ pass }) => !pass)) {
+        setText(status, message("At least one example would change with input anchors."));
+        return;
+      }
+      setText(
+        status,
+        message("Verified for all {count} examples in Search anywhere mode.", {
+          count: results.length,
+        }),
+      );
+      const apply = make("button", "secondary-button", message("Add input anchors"));
+      apply.type = "button";
+      apply.addEventListener("click", () => {
+        if (revision !== fixtureRevision) return;
+        replaceRules(rules);
+        hasEdits = true;
+        compileRules();
+        ui.rules.focus({ preventScroll: true });
+      });
+      panel.append(apply);
+    } catch (error) {
+      if (revision !== fixtureRevision) return;
+      setText(
+        status,
+        message(
+          error instanceof TestRunError && error.code === "TIMEOUT"
+            ? "This check took too long and was stopped."
+            : "Input anchors could not be checked for these rules.",
+        ),
+      );
+      check.disabled = false;
+    }
+  });
+  panel.append(summary, check, status);
+}
+
 async function updateTestResults() {
   fixtureRevision++;
   diagnosisRunner.cancel();
@@ -1486,6 +1553,7 @@ async function updateTestResults() {
   ui.testSummary.dataset.state = "neutral";
   try {
     const { flags } = compiled;
+    const mode = selectedMatchMode();
     const captures = compiled.segments.flatMap((segment) =>
       segment.kind === "group" && segment.edge === "start" && segment.capturing ? [segment] : [],
     );
@@ -1493,7 +1561,7 @@ async function updateTestResults() {
     const results = await testRunner.run({
       source: compiled.source,
       flags,
-      mode: selectedMatchMode(),
+      mode,
       cases: testCases.map(({ id, text, expected, expect }) => ({
         id,
         text,
@@ -1503,6 +1571,7 @@ async function updateTestResults() {
       captureCount: captures.length,
     });
     const byId = new Map(results.map((result) => [result.id, result]));
+    const anchorExampleId = mode === "full" ? wholeInputAnchorExample(results) : undefined;
     let passed = 0;
     rows.forEach((row, index) => {
       const evaluation = byId.get(testCases[index].id);
@@ -1541,6 +1610,7 @@ async function updateTestResults() {
         explanation.hidden = false;
       }
       if (!evaluation.pass) offerDiagnosis(row, testCases[index], captures.length);
+      else if (evaluation.id === anchorExampleId) offerWholeInputAnchors(row, captures.length);
       else if (evaluation.actual && /[gy]/u.test(flags))
         offerDiagnosis(row, testCases[index], captures.length, "repeat");
       const checks = row.querySelector(".expectation-checks");

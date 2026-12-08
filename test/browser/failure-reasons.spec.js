@@ -167,6 +167,47 @@ test("failed examples show verified progress and offer a change without applying
   await expect(page.locator("#regex-output")).toContainText("/^example\\.com$/");
 });
 
+test("the workshop verifies input anchors against all examples before applying them", async ({
+  page,
+}) => {
+  await page.goto("/?example=four-digit-pin");
+  await expect(page.locator("#test-summary")).toHaveText("8 of 8 examples behave as expected");
+  const editor = page.locator("#rules-input");
+  const pattern = page.locator("#regex-output");
+  await editor.fill("# preserve the note\nexactly 4 numbers");
+  await expect(pattern).toHaveText("/\\d{4}/u");
+  const row = page.locator(".test-row").nth(4);
+  await expect(row.locator("textarea").first()).toHaveValue("12345");
+  await expect(row.locator(".test-result")).toContainText('Found "1234" at 0');
+  const panel = row.locator(".match-diagnosis");
+  await expect(panel).toContainText("The copied regex matches part of this example.");
+  const check = panel.getByRole("button", { name: "Check input anchors" });
+  const apply = panel.getByRole("button", { name: "Add input anchors" });
+
+  await row.locator(".expectation-editor summary").click();
+  const detail = row.getByRole("textbox", { name: "Expected details for example 5" });
+  await detail.fill(JSON.stringify({ replacement: { template: "?", result: "?5" } }));
+  await check.click();
+  await expect(panel.getByRole("status")).toHaveText(
+    "At least one example would change with input anchors.",
+  );
+  await expect(apply).toHaveCount(0);
+  await expect(pattern).toHaveText("/\\d{4}/u");
+
+  await detail.fill("");
+  await check.click();
+  await expect(panel.getByRole("status")).toHaveText(
+    "Verified for all 8 examples in Search anywhere mode.",
+  );
+  await expect(pattern).toHaveText("/\\d{4}/u");
+  await apply.click();
+  await expect(editor).toHaveValue("start\n# preserve the note\nexactly 4 numbers\nend");
+  await expect(pattern).toHaveText("/^\\d{4}$/u");
+  await page.locator("#match-mode").selectOption("search");
+  await expect(page.locator("#test-summary")).toHaveText("8 of 8 examples behave as expected");
+  await expect(row.locator(".test-result")).toContainText("No match");
+});
+
 test("word boundary diagnosis marks the position of a verified match without the boundary", async ({
   page,
 }) => {

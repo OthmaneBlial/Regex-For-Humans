@@ -8,6 +8,8 @@ For `/\béclair\b/u` against `éclair`, the worker checks whether skipping the l
 
 On a matching example with the global `g` or sticky `y` flag, select **Run test() twice**. The worker calls JavaScript's `test()` twice on the same freshly constructed regex and reports both results and the second starting position. For `/^\d+$/gu` and `42`, the first call succeeds and sets `lastIndex` to 2, where the second call fails. Ordinary example rows still start their own checks at zero.
 
+When every example passes in **Entire string** mode and the copied regex can still match part of an example that should fail, the workshop offers **Check input anchors**. For example, `exactly 4 numbers` still finds `0123` inside `pin 0123` in JavaScript. The worker checks the anchored rules against every current example in **Search anywhere** mode, including any exact expectations. **Add input anchors** appears after every check passes.
+
 The worker can try a case-insensitive match, line anchors, removing trailing whitespace, requiring a full match, grouping alternatives under the same anchors, allowing a hyphen, escaping a dot or trying a shorter match first. The workshop offers **Apply this change** only after the actual editable result passes the selected example. The example verifies the change for its own input. Other examples rerun normally after applying it.
 
 | Evidence | Explanation |

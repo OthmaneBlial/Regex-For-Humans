@@ -5,13 +5,39 @@ import { CompileError, compile, explain, regexToRules, toRegExp } from "../index
 import { parseRegexLiteral } from "../src/regex-literal.js";
 import { explainMismatch, failureRequirements } from "../web/failure-reasons.js";
 import { recipeForPrompt } from "../web/library.js";
-import { diagnoseMatch, repairMatch, testTwice } from "../web/match-diagnosis.js";
+import {
+  diagnoseMatch,
+  firstMatch,
+  repairMatch,
+  testTwice,
+  wholeInputAnchorExample,
+  wholeInputRules,
+} from "../web/match-diagnosis.js";
 
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/everyday.json", import.meta.url)));
 const recipes = JSON.parse(
   readFileSync(new URL("./fixtures/product-scenarios.json", import.meta.url)),
 );
-const floors = { read: 50, write: 34, broken: 15 };
+const floors = { read: 50, write: 35, broken: 15 };
+
+test("applying input anchors keeps existing input edges, line rules and flags", () => {
+  for (const [rules, expected] of [
+    ["# retain this\n4 digits", "start\n# retain this\n4 digits\nend"],
+    ["start\n4 digits", "start\n4 digits\nend"],
+    ["4 digits\nend", "start\n4 digits\nend"],
+    ["line start\n4 digits\nline end", "start\ngroup {\nline start\n4 digits\nline end\n}\nend"],
+  ]) {
+    const compiled = compile(rules, { flags: "dgu" });
+    const anchored = wholeInputRules(rules, compiled);
+    assert.equal(anchored, expected);
+    const result = compile(anchored, { flags: compiled.flags });
+    assert.equal(result.flags, compiled.flags);
+    const regex = toRegExp(result);
+    assert.equal(firstMatch(regex, "search", "0123")?.[0], "0123");
+    for (const reject of ["0123\n", "pin 0123", "x\r\n0123\r\ny"])
+      assert.equal(firstMatch(regex, "search", reject), null, JSON.stringify(reject));
+  }
+});
 
 function* probes(examples) {
   yield "";
@@ -88,22 +114,36 @@ function readCase(fixture) {
 }
 
 function writeCase({ phrases, positive, negative }) {
+  const examples = [
+    ...positive.map((text) => ({ text, expected: true })),
+    ...negative.map((text) => ({ text, expected: false })),
+  ];
   const attempts = phrases.map((phrase) => {
+    let rules = phrase;
     let compiled;
     try {
-      compiled = compile(phrase);
+      compiled = compile(rules);
     } catch (error) {
       if (!(error instanceof CompileError)) throw error;
       const recipe = recipeForPrompt(recipes, phrase);
       if (!recipe) return error.hint ?? "";
-      compiled = compile(recipe.rules, { flags: recipe.flags });
+      rules = recipe.rules;
+      compiled = compile(rules, { flags: recipe.flags });
     }
     const pattern = toRegExp(compiled);
-    const matches = (text) => {
-      pattern.lastIndex = 0;
-      return pattern.test(text);
-    };
-    return positive.every(matches) && negative.every((text) => !matches(text));
+    if (examples.every(({ text, expected }) => !!firstMatch(pattern, "search", text) === expected))
+      return true;
+    const wholeResults = examples.map(({ text, expected }, id) => {
+      const actual = !!firstMatch(pattern, "full", text);
+      const match = firstMatch(pattern, "search", text);
+      const matchRange = match ? { start: match.index, end: match.index + match[0].length } : null;
+      return { id, actual, pass: actual === expected, matchRange };
+    });
+    if (wholeInputAnchorExample(wholeResults) === undefined) return false;
+    const anchored = toRegExp(compile(wholeInputRules(rules, compiled), { flags: compiled.flags }));
+    return examples.every(
+      ({ text, expected }) => !!firstMatch(anchored, "search", text) === expected,
+    );
   });
   const working = phrases.filter((_, index) => attempts[index] === true);
   assert.ok(working.length, "No phrasing matches all examples");
