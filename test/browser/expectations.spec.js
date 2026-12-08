@@ -135,7 +135,9 @@ test("worker validates the entire batch before matching and bounded replacements
     let timer;
     const rejected = await new Promise((resolve) => {
       timer = setTimeout(() => resolve({ error: "Validation probe timed out" }), 3000);
-      worker.onmessage = (event) => resolve(event.data);
+      worker.onmessage = (event) => {
+        if (event.data !== "ready") resolve(event.data);
+      };
       worker.postMessage({
         id: 71,
         source: "(a+)+$",

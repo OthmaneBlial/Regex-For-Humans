@@ -19,10 +19,7 @@ async function workerFixture(t) {
   const worker = new Worker(
     `const {parentPort, workerData} = require('node:worker_threads');
      globalThis.self = {postMessage: data => parentPort.postMessage(data)};
-     import(workerData).then(() => {
-       parentPort.on('message', data => self.onmessage({data}));
-       parentPort.postMessage('ready');
-     });`,
+     import(workerData).then(() => parentPort.on('message', data => self.onmessage({data})));`,
     { eval: true, workerData: new URL("../web/match-worker.js", import.meta.url).href },
   );
   t.after(() => worker.terminate());
@@ -150,6 +147,7 @@ async function checkController(payload, reply, invalid) {
   });
   try {
     const pending = runner.run(payload);
+    workers[0].onmessage({ data: "ready" });
     workers[0].onmessage({ data: { id: workers[0].request.id, ...reply } });
     if (invalid) {
       await assert.rejects(pending, {
@@ -159,6 +157,7 @@ async function checkController(payload, reply, invalid) {
       assert.equal(workers[0].terminated, true);
       const recovery = runner.run(normal);
       assert.equal(workers.length, 2);
+      workers[1].onmessage({ data: "ready" });
       workers[1].onmessage({
         data: {
           id: workers[1].request.id,

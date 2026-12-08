@@ -203,3 +203,5 @@ self.onmessage = async (event) => {
     self.postMessage(reply);
   }
 };
+
+self.postMessage("ready");

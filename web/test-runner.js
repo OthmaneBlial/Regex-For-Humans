@@ -166,6 +166,8 @@ export class TestRunner {
     this.active = null;
     /** @type {Worker | null} */
     this.worker = null;
+    /** @type {ReturnType<typeof setTimeout> | null} */
+    this.startupTimer = null;
     this.sequence = 0;
   }
 
@@ -174,8 +176,13 @@ export class TestRunner {
     const active = this.active;
     this.active = null;
     if (active) clearTimeout(active.timer);
-    this.worker?.terminate();
-    this.worker = null;
+    // Superseding an edit can leave a booting worker alone because no regex has been sent yet.
+    if (this.startupTimer === null || error.code !== "CANCELLED") {
+      if (this.startupTimer !== null) clearTimeout(this.startupTimer);
+      this.startupTimer = null;
+      this.worker?.terminate();
+      this.worker = null;
+    }
     active?.reject(error);
   }
 
@@ -198,6 +205,22 @@ export class TestRunner {
         };
         worker.onerror = handleError;
         worker.addEventListener("messageerror", handleError);
+        this.startupTimer = setTimeout(() => {
+          this.cancel(
+            new TestRunError("TIMEOUT", "Example testing took too long and was stopped."),
+          );
+        }, this.timeoutMs);
+        worker.onmessage = ({ data }) => {
+          if (this.worker !== worker) return;
+          if (data !== "ready") {
+            this.cancel(new TestRunError("WORKER_ERROR", "Invalid example test reply."));
+            return;
+          }
+          if (this.startupTimer !== null) clearTimeout(this.startupTimer);
+          this.startupTimer = null;
+          worker.onmessage = null;
+          this.active?.send();
+        };
       }
     } catch (error) {
       return Promise.reject(
@@ -219,23 +242,25 @@ export class TestRunner {
       let captureCount;
       /** @type {MatchMode} */
       let mode = "full";
-      /** @param {Error | null} error @param {TestResult[]} [result=[]] */
+      /** @param {TestRunError | null} error @param {TestResult[]} [result=[]] */
       const finish = (error, result = []) => {
         if (this.active?.id !== id) return;
+        if (error) {
+          this.cancel(error);
+          return;
+        }
         clearTimeout(this.active.timer);
         this.active = null;
-        if (error) {
-          this.cancel();
-          reject(error);
-        } else resolve(result);
+        resolve(result);
       };
       const timer = setTimeout(
         () => finish(new TestRunError("TIMEOUT", "Example testing took too long and was stopped.")),
         this.timeoutMs,
       );
-      this.active = { id, timer, reject };
+      /** @type {TestRequest} */
+      let request;
       /** @param {MessageEvent<WorkerReply>} event */
-      worker.onmessage = (event) => {
+      const receive = (event) => {
         if (this.worker !== worker || this.active?.id !== id) return;
         const data = event.data;
         const invalid = () =>
@@ -305,14 +330,14 @@ export class TestRunner {
           ids.add(result.id);
           const text = caseTexts?.get(result.id);
           if (
-            payload.diagnose
+            request.diagnose
               ? !result.diagnosis ||
                 length === undefined ||
                 !validDiagnosis(
                   result.diagnosis,
-                  payload.source,
+                  request.source,
                   length,
-                  payload.diagnose === "repeat" ? result.actual : undefined,
+                  request.diagnose === "repeat" ? result.actual : undefined,
                 )
               : result.diagnosis !== undefined
           ) {
@@ -386,9 +411,23 @@ export class TestRunner {
         }
         finish(null, data.results);
       };
+      const send = () => {
+        worker.onmessage = receive;
+        try {
+          worker.postMessage(request);
+        } catch (error) {
+          finish(
+            new TestRunError(
+              "WORKER_ERROR",
+              error instanceof Error ? error.message : String(error),
+            ),
+          );
+        }
+      };
+      this.active = { id, timer, reject, send };
       try {
-        /** @type {TestRequest} */
-        const request = { ...payload, id };
+        request = { ...payload, id };
+        if (this.startupTimer !== null) request = structuredClone(request);
         captureCount = request.captureCount;
         mode = request.mode;
         if (Array.isArray(request.cases) && request.cases.length <= 100) {
@@ -411,7 +450,7 @@ export class TestRunner {
               throw new TypeError("Detailed match expectations require capture metadata.");
           }
         }
-        worker.postMessage(request);
+        if (this.startupTimer === null) send();
       } catch (error) {
         finish(
           new TestRunError("WORKER_ERROR", error instanceof Error ? error.message : String(error)),

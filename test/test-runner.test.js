@@ -10,9 +10,22 @@ const normal = {
 };
 
 class FakeWorker {
-  constructor(reply = true) {
+  constructor(reply = true, autoReady = true) {
     this.reply = reply;
+    this.autoReady = autoReady;
     this.terminated = false;
+  }
+
+  set onmessage(listener) {
+    this.listener = listener;
+    if (this.autoReady) {
+      this.autoReady = false;
+      listener({ data: "ready" });
+    }
+  }
+
+  get onmessage() {
+    return this.listener;
   }
 
   postMessage(request) {
@@ -64,6 +77,45 @@ test("isolated runner stops a worker that does not answer", async () => {
   const runner = new TestRunner(() => worker, 5);
   await assert.rejects(runner.run({ ...normal }), { code: "TIMEOUT" });
   assert.equal(worker.terminated, true);
+});
+
+test("edits during worker startup send only the latest request once ready", async () => {
+  const worker = new FakeWorker(false, false);
+  let starts = 0;
+  const runner = new TestRunner(() => {
+    starts += 1;
+    return worker;
+  }, 100);
+  const first = assert.rejects(runner.run({ ...normal, source: "old" }), { code: "CANCELLED" });
+  const second = assert.rejects(runner.run({ ...normal, source: "other" }), { code: "CANCELLED" });
+  runner.cancel();
+  const edited = structuredClone(normal);
+  const latest = runner.run(edited);
+  edited.cases[0].text = "stale";
+  await Promise.all([first, second]);
+  assert.equal(starts, 1);
+  assert.equal(worker.terminated, false);
+  assert.equal(worker.request, undefined);
+  worker.reply = true;
+  worker.onmessage({ data: "ready" });
+  assert.equal((await latest)[0].pass, true);
+  assert.equal(worker.request.source, "a");
+  assert.equal(worker.request.cases[0].text, "a");
+  runner.cancel();
+  assert.equal(worker.terminated, true);
+});
+
+test("startup has a deadline even after the only waiting request is cancelled", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const worker = new FakeWorker(false, false);
+  const runner = new TestRunner(() => worker, 10);
+  const pending = assert.rejects(runner.run(normal), { code: "CANCELLED" });
+  runner.cancel();
+  await pending;
+  assert.equal(worker.terminated, false);
+  t.mock.timers.tick(10);
+  assert.equal(worker.terminated, true);
+  assert.equal(runner.worker, null);
 });
 
 test("repeated-call evidence must agree with the first result and input length", async () => {

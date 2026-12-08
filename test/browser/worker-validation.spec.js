@@ -349,7 +349,9 @@ test("worker rejects nullish request data with a reply and keeps accepting valid
     const worker = new Worker("/web/match-worker.js", { type: "module" });
     const send = (data) =>
       new Promise((resolve, reject) => {
-        worker.onmessage = (event) => resolve(event.data);
+        worker.onmessage = (event) => {
+          if (event.data !== "ready") resolve(event.data);
+        };
         worker.onerror = (event) => {
           event.preventDefault();
           reject(new Error(event.message));
