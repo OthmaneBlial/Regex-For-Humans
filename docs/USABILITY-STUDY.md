@@ -4,17 +4,17 @@
 
 ## Study protocol
 
-Invite at least three people who have not seen the project. Use the tested release candidate or public workshop URL and record its version. Do not explain the syntax before the task. Ask each person to:
+Invite at least three people who have not seen the project. Record the browser, device and deployed version. Start with a fresh browser profile at the [public homepage](https://othmaneblial.github.io/Regex-For-Humans/). Give each prompt without naming any controls, recipes or rule syntax.
 
-1. Load the prefixed-identifier recipe, change its prefix, add one string that should match and one that should not, then copy the regex.
-2. Use the exclusion recipe to prevent a chosen character and explain why the negative example fails.
-3. Open the line-rule recipe and explain what the `m` flag and `.*` change.
+1. **Read in under 10 seconds.** Put `/^[a-z]+(?:-[a-z]+)*$/` on the clipboard, then hand over the open homepage. Say “You copied this regex from a pull request. What would it accept?” Stop the timer when the participant explains that it covers the entire text, with lowercase letter groups separated by single dashes. If their explanation is vague, record it as given and use `red-blue`, `Red-blue` and `red--blue` to check their understanding afterward.
+2. **Write and test in under a minute.** Start on the homepage. Say “Get me a JavaScript regex that accepts exactly four ASCII digits and rejects anything with extra characters. Test it with `0427` and `x0427`, then copy it.” Stop the timer after the participant demonstrates both verdicts and copies the pattern. Check the copied regex in JavaScript against the same examples and `0427x`.
+3. **Edit and explain.** Ask the participant to change the prefixed-identifier recipe to use their own prefix, verify a match and a near miss, then explain the difference. If there is time, ask them to explain a rejected character in the exclusion recipe or the effects of `m` and `.*` in the line-rule recipe.
 
-Record whether the person completed each task without help, time to first valid copy, incorrect assumptions, confusing labels, navigation difficulty, and suggested changes. Ask permission before recording a screen or voice. Keep only anonymized observations in the repository. Do not report a success rate until real sessions are complete.
+Start timing each task when you finish its prompt. Record the elapsed seconds, where the participant first looked and any help given. For an unfinished task, record the elapsed time and what stopped them. Ask permission before recording a screen or voice. Keep only anonymized observations in the repository.
 
 After the tasks, ask whether installing Node/npm is a barrier to using the CLI, whether the browser workshop is enough, and which operating system/architecture they would need for an executable without Node. Record the concrete reason; this informs the [distribution decision](DISTRIBUTION.md) rather than assuming demand for binaries.
 
-| Session | Version and environment | Tasks completed without help | Time to first copy | Main difficulty | Follow-up change |
+| Session | Version and environment | Read seconds and accuracy | Write seconds and copied regex result | Help given or sticking point | Follow-up change |
 | --- | --- | --- | --- | --- | --- |
 | Participant A | Pending | Pending | Pending | Pending | Pending |
 | Participant B | Pending | Pending | Pending | Pending | Pending |
