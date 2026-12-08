@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="294" viewBox="0 0 820 294" role="img" aria-labelledby="title desc">
-<title id="title">Every fragment of an invoice regex explained</title>
-<desc id="desc">The pattern /^INV-\d{2,6}$/u matches INV-12 and rejects INV-1. The prefix and digit fragments are underlined in the same colors as the matching characters.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="264" viewBox="0 0 880 264" role="img" aria-labelledby="title desc">
+<title id="title">One dot changes what a price regex matches</title>
+<desc id="desc">The wildcard price pattern matches 12x34. Escaping the dot makes it require a decimal point. The edited regex rejects 12x34 and still matches 12.34.</desc>
 <style>
 .paper{fill:#fff}.edge{fill:none;stroke:#e3e5ee;stroke-width:2}.ink{fill:#0c0e16}.ink2{fill:#444b5f}.ink3{fill:#5f667a}
 .blue{fill:#5a43ef}.wash{fill:#eeebfe}.brace{fill:none;stroke:#5a43ef;stroke-width:1.6}.span{fill:none;stroke:#5f667a;stroke-width:1}
@@ -20,41 +20,23 @@
 </style>
 <style>
 @media (prefers-reduced-motion:no-preference) {
-  .meaning { animation:unfold 9s cubic-bezier(.2,.7,.2,1) infinite; }
-  .brace { animation:trace 9s ease-out infinite; }
+  .proof-dot { animation:emphasize 7s ease-out infinite; }
 }
-@keyframes unfold {
-  0%,100% { transform:translateY(-8px); }
-  16%,92% { transform:translateY(0); }
-}
-@keyframes trace {
-  0%,100% { stroke-dasharray:6 2; }
-  16%,92% { stroke-dasharray:1000 0; }
+@keyframes emphasize {
+  0%,20%,100% { opacity:1; }
+  10% { opacity:.62; }
 }
 </style>
-<rect class="paper" width="820" height="294" rx="12"/>
-<rect class="edge" x="1" y="1" width="818" height="292" rx="11"/>
-<text x="25" y="37" font-size="24" font-weight="550" class="ink" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">Read the invoice pattern</text>
-<g transform="translate(149.1 52) scale(1.000)">
-<text x="17.3" y="51.0" font-size="51.0" textLength="30.6" lengthAdjust="spacingAndGlyphs" class="t-ca" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">^</text>
-<path class="brace ca" fill="none" d="M17.3 60.3 V66.3 H47.8 V60.3"/>
-<text x="32.5" y="102.0" font-size="16.38" text-anchor="middle" class="meaning ink2 sc" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">START</text>
-<text x="86.5" y="51.0" font-size="51.0" textLength="122.4" lengthAdjust="spacingAndGlyphs" class="t-c1" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">INV-</text>
-<path class="brace c1" fill="none" d="M86.5 60.3 V66.3 H208.9 V60.3"/>
-<text x="147.7" y="102.0" font-size="21" text-anchor="middle" class="meaning ink" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">&quot;INV-&quot;</text>
-<rect class="w-c1" x="112.2" y="130.3" width="71.0" height="32.6" rx="3"/>
-<text x="147.7" y="153.4" font-size="21" text-anchor="middle" class="t-c1" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">INV-</text>
-<text x="238.7" y="51.0" font-size="51.0" textLength="214.2" lengthAdjust="spacingAndGlyphs" class="t-c2" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">\d{2,6}</text>
-<path class="brace c2" fill="none" d="M238.7 60.3 V66.3 H452.9 V60.3"/>
-<text x="345.8" y="102.0" font-size="21" text-anchor="middle" class="meaning ink" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">between 2 and 6 digits</text>
-<rect class="w-c2" x="323.4" y="130.3" width="44.9" height="32.6" rx="3"/>
-<text x="345.8" y="153.4" font-size="21" text-anchor="middle" class="t-c2" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">12</text>
-<text x="487.0" y="51.0" font-size="51.0" textLength="30.6" lengthAdjust="spacingAndGlyphs" class="t-ca" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">$</text>
-<path class="brace ca" fill="none" d="M487.0 60.3 V66.3 H517.6 V60.3"/>
-<text x="502.3" y="102.0" font-size="16.38" text-anchor="middle" class="meaning ink2 sc" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">END</text>
-</g>
-<line class="span" x1="25" x2="795" y1="231" y2="231"/>
-<text x="25" y="260" font-size="22" class="ink" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">INV-12 <tspan class="t-c3" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">Matches</tspan></text>
-<text x="795" y="260" text-anchor="end" font-size="22" class="ink" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">INV-1 <tspan class="t-c4" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">No match</tspan></text>
+<rect class="paper" width="880" height="264"/>
+<rect class="edge" x="1" y="1" width="878" height="262"/>
+<text x="30" y="61" font-size="42" class="ink" font-style="italic" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif">One dot changes the match</text>
+<line class="span" x1="30" x2="850" y1="96" y2="96"/>
+<line class="span" x1="440" x2="440" y1="110" y2="245.52"/>
+<text x="30" y="133.1" font-size="24" class="ink2" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">Wildcard dot</text>
+<text x="30" y="177.76" font-size="33" class="ink" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">/^\d+<tspan class="t-c2 proof-dot">.</tspan>\d{2}$/u</text>
+<text x="30" y="228.57999999999998" font-size="25" class="ink" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">12x34 <tspan class="t-c3" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">Matches</tspan></text>
+<text x="456.5" y="133.1" font-size="24" class="ink2" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">Literal dot</text>
+<text x="456.5" y="177.76" font-size="33" class="ink" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">/^\d+<tspan class="t-c2 proof-dot">\.</tspan>\d{2}$/u</text>
+<text x="456.5" y="228.57999999999998" font-size="25" class="ink" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">12x34 <tspan class="t-c4" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">No match</tspan></text>
 
 </svg>

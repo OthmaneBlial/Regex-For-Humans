@@ -31,20 +31,6 @@ window.addEventListener("scroll", syncHeaderScroll, { passive: true });
 syncHeaderScroll();
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-if (!reducedMotion && "IntersectionObserver" in window) {
-  const flow = document.querySelector("#how .flow");
-  if (flow) {
-    const flowObserver = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        flow.classList.add("animate");
-        flowObserver.disconnect();
-      },
-      { threshold: 0.35 },
-    );
-    flowObserver.observe(flow);
-  }
-}
 
 let statusResetTimer;
 let copySequence = 0;
@@ -160,6 +146,8 @@ const regexTextEl = document.getElementById("pg-regex-text");
 const regexCopy = document.querySelector('[data-copy="pg-regex-text"]');
 const regexCopyInput = document.getElementById("pg-regex-copy-input");
 const regexCopyHint = document.getElementById("pg-regex-copy-hint");
+const dotSuggestion = document.getElementById("pg-dot-suggestion");
+const literalDot = document.getElementById("pg-literal-dot");
 const flagsLabelEl = document.getElementById("pg-flags-label");
 const fragmentsList = document.getElementById("pg-fragments");
 const textTextarea = /** @type {HTMLTextAreaElement | null} */ (document.getElementById("pg-text"));
@@ -179,12 +167,13 @@ const exportCodeEl = document.getElementById("export-code");
 const exportPreEl = exportCodeEl?.closest("pre");
 const exportNotesEl = document.getElementById("export-notes");
 
-const startingExample = "invoice-number";
+const startingExample = "price-pattern";
+const priceSource = String.raw`^\d+.\d{2}$`;
 const FALLBACK_SAMPLES = {
-  "invoice-number": {
-    positive: ["INV-12", "INV-1234"],
-    negative: ["INV-1", "INV-1234567"],
-    rules: 'start "INV-"\nbetween 2 and 6 digits\nend',
+  "price-pattern": {
+    positive: ["12x34", "12.34"],
+    negative: ["12.3"],
+    rules: "start\none or more digits\nany character\n2 digits\nend",
   },
   "hex-color": {
     positive: ["#ff6b6b", "#000000"],
@@ -285,7 +274,7 @@ try {
   let currentColors = [];
   let currentProbe = null;
   let cancelMatch;
-  let currentExampleId = startingExample;
+  let currentExampleId = null;
   const savedExportTarget = readExportTarget();
   let activeExportTarget = exportTabs.some((tab) => tab.dataset.target === savedExportTarget)
     ? savedExportTarget
@@ -773,6 +762,10 @@ try {
   }
 
   function updateRegexCopy() {
+    if (dotSuggestion) {
+      dotSuggestion.hidden =
+        currentCompiled?.source !== priceSource || !/^any character$/mu.test(currentRules);
+    }
     if (!regexCopy || !regexCopyInput || !regexCopyHint) return;
     regexCopyInput.hidden = true;
     regexCopyHint.hidden = true;
@@ -943,7 +936,7 @@ try {
     if (textTextarea) textTextarea.value = positive[0] ?? "";
     renderSampleChips(positive, negative);
     resetCopyButtons();
-    compileAndRender(rules, flags, id);
+    compileAndRender(rules, flags, id === startingExample ? null : id);
   }
 
   for (const btn of exampleButtons) {
@@ -1061,6 +1054,13 @@ try {
 
   modeWriteBtn?.addEventListener("click", () => setMode("write"));
   modeReadBtn?.addEventListener("click", () => setMode("read"));
+  literalDot?.addEventListener("click", () => {
+    if (!rulesTextarea || dotSuggestion?.hidden) return;
+    setMode("write", false);
+    rulesTextarea.value = rulesTextarea.value.replace(/^any character$/mu, '"."');
+    rulesTextarea.dispatchEvent(new Event("input"));
+    rulesTextarea.focus({ preventScroll: true });
+  });
   bindTabKeys([modeReadBtn, modeWriteBtn]);
   document.addEventListener("paste", (event) => {
     if (
@@ -1116,7 +1116,7 @@ try {
   } else {
     setMode("read", !window.location.hash && window.matchMedia("(min-width: 760px)").matches);
     const starter = recipeMap.get(startingExample) ?? FALLBACK_SAMPLES[startingExample];
-    renderSampleChips(starter.positive.slice(0, 1), starter.negative.slice(0, 1));
+    renderSampleChips(starter.positive, []);
     document
       .querySelector(`[data-example="${startingExample}"]`)
       ?.setAttribute("aria-pressed", "true");

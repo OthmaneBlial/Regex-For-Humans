@@ -28,11 +28,11 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preload" href="./assets/fonts/ibm-plex-sans-latin-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=38dd89c9d61d">
+  <link rel="stylesheet" href="./styles.css?v=10ab61bba915">
   <script src="./theme.js"></script>
-  <script type="module" src="./app.js?v=aa2001ff1b15"></script>
+  <script type="module" src="./app.js?v=2d2a6ab79c75"></script>
 </head>
-<body>
+<body class="homepage">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header" id="top">
@@ -42,11 +42,9 @@
         <span>Regex <em>for</em> Humans</span>
       </a>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="#playground">Playground</a>
+        <a href="#playground">Reader</a>
         <a href="./recipes.html">Recipes</a>
-        <a href="#export">Export</a>
         <a href="#develop">Install</a>
-        <a href="./workshop/web/language.html">Syntax</a>
         <a href="https://github.com/OthmaneBlial/Regex-For-Humans">GitHub</a>
       </nav>
       <div class="header-actions">
@@ -62,8 +60,8 @@
     <section class="hero" aria-labelledby="page-title">
       <div class="wrap hero-shell">
         <div class="hero-inner">
-          <h1 id="page-title">Read the regex.<br>Watch it match.</h1>
-          <p class="hero-summary">Read a JavaScript pattern in English. Try a string to see where matching stops.</p>
+          <h1 id="page-title">Read between<br>the slashes.</h1>
+          <p class="hero-summary">Paste a JavaScript regex, read it in plain English, and see what it does on your text.</p>
         </div>
 
         <section class="playground" id="playground" aria-labelledby="playground-title">
@@ -79,13 +77,15 @@
             <div class="pg-pane pg-rules-pane">
               <div class="pane-head">
                 <span class="pane-title"><span class="dot dot-human" aria-hidden="true"></span><label for="pg-rules">Rules</label></span>
-                <span class="pane-meta" id="pg-rule-count">3 rules</span>
+                <span class="pane-meta" id="pg-rule-count">5 rules</span>
                 <button type="button" class="ghost-button" data-copy="pg-rules" disabled>Copy</button>
               </div>
               <div class="painted painted-rules">
                 <pre class="paint" id="pg-rules-paint" aria-hidden="true"></pre>
-                <textarea id="pg-rules" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" dir="ltr" aria-describedby="pg-error pg-rules-help" rows="9" disabled>start "INV-"
-between 2 and 6 digits
+                <textarea id="pg-rules" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" dir="ltr" aria-describedby="pg-error pg-rules-help" rows="9" disabled>start
+one or more digits
+any character
+2 digits
 end</textarea>
               </div>
               <p class="pane-foot" id="pg-rules-help">Edit freely. Move the caret onto a rule to trace it. <a href="./workshop/web/language.html">Every rule ↗</a></p>
@@ -98,7 +98,7 @@ end</textarea>
                   <label for="pg-regex-input">Paste a regex</label>
                   <button id="pg-copy-reading" type="button" class="ghost-button" data-copy="pg-reading-link" disabled>Copy reading link</button>
                 </div>
-                <input id="pg-regex-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" dir="ltr" placeholder="/^[A-Z]{2}-\d{4}$/" aria-describedby="pg-read-status">
+                <input id="pg-regex-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" dir="ltr" placeholder="/^\d+.\d{2}$/u" aria-describedby="pg-read-status">
                 <p id="pg-read-status" class="pane-foot" role="status">Paste a regex, a RegExp constructor or a Python raw string.</p>
                 <details id="pattern-report" class="pattern-report" hidden>
                   <summary>Report this pattern</summary>
@@ -111,7 +111,7 @@ end</textarea>
               </div>
               <div class="pg-pattern">
                 <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll a long regex -->
-                <section class="regex-view" id="pg-regex" tabindex="0" aria-label="Compiled regex, fragment by fragment" dir="ltr"><span class="slash">/</span><span id="pg-regex-text">^INV-\d{2,6}$</span><span class="slash">/u</span></section>
+                <section class="regex-view" id="pg-regex" tabindex="0" aria-label="Compiled regex, fragment by fragment" dir="ltr"><span class="slash">/</span><span id="pg-regex-text">^\d+.\d{2}$</span><span class="slash">/u</span></section>
                 <div class="pane-head">
                   <span class="pane-title" id="pg-regex-label">JavaScript regex</span>
                   <span class="pane-meta" id="pg-flags-label">flags <code>u</code></span>
@@ -119,6 +119,10 @@ end</textarea>
                 </div>
                 <input id="pg-regex-copy-input" type="text" aria-label="Pattern to copy" dir="ltr" readonly hidden>
                 <p id="pg-regex-copy-hint" class="pane-foot" hidden>Open Python in Export to review compatibility before copying these edits.</p>
+                <div class="pg-dot-suggestion" id="pg-dot-suggestion" hidden>
+                  <p>The dot matches the <code>x</code> in <code>12x34</code>.</p>
+                  <button type="button" class="ghost-button" id="pg-literal-dot">Require a decimal point</button>
+                </div>
               </div>
               <div class="pg-test">
                 <div class="pane-head">
@@ -127,7 +131,7 @@ end</textarea>
                 </div>
                 <div class="painted painted-text">
                   <pre class="paint" id="pg-text-paint" aria-hidden="true"></pre>
-                  <textarea id="pg-text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" dir="ltr" rows="2" aria-describedby="pg-trace" disabled>INV-12</textarea>
+                  <textarea id="pg-text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" dir="ltr" rows="2" aria-describedby="pg-trace" disabled>12x34</textarea>
                 </div>
                 <p class="pg-trace" id="pg-trace"></p>
                 <div class="pg-samples" id="pg-samples"></div>
@@ -138,7 +142,7 @@ end</textarea>
           <div class="pg-footer">
             <fieldset class="pg-examples">
               <legend class="sr-only">Load an example</legend>
-              <button type="button" class="chip" data-example="invoice-number" aria-pressed="true" disabled>Invoice ID</button>
+              <button type="button" class="chip" data-example="price-pattern" aria-pressed="true" disabled>Price pattern</button>
               <button type="button" class="chip" data-example="hex-color" aria-pressed="false" disabled>Hex color</button>
               <button type="button" class="chip" data-example="calendar-date" aria-pressed="false" disabled>Calendar date</button>
               <button type="button" class="chip" data-example="semantic-version" aria-pressed="false" disabled>SemVer</button>
@@ -146,7 +150,7 @@ end</textarea>
               <button type="button" class="chip" data-example="ipv4-address" aria-pressed="false" disabled>IPv4</button>
               <button type="button" class="chip" data-example="repeated-word" aria-pressed="false" disabled>Repeated word</button>
             </fieldset>
-            <a class="text-link pg-open" id="pg-open" href="./workshop/?example=invoice-number">Open this in the workshop with its tests ↗</a>
+            <a class="text-link pg-open" id="pg-open" href="./workshop/">Open in the workshop ↗</a>
           </div>
           <noscript><p class="pane-foot">The playground needs JavaScript. The recipe catalog includes patterns you can read without it.</p></noscript>
         </section>
@@ -156,33 +160,21 @@ end</textarea>
     <section class="section" id="how" aria-labelledby="how-title">
       <div class="wrap">
         <div class="section-head">
-          <p class="eyebrow">How it works</p>
-          <h2 id="how-title">Change the words. See the regex change.</h2>
-          <p>Change a rule to update its regex fragment. The same color marks the rule, the fragment and the text it matches.</p>
+          <h2 id="how-title">One dot changes the match.</h2>
+          <p>Changing <code>any character</code> to <code>"."</code> adds a backslash in the regex. The workshop shows the change and retests the same text.</p>
         </div>
-        <figure class="flow" aria-labelledby="flow-caption">
-          <div class="flow-col">
-            <p class="flow-label">You write</p>
-            <ul class="flow-rules">
-              <li class="r1"><code>start</code></li>
-              <li class="r2"><code>"INV-"</code></li>
-              <li class="r3"><code>between 2 and 6 digits</code></li>
-              <li class="r4"><code>end</code></li>
-            </ul>
-          </div>
-          <svg class="flow-links" viewBox="0 0 200 200" preserveAspectRatio="none" aria-hidden="true">
-            <path class="l1" d="M0 25 C100 25 100 80 200 80"/>
-            <path class="l2" d="M0 75 C100 75 100 92 200 92"/>
-            <path class="l3" d="M0 125 C100 125 100 106 200 106"/>
-            <path class="l4" d="M0 175 C100 175 100 120 200 120"/>
-          </svg>
-          <div class="flow-col flow-out">
-            <p class="flow-label">You get</p>
-            <p class="flow-regex" dir="ltr"><span class="r1">^</span><span class="r2">INV-</span><span class="r3">\d{2,6}</span><span class="r4">$</span></p>
-            <p class="flow-verbs"><code>compile()</code> <span aria-hidden="true">→</span> &nbsp; <span aria-hidden="true">←</span> <code>regexToRules()</code></p>
-          </div>
-          <figcaption id="flow-caption" class="sr-only">Four rules, start, the text INV-, between 2 and 6 digits, and end, each linked to the regex fragment it compiles to: caret, INV-, backslash d 2 to 6, and dollar.</figcaption>
-        </figure>
+        <div class="comparison-proof">
+          <article>
+            <h3>Wildcard dot</h3>
+            <p class="proof-pattern" dir="ltr"><code>/^\d+<mark>.</mark>\d{2}$/u</code></p>
+            <p><code>12x34</code> matches.</p>
+          </article>
+          <article>
+            <h3>Literal dot</h3>
+            <p class="proof-pattern" dir="ltr"><code>/^\d+<mark>\.</mark>\d{2}$/u</code></p>
+            <p><code>12x34</code> fails. <code>12.34</code> matches.</p>
+          </article>
+        </div>
         <p class="section-foot"><a class="text-link" href="https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/COMPLEX-EXAMPLES.md">Explore four complex examples ↗</a></p>
       </div>
     </section>

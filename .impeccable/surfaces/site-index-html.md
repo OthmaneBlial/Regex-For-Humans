@@ -13,6 +13,6 @@ A dense regex opens into ordered, color-linked phrases. Each phrase shares its c
 
 Use neutral graphite and white surfaces, IBM Plex Sans on the homepage, Inter in the workshop and JetBrains Mono for code. Use position, labels and underlines alongside color. Never use a paper tint or a map metaphor.
 
-The reader is the full-width first screen. On a wide viewport, the open pattern sits beside an editable test string, with the fragment reading across the width beneath them. On a phone the inputs and reading stack. Both widths show the invoice pattern and a test string in the first viewport. The workshop and catalog keep their own routes for longer work.
+The homepage pairs an Instrument Serif headline with a charcoal regex surface. It opens on a wildcard price pattern and shows that `12x34` matches. The action inside the pattern surface makes the dot literal and reruns the same test. On a wide viewport the source and test sit side by side beneath the paste field. They stack on a phone. Keep the paste field, readable pattern and test string in the first viewport. The workshop and catalog keep their own routes for longer work.
 
 Verify the actual pages in both themes and on desktop and phone. Check the keyboard path, reduced motion, a long pattern, a failed example and the first useful output.

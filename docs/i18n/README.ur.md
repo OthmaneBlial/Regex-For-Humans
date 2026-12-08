@@ -4,9 +4,11 @@
 
 JavaScript کا ریگیکس سادہ انگریزی میں پڑھیں۔ دیکھیں کون سا حصہ آپ کے متن سے ملتا ہے، پھر اصول کے الفاظ بدل کر پیٹرن میں ترمیم کریں۔
 
+قیمت کا پیٹرن <code dir="ltr">12x34</code> سے بھی ملتا ہے۔ حقیقی اعشاری نقطہ لازم کرنے کے لیے ڈاٹ کو ایسکیپ کریں۔
+
 [ورکشاپ آزمائیں](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [ویب سائٹ](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [نحو](../LANGUAGE.md)
 
-[![انوائس نمبر کے ریگیکس کی وضاحت۔ INV-12 ملتا ہے، INV-1 نہیں ملتا۔](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
+[![بغیر ایسکیپ کیا گیا ڈاٹ 12x34 سے ملتا ہے۔ حقیقی اعشاری نقطہ درکار ہو تو یہ مثال نہیں ملتی۔](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
 <div dir="ltr" align="left">
 

@@ -2,9 +2,11 @@
 
 用简单英语读懂 JavaScript 正则。看清每个片段匹配了哪些字符，再修改文字规则来调整正则。
 
+价格正则接受 `12x34`。要匹配真正的小数点，可以把点号转义。
+
 [试用工作台](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [网站](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [语法](../LANGUAGE.md)
 
-[![带注释的发票编号正则。INV-12 匹配，INV-1 不匹配。](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
+[![未转义的点能匹配 12x34 中的 x。将点号转义后，该字符串不再匹配。](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
 ```sh
 printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |

@@ -2,9 +2,11 @@
 
 Leia uma regex de JavaScript em inglês simples. Veja qual trecho corresponde ao seu texto e mude o padrão editando as palavras.
 
+O padrão de preços aceita `12x34`. Use um ponto literal para exigir o separador decimal.
+
 [Experimentar a oficina](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Site](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [Sintaxe](../LANGUAGE.md)
 
-[![Regex de fatura anotada. INV-12 corresponde, mas INV-1 falha.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
+[![O ponto sem escape permite 12x34. O ponto literal rejeita esse exemplo.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
 ```sh
 printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |

@@ -2,9 +2,11 @@
 
 JavaScript の正規表現を平易な英語で読み解きます。どの部分が入力に一致したかを確かめ、ルールの言葉を書き換えてパターンを編集できます。
 
+価格のパターンが `12x34` にも一致します。小数点だけを許可するには、ドットをエスケープします。
+
 [ワークショップを試す](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Web サイト](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [構文](../LANGUAGE.md)
 
-[![請求書番号の正規表現を注釈付きで表示。INV-12 は一致し、INV-1 は一致しません。](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
+[![エスケープしていないドットは 12x34 の x に一致します。ドットを文字として指定すると一致しません。](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
 ```sh
 printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |

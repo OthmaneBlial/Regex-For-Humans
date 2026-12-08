@@ -2,9 +2,11 @@
 
 Lies einen JavaScript-RegEx in einfachem Englisch. Prüfe, welche Teile auf deinen Text passen, und ändere das Muster über die Regeln.
 
+Der RegEx für Preise akzeptiert `12x34`. Ein maskierter Punkt verlangt das Dezimaltrennzeichen.
+
 [Werkstatt ausprobieren](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Website](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [Syntax](../LANGUAGE.md)
 
-[![Kommentierter RegEx für Rechnungsnummern. INV-12 passt. INV-1 passt nicht.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
+[![Der Platzhalter-Punkt akzeptiert 12x34. Ein wörtlicher Punkt lehnt diesen Text ab.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
 ```sh
 printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |

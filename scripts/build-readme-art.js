@@ -188,47 +188,56 @@ function placed(g, x, y, maxWidth, maxHeight) {
 }
 
 function card(width, height, animated = false) {
-  const { positive, negative, flags, rules } = recipe("invoice-number");
-  const sample = positive[0];
-  const miss = negative[0];
-  const g = gloss("invoice-number", sample, animated ? 51 : 83);
-  const regex = new RegExp(compile(rules, { flags }).source, flags);
-  if (!regex.test(sample) || regex.test(miss)) throw new Error("Invoice artwork verdicts drifted.");
-  const inset = animated ? 25 : 62;
-  const titleY = animated ? 37 : 94;
-  const titleSize = animated ? 24 : 52;
-  const glossY = animated ? 52 : 140;
-  const footerY = height - (animated ? 34 : 111);
-  const sampleSize = animated ? 22 : 35;
+  const rules = "start\none or more digits\nany character\n2 digits\nend";
+  const before = compile(rules);
+  const after = compile(rules.replace("any character", '"."'));
+  const test = (compiled, value) => new RegExp(compiled.source, compiled.flags).test(value);
+  if (!test(before, "12x34") || test(after, "12x34") || !test(after, "12.34"))
+    throw new Error("Price artwork verdicts drifted.");
+  const inset = animated ? 30 : 60;
+  const titleY = animated ? 61 : 132;
+  const titleSize = animated ? 42 : 86;
+  const split = width / 2;
+  const trackTop = animated ? 110 : 218;
+  const labelSize = animated ? 24 : 34;
+  const patternSize = animated ? 33 : 51;
+  const caseSize = animated ? 25 : 37;
+  const trackHeight = height - trackTop;
+  const track = (x, label, compiled, wildcard, result, color) => {
+    const highlighted = compiled.segments
+      .map(({ source }) => {
+        const literal = xml(source);
+        return source === wildcard ? `<tspan class="t-c2 proof-dot">${literal}</tspan>` : literal;
+      })
+      .join("");
+    return `<text x="${x}" y="${trackTop + trackHeight * 0.15}" font-size="${labelSize}" class="ink2" font-family="${SANS}">${label}</text>
+<text x="${x}" y="${trackTop + trackHeight * 0.44}" font-size="${patternSize}" class="ink" font-family="${MONO}">/${highlighted}/${compiled.flags}</text>
+<text x="${x}" y="${trackTop + trackHeight * 0.77}" font-size="${caseSize}" class="ink" font-family="${MONO}">12x34 <tspan class="${color}" font-family="${SANS}">${result}</tspan></text>`;
+  };
   const motion = animated
     ? `<style>
 @media (prefers-reduced-motion:no-preference) {
-  .meaning { animation:unfold 9s cubic-bezier(.2,.7,.2,1) infinite; }
-  .brace { animation:trace 9s ease-out infinite; }
+  .proof-dot { animation:emphasize 7s ease-out infinite; }
 }
-@keyframes unfold {
-  0%,100% { transform:translateY(-8px); }
-  16%,92% { transform:translateY(0); }
-}
-@keyframes trace {
-  0%,100% { stroke-dasharray:6 2; }
-  16%,92% { stroke-dasharray:1000 0; }
+@keyframes emphasize {
+  0%,20%,100% { opacity:1; }
+  10% { opacity:.62; }
 }
 </style>`
     : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc">
-<title id="title">Every fragment of an invoice regex explained</title>
-<desc id="desc">The pattern ${xml(regex.toString())} matches ${sample} and rejects ${miss}. The prefix and digit fragments are underlined in the same colors as the matching characters.</desc>
+<title id="title">One dot changes what a price regex matches</title>
+<desc id="desc">The wildcard price pattern matches 12x34. Escaping the dot makes it require a decimal point. The edited regex rejects 12x34 and still matches 12.34.</desc>
 ${STYLE}
 ${motion}
-<rect class="paper" width="${width}" height="${height}" rx="12"/>
-<rect class="edge" x="1" y="1" width="${width - 2}" height="${height - 2}" rx="11"/>
-<text x="${inset}" y="${titleY}" font-size="${titleSize}" font-weight="550" class="ink" font-family="${SANS}">${animated ? "Read the invoice pattern" : "Read the regex. Watch it match."}</text>
-${placed(g, inset, glossY, width - 2 * inset, footerY - glossY - 30)}
-<line class="span" x1="${inset}" x2="${width - inset}" y1="${footerY - 29}" y2="${footerY - 29}"/>
-<text x="${inset}" y="${footerY}" font-size="${sampleSize}" class="ink" font-family="${MONO}">${xml(sample)} <tspan class="t-c3" font-family="${SANS}">Matches</tspan></text>
-<text x="${width - inset}" y="${footerY}" text-anchor="end" font-size="${sampleSize}" class="ink" font-family="${MONO}">${xml(miss)} <tspan class="t-c4" font-family="${SANS}">No match</tspan></text>
-${animated ? "" : `<text x="${width - inset}" y="${height - 32}" font-size="23" text-anchor="end" class="ink2" font-family="${SANS}">Regex For Humans</text>`}
+<rect class="paper" width="${width}" height="${height}"/>
+<rect class="edge" x="1" y="1" width="${width - 2}" height="${height - 2}"/>
+<text x="${inset}" y="${titleY}" font-size="${titleSize}" class="ink" font-style="italic" font-family="${SERIF}">${animated ? "One dot changes the match" : "Read between the slashes."}</text>
+<line class="span" x1="${inset}" x2="${width - inset}" y1="${trackTop - 14}" y2="${trackTop - 14}"/>
+<line class="span" x1="${split}" x2="${split}" y1="${trackTop}" y2="${height - trackHeight * 0.12}"/>
+${track(inset, "Wildcard dot", before, ".", "Matches", "t-c3")}
+${track(split + inset * 0.55, "Literal dot", after, "\\.", "No match", "t-c4")}
+${animated ? "" : `<text x="${width - inset}" y="${height - 38}" font-size="24" text-anchor="end" class="ink2" font-family="${SANS}">Regex For Humans</text>`}
 </svg>
 `;
 }
@@ -301,7 +310,7 @@ ${frames.join("\n")}
 }
 
 const assets = new URL("../site/assets/", import.meta.url);
-writeFileSync(new URL("readme-banner.svg", assets), card(820, 294, true));
+writeFileSync(new URL("readme-banner.svg", assets), card(880, 264, true));
 writeFileSync(new URL("social-card.svg", assets), card(1200, 630));
 writeFileSync(new URL("readme-reel.svg", assets), reel());
 process.stdout.write(

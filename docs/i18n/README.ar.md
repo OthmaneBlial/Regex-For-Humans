@@ -4,9 +4,11 @@
 
 اقرأ تعبير JavaScript المنتظم بإنجليزية بسيطة. اعرف الجزء الذي يطابق نصك، ثم عدّل النمط بتغيير كلمات القواعد.
 
+يطابق نمط السعر <code dir="ltr">12x34</code>. اجعل النقطة حرفية حتى يتطلب النمط فاصلة عشرية فعلية.
+
 [جرّب الورشة](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [الموقع](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [الصياغة](../LANGUAGE.md)
 
-[![شرح تعبير رقم فاتورة. يطابق INV-12 ولا يطابق INV-1.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
+[![تقبل النقطة غير المسبوقة بشرطة مائلة عكسية 12x34. عند اشتراط نقطة عشرية حرفية لا يتطابق هذا المثال.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
 <div dir="ltr" align="left">
 

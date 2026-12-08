@@ -2,9 +2,11 @@
 
 Lisez un regex JavaScript en anglais simple. Voyez quelle partie correspond à votre texte, puis modifiez le motif en changeant les mots.
 
+Le motif de prix accepte `12x34`. Rendez le point littéral pour exiger le séparateur décimal.
+
 [Essayer l’atelier](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Site](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [Syntaxe](../LANGUAGE.md)
 
-[![Un regex de facture annoté. INV-12 correspond, INV-1 échoue.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
+[![Sans échappement, le point accepte le x de 12x34. Une fois le point rendu littéral, cet exemple échoue.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
 ```sh
 printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |

@@ -104,31 +104,39 @@ test("the first screen is ready to read and handles a long pattern pasted outsid
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("the invoice demo shows a passing and failing string before opening the workshop", async ({
+test("the starter regex reveals why a dot accepts x and tests the literal-dot edit", async ({
   page,
 }) => {
   await page.goto("/");
   const text = page.locator("#pg-text");
-  await expect(page.locator("#pg-regex-input")).toHaveValue(String.raw`/^INV-\d{2,6}$/u`);
+  await expect(page.locator("#pg-regex-input")).toHaveValue(String.raw`/^\d+.\d{2}$/u`);
   await expect(text).toBeInViewport();
-  await expect(text).toHaveValue("INV-12");
+  await expect(text).toHaveValue("12x34");
   await expect(page.locator("#pg-verdict")).toHaveText("✓ Match");
   const workshopCases = () =>
     page
       .locator("#pg-open")
       .evaluate((link) => new URL(link.href).hash)
       .then((hash) => readFixtureLink(hash)?.cases);
-  expect(await workshopCases()).toEqual([{ text: "INV-12", expected: true }]);
-  await page.getByRole("button", { name: "Try INV-1 (expected no match)", exact: true }).click();
-  await expect(text).toHaveValue("INV-1");
-  await expect(page.locator("#pg-verdict")).toHaveText("× No match");
-  await expect(page.locator("#pg-trace")).toContainText(/between 2 and 6 digit/u);
-  expect(await workshopCases()).toEqual([{ text: "INV-1", expected: false }]);
+  expect(await workshopCases()).toEqual([{ text: "12x34", expected: true }]);
   const link = await page.locator("#pg-reading-link").inputValue();
   expect(readReadingLink(new URL(link).hash)).toEqual({
-    pattern: String.raw`/^INV-\d{2,6}$/u`,
-    text: "INV-1",
+    pattern: String.raw`/^\d+.\d{2}$/u`,
+    text: "12x34",
   });
+  await page.getByRole("button", { name: "Require a decimal point", exact: true }).click();
+  await expect(page.locator("#pg-rules")).toBeFocused();
+  await expect(page.locator("#pg-regex-text")).toHaveText(String.raw`^\d+\.\d{2}$`);
+  await expect(page.locator("#pg-verdict")).toHaveText("× No match");
+  await expect(page.locator("#pg-trace")).toContainText("matched “12”");
+  expect(await workshopCases()).toEqual([{ text: "12x34", expected: false }]);
+  await text.fill("12.34");
+  await expect(page.locator("#pg-verdict")).toHaveText("✓ Match");
+  expect(await workshopCases()).toEqual([{ text: "12.34", expected: true }]);
+  await expect(page.locator("#how .proof-pattern")).toHaveText([
+    String.raw`/^\d+.\d{2}$/u`,
+    String.raw`/^\d+\.\d{2}$/u`,
+  ]);
 });
 
 test("reader and export tabs work with arrow keys", async ({ page }) => {
@@ -292,10 +300,7 @@ test("a failed homepage compiler keeps copy and workshop navigation available an
     await page.locator(`[data-copy="${target}"]`).click();
     await expect(page.locator(`[data-copy="${target}"]`)).toHaveText("Copied ✓");
   }
-  await expect(page.locator("#pg-open")).toHaveAttribute(
-    "href",
-    "./workshop/?example=invoice-number",
-  );
+  await expect(page.locator("#pg-open")).toHaveAttribute("href", "./workshop/");
   expect(errors).toEqual([]);
   await page.unroute("**/workshop/index.js*");
   await page.reload();
@@ -316,7 +321,7 @@ test("homepage without JavaScript keeps readable patterns and explains the inact
     await expect(page.locator("#pg-text")).toBeDisabled();
     await expect(page.locator("#pg-verdict")).toHaveText("Not checked");
     await expect(page.locator("noscript p")).toContainText("The playground needs JavaScript");
-    await expect(page.locator("#pg-regex")).toHaveText(String.raw`/^INV-\d{2,6}$/u`);
+    await expect(page.locator("#pg-regex")).toHaveText(String.raw`/^\d+.\d{2}$/u`);
     for (const button of await page.locator("[data-copy]").all())
       await expect(button).toBeDisabled();
     await expect(page.locator("#pg-open")).toBeVisible();
@@ -332,7 +337,6 @@ test("playground examples, live editing, fragment trace, and reverse Regex -> En
   await expect(page.locator("#pg-text")).toBeEnabled();
 
   for (const id of [
-    "invoice-number",
     "hex-color",
     "calendar-date",
     "semantic-version",
@@ -400,7 +404,7 @@ test("playground examples, live editing, fragment trace, and reverse Regex -> En
 test("live 9-language export tabs emit readable code and honest refusals", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#pg-text")).toBeEnabled();
-  const invoiceRules = recipes.find((r) => r.id === "invoice-number").rules;
+  const priceRules = "start\none or more digits\nany character\n2 digits\nend";
 
   for (const target of [
     "javascript",
@@ -414,7 +418,7 @@ test("live 9-language export tabs emit readable code and honest refusals", async
     "ruby",
   ]) {
     await page.locator(`#export-tabs [data-target="${target}"]`).click();
-    const exported = exportRegex(invoiceRules, { target });
+    const exported = exportRegex(priceRules, { target });
     await expect(page.locator("#export-engine")).toHaveText(exported.engine);
     await expect(page.locator("#export-code")).toHaveText(exported.code);
     await expect(page.locator("#export-code")).not.toContainText("\\u0023");
@@ -544,7 +548,7 @@ test("playground stops an unresponsive match worker and recovers on edit", async
   await page.goto("/");
   await expect(page.locator("#pg-trace")).toHaveText("Testing stopped after 1.2 seconds.");
   await page.unroute(pattern, stallWorker);
-  await page.locator("#pg-text").fill("INV-1234");
+  await page.locator("#pg-text").fill("12.34");
   await expect(page.locator("#pg-verdict")).toHaveText("✓ Match");
 });
 
@@ -561,7 +565,7 @@ test("the homepage reads and tests a pattern even without editable rules", async
   await expect(page.locator("#pg-verdict")).toHaveText("✓ Match");
   await page.locator("#mode-write").click();
   await expect(page.locator("#pg-rules")).toBeVisible();
-  await expect(page.locator("#pg-regex-text")).toHaveText(String.raw`^INV-\d{2,6}$`);
+  await expect(page.locator("#pg-regex-text")).toHaveText(String.raw`^\d+.\d{2}$`);
 });
 
 test("the homepage and workshop name the contents of the same repeated group", async ({ page }) => {

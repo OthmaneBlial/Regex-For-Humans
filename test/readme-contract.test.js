@@ -99,6 +99,19 @@ test("README thousands-separator example finds the expected insertion points", (
   assert.equal("123".replace(pattern, ","), "123");
 });
 
+test("the README price example rejects the same string after escaping the dot", () => {
+  const demo = /The price pattern `\/(.+)\/([a-z]+)` accepts `([^`]+)`/u.exec(readme);
+  assert.ok(demo);
+  const [, source, flags, sample] = demo;
+  const regex = new RegExp(source, flags);
+  assert.equal(regex.test(sample), true);
+  const editable = regexToRules(regex);
+  assert.ok(editable.rules.split("\n").includes("any character"));
+  const edited = toRegExp(compile(editable.rules.replace("any character", '"."')));
+  assert.equal(edited.test(sample), false);
+  assert.equal(edited.test("12.34"), true);
+});
+
 test("README's lead demo and optional shortcut match the compiler", () => {
   const demo =
     /<!-- example:invoice -->\s*```text\r?\n([\s\S]*?)\r?\n```\s*```js\r?\n(\/[^\n]+\/[a-z]*)\r?\n```\s*Matches ([^.]+)\. Rejects ([^.]+)\./u.exec(

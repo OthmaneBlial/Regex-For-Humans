@@ -26,7 +26,7 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
-- `03bd6af` rebuilt the homepage demo around an invoice test and rewrote the README and localized introductions around the same example. The reader now hands off verified example verdicts to the workshop. The release gate is running.
+- `03bd6af` made the homepage reader hand off verified example verdicts to the workshop. Othmane asked for another visual direction after reviewing the invoice layout.
 - `f2cffbb` keeps the RegExp constructor or Python string format when copying a supported workshop edit. The copy format survives local draft recovery. Focused Chromium, Firefox, WebKit and homepage tests passed. Python edits that need an export review show a message beside the disabled copy button.
 - `a355948` and `c6ebb3e` show the previous and current regex after a rule or flag edit. The comparison resumes from the last valid pattern after a rule error. Pages published the verified build at `3373403`. [Release record](DISTRIBUTION.md)
 - `93aa774` verified the examples and command selectors in the newcomer [issue drafts](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/issues.md).
@@ -76,12 +76,12 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ### Design audit
 
-The previous demo squeezed its headline into a narrow column. On a phone, the tested string came after the entire fragment list. The redesign gives the paste field and the test string the first screen.
+The homepage uses oversized editorial lettering and a charcoal surface for the pattern. On a phone, the paste field, test string and decimal-point action lead into the fragment list.
 
 - Developers can read a JavaScript pattern and try it against their own text.
-- The demo is precise and hands-on. The two example strings make the first interaction concrete.
+- The demo opens on a surprising match. The decimal-point action gives the reader a way to test a specific correction.
 - A wide reading surface puts the pattern and test side by side, with the same sequence stacked on phones.
-- The invoice example shows a literal prefix and a bounded digit count, with both a match and a near miss.
+- The price example shows a wildcard consuming `x` in `12x34`, then the literal dot rejecting that input and accepting `12.34`.
 - Underlines link the raw source, the English reading and the characters each fragment takes from the example.
 
 ## Needs Othmane

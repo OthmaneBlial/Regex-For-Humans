@@ -74,12 +74,12 @@ Regex For Humans uses the **Rosetta** visual language: every controlled-English 
 Self-hosted WOFF2 fonts (all OFL-licensed in `site/assets/fonts/` and `web/assets/`):
 - **IBM Plex Sans** (variable): Homepage text and headline.
 - **Inter** (variable): Workshop interface and body text.
-- **Instrument Serif** (italic): Existing secondary editorial headings and wordmark.
+- **Instrument Serif** (italic): Homepage display type and wordmark.
 - **JetBrains Mono** (variable): Rules, compiled regexes, taken text slices, and exported source snippets (`font-variant-ligatures: none`).
 
 ## Layout
 
-The homepage opens with a full-width reader. The large color-linked pattern sits beside the test string on a wide screen. The fragment explanations form a strip across both columns. On a phone the paste field, pattern, and sample stack in that order. Keep the paste field and the test text visible at 1440 × 900 and 390 × 844. Native source wraps inside its pane. The workshop places the entry, routing controls and links to its tools before the editor. Its recipe drawer sits beside the editor on a wide screen and below the work area on a phone.
+The homepage opens with an editorial heading above a full-width input. A charcoal surface carries the large color-linked regex in both themes. The test string sits beside that surface on a wide screen, with the fragment reading beneath both. On phones the paste field, pattern and test string stack. Keep the paste field and test text visible at 1440 × 900 and 390 × 844. Native source wraps inside its pane. The workshop places the entry, routing controls and links to its tools before the editor. Its recipe drawer sits beside the editor on a wide screen and below the work area on a phone.
 
 ## Elevation & Depth
 
@@ -91,11 +91,11 @@ Use small radii on controls, the 12 px frame on the reader and neutral hairlines
 
 ## Components
 
-- **Reader and editor** (`site/index.html`, `site/app.js`): The opening invoice example pairs `INV-12` with `INV-1`. The same color and underline connect each compiled fragment, its English reading, and the characters it takes from the example. Read, edit, test and share within the same surface. Seven recipes are available in the bottom row.
+- **Reader and editor** (`site/index.html`, `site/app.js`): The opening example shows a wildcard dot accepting `12x34`. The same color links the dot to the `x` it matches. The decimal-point action edits the English rule and retests the input. Read, edit, test and share within the same surface. Six recipes and the opening price example are available in the bottom row.
 - **Live 9-Language Export** (`#export-tabs`, `src/export.js`): Real-time export of the active playground rules to JavaScript, TypeScript, Python, Rust, Go, Java, C#, PHP, and Ruby with idiomatic readable patterns and explicit semantic requirements/refusals.
 - **Recipe Catalog & Vocabulary** (`site/recipes.html`, `scripts/build-site.js`): The shared recipes compile at build time into searchable and filterable cards (`IDs and codes`, `Dates, times, versions`, `Text, files, web`, `Captures and logs`) alongside a compiler-verified vocabulary reference.
 - **Workshop & Language Guide** (`web/`): Unified Rosetta dark/light tokens, syntax-highlighted editor, step-by-step trace, interactive SVG structure diagram (`src/diagram.js`), test runner worker, capture explorer, group editor, pattern review, and 4-language UI (`EN`, `ZH-CN`, `ES`, `FR`).
-- **README & Social Art** (`scripts/build-readme-art.js`, `scripts/build-share-card.js`): Generates the annotated banner and social art from the invoice recipe. The website preview is 1200 × 630 and the repository upload file is 1280 × 640. The 1280 × 800 workshop screenshot comes from Chromium with the invoice recipe loaded.
+- **README & Social Art** (`scripts/build-readme-art.js`, `scripts/build-share-card.js`): Both cards compare the actual price regex before and after the decimal-point edit. The website preview is 1200 × 630 and the repository upload file is 1280 × 640. The 1280 × 800 workshop screenshot comes from Chromium with the invoice recipe loaded.
 
 ## Do's and Don'ts
 
