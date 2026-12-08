@@ -1,5 +1,13 @@
 # Distribution decision record
 
+## Match changes after editing
+
+On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=3 npm run verify` passed at source commit `7b8e7f6`. The gate ran 476 passing Node tests, four existing scoped-native skips, 862 Chromium checks, 546 Firefox and WebKit checks and 66 homepage and guide checks. The browser checks passed without retries. The audit found zero vulnerabilities, and the clean consumer verified the same 0.1.0 package SHA-256 as the retained archive.
+
+`527569d` identifies examples that start or stop matching after a rule or flag edit. It compares verified results for the same text and match mode. The first verification run exposed a Firefox contrast problem while the Copy regex button became enabled. A frame-by-frame regression measured about 1.01:1 before `7b8e7f6` removed the background transition. The fixed regression and the original accessibility check passed three consecutive runs each in Firefox and WebKit with retries disabled.
+
+GitHub built Pages commit [2e8c716](https://github.com/OthmaneBlial/OthmaneBlial.github.io/commit/2e8c716c62a71553aad166282ce22f380031715c). All 158 public files matched the verified build by SHA-256. In light and dark themes at 1280 and 390 pixels, live Chrome showed both match-change labels and live Chrome and Firefox verified the copy button colors switched together. The public reader, sharing, editing, replacement, extraction, guides and `llms.txt` also passed live checks.
+
 ## Workshop worker startup
 
 On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=2 npm run verify` passed at source commit `1b7591d`. The gate ran 476 passing Node tests, four existing scoped-native skips, 858 Chromium checks, 542 Firefox and WebKit checks and 66 homepage and guide checks. The browser checks passed without retries. The audit found zero vulnerabilities.

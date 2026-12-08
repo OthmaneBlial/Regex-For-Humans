@@ -22,9 +22,12 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 1. Publish the verified npm archive and run the direct reader command from a clean directory.
 2. Run first-use sessions when participants are available, then follow the [launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md).
+3. Make the short reading describe the contents of small repeated groups. In the first-use slug pattern, `/^[a-z]+(?:-[a-z]+)*$/`, the live summary names the noncapturing group and its repetition. The dash and letters only appear in the fragment list.
 
 ## Done
 
+- `527569d` marks examples that start or stop matching after an edit. `7b8e7f6` fixed a transient Copy regex contrast issue and passed the full gate before Pages published both at `2e8c716`. [Release record](DISTRIBUTION.md)
+- `ee9f979` adds timed reading and tested writing prompts to the [first-use protocol](USABILITY-STUDY.md). The prompts were rehearsed against the live tool. Participant timings remain unmeasured.
 - `5de73be` keeps the workshop worker alive through rapid edits during startup. The former WebKit crash case passed 32 consecutive runs, and `1b7591d` passed the full gate before Pages published the fix at `81cae0b`. [Release record](DISTRIBUTION.md)
 - `63d5c1c` added a verified input-anchor repair for passing examples with a partial native match. All 35 Everyday 100 authoring cases now pass. Pages published the update at `82aa8ba`. [Release record](DISTRIBUTION.md)
 - `1a98510` added the native repeated-call diagnosis, bringing Everyday 100 diagnostics to 15/15. `16be0b0` fixed homepage export startup and passed the full gate before Pages published both at `ee82a40`. [Release record](DISTRIBUTION.md)
