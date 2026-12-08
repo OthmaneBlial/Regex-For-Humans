@@ -25,7 +25,8 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
-- `a1904ca` added 16 recipes with 123 examples. `eeab452` passed the full release gate, and Pages commit `bcebd06` serves all 60 recipes. [Release record](DISTRIBUTION.md)
+- `1a98510` added the native repeated-call diagnosis, bringing Everyday 100 diagnostics to 15/15. `16be0b0` fixed homepage export startup and passed the full gate before Pages published both at `ee82a40`. [Release record](DISTRIBUTION.md)
+- `a1904ca` added 16 recipes with 123 examples. `eeab452` passed the full release gate for the 60-recipe catalog, published at `bcebd06`.
 - `a7108ae` passed the full release gate for two new recipes and the leading word-boundary diagnosis, published at Pages commit `055d29c`.
 - `b7fe26d` passed the full release gate before the initial Pages deployment at `339f450`. Public Chrome checks passed at desktop and phone widths.
 - `dfa628d` preserves clipboard formats for original readings and supported edits. `3a9c616` records the resulting clipboard workflow.

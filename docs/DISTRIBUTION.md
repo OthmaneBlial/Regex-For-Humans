@@ -1,5 +1,11 @@
 # Distribution decision record
 
+## Repeated-call diagnosis and export startup
+
+On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=2 npm run verify` exited successfully at source commit `16be0b0`. The gate ran 473 passing Node tests, four existing scoped-native skips, 856 Chromium checks, 540 Firefox and WebKit checks and 66 homepage and guide checks. The browser checks passed without retries, and the audit reported zero vulnerabilities.
+
+GitHub built Pages commit [ee82a40](https://github.com/OthmaneBlial/OthmaneBlial.github.io/commit/ee82a4006a711be3d7325b2fabc5cf963a2f19a9). All 158 public files matched the verified build by SHA-256. Chrome at desktop and phone widths verified both native `test()` results, the second starting position, and TypeScript export selection across the homepage and workshop after a delayed startup. The public reader, sharing, editing, replacement, extraction, guides and `llms.txt` also passed live checks. [Public workshop](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=error-log-lines)
+
 ## Sixty-recipe catalog
 
 On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=2 npm run verify` exited successfully at source commit `eeab452`. The gate ran 472 passing Node tests, four existing scoped-native skips, 854 Chromium checks, 538 Firefox and WebKit checks and 66 homepage and guide checks. One WebKit case passed on its configured retry and passed three more times in isolation with retries disabled. The audit found zero vulnerabilities.
