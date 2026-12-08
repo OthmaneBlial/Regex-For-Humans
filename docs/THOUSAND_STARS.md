@@ -25,6 +25,7 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
+- `5de73be` keeps the workshop worker alive through rapid edits during startup. The former WebKit crash case passed 32 consecutive runs, and `1b7591d` passed the full gate before Pages published the fix at `81cae0b`. [Release record](DISTRIBUTION.md)
 - `63d5c1c` added a verified input-anchor repair for passing examples with a partial native match. All 35 Everyday 100 authoring cases now pass. Pages published the update at `82aa8ba`. [Release record](DISTRIBUTION.md)
 - `1a98510` added the native repeated-call diagnosis, bringing Everyday 100 diagnostics to 15/15. `16be0b0` fixed homepage export startup and passed the full gate before Pages published both at `ee82a40`. [Release record](DISTRIBUTION.md)
 - `a1904ca` added 16 recipes with 123 examples. `eeab452` passed the full release gate for the 60-recipe catalog, published at `bcebd06`.

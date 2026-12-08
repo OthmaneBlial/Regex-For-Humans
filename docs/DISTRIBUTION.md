@@ -1,10 +1,18 @@
 # Distribution decision record
 
+## Workshop worker startup
+
+On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=2 npm run verify` passed at source commit `1b7591d`. The gate ran 476 passing Node tests, four existing scoped-native skips, 858 Chromium checks, 542 Firefox and WebKit checks and 66 homepage and guide checks. The browser checks passed without retries. The audit found zero vulnerabilities.
+
+`5de73be` keeps a new worker alive while its modules load and sends only the latest request once it signals readiness. The 1,200 ms deadline and termination of running matches still apply. The WebKit case that previously crashed passed 32 consecutive runs with retries disabled.
+
+GitHub built Pages commit [81cae0b](https://github.com/OthmaneBlial/OthmaneBlial.github.io/commit/81cae0be736999e1a2c9d340498bd4b00d28cd55). All 158 public files matched the verified build by SHA-256. At 1280 and 390 pixels, live WebKit sent only the final text after rapid edits during startup and returned the expected match and nonmatch verdicts. Live Chrome checks at desktop and phone widths covered the reader, sharing, editing, replacement, extraction, guides, `llms.txt` and all eight PIN cases after applying input anchors.
+
 ## Verified input anchors
 
 On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=2 npm run verify` exited successfully at source commit `63d5c1c`. The gate ran 474 passing Node tests, four existing scoped-native skips, 858 Chromium checks, 542 Firefox and WebKit checks and 66 homepage and guide checks. The audit found zero vulnerabilities.
 
-One WebKit recipe-validation case passed on its configured retry. With retries disabled, the case passed two of three runs at `63d5c1c) and seven of eight on the previous release, `16be0b0`. The matching macOS crash reports identify WebKit's module-worker cleanup.
+One WebKit recipe-validation case passed on its configured retry. With retries disabled, the case passed two of three runs at `63d5c1c` and seven of eight on the previous release, `16be0b0`. The matching macOS crash reports identify WebKit's module-worker cleanup.
 
 GitHub built Pages commit [82aa8ba](https://github.com/OthmaneBlial/OthmaneBlial.github.io/commit/82aa8ba1f8f2faeda5bde678d29fc848d8162fa9). All 158 public files matched the verified build by SHA-256. Chrome at desktop and phone widths verified the input-anchor repair and all eight PIN cases in Search anywhere mode. The shared PIN example also restored its four cases and verified the repair in mobile Chrome. Reader, sharing, editing, replacement, extraction, guides and `llms.txt` passed live checks. [Public workshop](https://othmaneblial.github.io/Regex-For-Humans/workshop/)
 
