@@ -20,11 +20,11 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 ## Next
 
 1. Finish `npm run verify` on the release build and publish it to the existing Pages path.
-2. Run the public reader and npm checks, then follow the [launch checklist](../launch/README.md).
+2. Run the public reader and npm checks, then follow the [launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md).
 
 ## Done
 
-- `ad3ebb3` records a real read, edit and test in both video orientations, plus a six-second GIF. The [launch kit](../launch/README.md) includes three technical drafts, a Show HN briefing and ten first-issue drafts.
+- `ad3ebb3` records a real read, edit and test in both video orientations, plus a six-second GIF. The [launch kit](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md) includes three technical drafts, a Show HN briefing and ten first-issue drafts.
 - `16271cf` prepares 0.1.0, documents the rule compatibility promise and leaves guides out of the npm archive. The retained package passes clean installs on Node 22.23.3 and 25.9.0. The public registry still serves dev.13.
 - `70de7aa` and `e908d32` let readers review and edit a pattern before opening its GitHub issue. Browser tests verified the draft fields and keyboard interactions without creating an issue.
 - `2356037` remembers the export language across the homepage and workshop. `5c6576a` downloads PNG readings.
@@ -64,4 +64,4 @@ The original page put a status pill, three adjacent actions and six example chip
 
 ## Needs Othmane
 
-Follow the [ordered launch checklist](../launch/README.md) to publish the tested npm package and extension, run first-use sessions, enable source CI if desired and share the working tool. Domain checks and options are in the [launch kit](../launch/domains.md).
+Follow the [ordered launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md) to publish the tested npm package and extension, run first-use sessions, enable source CI if desired and share the working tool. Domain checks and options are in the [launch kit](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/domains.md).
