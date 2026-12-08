@@ -56,6 +56,7 @@ test("controller snapshots detailed expectations and accepts consistent native m
     input.cases[0].expect.captures[0][0] = "changed";
     input.cases[0].expect.replacement.result = "changed";
     const accepted = result();
+    worker.onmessage({ data: "ready" });
     worker.onmessage({ data: { id: worker.request.id, results: [accepted] } });
     assert.deepEqual(await attempt, [accepted]);
     const wrongExpected = payload();
@@ -88,6 +89,7 @@ test("controller rejects forged expectation checks and invalid requests before p
     const worker = new ExpectationWorker();
     const runner = new TestRunner(() => worker);
     const attempt = runner.run(payload());
+    worker.onmessage({ data: "ready" });
     worker.onmessage({ data: { id: worker.request.id, results: [{ ...result(), ...change }] } });
     await assert.rejects(attempt, { code: "WORKER_ERROR", message: "Invalid example test reply." });
     assert.equal(worker.terminated, true);
