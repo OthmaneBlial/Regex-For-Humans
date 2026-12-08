@@ -1205,9 +1205,33 @@ function groupMeaning(atom, number) {
   return "a group without capturing";
 }
 
-/** @param {PositionedAtom} atom @param {string} flags */
-function summaryShape(atom, flags) {
-  if (atom.group || atom.assertion) return groupMeaning(atom);
+/** @param {PositionedAtom} atom @param {string} flags @param {string} source @returns {string} */
+function summaryShape(atom, flags, source) {
+  if (atom.group) {
+    const { atoms, capturing, modifiers } = atom.group;
+    const label = groupMeaning(atom);
+    const members = combineLiterals(atoms);
+    if (
+      !members.length ||
+      members.length > 3 ||
+      members.some((member) => member.group || member.assertion || member.alternation) ||
+      members.every((member) => member.phrase?.includes("character class:") || member.classSet)
+    )
+      return label;
+    const innerFlags = modifiers ? applyModifiers(flags, modifiers) : flags;
+    const contents = members
+      .map((member) =>
+        repeatDescription(
+          summaryShape(member, innerFlags, source),
+          member,
+          source.slice(member.index, member.end),
+        ),
+      )
+      .join(", then ");
+    if (contents.length > 120) return label;
+    return `${capturing || modifiers ? `${label} containing` : "the sequence"} (${contents})`;
+  }
+  if (atom.assertion) return groupMeaning(atom);
   if (atom.phrase?.endsWith("boundary") || atom.phrase?.startsWith("same as capture "))
     return atom.phrase;
   if (atom.phrase?.includes("character class:") || atom.classSet) return "a character class";
@@ -1303,7 +1327,7 @@ export function explain(regex) {
       : content
           .map((atom) => {
             if (atom.alternation) return `${atom.alternation.branches.length} ordered alternatives`;
-            const shape = summaryShape(atom, flags);
+            const shape = summaryShape(atom, flags, source);
             return repeatDescription(shape, atom, source.slice(atom.index, atom.end));
           })
           .join(", then ");

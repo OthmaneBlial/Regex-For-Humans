@@ -11,7 +11,8 @@ exports.run = async () => {
   await extension.activate();
   const content = String.raw`const code: RegExp = /^[A-Z]{2}-\d{4}$/;
 const divide = 12 / 3;
-const repeated = /^(a+)+$/;`;
+const repeated = /^(a+)+$/;
+const slug = /^[a-z]+(?:-[a-z]+)*$/;`;
   const document = await vscode.workspace.openTextDocument({ language: "typescript", content });
   const editor = await vscode.window.showTextDocument(document);
   const inside = document.positionAt(content.indexOf("/^[A-Z]") + 2);
@@ -37,6 +38,9 @@ const repeated = /^(a+)+$/;`;
   );
   assert.doesNotMatch(await hover(document.positionAt(content.indexOf("/ 3"))), /Open this regex/u);
   assert.match(await hover(document.positionAt(content.indexOf("/^(a+)") + 2)), /\*\*Review\*\*/u);
+  const slugPosition = document.positionAt(content.indexOf("/^[a-z]") + 2);
+  const slugReading = (await hover(slugPosition)).replaceAll("&nbsp;", " ");
+  assert.match(slugReading, /then the sequence[^\n]+literal text[^\n]+a letter from a to z/u);
 
   const clipboard = await vscode.env.clipboard.readText();
   try {
@@ -49,9 +53,10 @@ const repeated = /^(a+)+$/;`;
   } finally {
     await vscode.env.clipboard.writeText(clipboard);
   }
+  editor.selection = new vscode.Selection(slugPosition, slugPosition);
   await vscode.commands.executeCommand("editor.action.showHover");
   const result =
-    "VS Code host verified regex hover, exact link, structural review, division and copy rules.";
+    "VS Code host verified regex hover, repeated groups, exact link, structural review, division and copy rules.";
   console.log(result);
   if (process.env.REGEX_EDITOR_TEST_RESULT)
     writeFileSync(process.env.REGEX_EDITOR_TEST_RESULT, `${result}\n`);

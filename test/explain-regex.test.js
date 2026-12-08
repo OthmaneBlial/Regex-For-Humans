@@ -20,6 +20,35 @@ test("the summary and fragment locations refer to the unmodified native pattern"
   assert.equal(regex.lastIndex, 5);
 });
 
+test("short readings describe the contents and repeat count of small consuming groups", () => {
+  const slug = /^[a-z]+(?:-[a-z]+)*$/;
+  const reading = explain(slug);
+  assert.equal(
+    reading.summary,
+    'Match the whole input with a letter from a to z, one or more times, then the sequence (literal text "-", then a letter from a to z, one or more times), zero or more times.',
+  );
+  assert.deepEqual(
+    reading.fragments.map(({ source }) => source),
+    ["^", "[a-z]+", "(?:", "-", "[a-z]+", ")*", "$"],
+  );
+  assert.equal(
+    explain(/^(?<separator>-\d{2}){2,3}?$/u).summary,
+    'Match the whole input with a capture named "separator" containing (literal text "-", then exactly 2 digits (0–9)), between 2 and 3 times (try the fewest repetitions first).',
+  );
+  assert.equal(
+    explain(/^(?s:.)+$/u).summary,
+    'Match the whole input with a group with local flags "s" containing (any Unicode code point, including line breaks), one or more times.',
+  );
+  assert.equal(
+    explain(/^(?:red|blue)+$/u).summary,
+    "Match the whole input with a group without capturing, one or more times.",
+  );
+  assert.equal(
+    explain(/^(?:\d-\d-\d)*$/u).summary,
+    "Match the whole input with a group without capturing, zero or more times.",
+  );
+});
+
 test("reading is independent of editable rules", () => {
   for (const [source, flags, expected] of [
     [String.raw`^\141\11$`, "", 'literal text "a\\t"'],

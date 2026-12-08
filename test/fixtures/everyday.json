@@ -334,7 +334,7 @@
       "examples": ["is is", "Word word", "two words", "ſ s"],
       "reading": {
         "review": "ASCII word boundaries surround one captured ASCII word, whitespace, and capture 1 again. The original i enables legacy case-insensitive comparison.",
-        "summary": "Match word boundary, then a numbered capture, then a whitespace character, including line breaks, one or more times, then same as capture 1, then word boundary, ignoring case.",
+        "summary": "Match word boundary, then a numbered capture containing (an ASCII letter, digit or underscore, one or more times), then a whitespace character, including line breaks, one or more times, then same as capture 1, then word boundary, ignoring case.",
         "fragments": [
           [
             "\\b",

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { exportRegex } from "../../index.js";
+import { readingFragment } from "../../web/fixtures.js";
 
 const stylesheetVersion = createHash("sha256")
   .update(readFileSync(new URL("../../site/styles.css", import.meta.url)))
@@ -534,6 +535,24 @@ test("the homepage reads and tests a pattern even without editable rules", async
   await page.locator("#mode-write").click();
   await expect(page.locator("#pg-rules")).toBeVisible();
   await expect(page.locator("#pg-regex-text")).toHaveText("^#[0-9A-Fa-f]{6}$");
+});
+
+test("the homepage and workshop name the contents of the same repeated group", async ({ page }) => {
+  const pattern = "/^[a-z]+(?:-[a-z]+)*$/";
+  const sequence =
+    'then the sequence (literal text "-", then a letter from a to z, one or more times), zero or more times';
+  await page.goto("/");
+  await page.locator("#mode-read").click();
+  await page.locator("#pg-regex-input").fill(pattern);
+  await expect(page.locator("#pg-read-status")).toContainText(sequence);
+  await page.locator("#pg-text").fill("red-blue");
+  await expect(page.locator("#pg-verdict")).toHaveText("✓ Match");
+  await page.locator("#pg-text").fill("red--blue");
+  await expect(page.locator("#pg-verdict")).toHaveText("× No match");
+
+  await page.goto(`/workshop/${readingFragment(pattern)}`);
+  await expect(page.locator("#reverse-reading-summary")).toContainText(sequence);
+  await expect(page.locator("#reverse-reading-fragments")).toContainText("(?:");
 });
 
 test("reading links reopen the unmodified clipboard pattern and sample in a new page", async ({
