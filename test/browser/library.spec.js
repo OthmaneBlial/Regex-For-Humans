@@ -14,7 +14,14 @@ test("library filters preserve the workspace and selected recipe through empty r
   const rules = await page.locator("#rules-input").inputValue();
   await expect(page.locator("#test-summary")).toHaveText("11 of 11 examples behave as expected");
   await page.locator("#recipe-category").selectOption("unicode-text");
-  await expect(page.locator("#example-list button")).toHaveCount(1);
+  const unicodeRecipeIds = recipes
+    .filter((recipe) => recipe.categories.includes("unicode-text"))
+    .map((recipe) => recipe.id);
+  const filteredRecipes = page.locator("#example-list button");
+  await expect(filteredRecipes).toHaveCount(unicodeRecipeIds.length);
+  expect(
+    await filteredRecipes.evaluateAll((items) => items.map((item) => item.dataset.scenario)),
+  ).toEqual(unicodeRecipeIds);
   await expect(page.locator('[data-scenario="unicode-word"]')).toHaveAttribute(
     "aria-current",
     "true",
