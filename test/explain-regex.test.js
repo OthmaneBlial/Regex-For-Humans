@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 import { explain, regexToRules } from "../index.js";
-import { supportsModifiers } from "../src/flags.js";
 import { LIMITS } from "../src/limits.js";
 
 test("the summary and fragment locations refer to the unmodified native pattern", () => {
@@ -46,9 +45,17 @@ test("short readings describe the contents and repeat count of small consuming g
   );
 });
 
-test("short readings honor flags inside a small group", { skip: !supportsModifiers() }, () => {
-  // biome-ignore lint/complexity/useRegexLiterals: Node 22 must parse the test without scoped support.
-  const scoped = new RegExp("^(?s:.)+$", "u");
+test("short readings honor flags inside a small group", (t) => {
+  let scoped;
+  try {
+    // biome-ignore lint/complexity/useRegexLiterals: Node 22 must parse the test without scoped support.
+    scoped = new RegExp("^(?s:.)+$", "u");
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    t.skip("This runtime cannot parse scoped regex flags.");
+    return;
+  }
+  assert.equal(scoped.test("\n"), true);
   assert.equal(
     explain(scoped).summary,
     'Match the whole input with a group with local flags "s" containing (any Unicode code point, including line breaks), one or more times.',
