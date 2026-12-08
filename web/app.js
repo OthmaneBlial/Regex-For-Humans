@@ -2195,6 +2195,7 @@ function useScenario(scenario) {
     })),
     ...scenario.negative.map((text) => ({ id: nextTestId++, text, expected: false })),
   ];
+  for (const sample of testCases) exactCaseText.add(sample.id);
   const url = new URL(window.location.href);
   url.searchParams.set("example", scenario.id);
   if (url.hash.startsWith("#tests=")) url.hash = "";

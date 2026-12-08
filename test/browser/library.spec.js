@@ -165,10 +165,14 @@ test("everyday search terms and prompts open recipes with their original flags a
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
 });
 
-test("the workshop opens everyday IPv4 octet and whitespace recipes", async ({ page }) => {
+test("the workshop opens everyday phrases with their recipes and cases", async ({ page }) => {
   for (const [prompt, id, summary] of [
     ["an integer between 0 and 255", "ipv4-octet", "21 of 21"],
     ["a digit somewhere, without spaces", "digit-without-whitespace", "12 of 12"],
+    ["four-digit PIN", "four-digit-pin", "8 of 8"],
+    ["csv fields", "unquoted-csv-row", "7 of 7"],
+    ["split camelcase", "camel-case-split", "7 of 7"],
+    ["markdown link", "simple-markdown-link", "7 of 7"],
   ]) {
     await page.goto("/");
     await expect(page.locator("#recipe-search")).toBeEnabled();

@@ -58,6 +58,22 @@ const GROUPS = {
   "after-last-slash": "text",
   "ipv4-octet": "ids",
   "digit-without-whitespace": "ids text",
+  "four-digit-pin": "ids",
+  "us-zip-code": "ids",
+  "plain-decimal-number": "text",
+  "unquoted-csv-row": "text captures",
+  "key-value-assignment": "text captures",
+  "collapse-horizontal-whitespace": "text",
+  "thousands-separator": "text",
+  "checked-markdown-task": "text captures",
+  "non-ascii-character": "text",
+  "error-log-lines": "text",
+  "json-string-literal": "text",
+  "unicode-hashtag": "text captures",
+  "issue-ticket-key": "ids captures",
+  "camel-case-split": "text",
+  "simple-markdown-link": "text captures",
+  "normalize-line-endings": "text",
 };
 
 const CATEGORY_LABELS = {

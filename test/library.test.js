@@ -123,25 +123,34 @@ test("SemVer syntax agrees with independently parsed identifier and zero rules",
   assert.equal(regex.exec("1.2.3").groups.prerelease, undefined);
 });
 
-test("replacement recipe expectations retain native search spans, captures and non-global replacement", () => {
-  const recipe = recipes.find(({ id }) => id === "replace-word");
-  assert.equal(recipe.expectations.length, recipe.positive.length);
-  for (const [index, text] of recipe.positive.entries()) {
-    const expected = readExpectation(recipe.expectations[index]);
-    const matches = [...text.matchAll(new RegExp(recipe.source, `${recipe.flags}g`))];
-    assert.deepEqual(
-      matches.map((m) => [m.index, m.index + m[0].length]),
-      expected.spans,
-    );
-    assert.deepEqual(
-      matches.map((m) => m.slice(1)),
-      expected.captures,
-    );
-    assert.equal(
-      text.replace(new RegExp(recipe.source, recipe.flags), expected.replacement.template),
-      expected.replacement.result,
-    );
+test("shared recipe expectations retain native search spans, captures and replacements", () => {
+  for (const recipe of recipes.filter(({ expectations }) => expectations)) {
+    assert.equal(recipe.expectations.length, recipe.positive.length, recipe.id);
+    for (const [index, text] of recipe.positive.entries()) {
+      const expected = readExpectation(recipe.expectations[index]);
+      const { source, flags } = recipe;
+      const native = new RegExp(source, flags);
+      const matches = [...text.matchAll(native.global ? native : new RegExp(source, `${flags}g`))];
+      assert.deepEqual(
+        matches.map((match) => [match.index, match.index + match[0].length]),
+        expected.spans,
+        recipe.id,
+      );
+      if (expected.captures)
+        assert.deepEqual(
+          matches.map((match) => match.slice(1)),
+          expected.captures,
+          recipe.id,
+        );
+      if (expected.replacement)
+        assert.equal(
+          text.replace(native, expected.replacement.template),
+          expected.replacement.result,
+          recipe.id,
+        );
+    }
   }
+  const recipe = recipes.find(({ id }) => id === "replace-word");
   assert.equal(
     recipe.positive[1].replace(new RegExp(recipe.source, `${recipe.flags}g`), "the"),
     "the then the",

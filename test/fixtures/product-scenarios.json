@@ -809,5 +809,486 @@
       "digit without whitespace",
       "at least one digit and no whitespace"
     ]
+  },
+  {
+    "id": "four-digit-pin",
+    "title": "Validate a four-digit PIN",
+    "note": "Exactly four ASCII digits across the entire input. Leading zeros are allowed.",
+    "categories": ["identifiers"],
+    "level": "beginner",
+    "positive": ["0123", "5506", "0000"],
+    "negative": ["123", "12345", "pin 0123", "１２３４", "0123\n"],
+    "keywords": [
+      "four-digit pin",
+      "four digit pin",
+      "4-digit pin",
+      "4 digit pin",
+      "pin code",
+      "four digits only"
+    ],
+    "rules": "start\n4 digits\nend",
+    "flags": "u",
+    "source": "^\\d{4}$",
+    "matchMode": "full"
+  },
+  {
+    "id": "us-zip-code",
+    "title": "Match a US ZIP code shape",
+    "note": "Five ASCII digits with an optional dash and four more digits. A matching code can be unassigned.",
+    "categories": ["identifiers"],
+    "level": "beginner",
+    "positive": ["02108", "20500-0003", "00000"],
+    "negative": ["2108", "205000003", "20500-003", "20500 0003", "20500-0003\n"],
+    "keywords": ["us zip code", "zip code", "zip+4", "us postal code", "five digit zip"],
+    "rules": "start\n5 digits\noptional group {\n  \"-\"\n  4 digits\n}\nend",
+    "flags": "u",
+    "source": "^\\d{5}(?:-\\d{4})?$",
+    "matchMode": "full"
+  },
+  {
+    "id": "plain-decimal-number",
+    "title": "Match a signed decimal number",
+    "note": "ASCII digits with an optional sign and an optional dot followed by digits. Requires digits before the dot and excludes exponents, grouping separators and decimal commas.",
+    "categories": ["identifiers"],
+    "level": "beginner",
+    "positive": ["0", "-0.25", "+12", "007.30"],
+    "negative": [".5", "12.", "-", "2e3", "3,14", " 4", "١٢"],
+    "keywords": [
+      "signed decimal number",
+      "decimal number",
+      "number with optional decimal point",
+      "positive or negative number"
+    ],
+    "rules": "start\noptional one of: \"+\", \"-\"\none or more digits\noptional group {\n  \".\"\n  one or more digits\n}\nend",
+    "flags": "u",
+    "source": "^[+\\-]?\\d+(?:\\.\\d+)?$",
+    "matchMode": "full"
+  },
+  {
+    "id": "unquoted-csv-row",
+    "title": "Extract three unquoted CSV fields",
+    "note": "Captures exactly three fields from one comma-separated row. Empty fields are allowed. Quotes, embedded commas and line breaks inside a field are outside this recipe.",
+    "categories": ["structured-extraction", "named-fields"],
+    "level": "intermediate",
+    "positive": ["red,green,blue", "café,,2", ",,"],
+    "negative": ["red,green", "a,b,c,d", "\"red\",green,blue", "a,b\nc,d"],
+    "expectations": [
+      {
+        "spans": [[0, 14]],
+        "captures": [["red", "green", "blue"]]
+      },
+      {
+        "spans": [[0, 7]],
+        "captures": [["café", "", "2"]]
+      },
+      {
+        "spans": [[0, 2]],
+        "captures": [["", "", ""]]
+      }
+    ],
+    "keywords": [
+      "csv fields",
+      "three csv fields",
+      "unquoted csv row",
+      "split a comma separated row"
+    ],
+    "rules": "start\ncapture \"first\" {\n  text without: \",\", \"\\\"\", \"\\r\", \"\\n\"\n}\n\",\"\ncapture \"second\" {\n  text without: \",\", \"\\\"\", \"\\r\", \"\\n\"\n}\n\",\"\ncapture \"third\" {\n  text without: \",\", \"\\\"\", \"\\r\", \"\\n\"\n}\nend",
+    "flags": "u",
+    "source": "^(?<first>[^,\"\\r\\n]*),(?<second>[^,\"\\r\\n]*),(?<third>[^,\"\\r\\n]*)$",
+    "matchMode": "full"
+  },
+  {
+    "id": "key-value-assignment",
+    "title": "Extract a key and value from an assignment",
+    "note": "Captures an ASCII key and everything after the first equals sign on one line. The value is raw text, including any leading spaces, quotes or additional equals signs.",
+    "categories": ["structured-extraction", "named-fields"],
+    "level": "intermediate",
+    "positive": ["PORT=8080", "  TOKEN = a=b", "_FLAGS="],
+    "negative": ["PORT:8080", "9PORT=8080", "export PORT=8080", "A=1\nB=2"],
+    "expectations": [
+      {
+        "spans": [[0, 9]],
+        "captures": [["PORT", "8080"]]
+      },
+      {
+        "spans": [[0, 13]],
+        "captures": [["TOKEN", " a=b"]]
+      },
+      {
+        "spans": [[0, 7]],
+        "captures": [["_FLAGS", ""]]
+      }
+    ],
+    "keywords": [
+      "key value assignment",
+      "key=value",
+      "environment variable assignment",
+      "split on the first equals sign"
+    ],
+    "rules": "start\nzero or more one of: \" \", \"\\t\"\ncapture \"key\" {\n  character class: range \"A\" to \"Z\", range \"a\" to \"z\", \"_\"\n  zero or more word\n}\nzero or more one of: \" \", \"\\t\"\n\"=\"\ncapture \"value\" {\n  text without: \"\\r\", \"\\n\"\n}\nend",
+    "flags": "u",
+    "source": "^[ \\t]*(?<key>[A-Za-z_]\\w*)[ \\t]*=(?<value>[^\\r\\n]*)$",
+    "matchMode": "full"
+  },
+  {
+    "id": "collapse-horizontal-whitespace",
+    "title": "Collapse runs of spaces and tabs",
+    "note": "Replaces every run of two or more ASCII spaces or tabs with one space. Single spaces, single tabs and line breaks stay as they are.",
+    "categories": ["search-replacement"],
+    "level": "beginner",
+    "positive": ["red   green  blue", "a\t b\n\t\tc"],
+    "negative": ["a b", "a\tb", "a\n\nb", "a  b"],
+    "expectations": [
+      {
+        "spans": [[3, 6], [11, 13]],
+        "replacement": {
+          "template": " ",
+          "result": "red green blue"
+        }
+      },
+      {
+        "spans": [[1, 3], [5, 7]],
+        "replacement": {
+          "template": " ",
+          "result": "a b\n c"
+        }
+      }
+    ],
+    "keywords": [
+      "collapse spaces",
+      "collapse spaces and tabs",
+      "replace consecutive spaces",
+      "squeeze horizontal whitespace"
+    ],
+    "rules": "at least 2 one of: \" \", \"\\t\"",
+    "flags": "gu",
+    "source": "[ \\t]{2,}",
+    "matchMode": "search"
+  },
+  {
+    "id": "thousands-separator",
+    "title": "Add thousands separators to digits",
+    "note": "Finds empty positions between groups of three in an ASCII digit string. The comma replacement expects a whole digit string with no sign, fraction or existing separators.",
+    "categories": ["search-replacement"],
+    "level": "expert",
+    "positive": ["1234", "1234567", "0000"],
+    "negative": ["999", "-1000", "1000.25", "1,000", "abc1234", "1234\n"],
+    "expectations": [
+      {
+        "spans": [[1, 1]],
+        "replacement": {
+          "template": ",",
+          "result": "1,234"
+        }
+      },
+      {
+        "spans": [[1, 1], [4, 4]],
+        "replacement": {
+          "template": ",",
+          "result": "1,234,567"
+        }
+      },
+      {
+        "spans": [[1, 1]],
+        "replacement": {
+          "template": ",",
+          "result": "0,000"
+        }
+      }
+    ],
+    "keywords": [
+      "thousands separator",
+      "insert commas in a number",
+      "group digits by three",
+      "commas every three digits"
+    ],
+    "rules": "preceded by {\n  start\n  one or more digits\n}\nfollowed by {\n  one or more group {\n    3 digits\n  }\n  end\n}",
+    "flags": "gu",
+    "source": "(?<=^\\d+)(?=(?:\\d{3})+$)",
+    "matchMode": "search"
+  },
+  {
+    "id": "checked-markdown-task",
+    "title": "Find checked Markdown task lines",
+    "note": "Finds checked bullet task lines with up to three leading spaces and captures their text. Tasks inside Markdown code examples can also match.",
+    "categories": ["markdown", "named-fields"],
+    "level": "intermediate",
+    "positive": ["- [x] ship it", "- [ ] open\n  * [X] done", "+ [x]\tfinished"],
+    "negative": ["- [ ] open", "    - [x] code block", "1. [x] ordered", "- [x]"],
+    "expectations": [
+      {
+        "spans": [[0, 13]],
+        "captures": [["ship it"]]
+      },
+      {
+        "spans": [[11, 23]],
+        "captures": [["done"]]
+      },
+      {
+        "spans": [[0, 14]],
+        "captures": [["finished"]]
+      }
+    ],
+    "keywords": [
+      "checked markdown tasks",
+      "completed markdown checkbox",
+      "find checked tasks",
+      "markdown checklist"
+    ],
+    "rules": "line start\nbetween 0 and 3 \" \"\none of: \"-\", \"*\", \"+\"\n\" [\"\none of: \"x\", \"X\"\n\"]\"\none or more one of: \" \", \"\\t\"\ncapture \"task\" {\n  one or more any character\n}\nline end",
+    "flags": "gmu",
+    "source": "^ {0,3}[\\-*+] \\[[xX]\\][ \\t]+(?<task>.+)$",
+    "matchMode": "search"
+  },
+  {
+    "id": "non-ascii-character",
+    "title": "Find non-ASCII characters",
+    "note": "Finds individual Unicode code points outside ASCII. A decomposed accent or a joined emoji can produce several matches.",
+    "categories": ["unicode-text"],
+    "level": "intermediate",
+    "positive": ["café", "A😀B", "é"],
+    "negative": ["ASCII only 123!", "\t\n", ""],
+    "expectations": [
+      {
+        "spans": [[3, 4]]
+      },
+      {
+        "spans": [[1, 3]]
+      },
+      {
+        "spans": [[1, 2]]
+      }
+    ],
+    "keywords": [
+      "non ascii characters",
+      "non-ascii",
+      "find unicode outside ascii",
+      "find accented characters"
+    ],
+    "rules": "not unicode property \"ASCII\"",
+    "flags": "gu",
+    "source": "\\P{ASCII}",
+    "matchMode": "search"
+  },
+  {
+    "id": "error-log-lines",
+    "title": "Find log lines containing ERROR",
+    "note": "Finds complete lines containing uppercase ERROR at JavaScript word boundaries. A line containing the word in its message can match too.",
+    "categories": ["log-extraction"],
+    "level": "intermediate",
+    "positive": [
+      "ERROR missing key",
+      "INFO ready\r\n[ERROR] cache miss\r\nINFO retry",
+      "hello ERROR!"
+    ],
+    "negative": ["error missing key", "ERRORS reported", "NOT_ERROR", "ERROR42"],
+    "expectations": [
+      {
+        "spans": [[0, 17]]
+      },
+      {
+        "spans": [[12, 30]]
+      },
+      {
+        "spans": [[0, 12]]
+      }
+    ],
+    "keywords": [
+      "error log lines",
+      "lines containing error",
+      "match complete error lines",
+      "filter multiline log"
+    ],
+    "rules": "line start\nany text\nword boundary\n\"ERROR\"\nword boundary\nany text\nline end",
+    "flags": "gmu",
+    "source": "^.*\\bERROR\\b.*$",
+    "matchMode": "search"
+  },
+  {
+    "id": "json-string-literal",
+    "title": "Validate one JSON string literal",
+    "note": "Checks a double-quoted JSON string and JSON escape syntax. It accepts isolated surrogate escapes permitted by JSON syntax and leaves decoding to the parser.",
+    "categories": ["structured-extraction"],
+    "level": "expert",
+    "positive": ["\"\"", "\"say \\\"hi\\\"\"", "\"\\uD83D\\uDE00\"", "\"\\uD800\"", "\"a\\/b\""],
+    "negative": ["unquoted", "'single'", "\"\\q\"", "\"\\u12\"", "\"line\nbreak\"", "\"ok\" false"],
+    "keywords": [
+      "json string literal",
+      "quoted json string",
+      "json escape syntax",
+      "json string with escaped quotes"
+    ],
+    "rules": "start\n\"\\\"\"\nzero or more either {\n  not character class: \"\\\"\", \"\\\\\", range \"\\u0000\" to \"\\u001f\"\n  group {\n    \"\\\\\"\n    either {\n      one of: \"\\\"\", \"\\\\\", \"/\", \"b\", \"f\", \"n\", \"r\", \"t\"\n      group {\n        \"u\"\n        4 hex digits\n      }\n    }\n  }\n}\n\"\\\"\"\nend",
+    "flags": "u",
+    "source": "^\"(?:[^\"\\\\\\u{0}-\\u{1f}]|\\\\(?:[\"\\\\\\/bfnrt]|u[0-9A-Fa-f]{4}))*\"$",
+    "matchMode": "full"
+  },
+  {
+    "id": "unicode-hashtag",
+    "title": "Extract Unicode hashtags",
+    "note": "Captures the tag text after #. Tags start with a Unicode letter, number or underscore, and may then contain combining marks. A preceding letter, mark, number, underscore or # blocks the match.",
+    "categories": ["unicode-text", "named-fields"],
+    "level": "intermediate",
+    "positive": ["#café #日本語", "🐱 #é", "tags: #2026"],
+    "negative": ["link#fragment", "##two", "#", "#́a"],
+    "expectations": [
+      {
+        "spans": [[0, 5], [6, 10]],
+        "captures": [["café"], ["日本語"]]
+      },
+      {
+        "spans": [[3, 6]],
+        "captures": [["é"]]
+      },
+      {
+        "spans": [[6, 11]],
+        "captures": [["2026"]]
+      }
+    ],
+    "keywords": ["hashtag", "extract hashtags", "unicode hashtag", "match tags with accents"],
+    "rules": "not preceded by {\n  character class: unicode property \"L\", unicode property \"M\", unicode property \"N\", \"_\", \"#\"\n}\n\"#\"\ncapture \"tag\" {\n  character class: unicode property \"L\", unicode property \"N\", \"_\"\n  zero or more character class: unicode property \"L\", unicode property \"M\", unicode property \"N\", \"_\"\n}",
+    "flags": "gu",
+    "source": "(?<![\\p{L}\\p{M}\\p{N}_#])#(?<tag>[\\p{L}\\p{N}_][\\p{L}\\p{M}\\p{N}_]*)",
+    "matchMode": "search"
+  },
+  {
+    "id": "issue-ticket-key",
+    "title": "Extract an issue ticket key",
+    "note": "Finds project codes of two to ten uppercase ASCII letters or digits starting with a letter, followed by a dash and a positive issue number without leading zeros. Boundaries use JavaScript word characters.",
+    "categories": ["identifiers", "named-fields"],
+    "level": "intermediate",
+    "positive": ["fix ABC-42 now", "[OPS2-7]", "UI-1 and API-900"],
+    "negative": ["abc-42", "A-7", "ABC-01", "ABC-0", "_ABC-42", "ABC-42x", "ABCDEFGHIJK-1"],
+    "expectations": [
+      {
+        "spans": [[4, 10]],
+        "captures": [["ABC", "42"]]
+      },
+      {
+        "spans": [[1, 7]],
+        "captures": [["OPS2", "7"]]
+      },
+      {
+        "spans": [[0, 4], [9, 16]],
+        "captures": [["UI", "1"], ["API", "900"]]
+      }
+    ],
+    "keywords": ["issue ticket key", "ticket id", "extract issue keys", "jira ticket format"],
+    "rules": "word boundary\ncapture \"project\" {\n  uppercase letter\n  between 1 and 9 character class: range \"A\" to \"Z\", range \"0\" to \"9\"\n}\n\"-\"\ncapture \"issue\" {\n  character class: range \"1\" to \"9\"\n  zero or more digits\n}\nword boundary",
+    "flags": "gu",
+    "source": "\\b(?<project>[A-Z][A-Z0-9]{1,9})-(?<issue>[1-9]\\d*)\\b",
+    "matchMode": "search"
+  },
+  {
+    "id": "camel-case-split",
+    "title": "Split camelCase and PascalCase words",
+    "note": "Finds empty boundaries before a capital after a lowercase ASCII letter or digit, and before the final capital of an acronym followed by lowercase text. The space replacement preserves letter case.",
+    "categories": ["search-replacement"],
+    "level": "expert",
+    "positive": ["camelCase", "parseHTTPResponse", "XMLFile2Name"],
+    "negative": ["simple", "HTTP", "snake_case", "lower123"],
+    "expectations": [
+      {
+        "spans": [[5, 5]],
+        "replacement": {
+          "template": " ",
+          "result": "camel Case"
+        }
+      },
+      {
+        "spans": [[5, 5], [9, 9]],
+        "replacement": {
+          "template": " ",
+          "result": "parse HTTP Response"
+        }
+      },
+      {
+        "spans": [[3, 3], [8, 8]],
+        "replacement": {
+          "template": " ",
+          "result": "XML File2 Name"
+        }
+      }
+    ],
+    "keywords": [
+      "split camelcase",
+      "split pascalcase",
+      "camel case to words",
+      "separate words in an identifier"
+    ],
+    "rules": "either {\n  group {\n    preceded by {\n      character class: range \"a\" to \"z\", range \"0\" to \"9\"\n    }\n    followed by {\n      uppercase letter\n    }\n  }\n  group {\n    preceded by {\n      uppercase letter\n    }\n    followed by {\n      uppercase letter\n      lowercase letter\n    }\n  }\n}",
+    "flags": "gu",
+    "source": "(?:(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z]))",
+    "matchMode": "search"
+  },
+  {
+    "id": "simple-markdown-link",
+    "title": "Extract a simple Markdown link",
+    "note": "Captures the label and destination in a simple inline link. Escaped brackets, images, link titles and destinations containing whitespace or parentheses are outside this recipe.",
+    "categories": ["markdown", "named-fields"],
+    "level": "intermediate",
+    "positive": ["[Guide](./guide.md)", "see [source](https://example.com)"],
+    "negative": [
+      "![img](photo.jpg)",
+      "\\[not](path)",
+      "[label](doc \"title\")",
+      "[label](a(b))",
+      "[ref][id]"
+    ],
+    "expectations": [
+      {
+        "spans": [[0, 19]],
+        "captures": [["Guide", "./guide.md"]]
+      },
+      {
+        "spans": [[4, 33]],
+        "captures": [["source", "https://example.com"]]
+      }
+    ],
+    "keywords": [
+      "markdown link",
+      "extract inline markdown links",
+      "markdown hyperlink",
+      "match a link label and destination"
+    ],
+    "rules": "not preceded by {\n  one of: \"!\", \"\\\\\"\n}\n\"[\"\ncapture \"label\" {\n  one or more none of: \"[\", \"]\", \"\\\\\", \"\\r\", \"\\n\"\n}\n\"](\"\ncapture \"destination\" {\n  one or more not character class: \"(\", \")\", space\n}\n\")\"",
+    "flags": "gu",
+    "source": "(?<![!\\\\])\\[(?<label>[^\\[\\]\\\\\\r\\n]+)\\]\\((?<destination>[^()\\s]+)\\)",
+    "matchMode": "search"
+  },
+  {
+    "id": "normalize-line-endings",
+    "title": "Normalize CRLF and CR to LF",
+    "note": "Replaces every carriage return, with its following line feed if present, with one line feed. Existing LF-only lines stay as they are.",
+    "categories": ["search-replacement"],
+    "level": "beginner",
+    "positive": ["a\r\nb\r\nc", "a\rb\nc"],
+    "negative": ["a\nb", "", "a b"],
+    "expectations": [
+      {
+        "spans": [[1, 3], [4, 6]],
+        "replacement": {
+          "template": "\n",
+          "result": "a\nb\nc"
+        }
+      },
+      {
+        "spans": [[1, 2]],
+        "replacement": {
+          "template": "\n",
+          "result": "a\nb\nc"
+        }
+      }
+    ],
+    "keywords": [
+      "normalize line endings",
+      "crlf to lf",
+      "windows line endings",
+      "convert carriage returns to newlines"
+    ],
+    "rules": "\"\\r\"\noptional \"\\n\"",
+    "flags": "gu",
+    "source": "\\r\\n?",
+    "matchMode": "search"
   }
 ]

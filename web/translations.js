@@ -1981,4 +1981,179 @@ export const translations = {
       "Busca teh distinguiendo mayúsculas en límites nativos de palabra ASCII. Muestra todas las coincidencias, pero el reemplazo sin g cambia solo la primera; activar g cambia la expectativa.",
       "Recherche teh sensible à la casse aux limites de mot ASCII natives. Affiche chaque occurrence, mais le remplacement sans g ne change que la première ; activer g change le résultat attendu.",
     ],
+  "Validate a four-digit PIN": [
+    "验证四位 PIN 码",
+    "Validar un PIN de cuatro dígitos",
+    "Valider un code PIN à quatre chiffres",
+  ],
+  "Exactly four ASCII digits across the entire input. Leading zeros are allowed.": [
+    "整个输入必须恰好为四位 ASCII 数字，允许前导零。",
+    "La entrada completa debe contener cuatro dígitos ASCII. Admite ceros iniciales.",
+    "La saisie doit contenir exactement quatre chiffres ASCII. Les zéros initiaux sont autorisés.",
+  ],
+  "Match a US ZIP code shape": [
+    "匹配美国邮政编码格式",
+    "Comprobar el formato de un código ZIP de EE. UU.",
+    "Reconnaître le format d’un code ZIP américain",
+  ],
+  "Five ASCII digits with an optional dash and four more digits. A matching code can be unassigned.":
+    [
+      "五位 ASCII 数字，可加连字符和另外四位数字。符合格式的编码可能尚未分配。",
+      "Cinco dígitos ASCII con un guion opcional seguido de cuatro dígitos. El formato también admite códigos sin asignar.",
+      "Cinq chiffres ASCII, suivis éventuellement d’un tiret et de quatre chiffres. Un code au bon format peut ne pas être attribué.",
+    ],
+  "Match a signed decimal number": [
+    "匹配带符号的十进制数",
+    "Reconocer un número decimal con signo",
+    "Reconnaître un nombre décimal signé",
+  ],
+  "ASCII digits with an optional sign and an optional dot followed by digits. Requires digits before the dot and excludes exponents, grouping separators and decimal commas.":
+    [
+      "ASCII 数字可带正负号，也可带小数点及其后的数字。小数点前须有数字，指数、分组分隔符和小数逗号均不匹配。",
+      "Dígitos ASCII con signo opcional y una parte decimal opcional separada por un punto. Exige dígitos antes del punto y excluye exponentes, separadores de miles y comas decimales.",
+      "Chiffres ASCII avec un signe facultatif et une partie décimale facultative séparée par un point. Il faut des chiffres avant le point. Les exposants, séparateurs de milliers et virgules décimales sont exclus.",
+    ],
+  "Extract three unquoted CSV fields": [
+    "提取三个不带引号的 CSV 字段",
+    "Extraer tres campos CSV sin comillas",
+    "Extraire trois champs CSV sans guillemets",
+  ],
+  "Captures exactly three fields from one comma-separated row. Empty fields are allowed. Quotes, embedded commas and line breaks inside a field are outside this recipe.":
+    [
+      "从一行以逗号分隔的文本中捕获恰好三个字段。允许空字段，字段内不支持引号、逗号或换行。",
+      "Captura tres campos de una fila separada por comas. Admite campos vacíos. Los campos con comillas, comas internas o saltos de línea quedan fuera.",
+      "Capture trois champs séparés par des virgules sur une ligne. Les champs vides sont acceptés. Les guillemets, virgules et sauts de ligne sont exclus à l’intérieur des champs.",
+    ],
+  "Extract a key and value from an assignment": [
+    "从赋值语句中提取键和值",
+    "Extraer la clave y el valor de una asignación",
+    "Extraire la clé et la valeur d’une affectation",
+  ],
+  "Captures an ASCII key and everything after the first equals sign on one line. The value is raw text, including any leading spaces, quotes or additional equals signs.":
+    [
+      "在一行中捕获 ASCII 键以及第一个等号后的所有内容。值保留原始文本，包括前导空格、引号和后续等号。",
+      "Captura una clave ASCII y todo lo que sigue al primer signo igual de la línea. El valor conserva los espacios iniciales, las comillas y los signos igual adicionales.",
+      "Capture une clé ASCII et tout ce qui suit le premier signe égal sur une ligne. La valeur conserve les espaces initiaux, les guillemets et les signes égal supplémentaires.",
+    ],
+  "Collapse runs of spaces and tabs": [
+    "合并连续空格和制表符",
+    "Reducir secuencias de espacios y tabulaciones",
+    "Réduire les suites d’espaces et de tabulations",
+  ],
+  "Replaces every run of two or more ASCII spaces or tabs with one space. Single spaces, single tabs and line breaks stay as they are.":
+    [
+      "把连续两个或更多 ASCII 空格或制表符替换为一个空格。单个空格、单个制表符和换行保持原样。",
+      "Sustituye por un espacio cada secuencia de dos o más espacios ASCII o tabulaciones. Conserva los espacios sueltos, las tabulaciones sueltas y los saltos de línea.",
+      "Remplace chaque suite de deux espaces ASCII ou tabulations ou plus par un seul espace. Les espaces et tabulations isolés ainsi que les sauts de ligne sont conservés.",
+    ],
+  "Add thousands separators to digits": [
+    "为数字添加千位分隔符",
+    "Añadir separadores de miles a una cadena de dígitos",
+    "Insérer des séparateurs de milliers entre les chiffres",
+  ],
+  "Finds empty positions between groups of three in an ASCII digit string. The comma replacement expects a whole digit string with no sign, fraction or existing separators.":
+    [
+      "在 ASCII 数字串中查找三位分组之间的空位置。逗号替换要求整个输入仅含数字，无正负号、小数部分或已有分隔符。",
+      "Localiza las posiciones vacías entre grupos de tres en una cadena de dígitos ASCII. La inserción de comas requiere una cadena de dígitos completa, sin signo, parte decimal ni separadores.",
+      "Repère les positions vides entre groupes de trois dans une chaîne de chiffres ASCII. L’insertion de virgules s’applique à une chaîne composée uniquement de chiffres, sans signe, fraction ni séparateur existant.",
+    ],
+  "Find checked Markdown task lines": [
+    "查找已勾选的 Markdown 任务行",
+    "Buscar tareas Markdown marcadas",
+    "Repérer les tâches Markdown cochées",
+  ],
+  "Finds checked bullet task lines with up to three leading spaces and captures their text. Tasks inside Markdown code examples can also match.":
+    [
+      "查找最多缩进三个空格的已勾选任务行，并捕获任务文本。Markdown 代码示例里的任务也可能匹配。",
+      "Busca tareas marcadas en listas con hasta tres espacios de sangría y captura su texto. Las tareas en ejemplos de código Markdown también pueden coincidir.",
+      "Repère les tâches à puce cochées avec au plus trois espaces en début de ligne et capture leur texte. Les tâches présentes dans des exemples de code Markdown peuvent aussi correspondre.",
+    ],
+  "Find non-ASCII characters": [
+    "查找非 ASCII 字符",
+    "Buscar caracteres no ASCII",
+    "Repérer les caractères hors ASCII",
+  ],
+  "Finds individual Unicode code points outside ASCII. A decomposed accent or a joined emoji can produce several matches.":
+    [
+      "查找 ASCII 范围以外的每个 Unicode 码位。分解形式的重音字符或组合表情符号可能产生多个匹配。",
+      "Busca puntos de código Unicode que quedan fuera de ASCII. Un acento descompuesto o un emoji compuesto pueden producir varias coincidencias.",
+      "Repère chaque point de code Unicode hors ASCII. Un accent décomposé ou un emoji composé peut produire plusieurs correspondances.",
+    ],
+  "Find log lines containing ERROR": [
+    "查找包含 ERROR 的日志行",
+    "Buscar líneas de registro con ERROR",
+    "Repérer les lignes de journal contenant ERROR",
+  ],
+  "Finds complete lines containing uppercase ERROR at JavaScript word boundaries. A line containing the word in its message can match too.":
+    [
+      "查找包含大写 ERROR 且符合 JavaScript 单词边界的整行。消息正文中的 ERROR 也可能匹配。",
+      "Busca líneas completas con ERROR en mayúsculas y en límites de palabra de JavaScript. También puede coincidir si la palabra aparece en el mensaje.",
+      "Repère les lignes entières contenant ERROR en majuscules aux frontières de mot JavaScript. Le mot peut aussi figurer dans le corps du message.",
+    ],
+  "Validate one JSON string literal": [
+    "验证单个 JSON 字符串字面量",
+    "Validar un literal de cadena JSON",
+    "Valider un littéral de chaîne JSON",
+  ],
+  "Checks a double-quoted JSON string and JSON escape syntax. It accepts isolated surrogate escapes permitted by JSON syntax and leaves decoding to the parser.":
+    [
+      "检查双引号包裹的 JSON 字符串及转义语法，接受 JSON 语法允许的孤立代理项转义，由解析器负责解码。",
+      "Comprueba una cadena JSON entre comillas dobles y la sintaxis de sus escapes. Admite escapes de sustitutos aislados permitidos por JSON y deja la decodificación al analizador.",
+      "Vérifie une chaîne JSON entre guillemets doubles et la syntaxe des échappements. Les échappements de demi-surrogates isolés autorisés par JSON sont acceptés. Le décodage revient à l’analyseur.",
+    ],
+  "Extract Unicode hashtags": [
+    "提取 Unicode 话题标签",
+    "Extraer hashtags Unicode",
+    "Extraire des hashtags Unicode",
+  ],
+  "Captures the tag text after #. Tags start with a Unicode letter, number or underscore, and may then contain combining marks. A preceding letter, mark, number, underscore or # blocks the match.":
+    [
+      "捕获 # 后的标签。标签以 Unicode 字母、数字或下划线开头，之后也可有组合标记。若 # 前是字母、组合标记、数字、下划线或 #，则不匹配。",
+      "Captura la etiqueta tras #. Empieza por una letra o un número Unicode o por un guion bajo y luego admite marcas combinantes. Una letra, marca, número, guion bajo o # justo antes impide la coincidencia.",
+      "Capture le texte après #. Le hashtag commence par une lettre ou un nombre Unicode ou par un trait de soulignement et peut ensuite contenir des marques combinatoires. Une lettre, marque, un nombre, un trait de soulignement ou un # juste avant bloque la correspondance.",
+    ],
+  "Extract an issue ticket key": [
+    "提取工单编号",
+    "Extraer una clave de incidencia",
+    "Extraire une référence de ticket",
+  ],
+  "Finds project codes of two to ten uppercase ASCII letters or digits starting with a letter, followed by a dash and a positive issue number without leading zeros. Boundaries use JavaScript word characters.":
+    [
+      "查找由二至十位 ASCII 大写字母或数字组成且以字母开头的项目代号，后接连字符和无前导零的正整数。边界使用 JavaScript 单词字符规则。",
+      "Busca un código de proyecto de dos a diez letras ASCII mayúsculas o dígitos que comienza por una letra, seguido por un guion y un número de incidencia positivo sin ceros iniciales. Usa límites de palabra de JavaScript.",
+      "Recherche un code projet de deux à dix caractères ASCII composé de majuscules ou de chiffres et commençant par une lettre. Il est suivi d’un tiret et d’un numéro de ticket positif sans zéro initial. Les frontières suivent les règles de mot de JavaScript.",
+    ],
+  "Split camelCase and PascalCase words": [
+    "拆分 camelCase 和 PascalCase 单词",
+    "Separar palabras en camelCase y PascalCase",
+    "Séparer les mots en camelCase et PascalCase",
+  ],
+  "Finds empty boundaries before a capital after a lowercase ASCII letter or digit, and before the final capital of an acronym followed by lowercase text. The space replacement preserves letter case.":
+    [
+      "查找 ASCII 小写字母或数字后、紧接大写字母前的空位置，也查找缩写中最后一个大写字母后接小写字母时的分界。插入空格保留字母大小写。",
+      "Localiza el límite antes de una mayúscula que sigue a una minúscula ASCII o un dígito, y antes de la última mayúscula de una sigla seguida por minúsculas. Insertar espacios conserva las mayúsculas y minúsculas originales.",
+      "Repère une frontière avant une majuscule qui suit une minuscule ASCII ou un chiffre, ainsi qu’avant la dernière majuscule d’un sigle suivie de minuscules. L’insertion d’espaces conserve la casse.",
+    ],
+  "Extract a simple Markdown link": [
+    "提取简单的 Markdown 链接",
+    "Extraer un enlace Markdown simple",
+    "Extraire un lien Markdown simple",
+  ],
+  "Captures the label and destination in a simple inline link. Escaped brackets, images, link titles and destinations containing whitespace or parentheses are outside this recipe.":
+    [
+      "捕获简单行内链接的文本和目标。转义方括号、图片、链接标题及含空白或圆括号的目标均不在此示例范围内。",
+      "Captura el texto y el destino de un enlace en línea simple. Quedan fuera los corchetes escapados, las imágenes, los títulos de enlace y los destinos con espacios o paréntesis.",
+      "Capture le libellé et la destination d’un lien simple dans le texte. Les crochets échappés, images, titres de liens et destinations avec espaces ou parenthèses sont exclus.",
+    ],
+  "Normalize CRLF and CR to LF": [
+    "将 CRLF 和 CR 统一为 LF",
+    "Normalizar CRLF y CR a LF",
+    "Convertir CRLF et CR en LF",
+  ],
+  "Replaces every carriage return, with its following line feed if present, with one line feed. Existing LF-only lines stay as they are.":
+    [
+      "把每个回车及其后紧邻的换行（如果存在）替换为一个 LF。原有的单独 LF 保持原样。",
+      "Sustituye cada retorno de carro, junto con el salto de línea que lo siga si existe, por un LF. Los saltos LF ya presentes se conservan.",
+      "Remplace chaque retour chariot, avec le saut de ligne qui suit s’il existe, par un seul LF. Les sauts LF déjà présents sont conservés.",
+    ],
 };

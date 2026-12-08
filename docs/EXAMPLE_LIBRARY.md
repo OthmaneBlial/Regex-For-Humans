@@ -1,6 +1,6 @@
 # Example library
 
-The workshop has 44 shared recipes, 24 categories and beginner/intermediate/expert levels.
+The workshop has 60 shared recipes, 24 categories and beginner/intermediate/expert levels.
 
 Use **Search recipes** to find literal words in IDs, titles, limitation notes, rule text, categories or difficulty labels. English and the selected interface language are both searchable. Multiple space-separated words must all occur; the query is not executed as a regular expression. Category and difficulty filters combine with search. **Clear filters** restores the complete list and returns focus to search.
 
@@ -28,10 +28,16 @@ Git object-name shapes use 40 or 64 ASCII hexadecimal characters for SHA-1 and S
 
 The Unicode recipe starts with a native Unicode letter, then accepts letters and combining marks. Its Arabic, Urdu, Hindi, Chinese and decomposed-accent examples check character membership, not normalization, grapheme boundaries or complete identifier rules. Repeated-word and duplicate-token recipes use exact backward references to one adjacent pair; they do not deduplicate arbitrary documents or lists.
 
+The US ZIP recipe checks the five-digit and ZIP+4 formats. Assignment and deliverability require an address lookup. [USPS ZIP Code basics](https://faq.usps.com/s/article/ZIP-Code-The-Basics)
+
+The JSON string recipe accepts the escape sequences defined for a single string. Its examples include an escaped quote, a surrogate pair and an isolated surrogate escape. The last case is allowed by the grammar and can behave differently across parsers. [RFC 8259, sections 7 and 8.2](https://www.rfc-editor.org/rfc/rfc8259#section-8.2)
+
 ## Extraction and replacement
 
 The log-fields recipe searches a fragment and captures level and code. The header recipe captures field and value. Their examples do not imply complete HTTP or logging-format validation. The longer access-log recipe remains a shape check without field extraction.
 
 The replace-word recipe finds `teh` at native ASCII word boundaries and preloads exact spans, capture values and replacement expectations. For `teh then teh`, search displays both matches, while the original non-global regex replaces only the first occurrence with `the`. Checking **g** changes replacement to `the then the`; the original expected result then fails until updated. No linguistic segmentation or case-insensitive correction is implied.
+
+The comma insertion and camelCase recipes use zero-width matches. Their preloaded expectations show the insertion positions and resulting text. The space cleanup and line-ending recipes show exactly which characters a replacement consumes.
 
 Export those expectations through the workshop's [test fixture controls](TEST_FIXTURES.md). Files and saved test sets remain bounded, editable and local to your browser. The DSL remains controlled English in every interface language.

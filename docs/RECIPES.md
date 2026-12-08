@@ -50,8 +50,24 @@ Recipes named *shape* check a layout, not the meaning: IPv4 shape accepts `999.9
 | [Read the last path component](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=after-last-slash) | `folder/example.txt` | Find a nonempty suffix after the last slash |
 | [Validate one IPv4 octet](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=ipv4-octet) | `255` | One ASCII decimal integer from 0 to 255 without leading zeros |
 | [Require a digit without whitespace](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=digit-without-whitespace) | `r2d2` | At least one ASCII digit and no whitespace |
+| [Validate a four-digit PIN](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=four-digit-pin) | `0123` | Exactly four ASCII digits, including leading zeros |
+| [Match a US ZIP code shape](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=us-zip-code) | `20500-0003` | Five ASCII digits with an optional ZIP+4 suffix |
+| [Match a signed decimal number](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=plain-decimal-number) | `-0.25` | Optional sign and fractional part with digits on both sides of any dot |
+| [Extract three unquoted CSV fields](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=unquoted-csv-row) | `red,green,blue` | Three unquoted fields, including empty fields |
+| [Extract a key and value from an assignment](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=key-value-assignment) | `PORT=8080` | Named key and the raw value after the first equals sign |
+| [Collapse runs of spaces and tabs](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=collapse-horizontal-whitespace) | `red   green` → `red green` | Collapse adjacent ASCII spaces and tabs without joining lines |
+| [Add thousands separators to digits](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=thousands-separator) | `1234567` → `1,234,567` | Find zero-width comma insertion points in a digit string |
+| [Find checked Markdown task lines](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=checked-markdown-task) | `- [x] ship it` | A checked bullet task on its own line, with its text captured |
+| [Find non-ASCII characters](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=non-ascii-character) | `café` | Each Unicode code point outside ASCII |
+| [Find log lines containing ERROR](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=error-log-lines) | `[ERROR] cache miss` | Whole lines containing the standalone uppercase word ERROR |
+| [Validate one JSON string literal](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=json-string-literal) | `"say \"hi\""` | A single JSON string with permitted escape sequences |
+| [Extract Unicode hashtags](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=unicode-hashtag) | `#café #日本語` | Capture Unicode tag text and skip hashes embedded in words |
+| [Extract an issue ticket key](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=issue-ticket-key) | `fix ABC-42 now` | Named project code and issue number in text |
+| [Split camelCase and PascalCase words](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=camel-case-split) | `parseHTTPResponse` → `parse HTTP Response` | Insert spaces at ASCII case changes and acronym boundaries |
+| [Extract a simple Markdown link](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=simple-markdown-link) | `[Guide](./RECIPES.md)` | Named label and destination from a simple inline link |
+| [Normalize CRLF and CR to LF](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=normalize-line-endings) | CRLF and standalone CR → LF | Replace each CRLF or standalone CR with LF |
 
-The catalog contains **44 recipes across 24 categories and three difficulty levels**. Search titles, everyday terms, limitations and rules, then combine category and difficulty filters. See the [library guide](EXAMPLE_LIBRARY.md) for scope and limits.
+The catalog contains **60 recipes across 24 categories and three difficulty levels**. Search titles, everyday terms, limitations and rules, then combine category and difficulty filters. See the [library guide](EXAMPLE_LIBRARY.md) for scope and limits.
 
 Failed examples also receive [evidence-based explanations](FAILURE_EXPLANATIONS.md): native match ranges, a provable minimum length or an absent required literal. When the precise failing step is unknown, the workshop says so.
 
