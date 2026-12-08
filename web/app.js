@@ -206,6 +206,7 @@ let savedDraftText = null;
 const expectationDrafts = new Map();
 /** @type {Map<number, string>} */
 const expectationErrors = new Map();
+const MAX_EXAMPLE_TEXT_LENGTH = 2048;
 const exactCaseText = new Set();
 /** @type {number | null} */
 let reverseErrorPosition = null;
@@ -1395,7 +1396,7 @@ async function updateTestResults() {
     ui.testSummary.dataset.state = "error";
     return;
   }
-  const tooLong = testCases.map(({ text }) => text.length > 2048);
+  const tooLong = testCases.map(({ text }) => text.length > MAX_EXAMPLE_TEXT_LENGTH);
   rows.forEach((row, index) => {
     const input = row.querySelector("textarea");
     input?.setAttribute("aria-invalid", String(tooLong[index]));
@@ -2195,7 +2196,8 @@ function useScenario(scenario) {
     })),
     ...scenario.negative.map((text) => ({ id: nextTestId++, text, expected: false })),
   ];
-  for (const sample of testCases) exactCaseText.add(sample.id);
+  for (const sample of testCases)
+    if (sample.text.length <= MAX_EXAMPLE_TEXT_LENGTH) exactCaseText.add(sample.id);
   const url = new URL(window.location.href);
   url.searchParams.set("example", scenario.id);
   if (url.hash.startsWith("#tests=")) url.hash = "";
@@ -3190,7 +3192,9 @@ try {
       !Array.isArray(scenario.negative) ||
       scenario.positive.length + scenario.negative.length > 100 ||
       [...scenario.positive, ...scenario.negative].some(
-        (text) => typeof text !== "string" || text.replace(/\r\n?/gu, "\n").length > 2048,
+        (text) =>
+          typeof text !== "string" ||
+          text.replace(/\r\n?/gu, "\n").length > MAX_EXAMPLE_TEXT_LENGTH,
       )
     ) {
       throw new Error("Invalid example recipe data");
