@@ -1,5 +1,15 @@
 # Distribution decision record
 
+## Plain English readings
+
+On 8 December 2026, `3589825` passed 485 Node tests, 866 Chromium checks, 548 Firefox and WebKit checks and 70 homepage and guide checks. The suites ran separately.
+
+Readings are now sentences, such as `The whole text must be 4 digits.` The homepage shows its first reading before the compiler loads. On one throttled connection the fragment list appeared in 1.5 seconds, down from 3.0.
+
+GitHub built Pages commit [4bd13da](https://github.com/OthmaneBlial/OthmaneBlial.github.io/commit/4bd13da60068eefcb7a997359a50e57135b35ffc). All 158 public files matched the build. Chromium opened the live homepage and workshop at desktop and phone widths without errors.
+
+The current 0.1.0 artifacts are in `artifacts/release-0.1.0-plain-english/` with `SHA256SUMS`. The 91,303-byte npm archive has SHA-256 `9d5ff1a018e45029f15b75cc8b68554a8d347a0e113bf5d0fa057518413c7fc9` and passed a clean install. The 1,086,685-byte VSIX has SHA-256 `bfb82981a3c59f05d852443bf2faf55711848b492085ea10feff6ccb2cb7d135` and has not been run in VS Code. The npm registry still serves `0.1.0-dev.13`.
+
 ## The interactive decimal-point reader
 
 On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=2 npm run verify` passed at `cb461e1` with 479 passing Node tests, four existing skips, 866 Chromium checks, 548 Firefox and WebKit checks and 70 homepage and guide checks. The browser checks passed without retries. The audit found zero vulnerabilities. The Everyday 100 passed all 50 readings, 35 authoring tasks and 15 failure diagnoses.

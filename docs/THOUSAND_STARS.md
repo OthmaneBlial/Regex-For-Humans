@@ -25,6 +25,7 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
+- `520e5af` and `6c17bed` turn readings into plain English sentences, speed up the homepage and suggest fixes for rule typos. Pages published the build at `4bd13da`. [Release record](DISTRIBUTION.md)
 - `cb461e1` rebuilt the homepage and README around a wildcard price regex. The homepage action makes the dot literal and reruns the same example. Pages published the verified build at `07c8ec9`. `21989db` records the new workflow in the launch clips. [Release record](DISTRIBUTION.md)
 - `03bd6af` made the homepage reader hand off verified example verdicts to the workshop. Othmane asked for another visual direction after reviewing the invoice layout.
 - `f2cffbb` keeps the RegExp constructor or Python string format when copying a supported workshop edit. The copy format survives local draft recovery. Python edits that need an export review show a message beside the disabled copy button. Live desktop and mobile-width Chrome checked the clipboard and export guidance after Pages published `07c8ec9`.
