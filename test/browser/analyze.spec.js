@@ -145,7 +145,7 @@ test("review shows native boundary examples and clears them when the rules chang
   const rules = page.locator("#rules-input");
   await rules.fill('start\n4 digits\n"-"\n2 digits\n"-"\n2 digits\nend');
   await page.locator("#pattern-review summary").click();
-  await expect(page.locator("#review-reading")).toContainText("exactly 4 digits");
+  await expect(page.locator("#review-reading")).toContainText("The whole text must be 4 digits");
   const button = page.getByRole("button", { name: "Check boundary examples" });
   await button.click();
   const review = page.locator("#review-examples");

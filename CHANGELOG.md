@@ -4,7 +4,9 @@
 
 - Paste `/^\d{4}$/` into the browser or pass it to the CLI. The reading explains the original regex with its original flags. For supported patterns, open editable rules and see when Unicode mode can change the matches.
 - Test a pattern against your own text. The workshop can show where an anchored match stopped and check a possible repair against the failing example. Match tests run in a time-limited worker.
-- Search 42 recipes, import supported Python named captures, preview replacements, and extract matches as CSV or JSON. Share a reading by link or download it as Markdown or PNG.
+- Read the whole pattern as one English sentence, such as `The whole text must be 4 digits.` Long patterns follow as an indented outline.
+- See a suggestion when a rule contains a typo, and a warning for more patterns that can backtrack badly, such as `(\w+\s?)*`.
+- Search 60 recipes, import supported Python named captures, preview replacements, and extract matches as CSV or JSON. Share a reading by link or download it as Markdown or PNG.
 - Use `explain(regex)` to get an English summary and source positions. Build the VS Code extension to read literals where you find them, or use the GitHub Action to show changed literals in a pull request.
 - Install a slimmer npm archive. Guides and translations live in the repository.
 

@@ -42,8 +42,7 @@ colors:
   fragment-light-r8: "#a33208"
   fragment-light-anchor: "#503ae0"
 typography:
-  sans-homepage: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
-  sans: "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+  sans: "IBM Plex Sans, ui-sans-serif, system-ui, sans-serif"
   display-italic: "Instrument Serif, 'Iowan Old Style', Georgia, serif"
   mono: "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 rounded:
@@ -66,14 +65,13 @@ Regex For Humans uses the **Rosetta** visual language: every controlled-English 
 ## Colors
 
 - **Surfaces**: The homepage follows the chosen theme or system setting. Dark uses obsidian (`#0a0b10` / `#12141c`) and light uses neutral white (`#ffffff` / `#f6f7fb`).
-- **Homepage chrome** uses pale gray (`#e0e5ef`) in dark mode and graphite (`#303842`) in light mode. Fragment colors are reserved for the regex, its reading and matched text. The workshop uses its existing accent for focus and selection.
+- **Homepage chrome** uses pale gray (`#e0e5ef`) in dark mode and graphite (`#303842`) in light mode. Fragment colors are reserved for the regex, its reading and matched text. The workshop uses the same neutral chrome.
 - **Rosetta 8-hue palette**: `--r1` through `--r8` cycle across rule fragments and matched spans; `--r-anchor` marks zero-width anchors and boundaries; `--r-structure` marks structural group/alternation delimiters. Every light-mode hue and tint is tuned for WCAG 2.1 AA (`>= 4.5:1`) contrast.
 
 ## Typography
 
 Self-hosted WOFF2 fonts (all OFL-licensed in `site/assets/fonts/` and `web/assets/`):
-- **IBM Plex Sans** (variable): Homepage text and headline.
-- **Inter** (variable): Workshop interface and body text.
+- **IBM Plex Sans** (variable): Homepage, workshop and guides.
 - **Instrument Serif** (italic): Homepage display type and wordmark.
 - **JetBrains Mono** (variable): Rules, compiled regexes, taken text slices, and exported source snippets (`font-variant-ligatures: none`).
 
