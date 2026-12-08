@@ -1205,6 +1205,11 @@ export const translations = {
   ],
   "Before the edit": ["修改前", "Antes del cambio", "Avant la modification"],
   "After the edit": ["修改后", "Después del cambio", "Après la modification"],
+  "Last regex edit": [
+    "最近一次正则表达式修改",
+    "Último cambio en la expresión regular",
+    "Dernière modification de la regex",
+  ],
   "Rules before the edit": [
     "修改前的规则",
     "Reglas antes del cambio",

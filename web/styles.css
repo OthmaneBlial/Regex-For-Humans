@@ -1062,6 +1062,27 @@ a {
   color: #b0b6c6;
   font: 11px var(--mono);
 }
+.pattern-change {
+  --paper-light: #0a0b10;
+  --line: #2e3447;
+  --ink: #dbe1ea;
+  --red: #ffb8c2;
+  --green: #a5f2cb;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+  color: #b0b6c6;
+  font: 600 11px / 1.5 var(--mono);
+}
+.pattern-change[hidden] {
+  display: none;
+}
+.pattern-change .group-change-code {
+  margin: 4px 0 0;
+  max-height: 7em;
+  padding: 6px 9px;
+}
 .copy-button {
   display: inline-flex;
   align-items: center;

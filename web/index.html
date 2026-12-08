@@ -154,6 +154,18 @@
           <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard focus enables native scrolling of clipped regex. -->
           <section class="pattern-box" aria-label="Generated JavaScript regex" tabindex="0"><code id="regex-output">Select a recipe or write a rule</code></section>
           <div class="result-actions"><span id="flags-summary">Unicode mode always on</span><button id="copy-button" class="copy-button" type="button" disabled>Copy regex <span aria-hidden="true">↗</span></button></div>
+          <section id="pattern-change" class="pattern-change" aria-label="Last regex edit" hidden>
+            <div>
+              <span>Before the edit</span>
+              <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard focus enables native scrolling of long regexes. -->
+              <section class="group-change-code" aria-label="Regex before the edit" tabindex="0" dir="ltr"><code id="pattern-change-before"></code></section>
+            </div>
+            <div>
+              <span>After the edit</span>
+              <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard focus enables native scrolling of long regexes. -->
+              <section class="group-change-code" aria-label="Regex after the edit" tabindex="0" dir="ltr"><code id="pattern-change-after"></code></section>
+            </div>
+          </section>
           <div id="diagnostic" class="diagnostic" role="alert" hidden></div>
           <details id="language-export" class="group-editor language-export">
             <summary>Export to a programming language</summary>

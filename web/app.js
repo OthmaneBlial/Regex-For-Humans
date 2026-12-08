@@ -103,6 +103,9 @@ const ui = {
   reverseFragments: requiredElement("reverse-reading-fragments", HTMLOListElement),
   reverseError: requiredElement("reverse-error", HTMLButtonElement),
   output: requiredElement("regex-output", HTMLElement),
+  patternChange: requiredElement("pattern-change", HTMLElement),
+  patternChangeBefore: requiredElement("pattern-change-before", HTMLElement),
+  patternChangeAfter: requiredElement("pattern-change-after", HTMLElement),
   compileState: requiredElement("compile-state", HTMLSpanElement),
   flagsSummary: requiredElement("flags-summary", HTMLSpanElement),
   copy: requiredElement("copy-button", HTMLButtonElement),
@@ -220,6 +223,7 @@ let originalReading = null;
 let compiledReading = null;
 /** @type {ReturnType<typeof compile> | null} */
 let compiled = null;
+let lastValidPattern = "";
 /** Rosetta color key per compiled segment, in segment order. @type {string[]} */
 let segmentColors = [];
 /** @type {string | null} */
@@ -1371,7 +1375,7 @@ function offerDiagnosis(row, sample, captureCount, kind = "mismatch") {
         for (const [flag, input] of Object.entries(flagInputs))
           input.checked = candidate.flags.includes(flag);
         hasEdits = true;
-        compileRules();
+        compileRules(true);
         ui.rules.focus({ preventScroll: true });
       });
       panel.append(apply);
@@ -1440,7 +1444,7 @@ function offerWholeInputAnchors(row, captureCount) {
         if (revision !== fixtureRevision) return;
         replaceRules(rules);
         hasEdits = true;
-        compileRules();
+        compileRules(true);
         ui.rules.focus({ preventScroll: true });
       });
       panel.append(apply);
@@ -2195,12 +2199,23 @@ function applyCompletion() {
   hasEdits = true;
   fixtureRevision++;
   setScenarioSelection(null);
-  compileRules();
+  compileRules(true);
   ui.rules.focus();
   followSourceCursor();
 }
 
-function compileRules() {
+function hidePatternChange() {
+  ui.patternChange.hidden = true;
+  ui.patternChangeBefore.replaceChildren();
+  ui.patternChangeAfter.replaceChildren();
+}
+
+/** @param {boolean} [compareEdit] */
+function compileRules(compareEdit = false) {
+  if (!compareEdit) {
+    lastValidPattern = "";
+    hidePatternChange();
+  }
   resetExtraction();
   resetReplacement();
   closeCompletions();
@@ -2234,6 +2249,12 @@ function compileRules() {
   }
   try {
     compiled = compile(rules, { flags: currentFlags() });
+    const pattern = `/${compiled.source}/${compiled.flags}`;
+    if (lastValidPattern && lastValidPattern !== pattern) {
+      renderTextChange(ui.patternChangeBefore, ui.patternChangeAfter, lastValidPattern, pattern);
+      ui.patternChange.hidden = false;
+    }
+    lastValidPattern = pattern;
     segmentColors = colorKeys(compiled.segments);
     ui.output.replaceChildren(document.createTextNode("/"));
     appendColoredSource(0, compiled.source.length);
@@ -2246,6 +2267,7 @@ function compileRules() {
   } catch (error) {
     if (error instanceof CompileError && error.code !== "EMPTY_SOURCE") ruleError = error;
     compiled = null;
+    hidePatternChange();
     ui.copy.disabled = true;
     if (error instanceof CompileError && error.code === "EMPTY_SOURCE") {
       setText(ui.output, message("Select a recipe or write a rule"));
@@ -2682,7 +2704,7 @@ ui.rules.addEventListener("input", () => {
   // A multiline paste can repeat input events for the same completed value.
   if (replacingRules || ui.rules.value === renderedRules) return;
   setScenarioSelection(scenarios.find(({ rules }) => rules === ui.rules.value)?.id ?? null);
-  compileRules();
+  compileRules(true);
 });
 ui.rules.addEventListener("keyup", followSourceCursor);
 ui.completeRule.addEventListener("click", showCompletions);
@@ -2881,7 +2903,7 @@ ui.builderForm.addEventListener("submit", (event) => {
     replaceRules(added.rules);
     hasEdits = true;
     setScenarioSelection(null);
-    compileRules();
+    compileRules(true);
     selectLine(added.line, added.column);
     followSourceCursor();
     setText(
@@ -2924,7 +2946,7 @@ function clearGroupPreview() {
 }
 
 /** @param {HTMLElement} previous @param {HTMLElement} next @param {string} before @param {string} after */
-function renderGroupChange(previous, next, before, after) {
+function renderTextChange(previous, next, before, after) {
   previous.replaceChildren();
   next.replaceChildren();
   for (const change of textChanges(before, after)) {
@@ -2960,8 +2982,8 @@ function changeGroup(preview) {
         setText(ui.groupFeedback, message("No group changes to preview."));
       } else {
         const result = compile(rules, { flags: compiled.flags });
-        renderGroupChange(ui.groupBeforeRules, ui.groupAfterRules, ui.rules.value, rules);
-        renderGroupChange(
+        renderTextChange(ui.groupBeforeRules, ui.groupAfterRules, ui.rules.value, rules);
+        renderTextChange(
           ui.groupBeforeRegex,
           ui.groupAfterRegex,
           `/${compiled.source}/${compiled.flags}`,
@@ -2977,7 +2999,7 @@ function changeGroup(preview) {
     replaceRules(rules);
     hasEdits = true;
     setScenarioSelection(null);
-    compileRules();
+    compileRules(true);
     setText(
       ui.groupFeedback,
       message("Group updated. References keep their original capture targets."),
@@ -3015,8 +3037,9 @@ ui.groupForm.addEventListener("submit", (event) => {
   event.preventDefault();
   changeGroup(false);
 });
-for (const input of Object.values(flagInputs)) input.addEventListener("change", compileRules);
-ui.unicodeMode.addEventListener("change", compileRules);
+for (const input of Object.values(flagInputs))
+  input.addEventListener("change", () => compileRules(true));
+ui.unicodeMode.addEventListener("change", () => compileRules(true));
 ui.reverseRegex.addEventListener("input", () => {
   showPatternReport();
   scheduleDraft();
