@@ -26,6 +26,7 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Done
 
+- `cb461e1` rebuilt the homepage and README around a wildcard price regex. The homepage action makes the dot literal and reruns the same example. The site suite and the README example checks passed, and the complete deployment gate is running.
 - `03bd6af` made the homepage reader hand off verified example verdicts to the workshop. Othmane asked for another visual direction after reviewing the invoice layout.
 - `f2cffbb` keeps the RegExp constructor or Python string format when copying a supported workshop edit. The copy format survives local draft recovery. Focused Chromium, Firefox, WebKit and homepage tests passed. Python edits that need an export review show a message beside the disabled copy button.
 - `a355948` and `c6ebb3e` show the previous and current regex after a rule or flag edit. The comparison resumes from the last valid pattern after a rule error. Pages published the verified build at `3373403`. [Release record](DISTRIBUTION.md)

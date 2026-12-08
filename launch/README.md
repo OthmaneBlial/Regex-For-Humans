@@ -5,7 +5,7 @@
 - [Everyday 100 article](articles/everyday-regexes.md) · [AI regex article](articles/what-your-ai-regex-accepts.md) · [Equivalence article](articles/regex-equivalence.md)
 - [Good first issue drafts](issues.md) · [Domain options](domains.md) · [GitHub social preview](github-social-preview.png)
 
-The recordings use the rebuilt reader. They show a price regex accepting `12x34`, then rejecting it after the dot becomes literal. The final test matches `12.34`, and the copy button returns the edited pattern.
+The recordings use the rebuilt reader. A price regex accepts `12x34`. Choose **Require a decimal point** and the same input fails. The final test matches `12.34`, and the copy button returns the edited pattern.
 
 The demo uses the actual browser product and real clipboard output. The example is synthetic. The [release record](../docs/DISTRIBUTION.md) distinguishes the tested candidate from the public package.
 
