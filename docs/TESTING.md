@@ -324,7 +324,7 @@ npm exec -- playwright install firefox webkit
 npm run verify
 ```
 
-The full gate runs the desktop/mobile suites in installed Chrome and the compatibility suite in both Firefox and WebKit. Browser checks run through one worker in each suite.
+The full gate runs the desktop/mobile suites in installed Chrome and the compatibility suite in both Firefox and WebKit.
 
 To repeat the full verification with Node 22 on macOS, clear the package-selection settings inherited from `npm exec` before starting npm. The clean-consumer package check runs a nested offline `npm exec`:
 
@@ -339,7 +339,7 @@ npm exec -- playwright install chromium firefox webkit
 CI=1 npm run verify
 ```
 
-Run `npm ci` first on a fresh checkout. `CI=1` selects Chromium for the desktop/mobile suites; all browser configurations use one worker. This environment variable does not enable GitHub Actions. Use the same prefix for individual browser commands: `CI=1 npm run test:browser` and `CI=1 npm run test:site`.
+Run `npm ci` first on a fresh checkout. `CI=1` selects bundled Chromium and defaults to one browser worker. Use `REGEX_TEST_WORKERS=2 CI=1 npm run verify` to opt into two workers across the browser suites. These local flags leave GitHub Actions settings unchanged.
 
 Setup regressions compare the README, contributing guide and testing instructions with all three Playwright configurations. The installed-Chrome and bundled-Chromium examples must install their required engines before starting `npm run verify`. The individual-check list is checked against the commands and order in `package.json`.
 

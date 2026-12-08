@@ -4,7 +4,7 @@ import workshop from "./playwright.config.js";
 export default defineConfig({
   testDir: "./test/compat",
   fullyParallel: true,
-  workers: 1,
+  workers: process.env.REGEX_TEST_WORKERS ? workshop.workers : 1,
   reporter: "list",
   use: {
     baseURL: workshop.use.baseURL,

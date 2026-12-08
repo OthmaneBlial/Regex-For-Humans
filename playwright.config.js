@@ -2,12 +2,13 @@ import { defineConfig } from "@playwright/test";
 
 const baseURL = "http://127.0.0.1:4175";
 const channel = process.env.CI ? "chromium" : "chrome";
+const workers = process.env.REGEX_TEST_WORKERS;
 
 export default defineConfig({
   testDir: "./test/browser",
   fullyParallel: false,
   // Half the local cores: 764 workshop checks pass in about 11 minutes instead of about two hours.
-  workers: process.env.CI ? 1 : "50%",
+  workers: workers ? Number(workers) : process.env.CI ? 1 : "50%",
   reporter: "list",
   use: {
     baseURL,
