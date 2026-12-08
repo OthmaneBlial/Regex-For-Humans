@@ -167,6 +167,31 @@ test("failed examples show verified progress and offer a change without applying
   await expect(page.locator("#regex-output")).toContainText("/^example\\.com$/");
 });
 
+test("word boundary diagnosis marks the position of a verified match without the boundary", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("#rules-input").fill('word boundary\n"éclair"\nword boundary');
+  await page.locator("#match-mode").selectOption("search");
+  const row = page.locator(".test-row").first();
+  const input = row.locator("textarea");
+  const panel = row.locator(".match-diagnosis");
+  const check = panel.getByRole("button", { name: "Check this mismatch" });
+  await input.fill("😺 éclair");
+  await check.click();
+  await expect(panel.getByRole("status")).toContainText(
+    "Removing the first \\b allows a match at 3.",
+  );
+  await expect(row.locator(".match-caret")).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Apply this change" })).toHaveCount(0);
+  await expect(row).toHaveAttribute("data-result", "fail");
+  await input.fill("😺 éclairx");
+  await check.click();
+  await expect(panel.getByRole("status")).toHaveText(
+    "No more precise explanation for this example.",
+  );
+});
+
 test("a stalled diagnosis leaves native results usable and disappears after an edit", async ({
   page,
 }) => {

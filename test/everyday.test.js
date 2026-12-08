@@ -11,7 +11,7 @@ const fixtures = JSON.parse(readFileSync(new URL("./fixtures/everyday.json", imp
 const recipes = JSON.parse(
   readFileSync(new URL("./fixtures/product-scenarios.json", import.meta.url)),
 );
-const floors = { read: 50, write: 34, broken: 13 };
+const floors = { read: 50, write: 34, broken: 14 };
 
 function* probes(examples) {
   yield "";
@@ -133,6 +133,7 @@ function brokenCase({
   lastIndex,
   repair,
   progress,
+  wordBoundaryAt,
   spans,
 }) {
   const original = parseRegexLiteral(regex);
@@ -144,7 +145,7 @@ function brokenCase({
     "Stale native fixture outcome",
   );
   assert.notEqual(expected, actual, "Fixture must describe an actual mismatch");
-  if (repair || progress) {
+  if (repair || progress || wordBoundaryAt !== undefined) {
     const sample = {
       id: 1,
       text,
@@ -160,6 +161,7 @@ function brokenCase({
       assert.equal(typeof expected === "boolean" ? Boolean(fixed) : fixed?.[0], expected);
     }
     if (progress) assert.deepEqual(evidence.progress, progress);
+    if (wordBoundaryAt !== undefined) assert.equal(evidence.wordBoundaryAt, wordBoundaryAt);
     return;
   }
   assert.ok(diagnostic, "No verified diagnostic for this cause yet");

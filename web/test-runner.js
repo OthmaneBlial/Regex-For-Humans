@@ -13,7 +13,16 @@ import { OUTPUT_LIMITS, OutputBudget } from "./output-budget.js";
 /** @param {Diagnosis} value @param {string} source @param {number} length */
 function validDiagnosis(value, source, length) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  const { progress, fix } = value;
+  const { progress, wordBoundaryAt, fix } = value;
+  if (
+    wordBoundaryAt !== undefined &&
+    (progress !== undefined ||
+      !source.startsWith("\\b") ||
+      !Number.isSafeInteger(wordBoundaryAt) ||
+      wordBoundaryAt < 0 ||
+      wordBoundaryAt > length)
+  )
+    return false;
   if (
     progress !== undefined &&
     (!progress ||

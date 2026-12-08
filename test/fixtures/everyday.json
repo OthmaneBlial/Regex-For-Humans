@@ -716,7 +716,8 @@
       "text": "éclair",
       "expected": true,
       "actual": false,
-      "cause": "JavaScript's word class does not include é in this mode."
+      "cause": "JavaScript's word class does not include é in this mode.",
+      "wordBoundaryAt": 0
     },
     {
       "task": "Alternation escapes the outer anchors",

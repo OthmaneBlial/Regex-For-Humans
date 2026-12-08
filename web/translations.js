@@ -985,6 +985,12 @@ export const translations = {
     "La correspondance a atteint {prefix}. La vérification suivante, {fragment}, s’est arrêtée à {found}.",
   ],
   "the end of the input": ["输入末尾", "el final del texto", "la fin du texte"],
+  "Removing the first \\b allows a match at {index}. A JavaScript word boundary separates a word character from a non-word character or the edge of the input.":
+    [
+      "移除第一个 \\b 后可以在位置 {index} 匹配。JavaScript 的单词边界位于单词字符与非单词字符或输入边缘之间。",
+      "Al quitar el primer \\b, hay una coincidencia en la posición {index}. En JavaScript, un límite de palabra separa un carácter de palabra de otro carácter o de un extremo del texto.",
+      "En retirant le premier \\b, on obtient une correspondance à la position {index}. En JavaScript, une frontière de mot sépare un caractère de mot d’un caractère hors mot ou d’une extrémité du texte.",
+    ],
   "Stopped here: ": ["在此停止：", "Se detuvo aquí: ", "Arrêt ici : "],
   "No more precise explanation for this example.": [
     "此示例没有更精确的解释。",

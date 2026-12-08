@@ -34,6 +34,7 @@ export type MatchRange = { start: number; end: number };
 
 export type Diagnosis = {
   progress?: MatchRange & { offset: number };
+  wordBoundaryAt?: number;
   fix?:
     | { kind: "ignore-case" | "line-anchors" | "trim-end" | "whole-input" | "anchor-choice" }
     | { kind: "class-hyphen" | "literal-dot" | "lazy-dot"; at: number };

@@ -1247,8 +1247,22 @@ function offerDiagnosis(row, sample, captureCount) {
       const request = { source, flags, mode, cases: [sample], captureCount };
       const [result] = await diagnosisRunner.run({ ...request, diagnose: true });
       if (revision !== fixtureRevision) return;
-      const { progress, fix } = result?.diagnosis ?? {};
-      if (progress) {
+      const { progress, wordBoundaryAt, fix } = result?.diagnosis ?? {};
+      if (wordBoundaryAt !== undefined) {
+        setText(
+          status,
+          message(
+            "Removing the first \\b allows a match at {index}. A JavaScript word boundary separates a word character from a non-word character or the edge of the input.",
+            { index: wordBoundaryAt },
+          ),
+        );
+        renderMatchPreview(
+          row,
+          sample.text,
+          { start: wordBoundaryAt, end: wordBoundaryAt },
+          message("Stopped here: "),
+        );
+      } else if (progress) {
         const { offset, start, end } = progress;
         const point = sample.text.codePointAt(offset);
         const prefix = sample.text.slice(Math.max(0, offset - 64), offset);
@@ -1297,7 +1311,7 @@ function offerDiagnosis(row, sample, captureCount) {
         ).length,
       });
       if (revision !== fixtureRevision || !checked?.pass) return;
-      if (!progress) setText(status, "");
+      if (!progress && wordBoundaryAt === undefined) setText(status, "");
       panel.append(
         make(
           "p",

@@ -94,7 +94,14 @@ export function diagnoseMatch(regex, mode, sample, actual) {
 
   /** @type {Diagnosis} */
   const diagnosis = {};
-  if (!actual && expected) diagnosis.progress = prefixProgress(regex, parts, text, mode);
+  if (!actual && expected) {
+    if (parts[0]?.source === "\\b") {
+      const match = firstMatch(new RegExp(source.slice(2), flags), mode, text);
+      if (match) diagnosis.wordBoundaryAt = match.index;
+    }
+    if (diagnosis.wordBoundaryAt === undefined)
+      diagnosis.progress = prefixProgress(regex, parts, text, mode);
+  }
 
   /** @type {NonNullable<Diagnosis["fix"]>[]} */
   const candidates = [];

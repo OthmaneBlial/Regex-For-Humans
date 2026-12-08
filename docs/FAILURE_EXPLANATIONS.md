@@ -4,6 +4,8 @@ The workshop explains disagreements between the expected match result and the va
 
 Select **Check this mismatch** for a closer look. For `/^INV-\d{5,}$/u` against `INV-20A7`, the workshop marks `A` and shows that the tested prefix got as far as `INV-20` before the digit count could no longer continue. It uses bounded native prefix checks for simple sequences. Groups and alternatives can require several paths, so the existing explanations remain available when a single prefix check gives insufficient evidence.
 
+For `/\béclair\b/u` against `éclair`, the worker checks whether skipping the leading boundary allows a match. If it does, the workshop marks the match position and explains how JavaScript checks a word boundary. The original pattern stays in the editor.
+
 The worker can try a case-insensitive match, line anchors, removing trailing whitespace, requiring a full match, grouping alternatives under the same anchors, allowing a hyphen, escaping a dot or trying a shorter match first. The workshop offers **Apply this change** only after the actual editable result passes the selected example. The example verifies the change for its own input. Other examples rerun normally after applying it.
 
 | Evidence | Explanation |
