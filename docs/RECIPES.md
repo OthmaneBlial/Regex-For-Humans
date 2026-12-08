@@ -40,7 +40,6 @@ Recipes named *shape* check a layout, not the meaning: IPv4 shape accepts `999.9
 | [Match Unicode letters and marks](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=unicode-word) | `العربية / اردو` | Native L/M properties, including Arabic and Urdu |
 | [Extract named fields from a log fragment](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=log-fields) | `INFO code=200` | Named level and code from a searched fragment |
 | [Search and replace a typo](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=replace-word) | `teh then teh → the then teh` | Exact spans, captures and non-global replacement expectations |
-
 | [Email address shape](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=email-address-shape) | `a+tag@example.com` | Local part, @ and a dotted ASCII domain |
 | [HTTP or HTTPS URL shape](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=web-url-shape) | `http://localhost:3000` | Scheme, ASCII hostname and optional port and path |
 | [Password shape with two lookaheads](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=password-with-digit) | `Sunrise7` | A capital, a digit and eight Unicode code points |
