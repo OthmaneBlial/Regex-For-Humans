@@ -2,7 +2,7 @@ import { REGEX_LITERAL_INPUT_LIMIT } from "../src/regex-literal.js";
 import { readExpectation } from "./expectations.js";
 
 /** @typedef {{format: 'regex-for-humans-tests', version: 1, rules: string, flags: string, mode: import('./worker-protocol.d.ts').MatchMode, cases: Array<Omit<import('./worker-protocol.d.ts').TestCase, 'id'>>}} TestFixture */
-/** @typedef {{format: 'regex-for-humans-draft', version: 1, rules: string, flags: string, mode: import('./worker-protocol.d.ts').MatchMode, reverseRegex: string, example: string|null, cases: Array<{text: string, expected: boolean, expectation: string}>}} WorkshopDraft */
+/** @typedef {{format: 'regex-for-humans-draft', version: 1, rules: string, flags: string, mode: import('./worker-protocol.d.ts').MatchMode, reverseRegex: string, clipboardForm?: 'constructor'|'python', example: string|null, cases: Array<{text: string, expected: boolean, expectation: string}>}} WorkshopDraft */
 
 export const fixtureLimit = 4 * 1024 * 1024;
 export const fixtureStorageKey = "regex-for-humans:tests.v1";
@@ -40,6 +40,7 @@ export function parseDraft(text) {
       "flags",
       "mode",
       "reverseRegex",
+      "clipboardForm",
       "example",
       "cases",
     ]) ||
@@ -50,6 +51,9 @@ export function parseDraft(text) {
     !/^d?g?i?m?s?(?:u|v)y?$/u.test(value.flags) ||
     (value.mode !== "full" && value.mode !== "search") ||
     typeof value.reverseRegex !== "string" ||
+    (value.clipboardForm !== undefined &&
+      value.clipboardForm !== "constructor" &&
+      value.clipboardForm !== "python") ||
     (value.example !== null && typeof value.example !== "string") ||
     !Array.isArray(value.cases) ||
     value.cases.length > 100 ||

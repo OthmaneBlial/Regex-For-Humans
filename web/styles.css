@@ -833,6 +833,7 @@ a {
 }
 #reverse-regex,
 #pattern-report-input,
+#copy-pattern-manual,
 #fixture-link {
   width: 100%;
   min-height: 68px;
@@ -846,6 +847,7 @@ a {
 }
 #reverse-regex:focus,
 #pattern-report-input:focus,
+#copy-pattern-manual:focus,
 #fixture-link:focus {
   outline: 3px solid #2337c680;
   outline-offset: 2px;
@@ -1061,6 +1063,10 @@ a {
 #flags-summary {
   color: #b0b6c6;
   font: 11px var(--mono);
+}
+#copy-pattern-hint {
+  margin: 0 0 10px;
+  color: #b0b6c6;
 }
 .pattern-change {
   --paper-light: #0a0b10;

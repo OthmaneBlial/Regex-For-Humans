@@ -15,6 +15,7 @@ import {
   parseRegexClipboard,
   REGEX_LITERAL_INPUT_LIMIT,
 } from "../src/regex-literal.js";
+import { copyPatternInForm } from "./copy-pattern.js";
 import { parseExpectation, readExpectation } from "./expectations.js";
 import { explanationNotes } from "./explanation-notes.js";
 import { readExportTarget, saveExportTarget } from "./export-preference.js";
@@ -109,6 +110,8 @@ const ui = {
   compileState: requiredElement("compile-state", HTMLSpanElement),
   flagsSummary: requiredElement("flags-summary", HTMLSpanElement),
   copy: requiredElement("copy-button", HTMLButtonElement),
+  copyHint: requiredElement("copy-pattern-hint", HTMLParagraphElement),
+  copyFallback: requiredElement("copy-pattern-manual", HTMLTextAreaElement),
   exportPanel: requiredElement("language-export", HTMLDetailsElement),
   exportTarget: requiredElement("export-target", HTMLSelectElement),
   exportStatus: requiredElement("export-status", HTMLParagraphElement),
@@ -247,6 +250,10 @@ let hasEdits =
   ui.matchMode.value !== "full";
 let copyFeedbackTimer = 0;
 let copySequence = 0;
+/** @type {import('./fixtures.js').WorkshopDraft['clipboardForm']} */
+let clipboardForm;
+/** @type {string|undefined} */
+let copyText;
 const testRunner = new TestRunner(
   () => new Worker(new URL("./match-worker.js", import.meta.url), { type: "module" }),
 );
@@ -1979,7 +1986,10 @@ function applyFixture(fixture) {
   for (const sample of testCases) exactCaseText.add(sample.id);
   setScenarioSelection(null);
   renderTests();
-  compileRules();
+  compileRules(
+    false,
+    fixture.format === "regex-for-humans-draft" ? fixture.clipboardForm : undefined,
+  );
 }
 
 function pauseDraft() {
@@ -2028,6 +2038,7 @@ function saveDraft() {
       flags: currentFlags().split("").sort().join(""),
       mode: selectedMatchMode(),
       reverseRegex: ui.reverseRegex.value,
+      clipboardForm,
       example: new URLSearchParams(window.location.search).get("example"),
       cases: testCases.map((sample) => ({
         text: sample.text,
@@ -2210,9 +2221,16 @@ function hidePatternChange() {
   ui.patternChangeAfter.replaceChildren();
 }
 
-/** @param {boolean} [compareEdit] */
-function compileRules(compareEdit = false) {
+function copyButtonLabel() {
+  if (clipboardForm === "constructor") return message("Copy RegExp constructor ↗");
+  if (clipboardForm === "python") return message("Copy Python string ↗");
+  return message("Copy regex ↗");
+}
+
+/** @param {boolean} [compareEdit] @param {typeof clipboardForm} [importedForm] */
+function compileRules(compareEdit = false, importedForm) {
   if (!compareEdit) {
+    clipboardForm = importedForm;
     lastValidPattern = "";
     hidePatternChange();
   }
@@ -2232,7 +2250,11 @@ function compileRules(compareEdit = false) {
     ui.reverseFeedback.textContent = "";
   }
   window.clearTimeout(copyFeedbackTimer);
-  setText(ui.copy, message("Copy regex ↗"));
+  setText(ui.copy, copyButtonLabel());
+  ui.copyHint.hidden = true;
+  ui.copyFallback.hidden = true;
+  ui.copyFallback.value = "";
+  copyText = undefined;
   const rules = ui.rules.value;
   renderedRules = rules;
   /** @type {CompileError|null} */
@@ -2260,7 +2282,9 @@ function compileRules(compareEdit = false) {
     appendColoredSource(0, compiled.source.length);
     ui.output.append(document.createTextNode(`/${compiled.flags}`));
     setText(ui.flagsSummary, flagsDescription(compiled.flags));
-    ui.copy.disabled = false;
+    copyText = copyPatternInForm(compiled, rules, clipboardForm ?? "");
+    ui.copy.disabled = copyText === undefined;
+    ui.copyHint.hidden = copyText !== undefined;
     setCompileState("Compiled", "success");
     setDiagnostic("");
     renderTrace(compiled.segments);
@@ -3068,14 +3092,14 @@ ui.reverseError.addEventListener("click", () => {
   if (reverseErrorPosition !== null)
     selectText(ui.reverseRegex, reverseErrorPosition, reverseErrorPosition + 1);
 });
-/** @param {string} rules @param {string} flags */
-function loadPatternRules(rules, flags) {
+/** @param {string} rules @param {string} flags @param {typeof clipboardForm} [form] */
+function loadPatternRules(rules, flags, form) {
   replaceRules(rules);
   for (const [flag, input] of Object.entries(flagInputs)) input.checked = flags.includes(flag);
   ui.unicodeMode.value = flags.includes("v") ? "v" : "u";
   setScenarioSelection(null);
   hasEdits = true;
-  compileRules();
+  compileRules(false, form);
 }
 
 ui.reverseButton.addEventListener("click", () => {
@@ -3110,7 +3134,9 @@ ui.reverseButton.addEventListener("click", () => {
     ui.reverseFragments.replaceChildren(fragments);
     ui.reverseReading.hidden = false;
     const translated = regexToRules(regex);
-    loadPatternRules(translated.rules, translated.flags);
+    const clipboard =
+      form === "constructor" ? form : form.startsWith("python-") ? "python" : undefined;
+    loadPatternRules(translated.rules, translated.flags, clipboard);
     ui.trace.scrollTop = 0;
     ui.output.parentElement?.scrollTo({ left: 0, behavior: "instant" });
     ui.reverseRegex.setAttribute("aria-invalid", "false");
@@ -3231,56 +3257,55 @@ for (const panel of ["reverse", "review"]) {
   }
 }
 ui.copy.addEventListener("click", async () => {
-  if (!compiled) return;
+  if (!compiled || copyText === undefined) return;
   const result = compiled;
-  const text = `/${result.source}/${result.flags}`;
+  const text = copyText;
   const request = ++copySequence;
   const focused = document.activeElement;
   window.clearTimeout(copyFeedbackTimer);
-  setText(ui.copy, message("Copy regex ↗"));
+  setText(ui.copy, copyButtonLabel());
   setDiagnostic("");
   try {
     await writeClipboard(text);
   } catch {
     if (compiled !== result || request !== copySequence) return;
-    if (document.activeElement !== focused) {
-      setDiagnostic(
-        message("Clipboard access was blocked. Select the pattern and press your copy shortcut."),
-      );
-      return;
-    }
-    const helper = make("textarea");
-    helper.value = text;
-    helper.setAttribute("aria-hidden", "true");
-    helper.style.position = "fixed";
-    helper.style.opacity = "0";
-    document.body.append(helper);
-    helper.select();
+    const canSelect = document.activeElement === focused;
     let copied = false;
-    try {
-      copied = document.execCommand("copy");
-    } catch {
-      /* select for manual copy below */
+    if (canSelect) {
+      const helper = make("textarea");
+      helper.value = text;
+      helper.setAttribute("aria-hidden", "true");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      document.body.append(helper);
+      helper.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        /* select for manual copy below */
+      }
+      helper.remove();
+      if (focused instanceof HTMLElement) focused.focus();
     }
-    helper.remove();
-    if (focused instanceof HTMLElement) focused.focus();
     if (!copied) {
-      const selection = window.getSelection();
-      if (selection) {
+      const selection = canSelect && !clipboardForm ? window.getSelection() : null;
+      if (clipboardForm) {
+        ui.copyFallback.value = text;
+        ui.copyFallback.hidden = false;
+        if (canSelect) selectText(ui.copyFallback, 0, text.length);
+      } else if (selection) {
         const range = document.createRange();
         range.selectNodeContents(ui.output);
         selection.removeAllRanges();
         selection.addRange(range);
-        setDiagnostic(
-          message(
-            "Clipboard access was blocked. The pattern is selected; press your keyboard copy shortcut.",
-          ),
-        );
-      } else {
-        setDiagnostic(
-          message("Clipboard access was blocked. Select the pattern and press your copy shortcut."),
-        );
       }
+      setDiagnostic(
+        message(
+          canSelect && (clipboardForm || selection)
+            ? "Clipboard access was blocked. The pattern is selected; press your keyboard copy shortcut."
+            : "Clipboard access was blocked. Select the pattern and press your copy shortcut.",
+        ),
+      );
       return;
     }
   }
@@ -3288,7 +3313,7 @@ ui.copy.addEventListener("click", async () => {
   setDiagnostic("");
   setText(ui.copy, message("Copied ✓"));
   copyFeedbackTimer = window.setTimeout(() => {
-    setText(ui.copy, message("Copy regex ↗"));
+    setText(ui.copy, copyButtonLabel());
   }, 1800);
 });
 

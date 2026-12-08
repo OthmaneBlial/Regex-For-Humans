@@ -1141,6 +1141,22 @@ export const translations = {
   ],
   "Copy regex": ["复制正则", "Copiar regex", "Copier la regex"],
   "Copy regex ↗": ["复制正则 ↗", "Copiar regex ↗", "Copier la regex ↗"],
+  "Copy RegExp constructor ↗": [
+    "复制 RegExp 构造函数 ↗",
+    "Copiar constructor RegExp ↗",
+    "Copier le constructeur RegExp ↗",
+  ],
+  "Copy Python string ↗": [
+    "复制 Python 字符串 ↗",
+    "Copiar cadena de Python ↗",
+    "Copier la chaîne Python ↗",
+  ],
+  "Open Python in Export to review compatibility before copying these edits.": [
+    "请在导出中选择 Python，检查兼容性后再复制修改。",
+    "Selecciona Python en Exportar para revisar la compatibilidad antes de copiar los cambios.",
+    "Sélectionnez Python dans Exporter pour vérifier la compatibilité avant de copier ces modifications.",
+  ],
+  "Pattern to copy": ["要复制的模式", "Patrón para copiar", "Motif à copier"],
   "Copied ✓": ["已复制 ✓", "Copiado ✓", "Copié ✓"],
   "Export to a programming language": [
     "导出为编程语言代码",

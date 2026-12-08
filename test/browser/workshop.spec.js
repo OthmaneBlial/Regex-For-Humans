@@ -2433,6 +2433,95 @@ test("bounded counts show inclusive matches, literal grouping and positioned err
   );
 });
 
+test("edited constructor and Python patterns retain their copy format", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          if (window.blockPatternCopy) {
+            await new Promise((_, reject) => {
+              window.rejectPatternCopy = () => reject(new Error("Clipboard denied"));
+            });
+          }
+          window.copiedPattern = text;
+        },
+      },
+    });
+    document.execCommand = () => false;
+  });
+  await page.goto("/");
+  await page.locator("#interface-theme").selectOption("light");
+  const editor = page.locator("#rules-input");
+  await expect(editor).toHaveValue(/3 digits/u);
+  const reverse = page.locator("#reverse-regex");
+  const interpret = page.locator("#reverse-button");
+  await page.locator("#reverse-translator summary").click();
+  await reverse.fill(String.raw`new RegExp("^\\d{3}$")`);
+  await interpret.click();
+  await editor.fill("start\n4 digits\nend");
+  await page.getByRole("button", { name: "Copy RegExp constructor ↗" }).click();
+  await expect
+    .poll(() => page.evaluate(() => window.copiedPattern))
+    .toBe(String.raw`new RegExp("^\\d{4}$", "u")`);
+
+  await reverse.fill('r"^[A-Z]{2}$"');
+  await interpret.click();
+  await editor.fill("start\n3 uppercase letters\nend");
+  const python = String.raw`r"\A[A-Z]{3}\Z"`;
+  const copy = page.getByRole("button", { name: "Copy Python string ↗" });
+  await copy.click();
+  await expect.poll(() => page.evaluate(() => window.copiedPattern)).toBe(python);
+
+  const global = page.locator("#global-flag");
+  await global.check();
+  await expect(copy).toBeDisabled();
+  await expect(page.locator("#copy-pattern-hint")).toBeVisible();
+  const { violations } = await new AxeBuilder({ page })
+    .include("#copy-pattern-hint")
+    .withRules(["color-contrast"])
+    .analyze();
+  expect(violations).toEqual([]);
+  await global.uncheck();
+  await expect(copy).toBeEnabled();
+  await expect(page.locator("#copy-pattern-hint")).toBeHidden();
+
+  await page.evaluate(() => {
+    window.blockPatternCopy = true;
+  });
+  const manual = page.getByRole("textbox", { name: "Pattern to copy" });
+  await copy.click();
+  await editor.evaluate((input) => {
+    input.focus();
+    window.rejectPatternCopy();
+  });
+  await expect(manual).toBeVisible();
+  await expect(manual).toHaveValue(python);
+  await expect(editor).toBeFocused();
+  await copy.click();
+  await page.evaluate(() => window.rejectPatternCopy());
+  await expect(manual).toBeFocused();
+  await expect(manual).toHaveValue(python);
+  expect(
+    await manual.evaluate((input) => input.value.slice(input.selectionStart, input.selectionEnd)),
+  ).toBe(python);
+
+  await page.locator("#test-fixtures summary").click();
+  await page.locator("#draft-save").check();
+  await expect(page.locator("#draft-status")).toContainText("Draft saved in this browser.");
+  await page.reload();
+  await expect(editor).toHaveValue("start\n3 uppercase letters\nend");
+  await expect(copy).toBeEnabled();
+  await expect(manual).toBeHidden();
+  await copy.click();
+  await expect.poll(() => page.evaluate(() => window.copiedPattern)).toBe(python);
+
+  await page.locator("#workspace-input").fill('start\n"A"\nend');
+  await page.locator("#workspace-kind").selectOption("rules");
+  await page.locator("#workspace-open").click();
+  await page.getByRole("button", { name: "Copy regex ↗" }).click();
+  await expect.poll(() => page.evaluate(() => window.copiedPattern)).toBe("/^A$/u");
+});
+
 test("copy button places the real generated regex on the clipboard", async ({ page, context }) => {
   await page.goto("/");
   await context.grantPermissions(["clipboard-read", "clipboard-write"], {

@@ -36,6 +36,10 @@ test("drafts preserve incomplete source, raw expectation text, Unicode and every
     example: null,
     cases: [],
   });
+  for (const clipboardForm of ["constructor", "python"]) {
+    const value = { ...draft, clipboardForm };
+    assert.deepEqual(parseDraft(JSON.stringify(value)), value);
+  }
   assert.notEqual(draftStorageKey, fixtureStorageKey);
   assert.throws(() => parseFixture(JSON.stringify(draft)));
 });
@@ -50,6 +54,7 @@ test("draft validation rejects incompatible or corrupt storage before applicatio
     { flags: "x" },
     { mode: "unknown" },
     { reverseRegex: 42 },
+    { clipboardForm: "javascript" },
     { example: [] },
     { cases: {} },
     { extra: true },

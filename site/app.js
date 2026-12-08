@@ -241,6 +241,7 @@ try {
   const { parseRegexClipboard, PYTHON_IMPORT_NOTE, REGEX_LITERAL_INPUT_LIMIT } = await import(
     `./workshop/src/regex-literal.js${assetSearch}`
   );
+  const { copyPatternInForm } = await import(`./workshop/web/copy-pattern.js${assetSearch}`);
   const { createFixtureLink, readingFragment, readReadingLink, shareLinkLimit } = await import(
     `./workshop/web/fixtures.js${assetSearch}`
   );
@@ -771,24 +772,10 @@ try {
     if (originalPattern && regexInput) {
       value = regexInput.value.trim();
     } else if (currentCompiled && clipboardForm) {
-      const { source, flags } = currentCompiled;
-      if (clipboardForm === "constructor") {
-        value = `new RegExp(${JSON.stringify(source)}, ${JSON.stringify(flags)})`;
-      } else if (clipboardForm.startsWith("python-")) {
-        try {
-          const output = exportRegex(currentRules, { target: "python", flags });
-          // A standalone pattern would hide the export's capture-name mapping.
-          if (output.captures.length === 0)
-            value = /^regex = re\.compile\((.*)\)$/m.exec(output.code)?.[1];
-        } catch {
-          // The export panel explains the unsupported construct.
-        }
-        if (value === undefined) {
-          regexCopy.disabled = true;
-          regexCopyHint.hidden = false;
-        }
-      } else {
-        value = `/${source}/${flags}`;
+      value = copyPatternInForm(currentCompiled, currentRules, clipboardForm);
+      if (value === undefined) {
+        regexCopy.disabled = true;
+        regexCopyHint.hidden = false;
       }
     }
 

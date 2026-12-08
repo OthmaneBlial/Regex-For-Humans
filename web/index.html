@@ -154,6 +154,8 @@
           <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard focus enables native scrolling of clipped regex. -->
           <section class="pattern-box" aria-label="Generated JavaScript regex" tabindex="0"><code id="regex-output">Select a recipe or write a rule</code></section>
           <div class="result-actions"><span id="flags-summary">Unicode mode always on</span><button id="copy-button" class="copy-button" type="button" disabled>Copy regex <span aria-hidden="true">↗</span></button></div>
+          <p id="copy-pattern-hint" class="field-hint" hidden>Open Python in Export to review compatibility before copying these edits.</p>
+          <textarea id="copy-pattern-manual" rows="2" readonly dir="ltr" spellcheck="false" aria-label="Pattern to copy" hidden></textarea>
           <section id="pattern-change" class="pattern-change" aria-label="Last regex edit" hidden>
             <div>
               <span>Before the edit</span>
