@@ -1078,11 +1078,6 @@ a {
 .pattern-change[hidden] {
   display: none;
 }
-.pattern-change .group-change-code {
-  margin: 4px 0 0;
-  max-height: 7em;
-  padding: 6px 9px;
-}
 .copy-button {
   display: inline-flex;
   align-items: center;
@@ -1652,6 +1647,11 @@ a {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   unicode-bidi: isolate;
+}
+.pattern-change .group-change-code {
+  margin: 4px 0 0;
+  max-height: 7em;
+  padding: 6px 9px;
 }
 .group-change-code del {
   color: var(--red);
