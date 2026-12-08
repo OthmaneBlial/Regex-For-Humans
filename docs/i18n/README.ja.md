@@ -1,21 +1,19 @@
-<div align="center">
+# Regex For Humans
 
-[![Regex For Humans：正規表現 ^#[0-9A-Fa-f]{6}$ の各断片の下に、平易な英語での意味を添えた図](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
+JavaScript の正規表現を平易な英語で読み解きます。どの部分が入力に一致したかを確かめ、ルールの言葉を書き換えてパターンを編集できます。
 
-**正規表現を平易な英語で書く。対応するパターンをルールとして読む。**
+[ワークショップを試す](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Web サイト](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [構文](../LANGUAGE.md)
 
-短い英語のルールが、ルールごとに見える断片を持つネイティブな JavaScript の `RegExp` にコンパイルされます。正規表現を貼り付ければ、ルールに戻せます。
-
-**[ワークショップを試す](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Web サイト](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [構文](../LANGUAGE.md)**
-
-[English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português do Brasil](README.pt-BR.md) · **日本語** · [Deutsch](README.de.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [اردو](README.ur.md)
-
-</div>
+[![請求書番号の正規表現を注釈付きで表示。INV-12 は一致し、INV-1 は一致しません。](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
 ```sh
 printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
   npx --yes regex-for-humans --reverse -
 ```
+
+文字列全体が ASCII の大文字 2 文字、ハイフン 1 文字、数字 4 桁で構成されます。
+
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português do Brasil](README.pt-BR.md) · **日本語** · [Deutsch](README.de.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [اردو](README.ur.md)
 
 ## 正規表現をルールに読み戻す
 
@@ -39,35 +37,44 @@ end
 
 ## ルールを書けば正規表現になる
 
-<table>
-<tr><th>ルール</th><th>JavaScript 正規表現</th></tr>
-<tr><td>
+請求書番号は `INV-` で始まり、ASCII の数字 2〜6 桁が続きます。
 
+<!-- example:invoice -->
 ```text
-start "#"
-6 hex digits
+start "INV-"
+between 2 and 6 digits
 end
 ```
 
-</td><td>
-
 ```js
-/^#[0-9A-Fa-f]{6}$/u
+/^INV-\d{2,6}$/u
 ```
 
-✅ `#12aBcF` · `#000000`<br>
-❌ `#123` · `#G00000`
-
-</td></tr>
-</table>
-
-各行には文書化された意味が一つあり、順番どおりに正規表現へ断片を一つ加えます。出力は手書きと同じ正規表現です。`{0,1}` ではなく `?` を使い、余計なグループもありません。未知の表現は、行・列・修正案とともに止まります。
-
-[![6 つのレシピを順に表示：ルール、コンパイルされた正規表現、各断片の意味、サンプルで一致した部分](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-reel.svg)](https://othmaneblial.github.io/Regex-For-Humans/workshop/)
+`INV-12` と `INV-123456` は一致します。`INV-1` と `INV-1234567` は一致しません。`between 2 and 6 digits` を `between 4 and 6 digits` に変えて、パターンと結果の変化を確かめてください。 [請求書番号の例を開く](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=invoice-number)
 
 ## 一致しない理由を調べる
 
-請求書番号を確認すると、数字 2 桁の後の A で照合が止まります。ルールには 5 桁以上の数字が必要です。ワークショップで例を開くと、どこで止まったかを確認できます。 [一致しない例の説明](../FAILURE_EXPLANATIONS.md).
+`INV-1` で試してください。接頭辞は一致しますが、2 桁目がありません。原因を確認できる場合、ワークショップは照合が止まった位置を示します。
+
+## インストール
+
+```sh
+npm install regex-for-humans
+```
+
+```js
+import { compile, toRegExp } from 'regex-for-humans';
+
+const result = compile('start\n3 digits\nend');
+console.log(result.source);                 // ^\d{3}$
+console.log(toRegExp(result).test('123'));  // true
+```
+
+```sh
+printf 'start "ABC"\n3 digits\nend\n' | npx --yes regex-for-humans --explain
+```
+
+Node.js 22+、実行時依存なし、TypeScript 宣言付きの ESM。ライブラリ、[コマンドライン](../CLI.md)、ワークショップは同じコンパイラを使います。[ワークショップ](https://othmaneblial.github.io/Regex-For-Humans/workshop/)はインストール不要です。
 
 ## キャプチャに名前を付ける
 
@@ -94,26 +101,6 @@ toRegExp(compile(rules)).exec('2026-10-10').groups;
 ```
 
 キャプチャはネイティブな JavaScript のグループです。`same as capture "year"` と書けば、同じテキストをもう一度要求できます。
-
-## インストール
-
-```sh
-npm install regex-for-humans
-```
-
-```js
-import { compile, toRegExp } from 'regex-for-humans';
-
-const result = compile('start\n3 digits\nend');
-console.log(result.source);                 // ^\d{3}$
-console.log(toRegExp(result).test('123'));  // true
-```
-
-```sh
-printf 'start "ABC"\n3 digits\nend\n' | npx --yes regex-for-humans --explain
-```
-
-Node.js 22+、実行時依存なし、TypeScript 宣言付きの ESM。ライブラリ、[コマンドライン](../CLI.md)、ワークショップは同じコンパイラを使います。[ワークショップ](https://othmaneblial.github.io/Regex-For-Humans/workshop/)はインストール不要です。
 
 ## 語彙早見表
 

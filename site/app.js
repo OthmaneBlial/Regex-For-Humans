@@ -179,7 +179,13 @@ const exportCodeEl = document.getElementById("export-code");
 const exportPreEl = exportCodeEl?.closest("pre");
 const exportNotesEl = document.getElementById("export-notes");
 
+const startingExample = "invoice-number";
 const FALLBACK_SAMPLES = {
+  "invoice-number": {
+    positive: ["INV-12", "INV-1234"],
+    negative: ["INV-1", "INV-1234567"],
+    rules: 'start "INV-"\nbetween 2 and 6 digits\nend',
+  },
   "hex-color": {
     positive: ["#ff6b6b", "#000000"],
     negative: ["#123", "#GGGGGG"],
@@ -269,7 +275,7 @@ try {
   const recipeMap = new Map(recipes.map((recipe) => [recipe.id, recipe]));
 
   let mode = "write";
-  let currentRules = rulesTextarea?.value ?? FALLBACK_SAMPLES["hex-color"].rules;
+  let currentRules = rulesTextarea?.value ?? FALLBACK_SAMPLES[startingExample].rules;
   let currentFlags = "u";
   let currentCompiled = null;
   let originalPattern = null;
@@ -279,7 +285,7 @@ try {
   let currentColors = [];
   let currentProbe = null;
   let cancelMatch;
-  let currentExampleId = "hex-color";
+  let currentExampleId = startingExample;
   const savedExportTarget = readExportTarget();
   let activeExportTarget = exportTabs.some((tab) => tab.dataset.target === savedExportTarget)
     ? savedExportTarget
@@ -584,6 +590,7 @@ try {
     const matched = Boolean(firstMatch);
     verdictEl.textContent = matched ? "✓ Match" : "× No match";
     verdictEl.dataset.match = String(matched);
+    updateWorkshopLink();
 
     if (!currentProbe) {
       traceEl.textContent =
@@ -732,9 +739,13 @@ try {
     }
     try {
       const testText = textTextarea?.value ?? "";
+      const verdict = verdictEl?.dataset.match;
       const cases =
-        testText.length > 0 && testText.length <= 2048
-          ? [{ text: testText, expected: verdictEl?.dataset.match === "true" }]
+        !translationWarning &&
+        testText.length > 0 &&
+        testText.length <= 2048 &&
+        (verdict === "true" || verdict === "false")
+          ? [{ text: testText, expected: verdict === "true" }]
           : [];
       const fixture = JSON.stringify({
         format: "regex-for-humans-tests",
@@ -893,43 +904,36 @@ try {
   function renderSampleChips(positive, negative) {
     if (!samplesEl) return;
     const nodes = [];
-    for (const val of positive.slice(0, 2)) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "sample";
-      const code = document.createElement("code");
-      code.textContent = val || "(empty)";
-      btn.append(code);
-      btn.addEventListener("click", () => {
-        if (!textTextarea) return;
-        textTextarea.value = val;
-        runMatch();
-      });
-      nodes.push(btn);
-    }
-    for (const val of negative.slice(0, 2)) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "sample sample-no";
-      const code = document.createElement("code");
-      code.textContent = val || "(empty)";
-      btn.append(code);
-      btn.addEventListener("click", () => {
-        if (!textTextarea) return;
-        textTextarea.value = val;
-        runMatch();
-      });
-      nodes.push(btn);
+    for (const [cases, matches] of [
+      [positive, true],
+      [negative, false],
+    ]) {
+      for (const value of cases.slice(0, 2)) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = matches ? "sample" : "sample sample-no";
+        const code = document.createElement("code");
+        code.textContent = value || "(empty)";
+        button.setAttribute(
+          "aria-label",
+          `Try ${code.textContent} (${matches ? "expected match" : "expected no match"})`,
+        );
+        button.append(code);
+        button.addEventListener("click", () => {
+          if (!textTextarea) return;
+          textTextarea.value = value;
+          textTextarea.dispatchEvent(new Event("input"));
+        });
+        nodes.push(button);
+      }
     }
     samplesEl.replaceChildren(...nodes);
   }
 
   function loadExample(id) {
-    const recipe = recipeMap.get(id);
-    const rules = recipe?.rules ?? FALLBACK_SAMPLES["hex-color"].rules;
-    const flags = recipe?.flags ?? "u";
-    const positive = recipe?.positive ?? FALLBACK_SAMPLES["hex-color"].positive;
-    const negative = recipe?.negative ?? FALLBACK_SAMPLES["hex-color"].negative;
+    const recipe = recipeMap.get(id) ?? FALLBACK_SAMPLES[id];
+    if (!recipe) return;
+    const { rules, flags = "u", positive, negative } = recipe;
     if (mode === "read") setMode("write");
     clipboardForm = "";
     for (const btn of exampleButtons) {
@@ -943,9 +947,11 @@ try {
   }
 
   for (const btn of exampleButtons) {
+    const id = btn.dataset.example;
+    if (!id || (!recipeMap.has(id) && !Object.hasOwn(FALLBACK_SAMPLES, id))) continue;
     btn.disabled = false;
     btn.addEventListener("click", () => {
-      if (btn.dataset.example) loadExample(btn.dataset.example);
+      loadExample(id);
     });
   }
 
@@ -1097,7 +1103,7 @@ try {
 
   if (rulesTextarea) rulesTextarea.disabled = false;
   if (textTextarea) textTextarea.disabled = false;
-  loadExample("hex-color");
+  loadExample(startingExample);
   if (window.location.hash.startsWith("#read=") && regexInput && textTextarea) {
     try {
       const { pattern, text } = readReadingLink(window.location.hash);
@@ -1109,6 +1115,11 @@ try {
     }
   } else {
     setMode("read", !window.location.hash && window.matchMedia("(min-width: 760px)").matches);
+    const starter = recipeMap.get(startingExample) ?? FALLBACK_SAMPLES[startingExample];
+    renderSampleChips(starter.positive.slice(0, 1), starter.negative.slice(0, 1));
+    document
+      .querySelector(`[data-example="${startingExample}"]`)
+      ?.setAttribute("aria-pressed", "true");
     if (!reducedMotion) {
       playground?.classList.add("is-unfolding");
       window.setTimeout(() => playground?.classList.remove("is-unfolding"), 1400);

@@ -20,7 +20,7 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ## Next
 
-1. Deploy the workshop comparison and copy-format updates after their complete release checks pass.
+1. Deploy the workshop comparison, then verify the rebuilt homepage and README with the workshop copy-format update.
 2. Publish the verified npm archive and run the direct reader command from a clean directory.
 3. Run first-use sessions when participants are available, then follow the [launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md).
 
@@ -75,7 +75,13 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 
 ### Design audit
 
-The original page put a status pill, three adjacent actions and six example chips before the reader. On a phone the workshop put a recipe panel, interface settings and two headings before the paste field. The first screen now leads with the work. A colored underline ties each regex fragment to its English reading and the characters it takes from a sample. The site keeps a neutral dark and light palette around those colors.
+The previous demo squeezed its headline into a narrow column. On a phone, the tested string came after the entire fragment list. The redesign gives the paste field and the test string the first screen.
+
+- Developers can read a JavaScript pattern and try it against their own text.
+- The demo is precise and hands-on. The two example strings make the first interaction concrete.
+- A wide reading surface puts the pattern and test side by side, with the same sequence stacked on phones.
+- The invoice example shows a literal prefix and a bounded digit count, with both a match and a near miss.
+- Underlines link the raw source, the English reading and the characters each fragment takes from the example.
 
 ## Needs Othmane
 

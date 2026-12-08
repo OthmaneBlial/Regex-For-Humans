@@ -1,21 +1,19 @@
-<div align="center">
+# Regex For Humans
 
-[![Regex For Humans : le regex ^#[0-9A-Fa-f]{6}$ avec, sous chaque fragment, son sens en anglais simple](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
+Lisez un regex JavaScript en anglais simple. Voyez quelle partie correspond à votre texte, puis modifiez le motif en changeant les mots.
 
-**Écrivez des regex en anglais simple. Lisez les motifs pris en charge sous forme de règles.**
+[Essayer l’atelier](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Site](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [Syntaxe](../LANGUAGE.md)
 
-De courtes règles en anglais deviennent un `RegExp` JavaScript natif, un fragment visible par règle. Collez un regex et récupérez les règles.
-
-**[Essayer l’atelier](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Site](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [Syntaxe](../LANGUAGE.md)**
-
-[English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · **Français** · [Português do Brasil](README.pt-BR.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [اردو](README.ur.md)
-
-</div>
+[![Un regex de facture annoté. INV-12 correspond, INV-1 échoue.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
 ```sh
 printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
   npx --yes regex-for-humans --reverse -
 ```
+
+Deux lettres ASCII majuscules, un tiret et quatre chiffres couvrent toute la chaîne.
+
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · **Français** · [Português do Brasil](README.pt-BR.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [اردو](README.ur.md)
 
 ## Relire un regex
 
@@ -39,35 +37,44 @@ Le lecteur du code actuel conserve les indicateurs d’origine. Lorsque le mode 
 
 ## Des règles, un regex
 
-<table>
-<tr><th>Règles</th><th>Regex JavaScript</th></tr>
-<tr><td>
+Un identifiant de facture commence par `INV-` et se termine par deux à six chiffres ASCII.
 
+<!-- example:invoice -->
 ```text
-start "#"
-6 hex digits
+start "INV-"
+between 2 and 6 digits
 end
 ```
 
-</td><td>
-
 ```js
-/^#[0-9A-Fa-f]{6}$/u
+/^INV-\d{2,6}$/u
 ```
 
-✅ `#12aBcF` · `#000000`<br>
-❌ `#123` · `#G00000`
-
-</td></tr>
-</table>
-
-Chaque ligne a un sens documenté et ajoute un fragment au regex, dans l’ordre. Le résultat est le regex que vous écririez à la main : `?` plutôt que `{0,1}`, sans groupes inutiles. Une expression inconnue s’arrête avec sa ligne, sa colonne et une correction proposée.
-
-[![Six recettes à tour de rôle : les règles, le regex compilé, le sens de chaque fragment et ce qu’il capture dans un exemple](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-reel.svg)](https://othmaneblial.github.io/Regex-For-Humans/workshop/)
+Accepte `INV-12` et `INV-123456`. Refuse `INV-1` et `INV-1234567`. Remplacez `between 2 and 6 digits` par `between 4 and 6 digits` pour voir le motif et les résultats changer. [Ouvrir l’exemple de facture](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=invoice-number)
 
 ## Comprendre un échec
 
-En vérifiant un numéro de facture, le motif s’arrête devant le A après deux chiffres. La règle en attend au moins cinq. Ouvrez l’exemple dans l’atelier pour voir où il s’est arrêté. [Lire le guide des échecs](../FAILURE_EXPLANATIONS.md).
+Essayez `INV-1`. Le préfixe correspond, puis il manque un deuxième chiffre. L’atelier indique où le moteur s’arrête quand il peut le vérifier.
+
+## Installation
+
+```sh
+npm install regex-for-humans
+```
+
+```js
+import { compile, toRegExp } from 'regex-for-humans';
+
+const result = compile('start\n3 digits\nend');
+console.log(result.source);                 // ^\d{3}$
+console.log(toRegExp(result).test('123'));  // true
+```
+
+```sh
+printf 'start "ABC"\n3 digits\nend\n' | npx --yes regex-for-humans --explain
+```
+
+Node.js 22+, aucune dépendance à l’exécution, ESM avec déclarations TypeScript. La bibliothèque, la [ligne de commande](../CLI.md) et l’atelier partagent le même compilateur. L’[atelier](https://othmaneblial.github.io/Regex-For-Humans/workshop/) ne demande aucune installation.
 
 ## Nommez ce que vous capturez
 
@@ -94,26 +101,6 @@ toRegExp(compile(rules)).exec('2026-10-10').groups;
 ```
 
 Les captures sont des groupes JavaScript natifs. Écrivez `same as capture "year"` pour exiger à nouveau le même texte.
-
-## Installation
-
-```sh
-npm install regex-for-humans
-```
-
-```js
-import { compile, toRegExp } from 'regex-for-humans';
-
-const result = compile('start\n3 digits\nend');
-console.log(result.source);                 // ^\d{3}$
-console.log(toRegExp(result).test('123'));  // true
-```
-
-```sh
-printf 'start "ABC"\n3 digits\nend\n' | npx --yes regex-for-humans --explain
-```
-
-Node.js 22+, aucune dépendance à l’exécution, ESM avec déclarations TypeScript. La bibliothèque, la [ligne de commande](../CLI.md) et l’atelier partagent le même compilateur. L’[atelier](https://othmaneblial.github.io/Regex-For-Humans/workshop/) ne demande aucune installation.
 
 ## Le vocabulaire en un coup d’œil
 

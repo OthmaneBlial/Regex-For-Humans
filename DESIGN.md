@@ -79,7 +79,7 @@ Self-hosted WOFF2 fonts (all OFL-licensed in `site/assets/fonts/` and `web/asset
 
 ## Layout
 
-On the homepage the headline sits beside the reader on a wide screen and above it on a phone. Keep the paste field visible at 1440 × 900 and 390 × 844. Native source wraps inside its pane. Fragment explanations follow source order. The workshop places the entry, routing controls and links to its tools before the editor. Its recipe drawer sits beside the editor on a wide screen and below the work area on a phone.
+The homepage opens with a full-width reader. The large color-linked pattern sits beside the test string on a wide screen. The fragment explanations form a strip across both columns. On a phone the paste field, pattern, and sample stack in that order. Keep the paste field and the test text visible at 1440 × 900 and 390 × 844. Native source wraps inside its pane. The workshop places the entry, routing controls and links to its tools before the editor. Its recipe drawer sits beside the editor on a wide screen and below the work area on a phone.
 
 ## Elevation & Depth
 
@@ -91,11 +91,11 @@ Use small radii on controls, the 12 px frame on the reader and neutral hairlines
 
 ## Components
 
-- **Bidirectional Playground** (`site/index.html`, `site/app.js`): Live-painted rules editor (`#pg-rules` + `#pg-rules-paint`), regex fragment viewer (`#pg-regex`), clickable fragment breakdown (`#pg-fragments`), caret/hover cross-highlighting, live test tracer (`#pg-text` + `#pg-text-paint` + `#pg-trace`), and six curated example chips.
+- **Reader and editor** (`site/index.html`, `site/app.js`): The opening invoice example pairs `INV-12` with `INV-1`. The same color and underline connect each compiled fragment, its English reading, and the characters it takes from the example. Read, edit, test and share within the same surface. Seven recipes are available in the bottom row.
 - **Live 9-Language Export** (`#export-tabs`, `src/export.js`): Real-time export of the active playground rules to JavaScript, TypeScript, Python, Rust, Go, Java, C#, PHP, and Ruby with idiomatic readable patterns and explicit semantic requirements/refusals.
 - **Recipe Catalog & Vocabulary** (`site/recipes.html`, `scripts/build-site.js`): The shared recipes compile at build time into searchable and filterable cards (`IDs and codes`, `Dates, times, versions`, `Text, files, web`, `Captures and logs`) alongside a compiler-verified vocabulary reference.
 - **Workshop & Language Guide** (`web/`): Unified Rosetta dark/light tokens, syntax-highlighted editor, step-by-step trace, interactive SVG structure diagram (`src/diagram.js`), test runner worker, capture explorer, group editor, pattern review, and 4-language UI (`EN`, `ZH-CN`, `ES`, `FR`).
-- **README & Social Art** (`scripts/build-readme-art.js`, `scripts/build-share-card.js`): Generates the annotated banner and social art using the hex-color recipe. The website preview is 1200 × 630 and the repository upload file is 1280 × 640. The 1280 × 800 workshop screenshot comes from Chromium with the invoice recipe loaded.
+- **README & Social Art** (`scripts/build-readme-art.js`, `scripts/build-share-card.js`): Generates the annotated banner and social art from the invoice recipe. The website preview is 1200 × 630 and the repository upload file is 1280 × 640. The 1280 × 800 workshop screenshot comes from Chromium with the invoice recipe loaded.
 
 ## Do's and Don'ts
 

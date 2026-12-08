@@ -28,9 +28,9 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preload" href="./assets/fonts/ibm-plex-sans-latin-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=0a4450bde1d9">
+  <link rel="stylesheet" href="./styles.css?v=38dd89c9d61d">
   <script src="./theme.js"></script>
-  <script type="module" src="./app.js?v=dbe68c701575"></script>
+  <script type="module" src="./app.js?v=aa2001ff1b15"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -62,11 +62,8 @@
     <section class="hero" aria-labelledby="page-title">
       <div class="wrap hero-shell">
         <div class="hero-inner">
-          <h1 id="page-title">Paste a regex.<br>Read it in English.</h1>
-          <p class="hero-summary">See what each part matches, then edit the rules or try a string.</p>
-          <div class="hero-actions">
-            <a class="text-link" href="./workshop/">Open the workshop <span aria-hidden="true">↗</span></a>
-          </div>
+          <h1 id="page-title">Read the regex.<br>Watch it match.</h1>
+          <p class="hero-summary">Read a JavaScript pattern in English. Try a string to see where matching stops.</p>
         </div>
 
         <section class="playground" id="playground" aria-labelledby="playground-title">
@@ -87,8 +84,8 @@
               </div>
               <div class="painted painted-rules">
                 <pre class="paint" id="pg-rules-paint" aria-hidden="true"></pre>
-                <textarea id="pg-rules" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" dir="ltr" aria-describedby="pg-error pg-rules-help" rows="9" disabled>start "#"
-6 hex digits
+                <textarea id="pg-rules" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" dir="ltr" aria-describedby="pg-error pg-rules-help" rows="9" disabled>start "INV-"
+between 2 and 6 digits
 end</textarea>
               </div>
               <p class="pane-foot" id="pg-rules-help">Edit freely. Move the caret onto a rule to trace it. <a href="./workshop/web/language.html">Every rule ↗</a></p>
@@ -112,40 +109,44 @@ end</textarea>
                 </details>
                 <input id="pg-reading-link" type="url" aria-label="Reading link" readonly hidden>
               </div>
-              <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll a long regex -->
-              <section class="regex-view" id="pg-regex" tabindex="0" aria-label="Compiled regex, fragment by fragment" dir="ltr"><span class="slash">/</span><span id="pg-regex-text">^#[0-9A-Fa-f]{6}$</span><span class="slash">/u</span></section>
-              <ol class="fragment-list" id="pg-fragments" aria-label="What each fragment means"></ol>
-              <div class="pane-head">
-                <span class="pane-title"><span class="dot dot-machine" aria-hidden="true"></span><span id="pg-regex-label">JavaScript regex</span></span>
-                <span class="pane-meta" id="pg-flags-label">flags <code>u</code></span>
-                <button type="button" class="ghost-button" data-copy="pg-regex-text" disabled>Copy</button>
+              <div class="pg-pattern">
+                <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll a long regex -->
+                <section class="regex-view" id="pg-regex" tabindex="0" aria-label="Compiled regex, fragment by fragment" dir="ltr"><span class="slash">/</span><span id="pg-regex-text">^INV-\d{2,6}$</span><span class="slash">/u</span></section>
+                <div class="pane-head">
+                  <span class="pane-title" id="pg-regex-label">JavaScript regex</span>
+                  <span class="pane-meta" id="pg-flags-label">flags <code>u</code></span>
+                  <button type="button" class="ghost-button" data-copy="pg-regex-text" disabled>Copy</button>
+                </div>
+                <input id="pg-regex-copy-input" type="text" aria-label="Pattern to copy" dir="ltr" readonly hidden>
+                <p id="pg-regex-copy-hint" class="pane-foot" hidden>Open Python in Export to review compatibility before copying these edits.</p>
               </div>
-              <input id="pg-regex-copy-input" type="text" aria-label="Pattern to copy" dir="ltr" readonly hidden>
-              <p id="pg-regex-copy-hint" class="pane-foot" hidden>Open Python in Export to review compatibility before copying these edits.</p>
+              <div class="pg-test">
+                <div class="pane-head">
+                  <label class="pane-title" for="pg-text">Test text</label>
+                  <output id="pg-verdict" class="verdict" for="pg-text pg-rules" aria-live="polite">Not checked</output>
+                </div>
+                <div class="painted painted-text">
+                  <pre class="paint" id="pg-text-paint" aria-hidden="true"></pre>
+                  <textarea id="pg-text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" dir="ltr" rows="2" aria-describedby="pg-trace" disabled>INV-12</textarea>
+                </div>
+                <p class="pg-trace" id="pg-trace"></p>
+                <div class="pg-samples" id="pg-samples"></div>
+              </div>
+              <ol class="fragment-list" id="pg-fragments" aria-label="What each fragment means"></ol>
             </div>
           </div>
-
-          <div class="pg-test">
-            <div class="pane-head">
-              <span class="pane-title"><span class="dot dot-text" aria-hidden="true"></span><label for="pg-text">Test text</label></span>
-              <output id="pg-verdict" class="verdict" for="pg-text pg-rules" aria-live="polite">Not checked</output>
-            </div>
-            <div class="painted painted-text">
-              <pre class="paint" id="pg-text-paint" aria-hidden="true"></pre>
-              <textarea id="pg-text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" dir="ltr" rows="2" aria-describedby="pg-trace" disabled>#ff6b6b</textarea>
-            </div>
-            <p class="pg-trace" id="pg-trace"></p>
-            <div class="pg-samples" id="pg-samples"></div>
+          <div class="pg-footer">
             <fieldset class="pg-examples">
               <legend class="sr-only">Load an example</legend>
-              <button type="button" class="chip" data-example="hex-color" aria-pressed="true" disabled>Hex color</button>
+              <button type="button" class="chip" data-example="invoice-number" aria-pressed="true" disabled>Invoice ID</button>
+              <button type="button" class="chip" data-example="hex-color" aria-pressed="false" disabled>Hex color</button>
               <button type="button" class="chip" data-example="calendar-date" aria-pressed="false" disabled>Calendar date</button>
               <button type="button" class="chip" data-example="semantic-version" aria-pressed="false" disabled>SemVer</button>
               <button type="button" class="chip" data-example="log-fields" aria-pressed="false" disabled>Log fields</button>
               <button type="button" class="chip" data-example="ipv4-address" aria-pressed="false" disabled>IPv4</button>
               <button type="button" class="chip" data-example="repeated-word" aria-pressed="false" disabled>Repeated word</button>
             </fieldset>
-            <a class="text-link pg-open" id="pg-open" href="./workshop/?example=hex-color">Open this in the workshop with its tests ↗</a>
+            <a class="text-link pg-open" id="pg-open" href="./workshop/?example=invoice-number">Open this in the workshop with its tests ↗</a>
           </div>
           <noscript><p class="pane-foot">The playground needs JavaScript. The recipe catalog includes patterns you can read without it.</p></noscript>
         </section>

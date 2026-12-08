@@ -13,6 +13,6 @@ A dense regex opens into ordered, color-linked phrases. Each phrase shares its c
 
 Use neutral graphite and white surfaces, IBM Plex Sans on the homepage, Inter in the workshop and JetBrains Mono for code. Use position, labels and underlines alongside color. Never use a paper tint or a map metaphor.
 
-On a wide page the headline sits beside the reader. On a phone it precedes the reader with the paste field still in the first viewport. The workshop presents one entry field and keeps recipe search, structural review, exports and share controls discoverable. Catalog and vocabulary live on their own route.
+The reader is the full-width first screen. On a wide viewport, the open pattern sits beside an editable test string, with the fragment reading across the width beneath them. On a phone the inputs and reading stack. Both widths show the invoice pattern and a test string in the first viewport. The workshop and catalog keep their own routes for longer work.
 
 Verify the actual pages in both themes and on desktop and phone. Check the keyboard path, reduced motion, a long pattern, a failed example and the first useful output.

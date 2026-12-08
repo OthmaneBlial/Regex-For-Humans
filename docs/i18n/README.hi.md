@@ -1,21 +1,19 @@
-<div align="center">
+# Regex For Humans
 
-[![Regex For Humans: रेगुलर एक्सप्रेशन ^#[0-9A-Fa-f]{6}$, हर टुकड़े के नीचे उसका सरल अंग्रेज़ी अर्थ](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
+JavaScript regex को सरल अंग्रेज़ी में पढ़ें। देखें कि आपके टेक्स्ट का कौन-सा हिस्सा किस टुकड़े से मिला, फिर शब्द बदलकर पैटर्न संपादित करें।
 
-**सरल अंग्रेज़ी में regex लिखें। समर्थित पैटर्न को नियमों के रूप में पढ़ें।**
+[वर्कशॉप आज़माएँ](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [वेबसाइट](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [सिंटैक्स](../LANGUAGE.md)
 
-छोटे अंग्रेज़ी नियम नेटिव JavaScript `RegExp` में कंपाइल होते हैं, हर नियम का एक दिखने वाला टुकड़ा। कोई regex पेस्ट करें और नियम वापस पाएँ।
-
-**[वर्कशॉप आज़माएँ](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [वेबसाइट](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [सिंटैक्स](../LANGUAGE.md)**
-
-[English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português do Brasil](README.pt-BR.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · **हिन्दी** · [العربية](README.ar.md) · [اردو](README.ur.md)
-
-</div>
+[![इनवॉइस नंबर के regex की व्याख्या। INV-12 का मिलान होता है, INV-1 का नहीं।](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
 ```sh
 printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
   npx --yes regex-for-humans --reverse -
 ```
+
+पूरी स्ट्रिंग में दो बड़े ASCII अक्षर, एक हाइफ़न और चार अंक होते हैं।
+
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português do Brasil](README.pt-BR.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · **हिन्दी** · [العربية](README.ar.md) · [اردو](README.ur.md)
 
 ## regex को वापस पढ़ें
 
@@ -39,35 +37,44 @@ end
 
 ## नियम लिखें, regex पाएँ
 
-<table>
-<tr><th>नियम</th><th>JavaScript regex</th></tr>
-<tr><td>
+इनवॉइस नंबर `INV-` से शुरू होता है और उसके बाद दो से छह ASCII अंक आते हैं।
 
+<!-- example:invoice -->
 ```text
-start "#"
-6 hex digits
+start "INV-"
+between 2 and 6 digits
 end
 ```
 
-</td><td>
-
 ```js
-/^#[0-9A-Fa-f]{6}$/u
+/^INV-\d{2,6}$/u
 ```
 
-✅ `#12aBcF` · `#000000`<br>
-❌ `#123` · `#G00000`
-
-</td></tr>
-</table>
-
-हर पंक्ति का एक दस्तावेज़ी अर्थ है और वह क्रम से regex में एक टुकड़ा जोड़ती है। नतीजा वही regex है जो आप हाथ से लिखते: `{0,1}` नहीं, `?`, और कोई फ़ालतू समूह नहीं। अनजाना वाक्यांश अपनी पंक्ति, कॉलम और सुझाए सुधार के साथ रुक जाता है।
-
-[![छह रेसिपी बारी-बारी से: नियम, कंपाइल हुआ regex, हर टुकड़े का अर्थ और उदाहरण में उसका मिलान](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-reel.svg)](https://othmaneblial.github.io/Regex-For-Humans/workshop/)
+`INV-12` और `INV-123456` का मिलान होता है। `INV-1` और `INV-1234567` का मिलान नहीं होता। `between 2 and 6 digits` की जगह `between 4 and 6 digits` लिखकर पैटर्न और नतीजों में बदलाव देखें। [इनवॉइस का उदाहरण खोलें](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=invoice-number)
 
 ## असफल मिलान समझें
 
-इनवॉइस नंबर की जाँच दो अंकों के बाद A पर रुकती है। नियम को कम से कम पाँच अंक चाहिए। वर्कशॉप में उदाहरण खोलकर देखें कि मिलान कहाँ रुका। [असफल मिलान की व्याख्या देखें](../FAILURE_EXPLANATIONS.md).
+`INV-1` आज़माएँ। शुरुआत मिलती है, लेकिन दूसरा अंक नहीं है। कारण की पुष्टि होने पर वर्कशॉप यह दिखाती है कि मिलान कहाँ रुका।
+
+## इंस्टॉल
+
+```sh
+npm install regex-for-humans
+```
+
+```js
+import { compile, toRegExp } from 'regex-for-humans';
+
+const result = compile('start\n3 digits\nend');
+console.log(result.source);                 // ^\d{3}$
+console.log(toRegExp(result).test('123'));  // true
+```
+
+```sh
+printf 'start "ABC"\n3 digits\nend\n' | npx --yes regex-for-humans --explain
+```
+
+Node.js 22+, कोई रनटाइम निर्भरता नहीं, TypeScript घोषणाओं के साथ ESM। लाइब्रेरी, [कमांड लाइन](../CLI.md) और वर्कशॉप एक ही कंपाइलर साझा करते हैं। [वर्कशॉप](https://othmaneblial.github.io/Regex-For-Humans/workshop/) को इंस्टॉल की ज़रूरत नहीं।
 
 ## जो पकड़ें, उसे नाम दें
 
@@ -94,26 +101,6 @@ toRegExp(compile(rules)).exec('2026-10-10').groups;
 ```
 
 कैप्चर नेटिव JavaScript समूह हैं। वही टेक्स्ट दोबारा माँगने के लिए `same as capture "year"` लिखें।
-
-## इंस्टॉल
-
-```sh
-npm install regex-for-humans
-```
-
-```js
-import { compile, toRegExp } from 'regex-for-humans';
-
-const result = compile('start\n3 digits\nend');
-console.log(result.source);                 // ^\d{3}$
-console.log(toRegExp(result).test('123'));  // true
-```
-
-```sh
-printf 'start "ABC"\n3 digits\nend\n' | npx --yes regex-for-humans --explain
-```
-
-Node.js 22+, कोई रनटाइम निर्भरता नहीं, TypeScript घोषणाओं के साथ ESM। लाइब्रेरी, [कमांड लाइन](../CLI.md) और वर्कशॉप एक ही कंपाइलर साझा करते हैं। [वर्कशॉप](https://othmaneblial.github.io/Regex-For-Humans/workshop/) को इंस्टॉल की ज़रूरत नहीं।
 
 ## शब्दावली एक नज़र में
 

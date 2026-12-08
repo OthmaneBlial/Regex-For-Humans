@@ -1,22 +1,12 @@
 <div dir="rtl" lang="ar">
 
-<div align="center">
+# Regex For Humans
 
-[![Regex For Humans: التعبير ^#[0-9A-Fa-f]{6}$ وتحت كل جزء منه معناه بإنجليزية بسيطة](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
+اقرأ تعبير JavaScript المنتظم بإنجليزية بسيطة. اعرف الجزء الذي يطابق نصك، ثم عدّل النمط بتغيير كلمات القواعد.
 
-**اكتب التعبيرات المنتظمة بإنجليزية بسيطة. واقرأ الأنماط المدعومة على هيئة قواعد.**
+[جرّب الورشة](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [الموقع](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [الصياغة](../LANGUAGE.md)
 
-تتحول قواعد إنجليزية قصيرة إلى <code dir="ltr">RegExp</code> أصلي في JavaScript، لكل قاعدة جزء ظاهر. الصق تعبيرًا منتظمًا واستعد قواعده.
-
-**[جرّب الورشة](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [الموقع](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [الصياغة](../LANGUAGE.md)**
-
-<div dir="ltr" align="center">
-
-[English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português do Brasil](README.pt-BR.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [हिन्दी](README.hi.md) · **العربية** · [اردو](README.ur.md)
-
-</div>
-
-</div>
+[![شرح تعبير رقم فاتورة. يطابق INV-12 ولا يطابق INV-1.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
 
 <div dir="ltr" align="left">
 
@@ -24,6 +14,14 @@
 printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
   npx --yes regex-for-humans --reverse -
 ```
+
+</div>
+
+يطابق النمط النص كاملًا عندما يتألف من حرفين كبيرين من ASCII ثم شرطة وأربعة أرقام.
+
+<div dir="ltr" align="left">
+
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português do Brasil](README.pt-BR.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [हिन्दी](README.hi.md) · **العربية** · [اردو](README.ur.md)
 
 </div>
 
@@ -57,43 +55,64 @@ end
 
 ## اكتب القواعد، واحصل على التعبير
 
-<table>
-<tr><th>القواعد</th><th>تعبير JavaScript</th></tr>
-<tr><td>
+يبدأ معرّف الفاتورة بـ <code dir="ltr">INV-</code> ويتبعه من رقمين إلى ستة أرقام من ASCII.
 
+<!-- example:invoice -->
 <div dir="ltr" align="left">
 
 ```text
-start "#"
-6 hex digits
+start "INV-"
+between 2 and 6 digits
 end
 ```
 
 </div>
 
-</td><td>
-
 <div dir="ltr" align="left">
 
 ```js
-/^#[0-9A-Fa-f]{6}$/u
+/^INV-\d{2,6}$/u
 ```
 
 </div>
 
-✅ <code dir="ltr">#12aBcF</code> · <code dir="ltr">#000000</code><br>
-❌ <code dir="ltr">#123</code> · <code dir="ltr">#G00000</code>
-
-</td></tr>
-</table>
-
-لكل سطر معنى موثّق، ويضيف جزءًا واحدًا إلى التعبير بالترتيب. الناتج هو التعبير الذي كنت ستكتبه بيدك: <code dir="ltr">?</code> بدل <code dir="ltr">{0,1}</code>، ودون مجموعات زائدة. وأي عبارة غير معروفة تتوقف مع رقم سطرها وعمودها واقتراح لإصلاحها.
-
-[![ست وصفات بالتتابع: القواعد، والتعبير الناتج، ومعنى كل جزء، وما طابقه في مثال](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-reel.svg)](https://othmaneblial.github.io/Regex-For-Humans/workshop/)
+يطابق <code dir="ltr">INV-12</code> و<code dir="ltr">INV-123456</code> ويرفض <code dir="ltr">INV-1</code> و<code dir="ltr">INV-1234567</code>. استبدل <code dir="ltr">between 2 and 6 digits</code> بـ <code dir="ltr">between 4 and 6 digits</code> لترى كيف يتغيّر التعبير والنتائج. [افتح مثال رقم الفاتورة](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=invoice-number)
 
 ## افهم سبب فشل المطابقة
 
-عند فحص رقم فاتورة، يتوقف النمط عند الحرف A بعد رقمين. تتطلب القاعدة خمسة أرقام على الأقل. افتح المثال في الورشة لترى موضع التوقف. [دليل الأمثلة التي لم تتطابق](../FAILURE_EXPLANATIONS.md).
+جرّب <code dir="ltr">INV-1</code>. تتطابق البادئة، لكن الرقم الثاني مفقود. تعرض الورشة موضع توقف المطابقة حين يمكنها التحقق منه.
+
+## التثبيت
+
+<div dir="ltr" align="left">
+
+```sh
+npm install regex-for-humans
+```
+
+</div>
+
+<div dir="ltr" align="left">
+
+```js
+import { compile, toRegExp } from 'regex-for-humans';
+
+const result = compile('start\n3 digits\nend');
+console.log(result.source);                 // ^\d{3}$
+console.log(toRegExp(result).test('123'));  // true
+```
+
+</div>
+
+<div dir="ltr" align="left">
+
+```sh
+printf 'start "ABC"\n3 digits\nend\n' | npx --yes regex-for-humans --explain
+```
+
+</div>
+
+يتطلب Node.js 22+، دون اعتماديات وقت التشغيل، بصيغة ESM مع تعريفات TypeScript. تشترك المكتبة و[سطر الأوامر](../CLI.md) والورشة في مترجم واحد. [الورشة](https://othmaneblial.github.io/Regex-For-Humans/workshop/) لا تحتاج إلى تثبيت.
 
 ## سمِّ ما تلتقطه
 
@@ -128,38 +147,6 @@ toRegExp(compile(rules)).exec('2026-10-10').groups;
 </div>
 
 الالتقاطات مجموعات JavaScript أصلية. اكتب <code dir="ltr">same as capture "year"</code> لتطلب النص نفسه مرة أخرى.
-
-## التثبيت
-
-<div dir="ltr" align="left">
-
-```sh
-npm install regex-for-humans
-```
-
-</div>
-
-<div dir="ltr" align="left">
-
-```js
-import { compile, toRegExp } from 'regex-for-humans';
-
-const result = compile('start\n3 digits\nend');
-console.log(result.source);                 // ^\d{3}$
-console.log(toRegExp(result).test('123'));  // true
-```
-
-</div>
-
-<div dir="ltr" align="left">
-
-```sh
-printf 'start "ABC"\n3 digits\nend\n' | npx --yes regex-for-humans --explain
-```
-
-</div>
-
-يتطلب Node.js 22+، دون اعتماديات وقت التشغيل، بصيغة ESM مع تعريفات TypeScript. تشترك المكتبة و[سطر الأوامر](../CLI.md) والورشة في مترجم واحد. [الورشة](https://othmaneblial.github.io/Regex-For-Humans/workshop/) لا تحتاج إلى تثبيت.
 
 ## المفردات في لمحة
 

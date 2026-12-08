@@ -101,7 +101,7 @@ test("README thousands-separator example finds the expected insertion points", (
 
 test("README's lead demo and optional shortcut match the compiler", () => {
   const demo =
-    /<tr><td>\s*```text\r?\n([\s\S]*?)\r?\n```\s*<\/td><td>\s*```js\r?\n(\/[^\n]+\/[a-z]*)\r?\n```\s*✅ ([^\n]*)<br>\s*❌ ([^\n]*)/u.exec(
+    /<!-- example:invoice -->\s*```text\r?\n([\s\S]*?)\r?\n```\s*```js\r?\n(\/[^\n]+\/[a-z]*)\r?\n```\s*Matches ([^.]+)\. Rejects ([^.]+)\./u.exec(
       readme,
     );
   assert.ok(demo, "README lead example is present");
@@ -114,8 +114,24 @@ test("README's lead demo and optional shortcut match the compiler", () => {
   assert.equal(result.flags, shown[2]);
   const regex = toRegExp(result);
   const examples = (line) => [...line.matchAll(/`([^`]+)`/gu)].map(([, value]) => value);
-  for (const value of examples(positiveLine)) assert.equal(regex.test(value), true, value);
-  for (const value of examples(negativeLine)) assert.equal(regex.test(value), false, value);
+  const positive = examples(positiveLine);
+  const negative = examples(negativeLine);
+  assert.equal(positive.length, 2);
+  assert.equal(negative.length, 2);
+  for (const value of positive) assert.equal(regex.test(value), true, value);
+  for (const value of negative) assert.equal(regex.test(value), false, value);
+
+  const edit = /Change `([^`]+)` to `([^`]+)`\. The resulting regex contains `([^`]+)`/u.exec(
+    readme,
+  );
+  assert.ok(edit);
+  assert.ok(rules.split("\n").includes(edit[1]));
+  const edited = compile(rules.replace(edit[1], edit[2]));
+  assert.ok(edited.source.includes(edit[3]));
+  assert.deepEqual(
+    positive.map((value) => toRegExp(edited).test(value)),
+    [false, true],
+  );
 
   const row = readme.split(/\r?\n/u).find((line) => line.includes('`optional "-"`'));
   assert.ok(row, "README optional shortcut is present");

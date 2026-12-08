@@ -187,8 +187,19 @@ function placed(g, x, y, maxWidth, maxHeight) {
   return `<g transform="translate(${left.toFixed(1)} ${y}) scale(${scale.toFixed(3)})">\n${g.body}\n</g>`;
 }
 
-function card(width, height, sizes, animated = false) {
-  const g = gloss("hex-color", "#12aBcF", sizes.regex);
+function card(width, height, animated = false) {
+  const { positive, negative, flags, rules } = recipe("invoice-number");
+  const sample = positive[0];
+  const miss = negative[0];
+  const g = gloss("invoice-number", sample, animated ? 51 : 83);
+  const regex = new RegExp(compile(rules, { flags }).source, flags);
+  if (!regex.test(sample) || regex.test(miss)) throw new Error("Invoice artwork verdicts drifted.");
+  const inset = animated ? 25 : 62;
+  const titleY = animated ? 37 : 94;
+  const titleSize = animated ? 24 : 52;
+  const glossY = animated ? 52 : 140;
+  const footerY = height - (animated ? 34 : 111);
+  const sampleSize = animated ? 22 : 35;
   const motion = animated
     ? `<style>
 @media (prefers-reduced-motion:no-preference) {
@@ -206,15 +217,18 @@ function card(width, height, sizes, animated = false) {
 </style>`
     : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc">
-<title id="title">Regex For Humans reads a hex color regex</title>
-<desc id="desc">Under each fragment of ${xml(g.compiled.source)} is its English meaning and the part of #12aBcF it matches.</desc>
+<title id="title">Every fragment of an invoice regex explained</title>
+<desc id="desc">The pattern ${xml(regex.toString())} matches ${sample} and rejects ${miss}. The prefix and digit fragments are underlined in the same colors as the matching characters.</desc>
 ${STYLE}
 ${motion}
-<rect class="paper" width="${width}" height="${height}"/>
-<text x="64" y="${sizes.titleY}" font-size="${sizes.title}" font-weight="650" class="ink" font-family="${SANS}">Paste a regex. Read it in English.</text>
-<line x1="64" x2="${width - 64}" y1="${sizes.titleY + 24}" y2="${sizes.titleY + 24}" class="span"/>
-${placed(g, 64, sizes.glossY, width - 128, height - sizes.glossY - 30)}
-${animated ? "" : `<text x="${width - 64}" y="${height - 36}" font-size="21" text-anchor="end" class="ink2" font-family="${SANS}">Regex For Humans</text>`}
+<rect class="paper" width="${width}" height="${height}" rx="12"/>
+<rect class="edge" x="1" y="1" width="${width - 2}" height="${height - 2}" rx="11"/>
+<text x="${inset}" y="${titleY}" font-size="${titleSize}" font-weight="550" class="ink" font-family="${SANS}">${animated ? "Read the invoice pattern" : "Read the regex. Watch it match."}</text>
+${placed(g, inset, glossY, width - 2 * inset, footerY - glossY - 30)}
+<line class="span" x1="${inset}" x2="${width - inset}" y1="${footerY - 29}" y2="${footerY - 29}"/>
+<text x="${inset}" y="${footerY}" font-size="${sampleSize}" class="ink" font-family="${MONO}">${xml(sample)} <tspan class="t-c3" font-family="${SANS}">Matches</tspan></text>
+<text x="${width - inset}" y="${footerY}" text-anchor="end" font-size="${sampleSize}" class="ink" font-family="${MONO}">${xml(miss)} <tspan class="t-c4" font-family="${SANS}">No match</tspan></text>
+${animated ? "" : `<text x="${width - inset}" y="${height - 32}" font-size="23" text-anchor="end" class="ink2" font-family="${SANS}">Regex For Humans</text>`}
 </svg>
 `;
 }
@@ -287,14 +301,8 @@ ${frames.join("\n")}
 }
 
 const assets = new URL("../site/assets/", import.meta.url);
-writeFileSync(
-  new URL("readme-banner.svg", assets),
-  card(1200, 390, { title: 56, titleY: 82, regex: 74, glossY: 132 }, true),
-);
-writeFileSync(
-  new URL("social-card.svg", assets),
-  card(1200, 630, { title: 64, titleY: 138, regex: 92, glossY: 222 }),
-);
+writeFileSync(new URL("readme-banner.svg", assets), card(820, 294, true));
+writeFileSync(new URL("social-card.svg", assets), card(1200, 630));
 writeFileSync(new URL("readme-reel.svg", assets), reel());
 process.stdout.write(
   "Built readme-banner.svg, social-card.svg and readme-reel.svg in site/assets.\n",
