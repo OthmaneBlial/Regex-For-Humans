@@ -830,7 +830,8 @@ button {
   font-size: 13px;
 }
 
-.pg-read input {
+.pg-read input,
+#pg-regex-copy-input {
   width: 100%;
   min-height: 52px;
   padding: 0 16px;

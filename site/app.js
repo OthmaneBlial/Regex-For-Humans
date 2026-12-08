@@ -86,7 +86,7 @@ function resetCopyButtons() {
 for (const control of copyControls) {
   const { button, glyph, label } = control;
   button.addEventListener("click", async () => {
-    const source = document.getElementById(button.dataset.copy ?? "");
+    const source = document.getElementById(button.dataset.copySource ?? button.dataset.copy ?? "");
     if (!source) return;
     const raw =
       source instanceof HTMLTextAreaElement || source instanceof HTMLInputElement
@@ -157,6 +157,9 @@ const readingLink = document.getElementById("pg-reading-link");
 const copyReading = document.getElementById("pg-copy-reading");
 const regexContainer = document.getElementById("pg-regex");
 const regexTextEl = document.getElementById("pg-regex-text");
+const regexCopy = document.querySelector('[data-copy="pg-regex-text"]');
+const regexCopyInput = document.getElementById("pg-regex-copy-input");
+const regexCopyHint = document.getElementById("pg-regex-copy-hint");
 const flagsLabelEl = document.getElementById("pg-flags-label");
 const fragmentsList = document.getElementById("pg-fragments");
 const textTextarea = /** @type {HTMLTextAreaElement | null} */ (document.getElementById("pg-text"));
@@ -269,6 +272,7 @@ try {
   let currentFlags = "u";
   let currentCompiled = null;
   let originalPattern = null;
+  let clipboardForm = "";
   let translationWarning;
   let alignedReading = true;
   let currentColors = [];
@@ -756,6 +760,44 @@ try {
     }));
   }
 
+  function updateRegexCopy() {
+    if (!regexCopy || !regexCopyInput || !regexCopyHint) return;
+    regexCopyInput.hidden = true;
+    regexCopyHint.hidden = true;
+    delete regexCopy.dataset.copySource;
+    regexCopy.disabled = !currentCompiled && !originalPattern;
+
+    let value;
+    if (originalPattern && regexInput) {
+      value = regexInput.value.trim();
+    } else if (currentCompiled && clipboardForm) {
+      const { source, flags } = currentCompiled;
+      if (clipboardForm === "constructor") {
+        value = `new RegExp(${JSON.stringify(source)}, ${JSON.stringify(flags)})`;
+      } else if (clipboardForm.startsWith("python-")) {
+        try {
+          const output = exportRegex(currentRules, { target: "python", flags });
+          // A standalone pattern would hide the export's capture-name mapping.
+          if (output.captures.length === 0)
+            value = /^regex = re\.compile\((.*)\)$/m.exec(output.code)?.[1];
+        } catch {
+          // The export panel explains the unsupported construct.
+        }
+        if (value === undefined) {
+          regexCopy.disabled = true;
+          regexCopyHint.hidden = false;
+        }
+      } else {
+        value = `/${source}/${flags}`;
+      }
+    }
+
+    if (value !== undefined) {
+      regexCopyInput.value = value;
+      regexCopy.dataset.copySource = regexCopyInput.id;
+    }
+  }
+
   function compileAndRender(rules, flags = "u", exampleId = null, reading = null) {
     originalPattern = reading?.original ?? null;
     alignedReading = true;
@@ -823,6 +865,7 @@ try {
       renderExport();
       updateWorkshopLink();
     }
+    updateRegexCopy();
   }
 
   function syncCaretHighlight() {
@@ -901,6 +944,7 @@ try {
     const positive = recipe?.positive ?? FALLBACK_SAMPLES["hex-color"].positive;
     const negative = recipe?.negative ?? FALLBACK_SAMPLES["hex-color"].negative;
     if (mode === "read") setMode("write");
+    clipboardForm = "";
     for (const btn of exampleButtons) {
       btn.setAttribute("aria-pressed", String(btn.dataset.example === id));
     }
@@ -935,8 +979,10 @@ try {
   function translateRegexInput() {
     if (!regexInput || !readStatus || !rulesTextarea) return;
     showPatternReport();
+    clipboardForm = "";
     try {
       const { regex, form } = parseRegexClipboard(regexInput.value);
+      clipboardForm = form;
       const explanation = explain(regex);
       const dialect =
         form === "python-named"
@@ -971,6 +1017,7 @@ try {
       readStatus.textContent = error instanceof Error ? error.message : String(error);
       showPatternReport(regexInput.value);
     }
+    updateRegexCopy();
   }
 
   function updateReadingLink() {
@@ -995,6 +1042,7 @@ try {
   });
 
   function setMode(nextMode, focus = true) {
+    resetCopyButtons();
     mode = nextMode;
     const isRead = mode === "read";
     if (!isRead) playground?.classList.remove("is-unfolding");
@@ -1012,6 +1060,7 @@ try {
       updateReadingLink();
       if (focus) regexInput.focus({ preventScroll: true });
     } else if (rulesTextarea && (!currentCompiled || originalPattern)) {
+      if (!currentCompiled) clipboardForm = "";
       rulesTextarea.closest(".pg-rules-pane")?.removeAttribute("hidden");
       compileAndRender(rulesTextarea.value, currentFlags, null);
     }
