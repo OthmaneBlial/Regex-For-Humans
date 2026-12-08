@@ -1,5 +1,13 @@
 # Distribution decision record
 
+## Before and after the last regex edit
+
+On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=2 npm run verify` passed at `c6ebb3e` with 478 passing Node tests, four existing skips, 864 Chromium checks, 548 Firefox and WebKit checks and 68 homepage and guide checks. The audit found zero vulnerabilities, and the clean npm consumer verified the same 0.1.0 package bytes as the grouped-reading candidate. An earlier three-worker run timed out during a builder screenshot. That case passed twice in isolation at this revision and passed in the full two-worker run.
+
+`a355948` shows the previous and current JavaScript regex after a rule or flag edit. The workshop hides the comparison while the rules are invalid. It uses the last valid pattern as the baseline when compiling succeeds again.
+
+GitHub built Pages commit [3373403](https://github.com/OthmaneBlial/OthmaneBlial.github.io/commit/33734030e2c01009f03b001ef64f82a9dd1ebca1). All 158 public files matched the built SHA-256. Chrome at 1280 and 390 pixels verified the comparison in light and dark themes, raw regex copying, recovery from invalid rules and flag edits. Reading links, replacement, extraction, guides and `llms.txt` also passed live checks.
+
 ## Small groups in short readings
 
 On 8 December 2026, `CI=1 REGEX_TEST_WORKERS=3 npm run verify` passed at `b0eb7b3` with 477 passing Node tests, four existing skips, 862 Chromium checks, 546 Firefox and WebKit checks and 68 homepage and guide checks. The browser checks passed without retries. The audit found zero vulnerabilities. The test-only follow-ups through `1e50eed` produced the same npm archive and all 158 Pages files byte for byte. The full Node 22.23.3 suite passed with 477 tests and five unsupported-feature skips, including the scoped-flag reading test. That test passed on Node 25.9.0.
