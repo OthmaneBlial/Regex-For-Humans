@@ -69,6 +69,40 @@ test("denied storage keeps theme selection and matching usable", async ({ page }
   expect(errors).toEqual([]);
 });
 
+test("the copy button keeps text contrast as rules become invalid or valid", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await ready(page);
+  const states = await page.locator("#rules-input").evaluate(async (editor) => {
+    const copy = document.querySelector("#copy-button");
+    const luminance = (color) =>
+      color
+        .match(/[0-9.]+/gu)
+        .slice(0, 3)
+        .map((channel) => Number(channel) / 255)
+        .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
+        .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+    const results = [];
+    for (const rules of ["unrecognizable rule", '"A"']) {
+      editor.value = rules;
+      editor.dispatchEvent(new Event("input", { bubbles: true }));
+      for (let frame = 0; frame < 3; frame++) {
+        const { backgroundColor, color } = getComputedStyle(copy);
+        const foreground = luminance(color);
+        const background = luminance(backgroundColor);
+        results.push({
+          disabled: copy.disabled,
+          ratio:
+            (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05),
+        });
+        await new Promise(requestAnimationFrame);
+      }
+    }
+    return results;
+  });
+  expect(states.map(({ disabled }) => disabled)).toEqual([true, true, true, false, false, false]);
+  expect(Math.min(...states.map(({ ratio }) => ratio))).toBeGreaterThanOrEqual(4.5);
+});
+
 for (const theme of ["light", "dark"])
   for (const width of [1280, 320])
     test(`${theme} theme keeps captures, controls, errors and diagrams accessible at ${width}px`, async ({
