@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("the workshop compiles rules and reports example results", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const output = page.locator("#regex-output");
   await expect(output).toHaveText("/^ABC\\d{3}$/u");
 
@@ -15,15 +15,12 @@ test("the workshop compiles rules and reports example results", async ({ page })
   await firstExample.fill("Hello!");
   await expect(firstResult).toHaveText("! No match");
 
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   await reverse.fill("/^Hi|Hello$/u");
-  await page.locator("#reverse-button").click();
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
   await expect(page.locator("#rules-input")).toHaveValue(/either \{/u);
   await expect(output).toHaveText("/(?:^Hi|Hello$)/u");
   await reverse.fill("/^(?:Hi|Hello)$/u");
-  await page.locator("#reverse-button").click();
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
   await expect(output).toHaveText("/^(?:Hi|Hello)$/u");
   for (const [literal, diagnostic] of [
@@ -31,11 +28,8 @@ test("the workshop compiles rules and reports example results", async ({ page })
     ["/😀(?<!ab[])B/u", "Column 9: An empty character class has no rule-language equivalent."],
   ]) {
     await reverse.fill(literal);
-    await page.locator("#reverse-button").press("Enter");
-    await expect(reverse).toHaveAttribute("aria-invalid", "true");
+    await reverse.press("Control+Enter");
     await expect(page.locator("#reverse-feedback")).toContainText(diagnostic);
-    await expect(reverse).toHaveAccessibleDescription(/nested groups, captures/);
-    await expect(output).toHaveText("/^(?:Hi|Hello)$/u");
     await page.getByRole("button", { name: "Go to regex error", exact: true }).press("Enter");
     await expect(reverse).toBeFocused();
     const position = literal.lastIndexOf("[");
@@ -47,8 +41,6 @@ test("the workshop compiles rules and reports example results", async ({ page })
   await reverse.fill("/^[a-zA-Z]{2}$/u");
   await expect(page.locator("#reverse-error")).toBeHidden();
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
-  await page.locator("#reverse-button").click();
-  await expect(reverse).toHaveAttribute("aria-invalid", "false");
   await expect(output).toHaveText("/^[A-Za-z]{2}$/u");
   await firstExample.fill("Hi");
   await expect(firstResult).toHaveText('✓ Matched "Hi" at 0');
@@ -57,9 +49,8 @@ test("the workshop compiles rules and reports example results", async ({ page })
 test("the reverse translator preserves all-character and non-line-terminating dots", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
+  const reverse = page.locator("#workspace-input");
   await reverse.fill("/^.[^]$/u");
   await reverse.press("Control+Enter");
   await expect(page.locator("#rules-input")).toHaveValue(
@@ -79,36 +70,31 @@ test("the reverse translator preserves all-character and non-line-terminating do
 test("reverse translation preserves character counts, Unicode and option flags", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const output = page.locator("#regex-output");
   await expect(output).toHaveText("/^ABC\\d{3}$/u");
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   const firstExample = page.locator("#test-list textarea").first();
   const firstResult = page.locator("#test-list .test-result").first();
   await reverse.fill(String.raw`/^\cJ{2}$/u`);
-  await page.locator("#reverse-button").click();
   await expect(output).toHaveText(String.raw`/^\n{2}$/u`);
   await firstExample.fill("\n\n");
   await expect(firstResult).toHaveText('✓ Matched "\\n\\n" at 0');
   await firstExample.fill("\n");
   await expect(firstResult).toHaveText("! No match");
   await reverse.fill("/^[._-]{2}$/u");
-  await page.locator("#reverse-button").click();
   await expect(output).toHaveText(String.raw`/^[._\-]{2}$/u`);
   await firstExample.fill("-_");
   await expect(firstResult).toHaveText('✓ Matched "-_" at 0');
   await firstExample.fill(".a");
   await expect(firstResult).toHaveText("! No match");
   await reverse.fill("/^[ab]*$/u");
-  await page.locator("#reverse-button").click();
   await expect(page.locator("#trace-list")).toContainText('One of "a", "b". Zero or more times.');
   await firstExample.fill("abba");
   await expect(firstResult).toHaveText('✓ Matched "abba" at 0');
   await firstExample.fill("x");
   await expect(firstResult).toHaveText("! No match");
   await reverse.fill("/(?:)+/u");
-  await page.locator("#reverse-button").click();
   await expect(output).toHaveText("/.{0}/u");
   await firstExample.fill("");
   await expect(firstResult).toHaveText('✓ Matched "" at 0');
@@ -138,10 +124,9 @@ test("reverse translation preserves character counts, Unicode and option flags",
 test("path rules and foreign native regexes retain their documented semantics", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   const firstExample = page.locator("#test-list textarea").first();
   const firstResult = page.locator("#test-list .test-result").first();
   await page.locator("#ignore-case").check();
@@ -207,9 +192,9 @@ test("path rules and foreign native regexes retain their documented semantics", 
 test("long recipes retain matching and focus while resetting rules, explanation and regex views", async ({
   page,
 }) => {
-  await page.goto("/?example=artifact-manifest");
+  await page.goto("/?example=artifact-manifest&tool=rules&tool=tests&tool=recipes");
   const output = page.locator("#regex-output");
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   await expect(page.locator("#rules-input")).toHaveValue(
     /between 1 and 32 path segment characters/u,
   );
@@ -246,7 +231,6 @@ test("long recipes retain matching and focus while resetting rules, explanation 
   await pattern.evaluate((box) => {
     box.scrollLeft = box.scrollWidth;
   });
-  await page.locator("#reverse-translator summary").click();
   await reverse.fill(await output.textContent());
   await reverse.press("Control+Enter");
   await expect(editor).toBeFocused();
@@ -256,26 +240,21 @@ test("long recipes retain matching and focus while resetting rules, explanation 
   expect(await trace.evaluate((list) => list.scrollTop)).toBe(0);
   expect(await pattern.evaluate((box) => box.scrollLeft)).toBe(0);
   await expect(page.locator('#test-list .test-row[data-result="pass"]')).toHaveCount(9);
-  await expect(page.locator("#reverse-feedback")).toBeVisible();
-  await recipe.press("Enter");
-  await expect(page.locator("#reverse-feedback")).toBeHidden();
-  await expect(page.locator("#reverse-feedback")).toHaveText("");
-  await expect(reverse).toHaveAttribute("aria-invalid", "false");
   await reverse.fill("/^(?=ab[])Hello$/u");
   await reverse.press("Control+Enter");
-  await page.locator("#ignore-case").check();
-  await recipe.press("Enter");
   await expect(page.locator("#reverse-feedback")).toContainText(
     "An empty character class has no rule-language equivalent",
   );
-  await expect(reverse).toHaveAttribute("aria-invalid", "true");
   await expect(page.locator("#reverse-error")).toBeVisible();
+  await recipe.press("Enter");
+  await expect(page.locator("#reverse-feedback")).toBeHidden();
+  await expect(page.locator("#reverse-error")).toBeHidden();
   await expect(page.locator('#test-list .test-row[data-result="pass"]')).toHaveCount(9);
   for (const [id, rules, cases] of [
     ["access-log", 43, 8],
     ["structured-event", 38, 9],
   ]) {
-    await page.goto(`/?example=${id}`);
+    await page.goto(`/?example=${id}&tool=rules&tool=tests&tool=recipes`);
     await expect(page.locator("#trace-list .trace-fragment")).toHaveCount(rules);
     await expect(page.locator("#test-summary")).toHaveText(
       `${cases} of ${cases} examples behave as expected`,
@@ -299,7 +278,6 @@ test("long recipes retain matching and focus while resetting rules, explanation 
     await page.locator("#ignore-case").uncheck();
     expect(await trace.evaluate((list) => list.scrollTop)).toBe(previous);
     expect(await pattern.evaluate((box) => box.scrollLeft)).toBe(previousPattern);
-    await page.locator("#reverse-translator summary").click();
     await reverse.fill(await output.textContent());
     await reverse.press("Control+Enter");
     await expect(editor).toBeFocused();

@@ -177,7 +177,7 @@ test("quoted previews retain four languages, both palettes and accessible 320px 
       await expect(editor).toHaveValue(source);
       expect(
         await page
-          .locator("#completion-preview")
+          .locator("#completion-preview-field")
           .evaluate((node) => node.scrollWidth > node.clientWidth),
       ).toBe(false);
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(

@@ -465,6 +465,7 @@ select {
 }
 .reader-answer {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px clamp(24px, 4vw, 64px);
   padding: 32px var(--gutter);
 }

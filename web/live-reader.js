@@ -411,10 +411,13 @@ export function mountReader(root, options = {}) {
   input.addEventListener("input", readInput);
   flavor.addEventListener("change", readInput);
   sample.addEventListener("input", tryText);
-  new ResizeObserver(() => {
-    fit(find(".reader-regex .field", HTMLElement), input.value);
-    fit(find(".reader-text .field", HTMLElement), sample.value);
-  }).observe(root);
+  // On the next frame: the new letter size changes the very height being observed.
+  new ResizeObserver(() =>
+    requestAnimationFrame(() => {
+      fit(find(".reader-regex .field", HTMLElement), input.value);
+      fit(find(".reader-text .field", HTMLElement), sample.value);
+    }),
+  ).observe(root);
   for (const control of [input, sample, flavor]) control.disabled = false;
   readInput();
 

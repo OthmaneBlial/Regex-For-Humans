@@ -95,7 +95,9 @@ test("balanced assertion and group previews keep four locales, both themes and 3
       const proposal = await page.locator("#completion-preview").textContent();
       expect(proposal).toContain("not preceded by {\n  digit\n}");
       expect(
-        await page.locator("#completion-preview").evaluate((el) => el.scrollWidth > el.clientWidth),
+        await page
+          .locator("#completion-preview-field")
+          .evaluate((el) => el.scrollWidth > el.clientWidth),
       ).toBe(false);
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
         false,
@@ -305,7 +307,7 @@ test("native typing, Tab, IME and Escape retain their editor behavior", async ({
   await editor.press("Tab");
   await expect(
     browserName === "webkit"
-      ? page.locator("#unicode-mode")
+      ? page.locator("summary", { hasText: "Build a rule" })
       : page.getByRole("link", { name: /Read the syntax/ }),
   ).toBeFocused();
   await expect(editor).toHaveValue("di\n");
@@ -361,7 +363,9 @@ test("suggestions translate in four interfaces and fit both themes at 320px", as
       );
       await expect(page.locator("#completion-preview")).toHaveText(reference);
       expect(
-        await page.locator("#completion-preview").evaluate((el) => el.scrollWidth > el.clientWidth),
+        await page
+          .locator("#completion-preview-field")
+          .evaluate((el) => el.scrollWidth > el.clientWidth),
       ).toBe(false);
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
         false,
