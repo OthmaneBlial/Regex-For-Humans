@@ -17,7 +17,7 @@ export const tools = [
     ...tester(
       "Python",
       "python",
-      raw`re.compile(r"(?P<user>\w+)@(?P<host>[\w.]+)\Z")`,
+      raw`re.compile(r"^(?P<user>\w+)@(?P<host>[\w.]+)\Z")`,
       "ada@example.com",
       ["json-number", "sentence-end", "url-port", "ini-interpolation", "junk-line"],
       [

@@ -1,6 +1,34 @@
 # Changelog
 
-## 0.1.0
+## 0.2.0 (24 December 2026)
+
+**Read any regex**
+
+- Paste a pattern from Python, PHP (PCRE), Go, Java, .NET, Ruby or Rust, bare or with its whole line of code. The reader detects the language, lets you change it, and explains the traps of that engine, such as `$` before a final line break in Python. Tests run in JavaScript on an equivalent pattern, and the answer says so. A pattern that JavaScript cannot run is read and not tested.
+- Readings are complete sentences for long patterns too, in English, French, Spanish and Chinese. Scoped flags such as `(?i:abc)` are part of the sentence.
+- Classic mistakes are named with a text that gets through because of them and the corrected regex: a bare dot in a domain name, `^a|b$` without a group, `[A-z]`, `[1-31]` used as a number range, words inside a character class.
+- A slow regex is proven with a text, timed in a process that is stopped after a limit. When a rewrite is offered, it was compared with the original on many texts first.
+- Compare two regexes and see the texts on which they differ.
+- A failed match names the character that broke it.
+- 122 well-known regexes are regression tests, each compared with its own engine.
+
+**In your tools**
+
+- `npx regex-for-humans --mcp` serves the reader to Claude Code, Codex, Cursor and other MCP clients, with `explain_regex`, `test_regex` and `compare_regexes`.
+- The command line takes a bare pattern, and adds `--flavor`, `--language` and `--compare`.
+- The VS Code extension and the GitHub Action read eight languages and warn about slow regexes. The extension offers the tested rewrite as a quick fix.
+- New library function: `read`.
+
+**Site and workshop**
+
+- A new identity: one color links each part of the regex, its words and the characters it matched.
+- The homepage starts with the paste field. New pages cover each language, 26 common patterns and the symbols people search for, all with the live reader inside.
+- The workshop is rebuilt around one regex and one test text. Every other tool opens when you need it and has its own link, such as `?tool=compare`. Old links and saved drafts still open.
+- A 77-second film shows one bug, its cause and its fix.
+
+**Compatibility.** Existing functions, options and result fields keep working. New fields are added to some results. Links that start with `#read=` can now carry a `flavor`.
+
+## 0.1.0 (8 December 2026)
 
 - Paste `/^\d{4}$/` into the browser or pass it to the CLI. The reading explains the original regex with its original flags. For supported patterns, open editable rules and see when Unicode mode can change the matches.
 - Test a pattern against your own text. The workshop can show where an anchored match stopped and check a possible repair against the failing example. Match tests run in a time-limited worker.

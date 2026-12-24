@@ -185,3 +185,13 @@ test("every row of the README vocabulary table compiles to the regex it shows", 
       assert.equal(compile(block(rule)).source, sources[index], rule);
   }
 });
+
+test("the MCP registry file names this package at this version", () => {
+  /** @param {string} name */
+  const json = (name) => JSON.parse(readFileSync(new URL(`../${name}`, import.meta.url), "utf8"));
+  const [manifest, server] = [json("package.json"), json("server.json")];
+  assert.equal(server.name, manifest.mcpName);
+  assert.equal(server.version, manifest.version);
+  assert.equal(server.packages[0].version, manifest.version);
+  assert.ok(server.description.length <= 100, "the registry refuses more than 100 characters");
+});
