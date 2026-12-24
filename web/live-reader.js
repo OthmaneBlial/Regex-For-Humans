@@ -1,4 +1,4 @@
-import { escapeControls } from "../src/display.js";
+import { escapeControls, quoteText } from "../src/display.js";
 import { PROFILES } from "../src/flavors.js";
 import { FLAVORS, open } from "../src/read.js";
 import { checkSpeed, compareRegexes, exampleTexts, runnable } from "../src/speed.js";
@@ -378,15 +378,17 @@ export function mountReader(root, options = {}) {
       const at = found.stop?.at ?? 0;
       const point = text.codePointAt(at);
       const met = point === undefined ? "" : escapeControls(String.fromCodePoint(point));
+      const rest = found.stop?.rest;
+      const needs = rest ? quoteText(met ? [...rest][0] : rest) : (part?.meaning ?? "");
       verdict.textContent = !part
         ? say("No match")
         : met
           ? say("No match. At character {at} it needs {part}, and finds “{met}”.", {
               at: at + 1,
-              part: part.meaning,
+              part: needs,
               met,
             })
-          : say("No match. The text stops where it needs {part}.", { part: part.meaning });
+          : say("No match. The text stops where it needs {part}.", { part: needs });
     } else if (found.matches.length > 1)
       verdict.textContent = say("{count} matches", {
         count: `${found.matches.length}${found.matches.length === 100 ? "+" : ""}`,

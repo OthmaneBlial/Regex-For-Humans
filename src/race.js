@@ -7,7 +7,7 @@
 /** @typedef {{text: string, left: [number, string, ...(string|null)[]]|null, right: [number, string, ...(string|null)[]]|null}} Difference */
 /** @typedef {{kind: 'race', pattern: Pattern, attacks: Attack[]}|{kind: 'time', pattern: Pattern, text: string}|{kind: 'find', pattern: Pattern, texts: string[]}|{kind: 'compare', left: Pattern, right: Pattern, texts: string[]}|{kind: 'trace', pattern: Pattern, text: string, probe: import('./trace.js').Probe|null, flags: string}} Job */
 /** Who took what: the matches, the characters each part of the pattern took, and where a failed match stopped.
- * @typedef {{matches: [number, number][], spans: [number, number, number][], stop: {at: number, part: number}|null}} Trace
+ * @typedef {{matches: [number, number][], spans: [number, number, number][], stop: {at: number, part: number, rest?: string}|null}} Trace `rest` is what is missing of a plain text
  */
 
 /** A regex this slow is a problem on a server. */
@@ -88,9 +88,12 @@ function compare({ left, right, texts }, report) {
       return true;
     };
     for (let index = 0; index < points.length; ) if (!still(index)) index++;
-    for (const [index, point] of points.entries())
-      for (const plain of ["a", "1", "-", point.toLowerCase()])
+    for (const [index, point] of points.entries()) {
+      // "app-example" shows the odd character better than "appaexample".
+      const joins = /[a-z]/iu.test(points[index - 1]) && /[a-z]/iu.test(points[index + 1]);
+      for (const plain of [...(joins ? ["-"] : []), "a", "1", "-", point.toLowerCase()])
         if (plain === point || still(index, plain)) break;
+    }
     const shortest = points.join("");
     if (shown.has(shape(shortest))) continue;
     shown.add(shape(shortest));
@@ -183,7 +186,28 @@ function trace({ pattern: { source, flags }, text, probe, flags: readFlags }) {
       if (start) {
         const at = start.index + start[0].length;
         if (low) follow({ ...probe, pieces: probe.pieces.slice(0, low) }, start.index, at);
-        result.stop = { at, part: probe.starts[low] ?? 0 };
+        const part = probe.starts[low] ?? 0;
+        result.stop = { at, part };
+        // Of a plain text such as "example.com", say which character is wrong.
+        const letterList = [...(probe.literals[low] ?? "")];
+        const before = probe.pieces.slice(0, low).join("");
+        for (let length = letterList.length - 1; length > 0; length--) {
+          const begun = letterList.slice(0, length).join("");
+          const exact = begun.replace(/[\\^$.*+?()[\]{}|/]/gu, "\\$&");
+          const match = new RegExp(`${before}${exact}`, letters).exec(text);
+          if (!match) continue;
+          const end = match.index + match[0].length;
+          result.spans = [];
+          if (low)
+            follow(
+              { ...probe, pieces: probe.pieces.slice(0, low) },
+              match.index,
+              end - begun.length,
+            );
+          result.spans.push([part, end - begun.length, end]);
+          result.stop = { at: end, part, rest: letterList.slice(length).join("") };
+          break;
+        }
       }
     }
   } catch {

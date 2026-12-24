@@ -424,10 +424,12 @@ select {
 }
 .field[data-whole] .paint > [data-c="a"]:first-of-type::before {
   left: 0;
-  width: var(--gutter);
+  /* One pixel of overlap hides the seam on fractional screen scales. */
+  width: calc(var(--gutter) + 1px);
 }
 .field[data-whole] .paint > [data-c="a"]:last-of-type::after {
   width: 100vw;
+  margin-left: -1px;
 }
 .paint [data-trap] {
   text-decoration: underline 0.1em;

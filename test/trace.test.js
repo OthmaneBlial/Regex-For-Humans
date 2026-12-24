@@ -57,6 +57,16 @@ test("a failed match says where it stopped", () => {
   assert.equal(trace(raw`/^\d{4}$/`, "1234").stoppedAt, null);
 });
 
+test("inside a plain text, a failed match names the wrong character", () => {
+  const address = raw`/^https:\/\/app\.example\.com$/`;
+  const { stop, took } = trace(address, "https://app-example.com");
+  assert.deepEqual([stop.at, stop.rest], [11, ".example.com"]);
+  assert.deepEqual(took, [[raw`https:\/\/app\.example\.com`, "https://app"]]);
+  assert.deepEqual(trace("/^v\\d+-beta$/", "v2-bug").stop, { at: 4, part: 5, rest: "eta" });
+  assert.equal(trace("/hello/i", "say HELp").stop.at, 7);
+  assert.equal(trace("/^hello$/", "x").stop.rest, undefined);
+});
+
 test("famous regexes: no character is given to two parts, nor to a part outside a match", () => {
   let painted = 0;
   let total = 0;

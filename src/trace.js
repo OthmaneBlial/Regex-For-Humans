@@ -4,8 +4,8 @@ import { forEachAtom, isPlace } from "./regex-to-rules.js";
 /** @typedef {import('./regex-to-rules.js').PositionedAtom} PositionedAtom */
 /** The pattern with every part captured, so a match says which characters each part took.
  * A name like p12_3 stands for the part at position 12; loops are read again, one turn at a time.
- * `starts` says where each piece begins in the original pattern.
- * @typedef {{pieces: string[], starts: number[], loops: Record<string, Probe>}} Probe
+ * `starts` says where each piece begins in the original pattern, `literals` the plain text it stands for.
+ * @typedef {{pieces: string[], starts: number[], literals: (string|undefined)[], loops: Record<string, Probe>}} Probe
  */
 
 const LONGEST = 4000;
@@ -71,7 +71,12 @@ export function probeOf({ atoms, source, place }) {
         return group ? `\\${group}` : whole;
       }),
     );
-    return { pieces, starts: list.map(({ index, end }) => place(index, end)[0]), loops };
+    return {
+      pieces,
+      starts: list.map(({ index, end }) => place(index, end)[0]),
+      literals: list.map(({ literal, kind }) => (kind === null ? literal : undefined)),
+      loops,
+    };
   };
   return probe(atoms);
 }
