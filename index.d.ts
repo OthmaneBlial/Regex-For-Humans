@@ -326,6 +326,10 @@ export interface ReadingNote {
   /** An "error" means the chosen engine refuses this syntax. */
   severity: "error" | "warning" | "info";
   message: string;
+  /** For a classic mistake: where it is in the regex, and what to write instead when that is certain. */
+  start?: number;
+  end?: number;
+  replacement?: string | null;
 }
 export interface RegexReading extends RegexExplanation {
   flavor: RegexFlavor;

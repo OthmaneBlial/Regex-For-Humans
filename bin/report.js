@@ -2,6 +2,7 @@ import { escapeControls } from "../src/display.js";
 import { PROFILES } from "../src/flavors.js";
 import { read } from "../src/read.js";
 import { runnable } from "../src/speed.js";
+import { mend } from "../src/traps.js";
 import { runJob } from "./run-job.js";
 
 /** @typedef {import('../index.d.ts').RegexReading} RegexReading */
@@ -29,7 +30,8 @@ export function readingLines(
   const pattern = whole ? shown.map(paint).join("") : escapeControls(source);
   const width = Math.min(20, Math.max(0, ...shown.map((part) => part.length)));
   return [
-    flavor === "javascript"
+    // A bare pattern with plain slashes is not a valid literal.
+    flavor === "javascript" && !/(?<!\\)\//u.test(source)
       ? `/${pattern}/${flags}`
       : `${labelOf(flavor)}: ${pattern}${flags ? ` (${flags})` : ""}`,
     escapeControls(summary),
@@ -40,6 +42,17 @@ export function readingLines(
         ? [`  ${paint(part, index)}`, `  ${arrow}`]
         : [`  ${paint(part, index)}${" ".repeat(width - part.length + 2)}${arrow}`];
     }),
+  ];
+}
+
+/** What to know about the pattern, and how to write it when it holds a classic mistake.
+ * @param {RegexReading} reading
+ */
+export function noteLines(reading) {
+  const mended = mend(reading);
+  return [
+    ...new Set(reading.notes.map(({ message }) => message)),
+    ...(mended ? [`  ${escapeControls(mended)}`] : []),
   ];
 }
 

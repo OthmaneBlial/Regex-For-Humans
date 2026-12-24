@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { read } from "../index.js";
+import { mend } from "../src/traps.js";
 
 const raw = String.raw;
 
@@ -93,4 +94,30 @@ test("a pattern no engine accepts says what is wrong and where", () => {
     );
   assert.throws(() => read("  "), /Paste a regex first/u);
   assert.throws(() => read("const re = new RegExp(source);"), /not written in this code/u);
+});
+
+test("classic mistakes are named, located and mended", () => {
+  const mended = (input) => {
+    const reading = read(input);
+    return [
+      reading.notes.filter(({ start }) => start !== undefined).map(({ code }) => code),
+      mend(reading),
+    ];
+  };
+  assert.deepEqual(mended(raw`^https://app.example\.com$`), [
+    ["wildDot"],
+    raw`^https://app\.example\.com$`,
+  ]);
+  assert.deepEqual(mended(raw`re.match(r"^\d{1,3}.\d{1,3}$", ip)`), [
+    ["wildDot"],
+    raw`^\d{1,3}\.\d{1,3}$`,
+  ]);
+  assert.deepEqual(mended("/^cat|dog|bird$/i"), [["looseChoice"], "^(?:cat|dog|bird)$"]);
+  assert.deepEqual(mended("/^[A-z]+$/"), [["wideRange"], "^[A-Za-z]+$"]);
+  assert.deepEqual(mended("/^[1-31]$/"), [["digitRange"], null]);
+  assert.deepEqual(mended(raw`/\.[com|org]$/`), [["wordsInClass"], raw`\.(?:com|org)$`]);
+  for (const fine of [raw`/^\s+|\s+$/g`, "/h.t/", "/<.+>/", raw`/^\d+\.\d{2}$/`, "/[a-z.]/"])
+    assert.deepEqual(mended(fine), [[], null], fine);
+  for (const language of ["en", "fr", "es", "zh-CN"])
+    assert.match(read("/[A-z]/", { language }).notes[0].message, /A-Za-z/u);
 });

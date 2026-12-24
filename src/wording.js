@@ -367,6 +367,13 @@ const en = {
     unknown: "These two regexes could not be compared here.",
   },
   notes: {
+    wildDot: () => "This dot matches any character, not only a dot. Write \\. for a real dot.",
+    looseChoice: () =>
+      "^ applies only to the first choice and $ only to the last one. Group the choices to check the whole text.",
+    wideRange: (syntax) => `${syntax} also matches [ \\ ] ^ _ and the backtick. Write A-Za-z.`,
+    digitRange: (syntax, range) => `${syntax} matches one digit, not a number in ${range}.`,
+    wordsInClass: (syntax) =>
+      `${syntax} matches one character, not one of the words. Use (?:…) for words.`,
     notSupported: (label, syntax) => `${label} does not support ${syntax}.`,
     lateFlags: (label, syntax) => `${label} only accepts ${syntax} at the start of a pattern.`,
     pythonZ: () => `\\z needs Python 3.14 or newer.`,
@@ -693,6 +700,15 @@ const fr = {
     unknown: "Ces deux regex n’ont pas pu être comparées ici.",
   },
   notes: {
+    wildDot: () =>
+      "Ce point accepte n’importe quel caractère, pas seulement un point. Écris \\. pour un vrai point.",
+    looseChoice: () =>
+      "^ ne concerne que le premier choix et $ que le dernier. Groupe les choix pour vérifier tout le texte.",
+    wideRange: (syntax) => `${syntax} accepte aussi [ \\ ] ^ _ et l’accent grave. Écris A-Za-z.`,
+    digitRange: (syntax, range) =>
+      `${syntax} accepte un seul chiffre, pas un nombre dans ${range}.`,
+    wordsInClass: (syntax) =>
+      `${syntax} accepte un seul caractère, pas un des mots. Utilise (?:…) pour des mots.`,
     notSupported: (label, syntax) => `${label} n’accepte pas ${syntax}.`,
     lateFlags: (label, syntax) => `${label} n’accepte ${syntax} qu’au début du motif.`,
     pythonZ: () => `\\z demande Python 3.14 ou plus récent.`,
@@ -1015,6 +1031,14 @@ const es = {
     unknown: "Estas dos regex no se pudieron comparar aquí.",
   },
   notes: {
+    wildDot: () =>
+      "Este punto acepta cualquier carácter, no solo un punto. Escribe \\. para un punto real.",
+    looseChoice: () =>
+      "^ solo afecta a la primera opción y $ solo a la última. Agrupa las opciones para comprobar todo el texto.",
+    wideRange: (syntax) => `${syntax} también acepta [ \\ ] ^ _ y el acento grave. Escribe A-Za-z.`,
+    digitRange: (syntax, range) => `${syntax} acepta un solo dígito, no un número en ${range}.`,
+    wordsInClass: (syntax) =>
+      `${syntax} acepta un solo carácter, no una de las palabras. Usa (?:…) para palabras.`,
     notSupported: (label, syntax) => `${label} no admite ${syntax}.`,
     lateFlags: (label, syntax) => `${label} solo admite ${syntax} al inicio del patrón.`,
     pythonZ: () => `\\z necesita Python 3.14 o posterior.`,
@@ -1292,6 +1316,11 @@ const zh = {
     unknown: "这里无法比较这两个正则。",
   },
   notes: {
+    wildDot: () => "这个点匹配任意字符，而不只是点。要匹配真正的点，请写 \\.。",
+    looseChoice: () => "^ 只作用于第一个选项，$ 只作用于最后一个。请把选项分组以检查整个文本。",
+    wideRange: (syntax) => `${syntax} 还会匹配 [ \\ ] ^ _ 和反引号。请写 A-Za-z。`,
+    digitRange: (syntax, range) => `${syntax} 只匹配一位数字，而不是 ${range} 之间的数。`,
+    wordsInClass: (syntax) => `${syntax} 只匹配一个字符，而不是其中一个单词。单词请用 (?:…)。`,
     notSupported: (label, syntax) => `${label} 不支持 ${syntax}。`,
     lateFlags: (label, syntax) => `${label} 只允许 ${syntax} 出现在模式开头。`,
     pythonZ: () => `\\z 需要 Python 3.14 或更高版本。`,

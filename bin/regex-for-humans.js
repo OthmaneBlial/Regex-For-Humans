@@ -15,7 +15,14 @@ import {
 } from "../src/regex-literal.js";
 import { checkSpeed, compareRegexes } from "../src/speed.js";
 import { unwrap } from "../src/unwrap.js";
-import { comparisonLines, foundLine, readingLines, speedLines, tryTexts } from "./report.js";
+import {
+  comparisonLines,
+  foundLine,
+  noteLines,
+  readingLines,
+  speedLines,
+  tryTexts,
+} from "./report.js";
 import { runJob } from "./run-job.js";
 
 const usage = String.raw`Usage: regex-for-humans [options] <regex> [text]
@@ -98,7 +105,7 @@ async function readRegex(input, text, options, { json, comparing }) {
   const colored = stdout.isTTY && !("NO_COLOR" in process.env);
   print([
     ...readingLines(reading, colored ? paint : undefined),
-    ...reading.notes.map(({ message }) => message),
+    ...noteLines(reading),
     ...speedLines(speed),
   ]);
   if (tried[0] === undefined) return;

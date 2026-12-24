@@ -6,6 +6,7 @@ import {
   comparisonLines,
   foundLine,
   labelOf,
+  noteLines,
   readingLines,
   speedLines,
   tryTexts,
@@ -70,7 +71,7 @@ const TOOLS = [
         ...(reading.detected === "default" && others.length
           ? [`Read as ${labelOf(reading.flavor)}. Also valid in: ${others.join(", ")}.`]
           : []),
-        ...reading.notes.map(({ message }) => message),
+        ...noteLines(reading),
         ...speedLines(speed),
       ];
     },
@@ -108,7 +109,7 @@ const TOOLS = [
       return [
         `${right} of ${all.length} texts behave as expected.`,
         ...lines,
-        ...reading.notes.map(({ message }) => message),
+        ...noteLines(reading),
       ];
     },
   },

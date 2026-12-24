@@ -2,6 +2,7 @@ import { FlavorError, PROFILES, translate } from "./flavors.js";
 import { LIMITS } from "./limits.js";
 import { optionsMeaning } from "./reading-words.js";
 import { describe, forEachAtom, nativeReading, readAll } from "./regex-to-rules.js";
+import { findTraps } from "./traps.js";
 import { unwrap } from "./unwrap.js";
 import { wordingFor } from "./wording.js";
 
@@ -175,6 +176,13 @@ export function openPattern(
       language,
       reading: nativeReading(pattern, flags),
     });
+    /** @type {OpenTree} */
+    const tree = {
+      atoms: readAll(pattern, flags, nativeReading(pattern, flags)),
+      source: pattern,
+      flags,
+      place: (start, end) => [start, end],
+    };
     const names = new RegExp(`${pattern}|`, regex.flags).exec("");
     const count = (names?.length ?? 1) - 1;
     return {
@@ -184,15 +192,10 @@ export function openPattern(
         summary,
         phrases,
         fragments,
-        notes: [],
+        notes: trapNotes(tree, pattern, flags, words),
         javascript: { source: pattern, flags, captures: captureList(pattern, count) },
       },
-      tree: {
-        atoms: readAll(pattern, flags, nativeReading(pattern, flags)),
-        source: pattern,
-        flags,
-        place: (start, end) => [start, end],
-      },
+      tree,
     };
   }
 
@@ -263,21 +266,37 @@ export function openPattern(
     })),
     fragments,
     notes: [
-      ...translated.notes,
-      {
-        code: javascript ? "translated" : "untestable",
-        severity: /** @type {const} */ ("info"),
-        values: [label],
-      },
-    ].map(({ code, severity, values }) => ({
-      code,
-      severity,
-      message: words.notes[code](values[0] ?? label, values[1] ?? ""),
-    })),
+      ...trapNotes(tree, pattern, letters, words),
+      ...[
+        ...translated.notes,
+        {
+          code: javascript ? "translated" : "untestable",
+          severity: /** @type {const} */ ("info"),
+          values: [label],
+        },
+      ].map(({ code, severity, values }) => ({
+        code,
+        severity,
+        message: words.notes[code](values[0] ?? label, values[1] ?? ""),
+      })),
+    ],
     javascript,
   };
   return { reading: result, tree };
 }
+
+/** @param {OpenTree} tree @param {string} pattern @param {string} options @param {import('./wording.js').Wording} words
+ * @returns {import('../index.d.ts').ReadingNote[]}
+ */
+const trapNotes = (tree, pattern, options, words) =>
+  findTraps(tree, pattern, options).map(({ code, values, start, end, replacement }) => ({
+    code,
+    severity: "warning",
+    message: words.notes[code](values[0], values[1] ?? ""),
+    start,
+    end,
+    replacement,
+  }));
 
 /** Name the captures of a native pattern, in order. @param {string} pattern @param {number} count */
 function captureList(pattern, count) {
