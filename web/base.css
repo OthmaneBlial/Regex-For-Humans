@@ -368,7 +368,8 @@ select {
   letter-spacing: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  word-break: break-all;
+  /* Not word-break: break-all: WebKit then needs minutes for an emoji before many hard spaces. */
+  line-break: anywhere;
   tab-size: 4;
 }
 .field[data-lines="1"] > * {

@@ -1,6 +1,14 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
+/** What WebKit reports for a half-loaded worker when a page with intercepted requests is left. */
+const abandoned =
+  /race-worker\.js\S* due to access control checks\.$|^Importing a module script failed\.$/u;
+const collectErrors = (page, errors) =>
+  page.on("pageerror", ({ message }) => {
+    if (!abandoned.test(message)) errors.push(message);
+  });
+
 const scenarios = JSON.parse(
   readFileSync(new URL("../fixtures/product-scenarios.json", import.meta.url), "utf8"),
 );
@@ -41,7 +49,7 @@ for (const [index, payload] of invalid.entries()) {
     page,
   }) => {
     const errors = [];
-    page.on("pageerror", (error) => errors.push(error.message));
+    collectErrors(page, errors);
     const editor = page.locator("#rules-input");
     const output = page.locator("#regex-output");
     const buttons = page.locator("#example-list button");
@@ -84,7 +92,7 @@ test("late malformed recipes preserve edits and valid normalized boundary data l
   page,
 }) => {
   const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
+  collectErrors(page, errors);
   let release;
   await page.route("**/product-scenarios.json*", async (route) => {
     await new Promise((resolve) => {
