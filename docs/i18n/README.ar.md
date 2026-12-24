@@ -28,7 +28,9 @@
 
 يبدو أن النمط <code dir="ltr">^https://app.example&#92;.com$</code> يسمح بعنوان واحد فقط. لكنه يسمح أيضًا بـ <code dir="ltr">https://app-example.com</code>، لأن النقطة الأولى بلا شرطة مائلة عكسية فتعني «أي حرف».
 
-يحدد القارئ هذه النقطة، ويعرض العنوان الذي تسلل، ويكتب التعبير المصحح. [جرّبه](https://othmaneblial.github.io/Regex-For-Humans/)
+يحدد القارئ هذه النقطة، ويعرض العنوان الذي تسلل، ويكتب التعبير المصحح. [جرّبه](https://othmaneblial.github.io/Regex-For-Humans/) · [شاهد الفيلم، دقيقة و17 ثانية (بالإنجليزية)](https://othmaneblial.github.io/Regex-For-Humans/#film)
+
+<a href="https://othmaneblial.github.io/Regex-For-Humans/#film"><img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/demo.gif" width="880" alt="The regex ^https://app.example\.com$ lets https://app-example.com in, and a login token is sent to it. Regex For Humans reads the regex in plain words, shows that address, and adds one backslash. The address is then refused."></a>
 
 ## اقرأ أي نمط
 

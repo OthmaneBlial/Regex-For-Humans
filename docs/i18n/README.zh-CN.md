@@ -26,7 +26,9 @@
 
 正则 `^https://app.example\.com$` 看起来只放行一个地址。它也放行 `https://app-example.com`，因为第一个点前面没有反斜杠，表示“任意字符”。
 
-阅读器会标出这个点，给出漏过去的地址，并写出修好的正则。 [试一试](https://othmaneblial.github.io/Regex-For-Humans/)
+阅读器会标出这个点，给出漏过去的地址，并写出修好的正则。 [试一试](https://othmaneblial.github.io/Regex-For-Humans/) · [看短片（1 分 17 秒，英语）](https://othmaneblial.github.io/Regex-For-Humans/#film)
+
+<a href="https://othmaneblial.github.io/Regex-For-Humans/#film"><img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/demo.gif" width="880" alt="The regex ^https://app.example\.com$ lets https://app-example.com in, and a login token is sent to it. Regex For Humans reads the regex in plain words, shows that address, and adds one backslash. The address is then refused."></a>
 
 ## 读懂任何正则
 

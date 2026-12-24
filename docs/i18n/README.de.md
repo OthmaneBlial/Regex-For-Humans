@@ -26,7 +26,9 @@ Sieh, was er findet, welchen Fehler er versteckt und welcher Text ihn aufhängt.
 
 Das Muster `^https://app.example\.com$` scheint nur eine Adresse zuzulassen. Es lässt auch `https://app-example.com` durch, denn der erste Punkt hat keinen Backslash und bedeutet „beliebiges Zeichen“.
 
-Der Leser markiert diesen Punkt, zeigt die durchgerutschte Adresse und schreibt den korrigierten Regex. [Ausprobieren](https://othmaneblial.github.io/Regex-For-Humans/)
+Der Leser markiert diesen Punkt, zeigt die durchgerutschte Adresse und schreibt den korrigierten Regex. [Ausprobieren](https://othmaneblial.github.io/Regex-For-Humans/) · [Film ansehen, 1 min 17 s (Englisch)](https://othmaneblial.github.io/Regex-For-Humans/#film)
+
+<a href="https://othmaneblial.github.io/Regex-For-Humans/#film"><img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/demo.gif" width="880" alt="The regex ^https://app.example\.com$ lets https://app-example.com in, and a login token is sent to it. Regex For Humans reads the regex in plain words, shows that address, and adds one backslash. The address is then refused."></a>
 
 ## Jedes Muster lesen
 

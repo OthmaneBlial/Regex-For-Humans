@@ -26,7 +26,9 @@ Veja o que ele aceita, o erro que ele esconde e o texto que o trava.
 
 O padrão `^https://app.example\.com$` parece aceitar um só endereço. Ele também deixa passar `https://app-example.com`, porque o primeiro ponto não tem barra invertida e significa “qualquer caractere”.
 
-O leitor marca esse ponto, mostra o endereço que passa e escreve o regex corrigido. [Experimente](https://othmaneblial.github.io/Regex-For-Humans/)
+O leitor marca esse ponto, mostra o endereço que passa e escreve o regex corrigido. [Experimente](https://othmaneblial.github.io/Regex-For-Humans/) · [Ver o filme, 1 min 17 s (em inglês)](https://othmaneblial.github.io/Regex-For-Humans/#film)
+
+<a href="https://othmaneblial.github.io/Regex-For-Humans/#film"><img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/demo.gif" width="880" alt="The regex ^https://app.example\.com$ lets https://app-example.com in, and a login token is sent to it. Regex For Humans reads the regex in plain words, shows that address, and adds one backslash. The address is then refused."></a>
 
 ## Ler qualquer padrão
 

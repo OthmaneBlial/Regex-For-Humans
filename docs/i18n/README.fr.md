@@ -26,7 +26,9 @@ Voyez ce qu’il accepte, l’erreur qu’il cache et le texte qui le bloque.
 
 Le motif `^https://app.example\.com$` semble n’autoriser qu’une adresse. Il laisse aussi passer `https://app-example.com`, car le premier point n’a pas de barre oblique inverse et signifie « n’importe quel caractère ».
 
-Le lecteur marque ce point, montre l’adresse qui passe et écrit le regex corrigé. [Essayer](https://othmaneblial.github.io/Regex-For-Humans/)
+Le lecteur marque ce point, montre l’adresse qui passe et écrit le regex corrigé. [Essayer](https://othmaneblial.github.io/Regex-For-Humans/) · [Voir le film, 1 min 17 s (en anglais)](https://othmaneblial.github.io/Regex-For-Humans/#film)
+
+<a href="https://othmaneblial.github.io/Regex-For-Humans/#film"><img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/demo.gif" width="880" alt="The regex ^https://app.example\.com$ lets https://app-example.com in, and a login token is sent to it. Regex For Humans reads the regex in plain words, shows that address, and adds one backslash. The address is then refused."></a>
 
 ## Lire n’importe quel motif
 

@@ -26,7 +26,9 @@
 
 `^https://app.example\.com$` は一つのアドレスだけを通すように見えます。実際には `https://app-example.com` も通します。最初のドットにバックスラッシュがなく、「任意の文字」を意味するからです。
 
-リーダーはそのドットに印を付け、すり抜けるアドレスを示し、直した正規表現を書きます。 [試す](https://othmaneblial.github.io/Regex-For-Humans/)
+リーダーはそのドットに印を付け、すり抜けるアドレスを示し、直した正規表現を書きます。 [試す](https://othmaneblial.github.io/Regex-For-Humans/) · [動画を見る（1分17秒、英語）](https://othmaneblial.github.io/Regex-For-Humans/#film)
+
+<a href="https://othmaneblial.github.io/Regex-For-Humans/#film"><img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/demo.gif" width="880" alt="The regex ^https://app.example\.com$ lets https://app-example.com in, and a login token is sent to it. Regex For Humans reads the regex in plain words, shows that address, and adds one backslash. The address is then refused."></a>
 
 ## どんなパターンも読む
 

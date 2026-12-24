@@ -24,7 +24,9 @@ See what it matches, the mistake it hides, and the text that makes it hang.
 
 The pattern `^https://app.example\.com$` looks like it lets one address in. It also lets in `https://app-example.com`, because the first dot has no backslash and means "any character".
 
-The reader marks that dot, shows the address that slips through, and writes the fixed regex. [Try it](https://othmaneblial.github.io/Regex-For-Humans/)
+The reader marks that dot, shows the address that slips through, and writes the fixed regex. [Try it](https://othmaneblial.github.io/Regex-For-Humans/) · [Watch the film, 1 min 17 s](https://othmaneblial.github.io/Regex-For-Humans/#film)
+
+<a href="https://othmaneblial.github.io/Regex-For-Humans/#film"><img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/demo.gif" width="880" alt="The regex ^https://app.example\.com$ lets https://app-example.com in, and a login token is sent to it. Regex For Humans reads the regex in plain words, shows that address, and adds one backslash. The address is then refused."></a>
 
 ## Read any pattern
 

@@ -1,0 +1,115 @@
+1
+00:00:00,350 --> 00:00:03,480
+One character in this line lets a stranger in.
+
+2
+00:00:03,500 --> 00:00:05,860
+This regex is a guard.
+
+3
+00:00:05,880 --> 00:00:08,820
+Your app sends its login token to one address,
+
+4
+00:00:08,840 --> 00:00:10,230
+and nowhere else.
+
+5
+00:00:10,250 --> 00:00:13,681
+It works. The tests pass. It ships.
+
+6
+00:00:14,100 --> 00:00:16,474
+Then somebody registers this name.
+
+7
+00:00:17,000 --> 00:00:18,701
+And the guard lets it in.
+
+8
+00:00:19,900 --> 00:00:22,782
+Paste the same line into Regex For Humans,
+
+9
+00:00:22,802 --> 00:00:25,480
+and it reads it back in plain words.
+
+10
+00:00:25,500 --> 00:00:27,744
+App. Then any character.
+
+11
+00:00:27,764 --> 00:00:30,280
+Then example dot com.
+
+12
+00:00:30,300 --> 00:00:32,880
+Any character. That's the hole.
+
+13
+00:00:32,900 --> 00:00:35,330
+It shows you the address that slips through.
+
+14
+00:00:35,350 --> 00:00:37,380
+And it writes the fix.
+
+15
+00:00:37,400 --> 00:00:41,144
+One backslash. Now the stranger stays outside.
+
+16
+00:00:42,100 --> 00:00:44,320
+Some regexes don't let strangers in.
+
+17
+00:00:44,340 --> 00:00:46,180
+They just never finish.
+
+18
+00:00:46,200 --> 00:00:48,549
+It builds the text that hangs this one,
+
+19
+00:00:48,569 --> 00:00:50,035
+rewrites the regex,
+
+20
+00:00:50,055 --> 00:00:53,780
+and checks that both agree on fifteen hundred texts.
+
+21
+00:00:53,800 --> 00:00:56,218
+Python, PHP, Go,
+
+22
+00:00:56,238 --> 00:00:58,679
+Java, C sharp, Ruby,
+
+23
+00:00:58,699 --> 00:01:01,480
+Rust. It reads them all.
+
+24
+00:01:01,500 --> 00:01:03,082
+And your coding agent can ask it,
+
+25
+00:01:03,102 --> 00:01:05,280
+before it writes the next one.
+
+26
+00:01:05,300 --> 00:01:07,799
+No AI. No account.
+
+27
+00:01:07,819 --> 00:01:10,480
+Your pattern stays on your device.
+
+28
+00:01:10,500 --> 00:01:12,012
+Regex For Humans.
+
+29
+00:01:12,032 --> 00:01:14,651
+Paste a regex. Read what it says.

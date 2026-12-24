@@ -26,7 +26,9 @@
 
 पैटर्न `^https://app.example\.com$` एक ही पते को आने देता दिखता है। वह `https://app-example.com` को भी आने देता है, क्योंकि पहले डॉट के आगे बैकस्लैश नहीं है और उसका मतलब “कोई भी अक्षर” है।
 
-रीडर उस डॉट को दिखाता है, जो पता निकल जाता है उसे बताता है और ठीक किया हुआ regex लिखता है। [आज़माएँ](https://othmaneblial.github.io/Regex-For-Humans/)
+रीडर उस डॉट को दिखाता है, जो पता निकल जाता है उसे बताता है और ठीक किया हुआ regex लिखता है। [आज़माएँ](https://othmaneblial.github.io/Regex-For-Humans/) · [फ़िल्म देखें, 1 मिनट 17 सेकंड (अंग्रेज़ी)](https://othmaneblial.github.io/Regex-For-Humans/#film)
+
+<a href="https://othmaneblial.github.io/Regex-For-Humans/#film"><img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/demo.gif" width="880" alt="The regex ^https://app.example\.com$ lets https://app-example.com in, and a login token is sent to it. Regex For Humans reads the regex in plain words, shows that address, and adds one backslash. The address is then refused."></a>
 
 ## कोई भी पैटर्न पढ़ें
 

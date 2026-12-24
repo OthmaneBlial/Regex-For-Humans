@@ -26,7 +26,9 @@ Mira qué acepta, el error que esconde y el texto que lo bloquea.
 
 El patrón `^https://app.example\.com$` parece admitir una sola dirección. También deja pasar `https://app-example.com`, porque el primer punto no lleva barra invertida y significa «cualquier carácter».
 
-El lector marca ese punto, muestra la dirección que se cuela y escribe el regex corregido. [Pruébalo](https://othmaneblial.github.io/Regex-For-Humans/)
+El lector marca ese punto, muestra la dirección que se cuela y escribe el regex corregido. [Pruébalo](https://othmaneblial.github.io/Regex-For-Humans/) · [Ver el vídeo, 1 min 17 s (en inglés)](https://othmaneblial.github.io/Regex-For-Humans/#film)
+
+<a href="https://othmaneblial.github.io/Regex-For-Humans/#film"><img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/demo.gif" width="880" alt="The regex ^https://app.example\.com$ lets https://app-example.com in, and a login token is sent to it. Regex For Humans reads the regex in plain words, shows that address, and adds one backslash. The address is then refused."></a>
 
 ## Leer cualquier patrón
 

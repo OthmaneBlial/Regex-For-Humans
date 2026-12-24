@@ -28,7 +28,9 @@
 
 پیٹرن <code dir="ltr">^https://app.example&#92;.com$</code> بظاہر ایک ہی پتے کو آنے دیتا ہے۔ یہ <code dir="ltr">https://app-example.com</code> کو بھی آنے دیتا ہے، کیونکہ پہلے نقطے کے آگے بیک سلیش نہیں اور اس کا مطلب ”کوئی بھی حرف“ ہے۔
 
-ریڈر اس نقطے کو نشان زد کرتا ہے، نکل جانے والا پتہ دکھاتا ہے اور درست ریجیکس لکھتا ہے۔ [آزمائیں](https://othmaneblial.github.io/Regex-For-Humans/)
+ریڈر اس نقطے کو نشان زد کرتا ہے، نکل جانے والا پتہ دکھاتا ہے اور درست ریجیکس لکھتا ہے۔ [آزمائیں](https://othmaneblial.github.io/Regex-For-Humans/) · [فلم دیکھیں، 1 منٹ 17 سیکنڈ (انگریزی)](https://othmaneblial.github.io/Regex-For-Humans/#film)
+
+<a href="https://othmaneblial.github.io/Regex-For-Humans/#film"><img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/demo.gif" width="880" alt="The regex ^https://app.example\.com$ lets https://app-example.com in, and a login token is sent to it. Regex For Humans reads the regex in plain words, shows that address, and adds one backslash. The address is then refused."></a>
 
 ## کوئی بھی پیٹرن پڑھیں
 

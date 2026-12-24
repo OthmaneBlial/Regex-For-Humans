@@ -82,7 +82,7 @@ read(String.raw\`${escapeHtml(EXAMPLE.input)}\`).summary;
       </dl>`;
 
 const film = existsSync(new URL("site/assets/film.mp4", root))
-  ? `<section class="film" aria-labelledby="film-title">
+  ? `<section class="film" id="film" aria-labelledby="film-title">
       <div class="film-words">
         <h2 id="film-title">One dot, one stranger inside</h2>
         <p>An allow-list, a regex nobody could read, and the character that let another site in. The film shows the bug, then the fix.</p>
