@@ -1,19 +1,42 @@
-# Show HN briefing
+# Show HN, facts only
 
-Use the [interactive reader](https://othmaneblial.github.io/Regex-For-Humans/#playground). The current Pages build passed its live checks. A visitor can paste a regex straight away without an account or download. In your own title, describe reading a JavaScript regex in plain English. Lead with the task and keep the name, version and grammar jargon optional.
+You write the title, the text and every answer. HN's guidelines say: "Please don't put generated text in HN posts." So nothing here is a draft. [Guidelines](https://news.ycombinator.com/newsguidelines.html) · [Show HN](https://news.ycombinator.com/showhn.html)
 
-Write the submission and every reply in your own words. Plan for a weekday US morning when you can spend several hours with the thread. Ask for no votes or comments in advance. If someone finds a bug, get a short public example, turn it into a test, and link to the fix after it reaches the live tool. [Show HN guidelines](https://news.ycombinator.com/showhn.html) · [HN guidelines](https://news.ycombinator.com/newsguidelines.html)
+Before you post: open the site on your phone and on a computer, and try the three examples below. If one is broken, fix it first.
 
-| Likely question | Facts to draw on |
+## What people can do in ten seconds
+
+- The page opens on `^https://app.example\.com$`. The first dot has no backslash. The page shows `https://app-example.com` as a text that gets in, and **Fix the regex** adds the backslash.
+- `^(\w+\s?)*$` is reported as slow, with the text that shows it and a rewrite. The rewrite gave the same result as the original on 1,505 test texts.
+- `(?P<year>\d{4})\Z` is recognised as Python and read as it is.
+
+## How it works
+
+- Your pattern is parsed, then sentences are built from the tree with fixed rules. There is no language model at runtime.
+- It reads the syntax of JavaScript, Python, PHP (PCRE), Go, Java, .NET, Ruby and Rust. It guesses which one, and you can change it.
+- Tests always run in JavaScript, on an equivalent pattern. If there is none, for example with recursion or conditionals, the pattern can be read but not tested, and the page says so.
+- For speed, it builds hard texts from the parsed tree and runs them in a worker that is stopped after a time limit. "No slow text found" is a result of that test, not a proof.
+- To compare two regexes, it generates texts from both and runs both. It can show a difference; it cannot prove there is none.
+- Everything runs in the browser. No tracking, no account. The library has no runtime dependency.
+- The project started in 2018. The library, the command line, the VS Code extension, the GitHub Action and the MCP server share the same reader.
+- MIT license.
+
+## What it does not do
+
+- It is not a step-by-step debugger. regex101 has one for PCRE2, and it runs several engines natively.
+- It does not run Python, Java or the others. Small differences can remain. The known ones are in the [compatibility notes](../docs/COMPATIBILITY.md).
+- Some slow patterns, such as `^(a|aa)+$`, are found but get no rewrite.
+- Editing with English rules covers a part of the JavaScript syntax.
+- 122 well-known patterns are in the tests. What each one finds is compared with its own engine (Python, PCRE2, Go, Java, .NET, Ruby, Rust, JavaScript). Your pattern may still read badly.
+
+## Questions you will probably get
+
+| Question | Facts |
 | --- | --- |
-| What can I try in ten seconds? | The reader opens with `/^\d+.\d{2}$/u` and `12x34`. The unescaped dot accepts the `x`. Select **Require a decimal point** to reject that input, then try `12.34`. |
-| How does it compare with regex101? | regex101 has several native flavors, token explanations, diagrams, code export and a PCRE2 debugger. Our narrower path starts with an existing JavaScript pattern and lets you edit supported parts as executable English rules. [regex101](https://regex101.com/) |
-| Why use this alongside an LLM? | The parser produces repeatable fragments with source positions. Tests run on the device in the native JavaScript engine. Use the actual match and capture results to check any generated suggestion. |
-| Why not verbose mode or comments? | Both work well when supported and maintained. JavaScript has no native free-spacing `x` flag. Here, words compile to a native JavaScript regex and stay tied to their output fragments. [JavaScript flags](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions) |
-| Is the English a DSL? | Yes. It is an optional, documented grammar for editing. Reading or testing an existing regex requires zero new commands or keywords in the browser. |
-| Can I read `^\d{4}$` myself? | Many people can. Use `/\B(?=(\d{3})+(?!\d))/g` to show a more useful read. On a digit-only string it finds the empty positions for thousands separators. |
-| What happens with backtracking? | Browser matching runs in a time-limited worker. Structural warnings can point to nested repetition. A copied regex runs with the receiving application's own resource limits. |
-| Why does editing add `u`? | Reading and testing a JavaScript import preserve its flags. Editable rules compile in `u` or `v` mode. Dot can change from one UTF-16 code unit to one code point, and Unicode case folding can change results. The reader surfaces known differences. [Unicode mode](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicode) |
-| What does round-trip verification cover? | The Everyday set has 50 reading, 35 writing and 15 mismatch cases. 42 readings have an editable form checked against native match, capture and cursor observations. Eight are readable with inspected original-source spans and need manual care before editing. [The score and evidence](../docs/THOUSAND_STARS.md) |
+| Why not ask an LLM? | The same pattern always gives the same answer, each part of the sentence points at its source characters, and the slow text is measured. The MCP server lets a model use it. |
+| Why not regex101? | Use it for debugging and for running a specific engine. This one starts with a sentence and with a text that gets through by mistake. [Comparison page](https://othmaneblial.github.io/Regex-For-Humans/regex101-alternative/) |
+| Was AI used to build it? | Yes, for code and text. Say how, in your words. |
+| Can I use it offline? | The command line and the MCP server work offline once installed. |
+| Where can I see the tests? | [test/famous.test.js](../test/famous.test.js) for the well-known patterns, [test/fixtures](../test/fixtures) for the rest. |
 
-Keep the limits on hand. Editing supports a subset of JavaScript. Python named capture imports use a documented subset and test in JavaScript. Foreign exports can refuse patterns with unsupported semantics. Finite tests leave other strings untested. Mismatch diagnosis can cover an anchored prefix or an observed boundary. The project still needs first-use feedback and independently exercised integrations in other repositories.
+Post when you can stay for a few hours. Ask nobody for votes or comments. When somebody finds a bug, make it a test, fix it, and answer with the commit.

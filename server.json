@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.OthmaneBlial/regex-for-humans",
+  "title": "Regex For Humans",
+  "description": "Explain a regex in plain words, run it on texts, find one that makes it hang, compare two regexes.",
+  "repository": { "url": "https://github.com/OthmaneBlial/Regex-For-Humans", "source": "github" },
+  "websiteUrl": "https://othmaneblial.github.io/Regex-For-Humans/",
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "regex-for-humans",
+      "version": "0.2.0",
+      "transport": { "type": "stdio" },
+      "packageArguments": [{ "type": "named", "name": "--mcp" }]
+    }
+  ]
+}

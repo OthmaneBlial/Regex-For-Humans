@@ -1,30 +1,22 @@
 # Regex For Humans launch kit
 
-- [Narrated explainer, 98 seconds](../site/assets/explainer.mp4) · [Captions](explainer.srt)
-- [Silent landscape demo](demo-landscape.mp4) · [Silent vertical demo](demo-vertical.mp4) · [Six-second GIF](reader-demo.gif)
-- [Show HN briefing](show-hn.md) · [Community drafts and schedule](distribution.md)
-- [Everyday 100 article](articles/everyday-regexes.md) · [AI regex article](articles/what-your-ai-regex-accepts.md) · [Equivalence article](articles/regex-equivalence.md)
-- [Good first issue drafts](issues.md) · [Domain options](domains.md) · [GitHub social preview](github-social-preview.png)
+- [30 days, one action a day](30-DAYS.md), with the text, the image, the link and the rules for each site
+- [Show HN facts](show-hn.md)
+- [The film, 77 seconds](../site/assets/film.mp4) · [Vertical cut with captions](film-vertical.mp4) · [Captions](film.srt) · [14-second GIF](../site/assets/readme/demo.gif)
+- [Images](images/), real screens and real output · [GitHub social preview](github-social-preview.png)
+- New articles: [one dot](articles/one-dot.md) · [nine engines](articles/nine-engines.md) · [28 letters](articles/twenty-eight-letters.md) · [the first one in French](articles/un-point.md)
+- Older articles: [100 everyday tasks](articles/everyday-regexes.md) · [what your AI regex accepts](articles/what-your-ai-regex-accepts.md) · [when two regexes are equal](articles/regex-equivalence.md)
+- [Good first issue drafts](issues.md) · [Domain options](domains.md) · [Pull request workflow](regex-review.yml)
 
-The explainer’s narration is a synthetic ElevenLabs voice. The silent recordings use the rebuilt reader. A price regex accepts `12x34`. Choose **Require a decimal point** and the same input fails. The final test matches `12.34`, and the copy button returns the edited pattern.
-
-The demo uses the actual browser product and real clipboard output. The example is synthetic. The [release record](../docs/DISTRIBUTION.md) distinguishes the tested candidate from the public package.
+The film's voice is synthetic (ElevenLabs). Its product screens and its Python output come from the real tool and a real run. The domain names are examples.
 
 ## Needs Othmane
 
-1. **npm is done.** 0.1.0 has been the `latest` version since 8 December 2026. [Versions](https://www.npmjs.com/package/regex-for-humans?activeTab=versions)
-2. **Check the npm result before sharing.** From a new directory, confirm npm lists 0.1.0 and run the reading commands below. The first should print `The whole text must be 4 digits.` The second should describe the repeated dash and letters and match `red-blue`.
-3. **Run three first-use sessions.** Time how long each newcomer takes to explain a pasted regex and copy a tested pattern. The prompts and success criteria are in the [first-use protocol](../docs/USABILITY-STUDY.md). Use the sessions to decide whether to fix anything before launch.
-4. **Update the repo and editor listing.** Use **Settings → General → Features → Discussions** to enable the discussion if you want to host it. The [Actions settings](https://github.com/OthmaneBlial/Regex-For-Humans/settings/actions) control source CI. The VS Code artifact is `artifacts/release-0.1.0-plain-english/regex-for-humans-0.1.0.vsix`. Once signed in as publisher `othmaneblial`, upload it in the [Marketplace publisher portal](https://marketplace.visualstudio.com/manage) or use the command below.
-5. **Choose a launch day you can spend with readers.** Write Show HN in your own words. Use the other drafts in later waves after reviewing the copy, technical examples and platform rules. Open the first issues individually from the [issue drafts](issues.md). The [Contributing guide](../CONTRIBUTING.md) covers setup.
+1. **Social preview.** GitHub has no API for it. In [Settings → General → Social preview](https://github.com/OthmaneBlial/Regex-For-Humans/settings), upload `launch/github-social-preview.png`.
+2. **VS Code Marketplace.** Create the publisher `othmaneblial` in the [publisher portal](https://marketplace.visualstudio.com/manage) if it doesn't exist, make a token with the Marketplace "Manage" scope, then run the command below. You can also upload the file by hand in the portal.
+3. **MCP Registry.** The three commands are on [day 2](30-DAYS.md#day-2--sun-27-dec--official-mcp-registry).
+4. **Everything you post.** Nothing has been posted for you.
 
 ```sh
-cd "$(mktemp -d)"
-npm view regex-for-humans@latest version
-npx --yes regex-for-humans '/^\d{4}$/'
-npx --yes regex-for-humans '/^[a-z]+(?:-[a-z]+)*$/' red-blue
-```
-
-```sh
-npx --yes @vscode/vsce publish --packagePath ./artifacts/release-0.1.0-plain-english/regex-for-humans-0.1.0.vsix
+npx --yes @vscode/vsce publish --packagePath ./artifacts/release-0.2.0/regex-for-humans-0.2.0.vsix
 ```
