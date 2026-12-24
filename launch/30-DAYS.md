@@ -19,6 +19,8 @@ Three rules for the whole month:
 - Film: [film.mp4](../site/assets/film.mp4), 16:9, 77 s · [film-vertical.mp4](film-vertical.mp4), 9:16, captions in the picture · [captions](film.srt) · [GIF](../site/assets/readme/demo.gif), 14 s
 - Images: [images/](images/), 2540 px wide, real screens and real output
 
+**About the example domain.** Nobody had registered `app-example.com` on 24 December 2026. LinkedIn, X and YouTube turn every domain into a link, so their texts write `app-example[.]com`. Keep it that way.
+
 **About Reddit.** Reddit refuses my tools, so I could not read any subreddit's rules myself. Open the rules link on the day. If it says no projects, skip the day and take the spare action at the end.
 
 | Day | Date | Where | What |
@@ -98,7 +100,7 @@ When the page is live, add its link to `editors/vscode/README.md` and to the ins
 >
 > It has a start, an end, and an escaped dot. Its tests pass.
 >
-> It also accepts https://app-example.com, which is somebody else's domain. The first dot has no backslash, so it means "any character".
+> It also accepts app-example[.]com, which is a different domain. The first dot has no backslash, so it means "any character".
 >
 > I build a free tool that reads a regex back in plain words and shows you a text like that one. It reads patterns from JavaScript, Python, PHP, Go, Java, C#, Ruby and Rust. No AI behind it, no account, and the pattern stays in your browser.
 >
@@ -115,7 +117,7 @@ First comment:
 
 > ^https://app.example\.com$
 >
-> Looks safe. It also lets https://app-example.com in.
+> Looks safe. It also lets app-example[.]com in.
 >
 > One dot has no backslash. I made a free reader that says a regex in plain words and shows what slips through.
 
@@ -376,7 +378,7 @@ Upload `film.mp4`, and `film-vertical.mp4` as a Short.
 
 Description:
 
-> ^https://app.example\.com$ looks like it allows one address. It also lets https://app-example.com in.
+> ^https://app.example\.com$ looks like it allows one address. It also lets app-example[.]com in.
 >
 > The bug, the fix, and a regex that hangs on 27 characters. The domain names are examples. Every screen and every output is from the real tool.
 >
