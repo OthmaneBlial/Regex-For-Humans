@@ -2,28 +2,32 @@
 
 ## Now
 
-Start from the source and public behavior observed on 7 December 2026 at `60847e3`. Ten familiar no-flag patterns all reached the local homepage reader, which added `u` and tested the converted form. The CLI and live workshop refused all ten. The live homepage offered a fixed demo without a regex paste field.
+The first columns were measured on 7 December 2026 at `60847e3`, the last one on 24 December 2026 before the 0.2.0 launch.
 
-| Measure | Start | Now | Source |
+| Measure | 7 December | 24 December | Source |
 | --- | ---: | ---: | --- |
-| Stars | 39 | 39 | GitHub repository |
-| Unique repository visitors, 14 days | 2 | 2 | GitHub traffic, 24 views on 8 December |
-| npm downloads, month | 301 | 301 | npm, comparable 30-day count ending 7 December 2026 |
+| Stars | 39 | 42 | GitHub repository |
+| Unique repository visitors, 14 days | 2 | 5 | GitHub traffic |
+| Languages the reader accepts | 1 | 8 | `read` in the library |
+| Well-known regexes compared with their own engine | 0 | 122 | `node test/engines/record.js` |
 | Everyday 100 read | 0/50 | 50/50 | `npm run everyday` |
 | Everyday 100 write | 2/35 | 35/35 | `npm run everyday` |
 | Everyday 100 broken | 4/15 | 15/15 | `npm run everyday` |
-| Workshop recipes | 34 | 60 | [Live catalog](https://othmaneblial.github.io/Regex-For-Humans/recipes.html) |
-| Seconds from landing to first reading | Unmeasured | Unmeasured | First-use timing |
+| Pages with a live reader | 0 | 67 | `npm run build:pages` |
 | Issues opened by strangers | 0 | 0 | GitHub issues |
+
+Being found is the main problem. The [30 days](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/30-DAYS.md) and the search pages are the answer to it.
 
 Read coverage compares native matches, captures and cursor behavior on fixed inputs and derived edge cases. Eight patterns whose editable forms differ or are unavailable have reviewed readings with complete original source ranges. The write score includes suggestions that produce a regex that passes the examples, including the verified input-anchor repair for a four-digit PIN. The broken score credits specific proofs, native prefix evidence and fixes that pass the fixture after applying the change.
 
 ## Next
 
-1. Run first-use sessions when participants are available, then follow the [launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md).
+1. Follow the [30 days](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/30-DAYS.md). Turn every clear complaint into a test and a fix.
+2. Run first-use sessions when participants are available.
 
 ## Done
 
+- 0.2.0 reads eight languages, proves slow regexes, compares two patterns, serves an MCP server and ships a new site, workshop and film. [Changes](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/CHANGELOG.md)
 - npm serves 0.1.0 as `latest`. A narrated explainer and a redesigned README went out with it.
 - `520e5af` and `6c17bed` turn readings into plain English sentences, speed up the homepage and suggest fixes for rule typos. Pages published the build at `4bd13da`. [Release record](DISTRIBUTION.md)
 - `cb461e1` rebuilt the homepage and README around a wildcard price regex. The homepage action makes the dot literal and reruns the same example. Pages published the verified build at `07c8ec9`. `21989db` records the new workflow in the launch clips. [Release record](DISTRIBUTION.md)
@@ -74,17 +78,3 @@ Read coverage compares native matches, captures and cursor behavior on fixed inp
 - `8e2fcfc` adds the Everyday 100 fixtures, scoring command and regression floors.
 
 - `60847e3` is the recorded pre-change baseline. Local checks and Node suite passed with 447 passes and four existing skips.
-
-### Design audit
-
-The homepage uses oversized editorial lettering and a charcoal surface for the pattern. On a phone, the paste field, test string and decimal-point action lead into the fragment list.
-
-- Developers can read a JavaScript pattern and try it against their own text.
-- The demo opens on a surprising match. The decimal-point action gives the reader a way to test a specific correction.
-- A wide reading surface puts the pattern and test side by side, with the same sequence stacked on phones.
-- The price example shows a wildcard consuming `x` in `12x34`, then the literal dot rejecting that input and accepting `12.34`.
-- Underlines link the raw source, the English reading and the characters each fragment takes from the example.
-
-## Needs Othmane
-
-Follow the [ordered launch checklist](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/README.md) to publish the tested npm package and extension, run first-use sessions, enable source CI if desired and share the working tool. Domain checks and options are in the [launch kit](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/launch/domains.md).
