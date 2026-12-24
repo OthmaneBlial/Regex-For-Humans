@@ -138,6 +138,8 @@ test("workshop imports native strings, selects v explicitly and shows complete s
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/?tool=rules&tool=tests");
+  // The first example arrives after the page has loaded.
+  await expect(page.locator("#test-list .test-row").first()).toBeVisible();
   const rules = page.locator("#rules-input");
   await rules.fill('capture "value" {\none of strings: "a", "ab"\n}');
   await expect(page.locator("#diagnostic")).toContainText("require the v flag");

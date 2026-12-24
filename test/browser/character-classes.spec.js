@@ -8,6 +8,8 @@ test("class unions test multilingual captures, source navigation, range errors a
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/?tool=rules&tool=tests");
+  // The first example arrives after the page has loaded.
+  await expect(page.locator("#test-list .test-row").first()).toBeVisible();
   const rules = page.locator("#rules-input");
   const row = page.locator("#test-list .test-row").first();
   await page.locator("#match-mode").selectOption("search");

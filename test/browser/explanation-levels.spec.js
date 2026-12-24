@@ -4,6 +4,8 @@ import { translate } from "../../web/i18n.js";
 
 test("explanation levels preserve selection, source, tests and worker state", async ({ page }) => {
   await page.goto("/?tool=rules&tool=tests");
+  // The first example arrives after the page has loaded.
+  await expect(page.locator("#test-list .test-row").first()).toBeVisible();
   const rules = page.locator("#rules-input");
   await rules.fill('start\ncapture "word" {\n"A"\n}\nsame as capture "word"\nend');
   await page.locator("#test-list textarea").first().fill("AA");

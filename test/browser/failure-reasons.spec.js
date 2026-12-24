@@ -6,6 +6,8 @@ test("wrong anchored literal positions explain failures in every interface langu
   page,
 }) => {
   await page.goto("/?tool=rules&tool=tests");
+  // The first example arrives after the page has loaded.
+  await expect(page.locator("#test-list .test-row").first()).toBeVisible();
   const rules = page.locator("#rules-input");
   await rules.fill('start\n"ABC"\n1 digit\n"XYZ"\nend');
   const row = page.locator(".test-row").first();
@@ -35,6 +37,8 @@ test("failure explanations prove necessary conditions and clear after edits or i
   page,
 }) => {
   await page.goto("/?tool=rules&tool=tests");
+  // The first example arrives after the page has loaded.
+  await expect(page.locator("#test-list .test-row").first()).toBeVisible();
   const rules = page.locator("#rules-input");
   const row = page.locator(".test-row").first();
   const input = row.locator("textarea").first();
@@ -67,6 +71,8 @@ test("failure explanations show actual UTF-16 ranges and retain exact expectatio
   page,
 }) => {
   await page.goto("/?tool=rules&tool=tests");
+  // The first example arrives after the page has loaded.
+  await expect(page.locator("#test-list .test-row").first()).toBeVisible();
   await page.locator("#rules-input").fill('"A"');
   const row = page.locator(".test-row").first();
   await row.locator("textarea").first().fill("😀A!");
@@ -123,6 +129,8 @@ test("failed examples show verified progress and offer a change without applying
   page,
 }) => {
   await page.goto("/?tool=rules&tool=tests");
+  // The first example arrives after the page has loaded.
+  await expect(page.locator("#test-list .test-row").first()).toBeVisible();
   const rules = page.locator("#rules-input");
   const row = page.locator(".test-row").first();
   const input = row.locator("textarea");
@@ -212,6 +220,8 @@ test("word boundary diagnosis marks the position of a verified match without the
   page,
 }) => {
   await page.goto("/?tool=rules&tool=tests");
+  // The first example arrives after the page has loaded.
+  await expect(page.locator("#test-list .test-row").first()).toBeVisible();
   await page.locator("#rules-input").fill('word boundary\n"éclair"\nword boundary');
   await page.locator("#match-mode").selectOption("search");
   const row = page.locator(".test-row").first();
@@ -247,6 +257,8 @@ test("a stalled diagnosis leaves native results usable and disappears after an e
     };
   });
   await page.goto("/?tool=rules&tool=tests");
+  // The first example arrives after the page has loaded.
+  await expect(page.locator("#test-list .test-row").first()).toBeVisible();
   const row = page.locator(".test-row").first();
   await page.locator("#rules-input").fill("start\n4 digits\nend");
   await row.locator("textarea").fill("123x");

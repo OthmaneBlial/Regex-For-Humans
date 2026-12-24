@@ -167,6 +167,8 @@ test("partial matches show a safe highlighted context while full and absent matc
 }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/?tool=rules&tool=tests&tool=recipes");
+  // The first example arrives after the page has loaded.
+  await expect(page.locator("#test-list .test-row").first()).toBeVisible();
   await page.locator("#rules-input").fill('"A"');
   const field = page.locator("#test-list textarea").first();
   const mode = page.locator("#match-mode");

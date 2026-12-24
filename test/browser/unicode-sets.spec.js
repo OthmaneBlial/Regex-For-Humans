@@ -58,6 +58,8 @@ test("workshop imports nested set operations, rejects string complements and kee
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/?tool=rules&tool=tests");
+  // The first example arrives after the page has loaded.
+  await expect(page.locator("#test-list .test-row").first()).toBeVisible();
   const rules = page.locator("#rules-input");
   await rules.fill(
     'capture "value" {\ncharacter set subtraction {\none of strings: "a", "ab", ""\nstring "ab"\n}\n}',
