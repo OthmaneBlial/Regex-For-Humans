@@ -10,6 +10,8 @@
  * @property {(name: string) => string} named One invisible character.
  * @property {Record<string, Noun>} properties
  * @property {(name: string, negative: boolean) => Noun} property
+ * @property {(name: string) => Noun} script
+ * @property {string} never
  * @property {(items: string[]) => string} or
  * @property {(items: string[]) => string} and
  * @property {(from: string, to: string) => string} range
@@ -76,6 +78,7 @@
  * @property {string} possessive
  * @property {(group: string) => string} again
  * @property {Record<string, string>} special
+ * @property {Record<string, (label: string, syntax: string) => string>} notes
  */
 
 /** @param {string[]} items @param {string} word @param {string} [comma] */
@@ -131,6 +134,8 @@ const en = {
     end: "the end of the text",
     "line start": "the start of a line",
     "line end": "the end of a line",
+    "word start": "the start of a word",
+    "word end": "the end of a word",
     "word boundary": "the edge of a word",
     "not word boundary": "a spot that isn’t the edge of a word",
   },
@@ -147,6 +152,7 @@ const en = {
   names: { " ": "space", "\t": "tab", "\n": "newline", "\r": "carriage return" },
   named: (name) => `a ${name}`,
   properties: {
+    emoji: { one: "an emoji", many: "emoji" },
     letter: { one: "a letter in any language", many: "letters in any language" },
     uppercase: {
       one: "an uppercase letter in any language",
@@ -160,6 +166,8 @@ const en = {
     digit: { one: "a digit in any script", many: "digits in any script" },
     punctuation: { one: "a punctuation mark", many: "punctuation marks" },
   },
+  script: (name) => ({ one: `a ${name} character`, many: `${name} characters` }),
+  never: "a check that always fails",
   property: (name, negative) => ({
     one: `a character ${negative ? "without" : "with"} the Unicode property ${name}`,
     many: `characters ${negative ? "without" : "with"} the Unicode property ${name}`,
@@ -182,6 +190,10 @@ const en = {
     many: `characters other than ${text}`,
   }),
   set: (operation, members, negative) => {
+    if (operation === "intersection" && members.length && !negative) {
+      const both = members.join(" that is also ");
+      return { one: both, many: `of ${both}` };
+    }
     const set = members.length
       ? operation === "subtraction"
         ? `${members[0]} but not ${list(members.slice(1), " or ")}`
@@ -303,10 +315,43 @@ const en = {
     "flags on": "from here on, other flags apply",
     comment: "a comment",
     "last match end": "the spot where the last match ended",
-    keep: "start the reported match here",
+    keep: "the spot where the reported match starts",
     "line break": "a line break",
     grapheme: "one visible character, such as an emoji with its modifiers",
     "end, before a final line break": "the end of the text, or just before a final line break",
+    "engine instruction": "an instruction for the regex engine",
+    "engine setting": "an engine setting",
+    "flag i": "ignore case",
+    "flag -i": "case matters again",
+    "flag m": "^ and $ work on every line",
+    "flag s": "the dot also matches line breaks",
+    "flag x": "spaces and # comments in the pattern are ignored",
+    "flag U": "repetitions take as little as possible",
+    "flag n": "plain groups are not captured",
+    "flag a": "\\d, \\w and \\s match ASCII only",
+    "flag other": "another engine option",
+  },
+  notes: {
+    notSupported: (label, syntax) => `${label} does not support ${syntax}.`,
+    lateFlags: (label, syntax) => `${label} only accepts ${syntax} at the start of a pattern.`,
+    pythonZ: () => `\\z needs Python 3.14 or newer.`,
+    python311: () => `Possessive and atomic groups need Python 3.11 or newer.`,
+    unicodeDigits: (label) =>
+      `In ${label}, \\d also matches digits from other scripts, such as Arabic digits.`,
+    rubyLines: () => `In Ruby, ^ and $ match at every line. Use \\A and \\z to check a whole text.`,
+    dollarNewline: (label, syntax) =>
+      `In ${label}, $ also matches before a final line break. Use ${syntax} for a strict end.`,
+    endNewline: (label) =>
+      `In ${label}, \\Z also matches before a final line break. Use \\z for a strict end.`,
+    lookbehindFixed: (label) => `${label} needs a lookbehind whose length never varies.`,
+    lookbehindBounded: (label) => `${label} needs a lookbehind with a maximum length.`,
+    loopCaptures: () =>
+      "When a group sits inside a repetition, its value can differ in JavaScript.",
+    balancing: () => `This is a .NET balancing group. It counts nested openings and closings.`,
+    translated: (label) =>
+      `This is a ${label} pattern. The tests run in your JavaScript engine on an equivalent pattern.`,
+    untestable: (label) =>
+      `JavaScript cannot run this ${label} pattern, so it can be read here but not tested.`,
   },
 };
 
@@ -368,6 +413,8 @@ const fr = {
     end: "la fin du texte",
     "line start": "le début d’une ligne",
     "line end": "la fin d’une ligne",
+    "word start": "le début d’un mot",
+    "word end": "la fin d’un mot",
     "word boundary": "le bord d’un mot",
     "not word boundary": "un endroit qui n’est pas le bord d’un mot",
   },
@@ -385,6 +432,7 @@ const fr = {
   named: (name) =>
     `${name === "saut de ligne" || name === "retour chariot" ? "un" : "une"} ${name}`,
   properties: {
+    emoji: { one: "un emoji", many: "emojis" },
     letter: { one: "une lettre de toute langue", many: "lettres de toute langue" },
     uppercase: { one: "une majuscule de toute langue", many: "majuscules de toute langue" },
     lowercase: { one: "une minuscule de toute langue", many: "minuscules de toute langue" },
@@ -392,6 +440,11 @@ const fr = {
     digit: { one: "un chiffre de toute écriture", many: "chiffres de toute écriture" },
     punctuation: { one: "un signe de ponctuation", many: "signes de ponctuation" },
   },
+  script: (name) => ({
+    one: `un caractère de l’écriture ${name}`,
+    many: `caractères de l’écriture ${name}`,
+  }),
+  never: "un contrôle qui échoue toujours",
   property: (name, negative) => ({
     one: `un caractère ${negative ? "sans" : "avec"} la propriété Unicode ${name}`,
     many: `caractères ${negative ? "sans" : "avec"} la propriété Unicode ${name}`,
@@ -414,6 +467,10 @@ const fr = {
     many: `caractères autres que ${text}`,
   }),
   set: (operation, members, negative) => {
+    if (operation === "intersection" && members.length && !negative) {
+      const both = members.join(" qui est aussi ");
+      return { one: both, many: `fois ${both}` };
+    }
     const set = members.length
       ? operation === "subtraction"
         ? `${members[0]} mais pas ${list(members.slice(1), " ou ")}`
@@ -554,10 +611,45 @@ const fr = {
     "flags on": "à partir d’ici, d’autres options s’appliquent",
     comment: "un commentaire",
     "last match end": "l’endroit où la dernière correspondance s’est arrêtée",
-    keep: "commence ici la correspondance renvoyée",
+    keep: "l’endroit où commence la correspondance renvoyée",
     "line break": "un saut de ligne",
     grapheme: "un caractère visible, comme un emoji avec ses modificateurs",
     "end, before a final line break": "la fin du texte, ou juste avant un dernier saut de ligne",
+    "engine instruction": "une instruction pour le moteur de regex",
+    "engine setting": "un réglage du moteur",
+    "flag i": "ignore la casse",
+    "flag -i": "la casse compte à nouveau",
+    "flag m": "^ et $ s’appliquent à chaque ligne",
+    "flag s": "le point accepte aussi les sauts de ligne",
+    "flag x": "les espaces et commentaires # du motif sont ignorés",
+    "flag U": "les répétitions prennent le moins possible",
+    "flag n": "les groupes simples ne sont pas capturés",
+    "flag a": "\\d, \\w et \\s se limitent à l’ASCII",
+    "flag other": "une autre option du moteur",
+  },
+  notes: {
+    notSupported: (label, syntax) => `${label} n’accepte pas ${syntax}.`,
+    lateFlags: (label, syntax) => `${label} n’accepte ${syntax} qu’au début du motif.`,
+    pythonZ: () => `\\z demande Python 3.14 ou plus récent.`,
+    python311: () => `Les groupes possessifs et atomiques demandent Python 3.11 ou plus récent.`,
+    unicodeDigits: (label) =>
+      `En ${label}, \\d accepte aussi les chiffres d’autres écritures, comme les chiffres arabes.`,
+    rubyLines: () =>
+      `En Ruby, ^ et $ s’appliquent à chaque ligne. Utilise \\A et \\z pour vérifier tout le texte.`,
+    dollarNewline: (label, syntax) =>
+      `En ${label}, $ accepte aussi un dernier saut de ligne. Utilise ${syntax} pour une fin stricte.`,
+    endNewline: (label) =>
+      `En ${label}, \\Z accepte aussi un dernier saut de ligne. Utilise \\z pour une fin stricte.`,
+    lookbehindFixed: (label) => `${label} exige un regard en arrière de longueur fixe.`,
+    lookbehindBounded: (label) => `${label} exige un regard en arrière de longueur limitée.`,
+    loopCaptures: () =>
+      "Quand un groupe est dans une répétition, sa valeur peut différer en JavaScript.",
+    balancing: () =>
+      `C’est un groupe d’équilibrage .NET. Il compte les ouvertures et fermetures imbriquées.`,
+    translated: (label) =>
+      `C’est un motif ${label}. Les tests tournent dans ton moteur JavaScript, sur un motif équivalent.`,
+    untestable: (label) =>
+      `JavaScript ne peut pas exécuter ce motif ${label} : on peut le lire ici, pas le tester.`,
   },
 };
 
@@ -616,6 +708,8 @@ const es = {
     end: "el final del texto",
     "line start": "el inicio de una línea",
     "line end": "el final de una línea",
+    "word start": "el inicio de una palabra",
+    "word end": "el final de una palabra",
     "word boundary": "el borde de una palabra",
     "not word boundary": "un punto que no es el borde de una palabra",
   },
@@ -632,6 +726,7 @@ const es = {
   names: { " ": "espacio", "\t": "tabulación", "\n": "salto de línea", "\r": "retorno de carro" },
   named: (name) => `${name === "tabulación" ? "una" : "un"} ${name}`,
   properties: {
+    emoji: { one: "un emoji", many: "emojis" },
     letter: { one: "una letra de cualquier idioma", many: "letras de cualquier idioma" },
     uppercase: { one: "una mayúscula de cualquier idioma", many: "mayúsculas de cualquier idioma" },
     lowercase: { one: "una minúscula de cualquier idioma", many: "minúsculas de cualquier idioma" },
@@ -639,6 +734,11 @@ const es = {
     digit: { one: "un dígito de cualquier escritura", many: "dígitos de cualquier escritura" },
     punctuation: { one: "un signo de puntuación", many: "signos de puntuación" },
   },
+  script: (name) => ({
+    one: `un carácter de la escritura ${name}`,
+    many: `caracteres de la escritura ${name}`,
+  }),
+  never: "una comprobación que siempre falla",
   property: (name, negative) => ({
     one: `un carácter ${negative ? "sin" : "con"} la propiedad Unicode ${name}`,
     many: `caracteres ${negative ? "sin" : "con"} la propiedad Unicode ${name}`,
@@ -661,6 +761,10 @@ const es = {
     many: `caracteres distintos de ${text}`,
   }),
   set: (operation, members, negative) => {
+    if (operation === "intersection" && members.length && !negative) {
+      const both = members.join(" que también es ");
+      return { one: both, many: `veces ${both}` };
+    }
     const set = members.length
       ? operation === "subtraction"
         ? `${members[0]} pero no ${list(members.slice(1), " o ")}`
@@ -801,11 +905,45 @@ const es = {
     "flags on": "desde aquí, se aplican otras opciones",
     comment: "un comentario",
     "last match end": "el punto donde terminó la última coincidencia",
-    keep: "empieza aquí la coincidencia devuelta",
+    keep: "el punto donde empieza la coincidencia devuelta",
     "line break": "un salto de línea",
     grapheme: "un carácter visible, como un emoji con sus modificadores",
     "end, before a final line break":
       "el final del texto, o justo antes de un último salto de línea",
+    "engine instruction": "una instrucción para el motor de regex",
+    "engine setting": "un ajuste del motor",
+    "flag i": "ignora mayúsculas y minúsculas",
+    "flag -i": "vuelve a distinguir mayúsculas y minúsculas",
+    "flag m": "^ y $ funcionan en cada línea",
+    "flag s": "el punto también acepta saltos de línea",
+    "flag x": "se ignoran los espacios y comentarios # del patrón",
+    "flag U": "las repeticiones toman lo menos posible",
+    "flag n": "los grupos simples no se capturan",
+    "flag a": "\\d, \\w y \\s solo aceptan ASCII",
+    "flag other": "otra opción del motor",
+  },
+  notes: {
+    notSupported: (label, syntax) => `${label} no admite ${syntax}.`,
+    lateFlags: (label, syntax) => `${label} solo admite ${syntax} al inicio del patrón.`,
+    pythonZ: () => `\\z necesita Python 3.14 o posterior.`,
+    python311: () => `Los grupos posesivos y atómicos necesitan Python 3.11 o posterior.`,
+    unicodeDigits: (label) =>
+      `En ${label}, \\d también acepta dígitos de otras escrituras, como los árabes.`,
+    rubyLines: () =>
+      `En Ruby, ^ y $ funcionan en cada línea. Usa \\A y \\z para comprobar todo el texto.`,
+    dollarNewline: (label, syntax) =>
+      `En ${label}, $ también acepta un salto de línea final. Usa ${syntax} para un final estricto.`,
+    endNewline: (label) =>
+      `En ${label}, \\Z también acepta un salto de línea final. Usa \\z para un final estricto.`,
+    lookbehindFixed: (label) => `${label} exige una búsqueda hacia atrás de longitud fija.`,
+    lookbehindBounded: (label) => `${label} exige una búsqueda hacia atrás de longitud limitada.`,
+    loopCaptures: () =>
+      "Cuando un grupo está dentro de una repetición, su valor puede variar en JavaScript.",
+    balancing: () => `Es un grupo de equilibrio de .NET. Cuenta aperturas y cierres anidados.`,
+    translated: (label) =>
+      `Es un patrón de ${label}. Las pruebas se ejecutan en tu motor de JavaScript con un patrón equivalente.`,
+    untestable: (label) =>
+      `JavaScript no puede ejecutar este patrón de ${label}: aquí se puede leer, pero no probar.`,
   },
 };
 
@@ -846,6 +984,8 @@ const zh = {
     end: "文本结尾",
     "line start": "行首",
     "line end": "行尾",
+    "word start": "单词开头",
+    "word end": "单词结尾",
     "word boundary": "单词边界",
     "not word boundary": "非单词边界的位置",
   },
@@ -862,6 +1002,7 @@ const zh = {
   names: { " ": "空格", "\t": "制表符", "\n": "换行符", "\r": "回车符" },
   named: (name) => `一个${name}`,
   properties: {
+    emoji: { one: "一个表情符号", many: "表情符号" },
     letter: { one: "一个任何语言的字母", many: "任何语言的字母" },
     uppercase: { one: "一个任何语言的大写字母", many: "任何语言的大写字母" },
     lowercase: { one: "一个任何语言的小写字母", many: "任何语言的小写字母" },
@@ -869,6 +1010,8 @@ const zh = {
     digit: { one: "一个任何文字的十进制数字", many: "任何文字的十进制数字" },
     punctuation: { one: "一个标点符号", many: "标点符号" },
   },
+  script: (name) => ({ one: `一个 ${name} 文字的字符`, many: `${name} 文字的字符` }),
+  never: "一个永远失败的检查",
   property: (name, negative) => ({
     one: `一个${negative ? "不具有" : "具有"} Unicode 属性 ${name} 的字符`,
     many: `${negative ? "不具有" : "具有"} Unicode 属性 ${name} 的字符`,
@@ -891,6 +1034,10 @@ const zh = {
     many: `除 ${text} 以外的字符`,
   }),
   set: (operation, members, negative) => {
+    if (operation === "intersection" && members.length && !negative) {
+      const both = members.join(" 且同时是 ");
+      return { one: both, many: `字符（${both}）` };
+    }
     const set = members.length
       ? operation === "subtraction"
         ? `${members[0]}（但不包括${list(members.slice(1), " 或 ", "、")}）`
@@ -1013,12 +1160,48 @@ const zh = {
     "flags on": "从这里起使用其他标志",
     comment: "注释",
     "last match end": "上一次匹配结束的位置",
-    keep: "从这里开始返回匹配结果",
+    keep: "返回的匹配从此处开始",
     "line break": "一个换行",
     grapheme: "一个可见字符，例如带修饰符的表情符号",
     "end, before a final line break": "文本结尾，或最后一个换行符之前",
+    "engine instruction": "给正则引擎的指令",
+    "engine setting": "引擎设置",
+    "flag i": "不分大小写",
+    "flag -i": "重新区分大小写",
+    "flag m": "^ 和 $ 对每一行生效",
+    "flag s": "点号也匹配换行符",
+    "flag x": "忽略模式中的空格和 # 注释",
+    "flag U": "重复尽可能少地匹配",
+    "flag n": "普通括号不捕获",
+    "flag a": "\\d、\\w 和 \\s 只匹配 ASCII",
+    "flag other": "其他引擎选项",
+  },
+  notes: {
+    notSupported: (label, syntax) => `${label} 不支持 ${syntax}。`,
+    lateFlags: (label, syntax) => `${label} 只允许 ${syntax} 出现在模式开头。`,
+    pythonZ: () => `\\z 需要 Python 3.14 或更高版本。`,
+    python311: () => `占有型和原子组需要 Python 3.11 或更高版本。`,
+    unicodeDigits: (label) => `在 ${label} 中，\\d 也匹配其他文字的数字，例如阿拉伯数字。`,
+    rubyLines: () => `在 Ruby 中，^ 和 $ 对每一行生效。要检查整个文本，请使用 \\A 和 \\z。`,
+    dollarNewline: (label, syntax) =>
+      `在 ${label} 中，$ 也匹配最后一个换行符之前的位置。要严格匹配结尾，请使用 ${syntax}。`,
+    endNewline: (label) =>
+      `在 ${label} 中，\\Z 也匹配最后一个换行符之前的位置。要严格匹配结尾，请使用 \\z。`,
+    lookbehindFixed: (label) => `${label} 要求后行断言的长度固定。`,
+    lookbehindBounded: (label) => `${label} 要求后行断言有最大长度。`,
+    loopCaptures: () => "当一个组位于重复之内时，它在 JavaScript 中的值可能不同。",
+    balancing: () => `这是 .NET 平衡组，用于统计嵌套的开闭。`,
+    translated: (label) => `这是 ${label} 模式。测试在你的 JavaScript 引擎中使用等价模式运行。`,
+    untestable: (label) => `JavaScript 无法运行这个 ${label} 模式，因此只能阅读，不能测试。`,
   },
 };
 
 /** @type {Readonly<Record<string, Wording>>} */
 export const WORDINGS = Object.freeze({ en, "zh-CN": zh, es, fr });
+
+/** @param {string} [language] */
+export function wordingFor(language = "en") {
+  if (!Object.hasOwn(WORDINGS, language))
+    throw new RangeError(`Readings are available in ${Object.keys(WORDINGS).join(", ")}.`);
+  return WORDINGS[language];
+}

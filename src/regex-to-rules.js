@@ -49,7 +49,7 @@ const UNSUPPORTED_HINT =
 const LINE_TERMINATORS = ["\n", "\r", "\u2028", "\u2029"];
 
 /** @typedef {{legacy: boolean, captureCount: number, hasNamedCapture: boolean}} Reading */
-/** @typedef {{end: number, index?: number, literal?: string, phrase?: string, strings?: {value: string, codePoints?: string[]}[], classSet?: {operation: import('./ast.js').ClassSetOperation, negative: boolean, members: SetOperandToken[], close: number}, empty?: boolean, allCharacters?: boolean, nativeDot?: boolean, category?: string, set?: {values: string[], negative: boolean}, classMembers?: {members: string[], negative: boolean}, possessive?: boolean, group?: {capturing: boolean, name: string|null, modifiers?: string, atomic?: boolean, condition?: string, atoms: PositionedAtom[], close: number, openEnd?: number}, assertion?: {direction: 'ahead'|'behind', negative: boolean, atoms: PositionedAtom[], close: number, openEnd?: number}, alternation?: {branches: {atoms: PositionedAtom[], index: number}[], close: number}}} AtomToken */
+/** @typedef {{end: number, index?: number, literal?: string, phrase?: string, strings?: {value: string, codePoints?: string[]}[], classSet?: {operation: import('./ast.js').ClassSetOperation, negative: boolean, members: SetOperandToken[], close: number}, empty?: boolean, allCharacters?: boolean, nativeDot?: boolean, category?: string, set?: {values: string[], negative: boolean}, classMembers?: {members: string[], negative: boolean}, possessive?: boolean, group?: {capturing: boolean, name: string|null, modifiers?: string, atomic?: boolean, condition?: string, special?: string[], atoms: PositionedAtom[], close: number, openEnd?: number}, assertion?: {direction: 'ahead'|'behind', negative: boolean, atoms: PositionedAtom[], close: number, openEnd?: number}, alternation?: {branches: {atoms: PositionedAtom[], index: number}[], close: number}}} AtomToken */
 /** @typedef {AtomToken & {index: number}} SetOperandToken */
 /** @typedef {{end: number, kind: 'zeroOrMore'|'oneOrMore'|'optional'|'exact'|'range'|'atLeast'|null, min?: number, max?: number, lazy?: boolean}} QuantifierToken */
 /** @typedef {AtomToken & QuantifierToken & {index: number}} PositionedAtom */
@@ -1086,7 +1086,7 @@ function captureShape(source) {
 }
 
 /** @param {string} source @param {string} flags @returns {Reading} */
-function nativeReading(source, flags) {
+export function nativeReading(source, flags) {
   const legacy = !/[uv]/u.test(flags);
   return {
     legacy,
@@ -1104,7 +1104,7 @@ export function explain(regex, { language } = {}) {
 
 /** Read source in JavaScript syntax. Another flavor supplies adjusted atoms and words.
  * @param {string} source @param {string} flags
- * @param {{language?: string|undefined, unicodeWords?: boolean, reading: Reading, adjust?: (atom: PositionedAtom) => void}} options
+ * @param {{language?: string|undefined, unicodeWords?: boolean, reading?: Reading|undefined, adjust?: (atom: PositionedAtom) => void}} options
  * @returns {import('../index.d.ts').RegexExplanation}
  */
 export function describe(source, flags, { language, unicodeWords, reading, adjust }) {
@@ -1164,8 +1164,12 @@ export function forEachAtom(atoms, visit) {
   }
 }
 
-/** @param {string} source @param {string} flags @param {Reading} reading */
-function readAll(source, flags, reading) {
+/** @param {string} source @param {string} flags @param {Reading} [reading] */
+export function readAll(
+  source,
+  flags,
+  reading = { legacy: false, captureCount: 0, hasNamedCapture: false },
+) {
   const { atoms, end } = readDisjunction(
     source,
     0,

@@ -1,0 +1,1532 @@
+[
+  {
+    "id": "email-html",
+    "name": "Email address, HTML standard",
+    "origin": "HTML Living Standard, input type=email",
+    "flavor": "javascript",
+    "pattern": "^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$",
+    "options": "",
+    "texts": ["ada@example.com", "a@b", "ada@-x.com"],
+    "found": [["ada@example.com"], ["a@b"], null],
+    "reading": "The whole text must be one or more characters from a–z, A–Z, 0–9 or 20 symbols, then \"@\", then a letter or digit, then optionally (up to 61 characters from a–z, A–Z, 0–9 or \"-\", then a letter or digit), then (\".\", then a letter or digit, then optionally (up to 61 characters from a–z, A–Z, 0–9 or \"-\", then a letter or digit)), repeated zero or more times."
+  },
+  {
+    "id": "email-popular",
+    "name": "Email address, the most copied version",
+    "flavor": "javascript",
+    "pattern": "^(([^<>()[\\]\\\\.,;:\\s@\"]+(\\.[^<>()[\\]\\\\.,;:\\s@\"]+)*)|(\".+\"))@((\\[[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\])|(([a-zA-Z\\-0-9]+\\.)+[a-zA-Z]{2,}))$",
+    "options": "",
+    "texts": ["ada.l@example.co.uk", "\"a b\"@[127.0.0.1]", "ada@com"],
+    "found": [
+      [
+        "ada.l@example.co.uk",
+        "ada.l",
+        "ada.l",
+        ".l",
+        null,
+        "example.co.uk",
+        null,
+        "example.co.uk",
+        "co."
+      ],
+      [
+        "\"a b\"@[127.0.0.1]",
+        "\"a b\"",
+        null,
+        null,
+        "\"a b\"",
+        "[127.0.0.1]",
+        "[127.0.0.1]",
+        null,
+        null
+      ],
+      null
+    ],
+    "reading": "The whole text must be (either (one or more characters other than whitespace or 13 symbols, then (a group of 2 parts), repeated zero or more times) or ('\"', then any text on one line, then '\"')), then \"@\", then (either (\"[\", then 1 to 3 digits, 4 times, separated by \".\", then \"]\") or ((a group of 2 parts), repeated one or more times, then 2 or more letters))."
+  },
+  {
+    "id": "email-simple",
+    "name": "Email address, simple check",
+    "flavor": "javascript",
+    "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+    "options": "",
+    "texts": ["ada@example.com", "ada@example"],
+    "found": [["ada@example.com"], null],
+    "reading": "The whole text must be one or more characters other than whitespace or \"@\", then \"@\", then one or more characters other than whitespace or \"@\", then \".\", then one or more characters other than whitespace or \"@\"."
+  },
+  {
+    "id": "ipv4",
+    "name": "IPv4 address",
+    "flavor": "javascript",
+    "pattern": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$",
+    "options": "",
+    "texts": ["192.168.0.1", "256.1.1.1", "1.2.3"],
+    "found": [["192.168.0.1"], null, null],
+    "reading": "The whole text must be (a number from 0 to 255, then \".\"), repeated 3 times, then a number from 0 to 255."
+  },
+  {
+    "id": "ipv6",
+    "name": "IPv6 address",
+    "flavor": "javascript",
+    "pattern": "(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))",
+    "options": "",
+    "texts": ["2001:db8::1", "::ffff:192.0.2.1", "12345"],
+    "found": [
+      [
+        "2001:db8::",
+        "2001:db8::",
+        null,
+        "db8:",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        "::ffff:192",
+        "::ffff:192",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        ":ffff:192",
+        ":192",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      null
+    ],
+    "reading": "Finds either ((1 to 4 hex digits, then \":\"), repeated 7 times, then 1 to 4 hex digits), ((1 to 4 hex digits, then \":\"), repeated 1 to 7 times, then \":\"), ((1 to 4 hex digits, then \":\"), repeated 1 to 6 times, then \":\", then 1 to 4 hex digits), ((1 to 4 hex digits, then \":\"), repeated 1 to 5 times, then (\":\", then 1 to 4 hex digits), repeated 1 to 2 times), ((1 to 4 hex digits, then \":\"), repeated 1 to 4 times, then (\":\", then 1 to 4 hex digits), repeated 1 to 3 times), ((1 to 4 hex digits, then \":\"), repeated 1 to 3 times, then (\":\", then 1 to 4 hex digits), repeated 1 to 4 times), ((1 to 4 hex digits, then \":\"), repeated 1 to 2 times, then (\":\", then 1 to 4 hex digits), repeated 1 to 5 times), (1 to 4 hex digits, then \":\", then (\":\", then 1 to 4 hex digits), repeated 1 to 6 times), (\":\", then one of 2 alternatives), (\"fe80:\", then (\":\", then up to 4 hex digits), repeated up to 4 times, then \"%\", then one or more letters or digits), (\"::\", then optionally (a group of 3 parts), then (one of 2 alternatives, then \".\"), repeated 3 times, then one of 2 alternatives) or ((1 to 4 hex digits, then \":\"), repeated 1 to 4 times, then \":\", then (one of 2 alternatives, then \".\"), repeated 3 times, then one of 2 alternatives)."
+  },
+  {
+    "id": "uuid",
+    "name": "UUID",
+    "flavor": "javascript",
+    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+    "options": "i",
+    "texts": ["3f2504e0-4f89-41d3-9a0c-0305e82c3301", "3f2504e0-4f89-61d3-9a0c-0305e82c3301"],
+    "found": [["3f2504e0-4f89-41d3-9a0c-0305e82c3301"], null],
+    "reading": "The whole text must be 8 characters from 0–9 or a–f, then \"-\", then 4 characters from 0–9 or a–f, then \"-\", then a digit from 1 to 5, then 3 characters from 0–9 or a–f, then \"-\", then \"8\", \"9\", \"a\" or \"b\", then 3 characters from 0–9 or a–f, then \"-\", then 12 characters from 0–9 or a–f, ignoring case."
+  },
+  {
+    "id": "hex-color",
+    "name": "CSS hex color",
+    "flavor": "javascript",
+    "pattern": "^#(?:[0-9a-f]{3}|[0-9a-f]{6})$",
+    "options": "i",
+    "texts": ["#fff", "#1a2B3c", "#ffff"],
+    "found": [["#fff"], ["#1a2B3c"], null],
+    "reading": "The whole text must be \"#\", then (either (3 characters from 0–9 or a–f) or (6 characters from 0–9 or a–f)), ignoring case."
+  },
+  {
+    "id": "url-http",
+    "name": "Web address",
+    "flavor": "javascript",
+    "pattern": "https?:\\/\\/(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,6}\\b([-a-zA-Z0-9()@:%_\\+.~#?&//=]*)",
+    "options": "",
+    "texts": ["see https://www.example.com/a?b=1.", "ftp://example.com"],
+    "found": [["https://www.example.com/a?b=1.", "www.", "/a?b=1."], null],
+    "reading": "Finds \"http\", then an optional \"s\", then \"://\", then optionally \"www.\", then 1 to 256 characters from a–z, A–Z, 0–9 or 10 symbols, then \".\", then 1 to 6 characters from a–z, A–Z, 0–9, \"(\" or \")\", then the edge of a word, then zero or more characters from a–z, A–Z, 0–9 or 16 symbols."
+  },
+  {
+    "id": "uri-rfc3986",
+    "name": "Parts of a URI, RFC 3986",
+    "origin": "RFC 3986, appendix B",
+    "flavor": "javascript",
+    "pattern": "^(([^:/?#]+):)?(//([^/?#]*))?([^?#]*)(\\?([^#]*))?(#(.*))?",
+    "options": "",
+    "texts": ["http://www.ics.uci.edu/pub/ietf/uri/#Related", "mailto:a@b.c"],
+    "found": [
+      [
+        "http://www.ics.uci.edu/pub/ietf/uri/#Related",
+        "http:",
+        "http",
+        "//www.ics.uci.edu",
+        "www.ics.uci.edu",
+        "/pub/ietf/uri/",
+        null,
+        null,
+        "#Related",
+        "Related"
+      ],
+      ["mailto:a@b.c", "mailto:", "mailto", null, null, "a@b.c", null, null, null, null]
+    ],
+    "reading": "The text must start with optionally (one or more characters other than \":\", \"/\", \"?\" or \"#\", then \":\"), then optionally (\"//\", then zero or more characters other than \"/\", \"?\" or \"#\"), then zero or more characters other than \"?\" or \"#\", then optionally (\"?\", then zero or more characters other than \"#\"), then optionally (\"#\", then any text on one line (or nothing))."
+  },
+  {
+    "id": "password",
+    "name": "Strong password",
+    "flavor": "javascript",
+    "pattern": "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$",
+    "options": "",
+    "texts": ["Passw0rd!", "password1"],
+    "found": [["Passw0rd!"], null],
+    "reading": "The whole text must be 8 or more characters from A–Z, a–z, 0–9, \"@\", \"$\", \"!\", \"%\", \"*\", \"?\" or \"&\"; it must contain a lowercase letter (a–z), an uppercase letter (A–Z), a digit and \"@\", \"$\", \"!\", \"%\", \"*\", \"?\" or \"&\"."
+  },
+  {
+    "id": "thousands",
+    "name": "Where to put thousands separators",
+    "flavor": "javascript",
+    "pattern": "\\B(?=(\\d{3})+(?!\\d))",
+    "options": "g",
+    "texts": ["1234567", "12"],
+    "found": [["", "567"], null],
+    "reading": "Finds a spot that isn’t the edge of a word, followed by ((3 digits), repeated one or more times, not followed by a digit)."
+  },
+  {
+    "id": "trim",
+    "name": "Spaces around a text",
+    "flavor": "javascript",
+    "pattern": "^\\s+|\\s+$",
+    "options": "g",
+    "texts": ["  hi ", "hi"],
+    "found": [["  "], null],
+    "reading": "Finds either one or more whitespace characters at the start of the text or one or more whitespace characters at the end of the text."
+  },
+  {
+    "id": "date-iso",
+    "name": "Date as year-month-day",
+    "flavor": "javascript",
+    "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+    "options": "",
+    "texts": ["2026-12-24", "2026-13-01"],
+    "found": [["2026-12-24", "12", "24"], null],
+    "reading": "The whole text must be 4 digits, then \"-\", then a number from 01 to 12, then \"-\", then a number from 01 to 31."
+  },
+  {
+    "id": "datetime-iso",
+    "name": "ISO 8601 date and time",
+    "flavor": "javascript",
+    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+    "options": "",
+    "texts": ["2026-12-24T10:00:00Z", "2026-12-24 10:00"],
+    "found": [["2026-12-24T10:00:00Z"], null],
+    "reading": "The whole text must be 4 digits, then \"-\", then 2 digits, then \"-\", then 2 digits, then \"T\", then 2 digits, 3 times, separated by \":\", then optionally (\".\", then one or more digits), then (either \"Z\" or (\"+\" or \"-\", then 2 digits, then \":\", then 2 digits))."
+  },
+  {
+    "id": "date-us",
+    "name": "US date with one separator",
+    "flavor": "javascript",
+    "pattern": "^(0?[1-9]|1[012])([-/.])(0?[1-9]|[12][0-9]|3[01])\\2((?:19|20)\\d\\d)$",
+    "options": "",
+    "texts": ["12/24/2026", "12/24-2026"],
+    "found": [["12/24/2026", "12", "/", "24", "2026"], null],
+    "reading": "The whole text must be (either (an optional \"0\", then a digit from 1 to 9) or (\"1\", then \"0\", \"1\" or \"2\")), then \"-\", \"/\" or \".\", then (either (an optional \"0\", then a digit from 1 to 9), (\"1\" or \"2\", then a digit) or (\"3\", then \"0\" or \"1\")), then the same text as group 2, then (either \"19\" or \"20\"), then 2 digits."
+  },
+  {
+    "id": "time-24h",
+    "name": "24-hour time",
+    "flavor": "javascript",
+    "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$",
+    "options": "",
+    "texts": ["23:59", "24:00"],
+    "found": [["23:59", "23", "59"], null],
+    "reading": "The whole text must be a number from 00 to 23, then \":\", then a number from 00 to 59."
+  },
+  {
+    "id": "time-12h",
+    "name": "12-hour time",
+    "flavor": "javascript",
+    "pattern": "^(0?[1-9]|1[0-2]):[0-5]\\d\\s?(?:AM|PM)$",
+    "options": "i",
+    "texts": ["9:05 pm", "13:00 PM"],
+    "found": [["9:05 pm", "9"], null],
+    "reading": "The whole text must be (either (an optional \"0\", then a digit from 1 to 9) or (\"1\", then a digit from 0 to 2)), then \":\", then a digit from 0 to 5, then a digit, then an optional whitespace character, then (either \"AM\" or \"PM\"), ignoring case."
+  },
+  {
+    "id": "phone-us",
+    "name": "US phone number",
+    "flavor": "javascript",
+    "pattern": "^(?:\\+?1[-. ]?)?\\(?([0-9]{3})\\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$",
+    "options": "",
+    "texts": ["(555) 123-4567", "+1 555.123.4567", "555-1234"],
+    "found": [
+      ["(555) 123-4567", "555", "123", "4567"],
+      ["+1 555.123.4567", "555", "123", "4567"],
+      null
+    ],
+    "reading": "The whole text must be optionally (an optional \"+\", then \"1\", then an optional \"-\", \".\" or a space), then an optional \"(\", then 3 digits, then an optional \")\", then an optional \"-\", \".\" or a space, then 3 digits, then an optional \"-\", \".\" or a space, then 4 digits."
+  },
+  {
+    "id": "phone-e164",
+    "name": "International phone number, E.164",
+    "flavor": "javascript",
+    "pattern": "^\\+[1-9]\\d{1,14}$",
+    "options": "",
+    "texts": ["+14155552671", "0014155552671"],
+    "found": [["+14155552671"], null],
+    "reading": "The whole text must be \"+\", then a digit from 1 to 9, then 1 to 14 digits."
+  },
+  {
+    "id": "phone-fr",
+    "name": "French phone number",
+    "flavor": "javascript",
+    "pattern": "^(?:(?:\\+|00)33|0)\\s*[1-9](?:[\\s.-]*\\d{2}){4}$",
+    "options": "",
+    "texts": ["06 12 34 56 78", "+33 1 23 45 67 89", "06 12 34"],
+    "found": [["06 12 34 56 78"], ["+33 1 23 45 67 89"], null],
+    "reading": "The whole text must be (either ((either \"+\" or \"00\"), then \"33\") or \"0\"), then zero or more whitespace characters, then a digit from 1 to 9, then (zero or more characters from whitespace, \".\" or \"-\", then 2 digits), repeated 4 times."
+  },
+  {
+    "id": "credit-card",
+    "name": "Card number, by network",
+    "flavor": "javascript",
+    "pattern": "^(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13}|3(?:0[0-5]|[68][0-9])[0-9]{11}|6(?:011|5[0-9]{2})[0-9]{12}|(?:2131|1800|35\\d{3})\\d{11})$",
+    "options": "",
+    "texts": ["4111111111111111", "378282246310005", "1234567812345678"],
+    "found": [["4111111111111111"], ["378282246310005"], null],
+    "reading": "The whole text must be either (\"4\", then 12 digits, then optionally (3 digits)), (\"5\", then a digit from 1 to 5, then 14 digits), (\"3\", then \"4\" or \"7\", then 13 digits), (\"3\", then (either (\"0\", then a digit from 0 to 5) or (\"6\" or \"8\", then a digit)), then 11 digits), (\"6\", then (either \"011\" or (\"5\", then 2 digits)), then 12 digits) or ((either \"2131\", \"1800\" or (\"35\", then 3 digits)), then 11 digits)."
+  },
+  {
+    "id": "zip-us",
+    "name": "US ZIP code",
+    "flavor": "javascript",
+    "pattern": "^\\d{5}(?:-\\d{4})?$",
+    "options": "",
+    "texts": ["94103", "94103-1234", "9410"],
+    "found": [["94103"], ["94103-1234"], null],
+    "reading": "The whole text must be 5 digits, then optionally (\"-\", then 4 digits)."
+  },
+  {
+    "id": "postcode-uk",
+    "name": "UK postcode",
+    "flavor": "javascript",
+    "pattern": "^[A-Z]{1,2}\\d[A-Z\\d]? ?\\d[A-Z]{2}$",
+    "options": "i",
+    "texts": ["SW1A 1AA", "M11AE", "12345"],
+    "found": [["SW1A 1AA"], ["M11AE"], null],
+    "reading": "The whole text must be 1 to 2 letters (a–z, either case), then a digit, then an optional letter or digit (a–z, A–Z, 0–9), then an optional space, then a digit, then 2 letters (a–z, either case), ignoring case."
+  },
+  {
+    "id": "postcode-ca",
+    "name": "Canadian postal code",
+    "flavor": "javascript",
+    "pattern": "^[ABCEGHJ-NPRSTVXY]\\d[ABCEGHJ-NPRSTV-Z][ -]?\\d[ABCEGHJ-NPRSTV-Z]\\d$",
+    "options": "",
+    "texts": ["K1A 0B1", "D1A 0B1"],
+    "found": [["K1A 0B1"], null],
+    "reading": "The whole text must be one character from \"A\", \"B\", \"C\", \"E\", \"G\", \"H\", J–N, \"P\", \"R\", \"S\", \"T\", \"V\", \"X\" or \"Y\", then a digit, then one character from \"A\", \"B\", \"C\", \"E\", \"G\", \"H\", J–N, \"P\", \"R\", \"S\", \"T\" or V–Z, then an optional space or \"-\", then a digit, then one character from \"A\", \"B\", \"C\", \"E\", \"G\", \"H\", J–N, \"P\", \"R\", \"S\", \"T\" or V–Z, then a digit."
+  },
+  {
+    "id": "ssn",
+    "name": "US social security number",
+    "flavor": "javascript",
+    "pattern": "^(?!000|666|9\\d{2})\\d{3}-(?!00)\\d{2}-(?!0000)\\d{4}$",
+    "options": "",
+    "texts": ["123-45-6789", "666-45-6789", "123-00-6789"],
+    "found": [["123-45-6789"], null, null],
+    "reading": "The whole text must be 3 digits, then \"-\", not followed by \"00\", then 2 digits, then \"-\", not followed by \"0000\", then 4 digits; it must not start with either \"000\", \"666\" or (\"9\", then 2 digits)."
+  },
+  {
+    "id": "slug",
+    "name": "URL slug",
+    "flavor": "javascript",
+    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+    "options": "",
+    "texts": ["my-first-post", "my--post"],
+    "found": [["my-first-post"], null],
+    "reading": "The whole text must be one or more characters from a–z or 0–9, then (\"-\", then one or more characters from a–z or 0–9), repeated zero or more times."
+  },
+  {
+    "id": "username",
+    "name": "Username",
+    "flavor": "javascript",
+    "pattern": "^(?=.{8,20}$)(?![_.])(?!.*[_.]{2})[a-zA-Z0-9._]+(?<![_.])$",
+    "options": "",
+    "texts": ["ada.lovelace", "ada__lovelace", "adalovelace_"],
+    "found": [["ada.lovelace"], null, null],
+    "reading": "The whole text must be a spot followed by (8 to 20 characters, then the end of the text), not followed by \"_\" or \".\", not followed by (any text on one line (or nothing), then 2 characters from \"_\" or \".\"), then one or more characters from a–z, A–Z, 0–9, \".\" or \"_\", not preceded by \"_\" or \".\"."
+  },
+  {
+    "id": "mac-address",
+    "name": "MAC address",
+    "flavor": "javascript",
+    "pattern": "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$",
+    "options": "",
+    "texts": ["00:1B:44:11:3A:B7", "00:1B:44:11:3A"],
+    "found": [["00:1B:44:11:3A:B7", "3A:", "B7"], null],
+    "reading": "The whole text must be (2 hex digits (0–9, a–f, A–F), then \":\" or \"-\"), repeated 5 times, then 2 hex digits (0–9, a–f, A–F)."
+  },
+  {
+    "id": "domain",
+    "name": "Domain name",
+    "flavor": "javascript",
+    "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9][a-z0-9-]{0,61}[a-z0-9]$",
+    "options": "",
+    "texts": ["www.example.com", "example"],
+    "found": [["www.example.com"], null],
+    "reading": "The whole text must be (one character from a–z or 0–9, then optionally (up to 61 characters from a–z, 0–9 or \"-\", then one character from a–z or 0–9), then \".\"), repeated one or more times, then one character from a–z or 0–9, then up to 61 characters from a–z, 0–9 or \"-\", then one character from a–z or 0–9."
+  },
+  {
+    "id": "base64",
+    "name": "Base64 text",
+    "flavor": "javascript",
+    "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+    "options": "",
+    "texts": ["aGVsbG8=", "aGVsbG8"],
+    "found": [["aGVsbG8="], null],
+    "reading": "The whole text must be (4 characters from A–Z, a–z, 0–9, \"+\" or \"/\"), repeated zero or more times, then optionally (either (2 characters from A–Z, a–z, 0–9, \"+\" or \"/\", then \"==\") or (3 characters from A–Z, a–z, 0–9, \"+\" or \"/\", then \"=\"))."
+  },
+  {
+    "id": "jwt",
+    "name": "JSON Web Token",
+    "flavor": "javascript",
+    "pattern": "^[A-Za-z0-9-_]+\\.[A-Za-z0-9-_]+\\.[A-Za-z0-9-_]*$",
+    "options": "",
+    "texts": ["eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.x-Y_z", "a.b"],
+    "found": [["eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.x-Y_z"], null],
+    "reading": "The whole text must be one or more characters from A–Z, a–z, 0–9, \"-\" or \"_\", then \".\", then one or more characters from A–Z, a–z, 0–9, \"-\" or \"_\", then \".\", then zero or more characters from A–Z, a–z, 0–9, \"-\" or \"_\"."
+  },
+  {
+    "id": "roman-numerals",
+    "name": "Roman numerals",
+    "flavor": "javascript",
+    "pattern": "^M{0,4}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$",
+    "options": "",
+    "texts": ["MCMXCIV", "IIII"],
+    "found": [["MCMXCIV", "CM", "XC", "IV"], null],
+    "reading": "The whole text must be \"M\" up to 4 times, then (either \"CM\", \"CD\" or (an optional \"D\", then \"C\" up to 3 times)), then (either \"XC\", \"XL\" or (an optional \"L\", then \"X\" up to 3 times)), then (either \"IX\", \"IV\" or (an optional \"V\", then \"I\" up to 3 times))."
+  },
+  {
+    "id": "port",
+    "name": "Port number",
+    "flavor": "javascript",
+    "pattern": "^([1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])$",
+    "options": "",
+    "texts": ["8080", "65536"],
+    "found": [["8080", "8080"], null],
+    "reading": "The whole text must be a number from 1 to 65535."
+  },
+  {
+    "id": "latitude-longitude",
+    "name": "Latitude and longitude",
+    "flavor": "javascript",
+    "pattern": "^[-+]?([1-8]?\\d(\\.\\d+)?|90(\\.0+)?),\\s*[-+]?(180(\\.0+)?|((1[0-7]\\d)|([1-9]?\\d))(\\.\\d+)?)$",
+    "options": "",
+    "texts": ["48.8584, 2.2945", "91, 0"],
+    "found": [
+      ["48.8584, 2.2945", "48.8584", ".8584", null, "2.2945", null, "2", null, "2", ".2945"],
+      null
+    ],
+    "reading": "The whole text must be an optional \"-\" or \"+\", then one of 2 alternatives, then \",\", then zero or more whitespace characters, then an optional \"-\" or \"+\", then one of 2 alternatives."
+  },
+  {
+    "id": "decimal",
+    "name": "Decimal number",
+    "flavor": "javascript",
+    "pattern": "^[-+]?\\d*\\.?\\d+(?:[eE][-+]?\\d+)?$",
+    "options": "",
+    "texts": ["-3.14", ".5e10", "3."],
+    "found": [["-3.14"], [".5e10"], null],
+    "reading": "The whole text must be an optional \"-\" or \"+\", then zero or more digits, then an optional \".\", then one or more digits, then optionally (\"e\" or \"E\", then an optional \"-\" or \"+\", then one or more digits)."
+  },
+  {
+    "id": "data-url",
+    "name": "Data URL",
+    "flavor": "javascript",
+    "pattern": "^data:([a-z]+\\/[a-z0-9-+.]+(;[a-z0-9-.!#$%*+.{}|~`]+=[a-z0-9-.!#$%*+.{}()_|~`]+)*)?(;base64)?,([a-z0-9!$&',()*+;=\\-._~:@\\/?%\\s<>]*?)$",
+    "options": "i",
+    "texts": ["data:image/png;base64,iVBORw0KGgo=", "data image"],
+    "found": [
+      ["data:image/png;base64,iVBORw0KGgo=", "image/png", null, ";base64", "iVBORw0KGgo="],
+      null
+    ],
+    "reading": "The whole text must be \"data:\", then optionally (one or more letters, then \"/\", then one or more characters from a–z, 0–9, \"-\", \"+\" or \".\", then (\";\", then one or more characters from a–z, 0–9 or 14 symbols, then \"=\", then one or more characters from a–z, 0–9 or 17 symbols), repeated zero or more times), then optionally \";base64\", then \",\", then zero or more characters from a–z, 0–9, whitespace or 22 symbols, as few as possible, ignoring case."
+  },
+  {
+    "id": "html-tag",
+    "name": "HTML element and its content",
+    "flavor": "javascript",
+    "pattern": "<([a-z][a-z0-9]*)\\b[^>]*>(.*?)<\\/\\1>",
+    "options": "is",
+    "texts": ["<p class=x>Hi</p>", "<p>Hi</b>"],
+    "found": [["<p class=x>Hi</p>", "p", "Hi"], null],
+    "reading": "Finds \"<\", then a letter (a–z, either case), then zero or more letters or digits (a–z, A–Z, 0–9), then the edge of a word, then zero or more characters other than \">\", then \">\", then any text, even across lines (or nothing), as short as possible, then \"</\", then the same text as group 1, then \">\", ignoring case."
+  },
+  {
+    "id": "html-any-tag",
+    "name": "Any HTML tag",
+    "flavor": "javascript",
+    "pattern": "<\\/?[\\w\\s]*>|<.+[\\W]>",
+    "options": "",
+    "texts": ["a <b>bold</b>", "a < b"],
+    "found": [["<b>"], null],
+    "reading": "Finds either (\"<\", then an optional \"/\", then zero or more characters from a–z, A–Z, 0–9, _ or whitespace, then \">\") or (\"<\", then any text on one line, then a character other than a–z, A–Z, 0–9 or _, then \">\")."
+  },
+  {
+    "id": "html-comment",
+    "name": "HTML comment",
+    "flavor": "javascript",
+    "pattern": "<!--[\\s\\S]*?-->",
+    "options": "g",
+    "texts": ["a <!-- b\nc --> d", "<!- x ->"],
+    "found": [["<!-- b\nc -->"], null],
+    "reading": "Finds \"<!--\", then any text, even across lines (or nothing), as short as possible, then \"-->\"."
+  },
+  {
+    "id": "quoted-string",
+    "name": "Quoted string with escapes",
+    "flavor": "javascript",
+    "pattern": "\"(?:[^\"\\\\]|\\\\.)*\"",
+    "options": "g",
+    "texts": ["say \"a \\\"b\\\" c\" now", "\"open"],
+    "found": [["\"a \\\"b\\\" c\""], null],
+    "reading": "Finds '\"', then (either (any character except '\"' or \"\\\") or (\"\\\", then any character except a line break)), repeated zero or more times, then '\"'."
+  },
+  {
+    "id": "either-quotes",
+    "name": "Text in matching quotes",
+    "flavor": "javascript",
+    "pattern": "([\"'])(?:(?!\\1).)*?\\1",
+    "options": "",
+    "texts": ["it is 'a \"b\" c'", "\"a'"],
+    "found": [["'a \"b\" c'", "'"], null],
+    "reading": "Finds '\"' or \"'\", then (a spot not followed by the same text as group 1, then any character except a line break), repeated zero or more times, as few as possible, then the same text as group 1."
+  },
+  {
+    "id": "block-comment",
+    "name": "Block comment",
+    "flavor": "javascript",
+    "pattern": "\\/\\*[\\s\\S]*?\\*\\/",
+    "options": "g",
+    "texts": ["a /* b\n */ c", "/* open"],
+    "found": [["/* b\n */"], null],
+    "reading": "Finds \"/*\", then any text, even across lines (or nothing), as short as possible, then \"*/\"."
+  },
+  {
+    "id": "js-comments",
+    "name": "JavaScript comments",
+    "flavor": "javascript",
+    "pattern": "\\/\\*[\\s\\S]*?\\*\\/|([^\\\\:]|^)\\/\\/.*$",
+    "options": "gm",
+    "texts": ["x(); // y", "http://a.b"],
+    "found": [[" // y", " "], null],
+    "reading": "Finds either (\"/*\", then any text, even across lines (or nothing), as short as possible, then \"*/\") or ((either (any character except \"\\\" or \":\") or the start of a line), then \"//\", then any text on one line (or nothing)) at the end of a line."
+  },
+  {
+    "id": "repeated-word",
+    "name": "Repeated word",
+    "flavor": "javascript",
+    "pattern": "\\b(\\w+)\\s+\\1\\b",
+    "options": "gi",
+    "texts": ["this is is it", "this is it"],
+    "found": [["is is", "is"], null],
+    "reading": "Finds the edge of a word, then one or more word characters (a–z, A–Z, 0–9 or _), then one or more whitespace characters, then the same text as group 1, then the edge of a word, ignoring case."
+  },
+  {
+    "id": "camel-to-kebab",
+    "name": "Place between camelCase words",
+    "flavor": "javascript",
+    "pattern": "([a-z0-9])([A-Z])",
+    "options": "g",
+    "texts": ["fontSize", "font"],
+    "found": [["tS", "t", "S"], null],
+    "reading": "Finds one character from a–z or 0–9, then an uppercase letter (A–Z)."
+  },
+  {
+    "id": "css-rgb",
+    "name": "CSS rgb() color",
+    "flavor": "javascript",
+    "pattern": "^rgb\\(\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*\\)$",
+    "options": "",
+    "texts": ["rgb(1, 20,255)", "rgb(1 2 3)"],
+    "found": [["rgb(1, 20,255)", "1", "20", "255"], null],
+    "reading": "The whole text must be \"rgb(\", then zero or more whitespace characters, then 1 to 3 digits, then zero or more whitespace characters, then \",\", then zero or more whitespace characters, then 1 to 3 digits, then zero or more whitespace characters, then \",\", then zero or more whitespace characters, then 1 to 3 digits, then zero or more whitespace characters, then \")\"."
+  },
+  {
+    "id": "youtube",
+    "name": "YouTube video id",
+    "flavor": "javascript",
+    "pattern": "^.*((youtu.be\\/)|(v\\/)|(\\/u\\/\\w\\/)|(embed\\/)|(watch\\?))\\??v?=?([^#&?]*).*",
+    "options": "",
+    "texts": ["https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1", "https://example.com"],
+    "found": [
+      [
+        "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1",
+        "watch?",
+        null,
+        null,
+        null,
+        null,
+        "watch?",
+        "dQw4w9WgXcQ"
+      ],
+      null
+    ],
+    "reading": "The text must start with any text on one line (or nothing), then (either (\"youtu\", then any character except a line break, then \"be/\"), \"v/\", (\"/u/\", then a word character, then \"/\"), \"embed/\" or \"watch?\"), then an optional \"?\", then an optional \"v\", then an optional \"=\", then zero or more characters other than \"#\", \"&\" or \"?\", then any text on one line (or nothing)."
+  },
+  {
+    "id": "commit-conventional",
+    "name": "Conventional commit message",
+    "flavor": "javascript",
+    "pattern": "^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\\([\\w\\-.]+\\))?(!)?: ([\\w ])+([\\s\\S]*)",
+    "options": "",
+    "texts": ["feat(api)!: add read", "added read"],
+    "found": [["feat(api)!: add read", "feat", "(api)", "!", "d", ""], null],
+    "reading": "The text must start with (either \"build\", \"chore\", \"ci\", \"docs\", \"feat\", \"fix\", \"perf\", \"refactor\", \"revert\", \"style\" or \"test\"), then optionally (\"(\", then one or more characters from a–z, A–Z, 0–9, _, \"-\" or \".\", then \")\"), then optionally \"!\", then \": \", then one character from a–z, A–Z, 0–9, _ or a space, repeated one or more times, then any text, even across lines (or nothing)."
+  },
+  {
+    "id": "emoji",
+    "name": "Emoji",
+    "flavor": "javascript",
+    "pattern": "\\p{Extended_Pictographic}",
+    "options": "gu",
+    "texts": ["ok 👍", "ok 1"],
+    "found": [["👍"], null],
+    "reading": "Finds an emoji."
+  },
+  {
+    "id": "ansi",
+    "name": "Terminal color codes",
+    "flavor": "javascript",
+    "pattern": "[\\u001B\\u009B][[\\]()#;?]*(?:(?:(?:(?:;[-a-zA-Z\\d\\/\\#&.:=?%@~_]+)*|[a-zA-Z\\d]+(?:;[-a-zA-Z\\d\\/\\#&.:=?%@~_]*)*)?(?:\\u0007|\\u001B\\u005C|\\u009C))|(?:(?:\\d{1,4}(?:;\\d{0,4})*)?[\\dA-PR-TZcf-nq-uy=><~]))",
+    "options": "g",
+    "texts": ["\u001b[31mred", "red"],
+    "found": [["\u001b[31m"], null],
+    "reading": "Finds \"\\u001b\" or \"\\u009b\", then zero or more characters from 7 symbols, then (either (optionally one of 2 alternatives, then (either \"\\u0007\", \"\\u001b\\\" or \"\\u009c\")) or (optionally (a group of 2 parts), then one character from 0–9, A–P, R–T, \"Z\", \"c\", f–n, q–u, \"y\", \"=\", \">\", \"<\" or \"~\"))."
+  },
+  {
+    "id": "prime",
+    "name": "Numbers that are not prime, in ones",
+    "flavor": "javascript",
+    "pattern": "^1?$|^(11+?)\\1+$",
+    "options": "",
+    "texts": ["1111", "11111"],
+    "found": [["1111", "11"], null],
+    "reading": "Finds either an optional \"1\" from the start of the text to the end of the text or (\"1\", then one or more of \"1\", as few as possible, then one or more of the same text as group 1) from the start of the text to the end of the text."
+  },
+  {
+    "id": "markdown-link",
+    "name": "Markdown link",
+    "flavor": "javascript",
+    "pattern": "\\[([^\\[\\]]*)\\]\\((.*?)\\)",
+    "options": "g",
+    "texts": ["see [docs](https://a.b)", "[docs]"],
+    "found": [["[docs](https://a.b)", "docs", "https://a.b"], null],
+    "reading": "Finds \"[\", then zero or more characters other than \"[\" or \"]\", then \"](\", then any text on one line (or nothing), as short as possible, then \")\"."
+  },
+  {
+    "id": "file-extension",
+    "name": "File extension",
+    "flavor": "javascript",
+    "pattern": "(?:\\.([^.]+))?$",
+    "options": "",
+    "texts": ["photo.tar.gz", "README"],
+    "found": [[".gz", "gz"], ["", null]],
+    "reading": "The text must end with optionally (\".\", then one or more characters other than \".\")."
+  },
+  {
+    "id": "windows-path",
+    "name": "Windows path",
+    "flavor": "javascript",
+    "pattern": "^[a-zA-Z]:\\\\(?:[^\\\\/:*?\"<>|\\r\\n]+\\\\)*[^\\\\/:*?\"<>|\\r\\n]*$",
+    "options": "",
+    "texts": ["C:\\Users\\Ada\\a.txt", "/home/ada"],
+    "found": [["C:\\Users\\Ada\\a.txt"], null],
+    "reading": "The whole text must be a letter, then \":\\\", then (one or more characters other than a carriage return, a newline or 9 symbols, then \"\\\"), repeated zero or more times, then zero or more characters other than a carriage return, a newline or 9 symbols."
+  },
+  {
+    "id": "cron",
+    "name": "Cron schedule, five fields",
+    "flavor": "javascript",
+    "pattern": "^(\\*|[0-5]?\\d)(\\/\\d+)?\\s+(\\*|1?\\d|2[0-3])\\s+(\\*|[1-9]|[12]\\d|3[01])\\s+(\\*|[1-9]|1[0-2])\\s+(\\*|[0-6])$",
+    "options": "",
+    "texts": ["*/5 0 * * 1", "61 0 * * *"],
+    "found": [["*/5 0 * * 1", "*", "/5", "0", "*", "*", "1"], null],
+    "reading": "The whole text must be one of 2 alternatives, then optionally (\"/\", then one or more digits), then one or more whitespace characters, then one of 3 alternatives, then one or more whitespace characters, then one of 4 alternatives, then one or more whitespace characters, then one of 3 alternatives, then one or more whitespace characters, then (either \"*\" or a digit from 0 to 6)."
+  },
+  {
+    "id": "semver",
+    "name": "Semantic version",
+    "origin": "semver.org",
+    "flavor": "javascript",
+    "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$",
+    "options": "",
+    "texts": ["1.2.3-beta.1+exp.5", "01.2.3"],
+    "found": [["1.2.3-beta.1+exp.5", "1", "2", "3", "beta.1", "exp.5"], null],
+    "reading": "The whole text must be a whole number without leading zeros, 3 times, separated by \".\", then optionally (\"-\", then one of 3 alternatives, then (\".\", then one of 3 alternatives), repeated zero or more times), then optionally (\"+\", then one or more characters from 0–9, a–z, A–Z or \"-\", then (a group of 2 parts), repeated zero or more times)."
+  },
+  {
+    "id": "semver-named",
+    "name": "Semantic version with named parts",
+    "origin": "semver.org",
+    "flavor": "go",
+    "pattern": "^(?P<major>0|[1-9]\\d*)\\.(?P<minor>0|[1-9]\\d*)\\.(?P<patch>0|[1-9]\\d*)(?:-(?P<prerelease>(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+(?P<buildmetadata>[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$",
+    "options": "",
+    "texts": ["1.2.3-beta.1+exp.5", "01.2.3"],
+    "found": [["1.2.3-beta.1+exp.5", "1", "2", "3", "beta.1", "exp.5"], null],
+    "reading": "The whole text must be a whole number without leading zeros as \"major\", then \".\", then a whole number without leading zeros as \"minor\", then \".\", then a whole number without leading zeros as \"patch\", then optionally (\"-\", then a group of 2 parts as \"prerelease\"), then optionally (\"+\", then a group of 2 parts as \"buildmetadata\")."
+  },
+  {
+    "id": "gruber-url",
+    "name": "Web address in running text",
+    "origin": "Daring Fireball, 2010",
+    "flavor": "php",
+    "pattern": "(?i)\\b((?:[a-z][\\w-]+:(?:/{1,3}|[a-z0-9%])|www\\d{0,3}[.]|[a-z0-9.\\-]+[.][a-z]{2,4}/)(?:[^\\s()<>]+|\\(([^\\s()<>]+|(\\([^\\s()<>]+\\)))*\\))+(?:\\(([^\\s()<>]+|(\\([^\\s()<>]+\\)))*\\)|[^\\s`!()\\[\\]{};:'\".,<>?«»“”‘’]))",
+    "options": "",
+    "texts": ["go to www.example.com/a_(b).", "no link"],
+    "found": [["www.example.com/a_(b)", "www.example.com/a_(b)", null, null, "b", null], null],
+    "reading": "Finds the edge of a word, then one of 3 alternatives, then one of 2 alternatives, repeated one or more times, then one of 2 alternatives, ignoring case."
+  },
+  {
+    "id": "cloudflare-2019",
+    "name": "Rule behind the Cloudflare outage of 2 July 2019",
+    "origin": "Cloudflare blog",
+    "flavor": "php",
+    "pattern": "(?:(?:\\\"|'|\\]|\\}|\\\\|\\d|(?:nan|infinity|true|false|null|undefined|symbol|math)|`|\\-|\\+)+[)]*;?((?:\\s|-|~|!|{}|\\|\\||\\+)*.*(?:.*=.*)))",
+    "options": "",
+    "texts": ["1;x=x", "plain"],
+    "found": [["1;x=x", "x=x"], null],
+    "reading": "Finds one of 10 alternatives, repeated one or more times, then zero or more of \")\", then an optional \";\", then one of 7 alternatives, repeated zero or more times, then any text on one line (or nothing), then any text on one line (or nothing), then \"=\", then any text on one line (or nothing)."
+  },
+  {
+    "id": "stackoverflow-2016",
+    "name": "Rule behind the Stack Overflow outage of 20 July 2016",
+    "origin": "Stack Exchange status blog",
+    "flavor": "csharp",
+    "pattern": "^[\\s\\u200c]+|[\\s\\u200c]+$",
+    "options": "",
+    "texts": ["‌ hi", "hi"],
+    "found": [["‌ "], null],
+    "reading": "Finds either (one or more characters from whitespace or \"‌\") at the start of the text or (one or more characters from whitespace or \"‌\") at the end of the text."
+  },
+  {
+    "id": "evil",
+    "name": "Smallest slow regex",
+    "flavor": "javascript",
+    "pattern": "^(a+)+$",
+    "options": "",
+    "texts": ["aaa", "aab"],
+    "found": [["aaa", "aaa"], null],
+    "reading": "The whole text must be (one or more of \"a\"), repeated one or more times."
+  },
+  {
+    "id": "apache-log",
+    "name": "Apache access log line",
+    "flavor": "php",
+    "pattern": "^(\\S+) (\\S+) (\\S+) \\[([\\w:/]+\\s[+\\-]\\d{4})\\] \"(\\S+) (.+?) (\\S+)\" (\\d{3}) (\\S+)(?: \"([^\"]*)\" \"([^\"]*)\")?$",
+    "options": "",
+    "texts": [
+      "127.0.0.1 - frank [10/Oct/2000:13:55:36 -0700] \"GET /a.gif HTTP/1.0\" 200 2326",
+      "oops"
+    ],
+    "found": [
+      [
+        "127.0.0.1 - frank [10/Oct/2000:13:55:36 -0700] \"GET /a.gif HTTP/1.0\" 200 2326",
+        "127.0.0.1",
+        "-",
+        "frank",
+        "10/Oct/2000:13:55:36 -0700",
+        "GET",
+        "/a.gif",
+        "HTTP/1.0",
+        "200",
+        "2326",
+        null,
+        null
+      ],
+      null
+    ],
+    "reading": "The whole text must be one or more non-whitespace characters, 3 times, separated by a space, then \" [\", then one or more characters from a–z, A–Z, 0–9, _, \":\" or \"/\", then a whitespace character, then \"+\" or \"-\", then 4 digits, then '] \"', then one or more non-whitespace characters, then a space, then any text on one line, as short as possible, then a space, then one or more non-whitespace characters, then '\" ', then 3 digits, then 3 more parts, explained below."
+  },
+  {
+    "id": "wordpress-shortcode",
+    "name": "WordPress shortcode",
+    "origin": "WordPress: get_shortcode_regex()",
+    "flavor": "php",
+    "pattern": "\\[(\\[?)(gallery)(?![\\w-])([^\\]\\/]*(?:\\/(?!\\])[^\\]\\/]*)*?)(?:(\\/)\\]|\\](?:([^\\[]*+(?:\\[(?!\\/\\2\\])[^\\[]*+)*+)\\[\\/\\2\\])?)(\\]?)",
+    "options": "",
+    "texts": ["[gallery ids=\"1,2\"]a[/gallery]", "[video]"],
+    "found": [
+      ["[gallery ids=\"1,2\"]a[/gallery]", "", "gallery", " ids=\"1,2\"", null, "a", ""],
+      null
+    ],
+    "reading": "Finds \"[\", then an optional \"[\", then \"gallery\", not followed by one character from a–z, A–Z, 0–9, _ or \"-\", then zero or more characters other than \"]\" or \"/\", then (\"/\", not followed by \"]\", then zero or more characters other than \"]\" or \"/\"), repeated zero or more times, as few as possible, then (either (\"/\", then \"]\") or (\"]\", then optionally a group of 4 parts)), then an optional \"]\"."
+  },
+  {
+    "id": "php-variable",
+    "name": "PHP variable name",
+    "origin": "PHP manual",
+    "flavor": "php",
+    "pattern": "^[a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*$",
+    "options": "",
+    "texts": ["user_1", "1user"],
+    "found": [["user_1"], null],
+    "reading": "The whole text must be one character from a–z, A–Z, \"_\" or \"\\u0080\" to \"ÿ\", then zero or more characters from a–z, A–Z, 0–9, \"_\" or \"\\u0080\" to \"ÿ\"."
+  },
+  {
+    "id": "balanced-parentheses",
+    "name": "Balanced parentheses",
+    "flavor": "php",
+    "pattern": "\\((?:[^()]++|(?R))*+\\)",
+    "options": "",
+    "texts": ["f(a(b)c)", "f(a"],
+    "found": [["(a(b)c)"], null],
+    "reading": "Finds \"(\", then (either (one or more characters other than \"(\" or \")\") or the whole pattern again), repeated zero or more times, then \")\"."
+  },
+  {
+    "id": "pcre-split-camel",
+    "name": "Split camelCase",
+    "flavor": "php",
+    "pattern": "(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])",
+    "options": "",
+    "texts": ["parseHTTPHeader", "parse"],
+    "found": [[""], null],
+    "reading": "Finds either a spot preceded by a lowercase letter (a–z), followed by an uppercase letter (A–Z) or (a spot preceded by an uppercase letter (A–Z), followed by (an uppercase letter (A–Z), then a lowercase letter (a–z)))."
+  },
+  {
+    "id": "php-keep",
+    "name": "Text after a label",
+    "flavor": "php",
+    "pattern": "price:\\s*\\K\\d+(?:\\.\\d{2})?",
+    "options": "i",
+    "texts": ["Price: 19.99", "cost 5"],
+    "found": [["19.99"], null],
+    "reading": "Finds \"price:\", then zero or more whitespace characters, then the spot where the reported match starts, then one or more digits, then optionally (\".\", then 2 digits), ignoring case."
+  },
+  {
+    "id": "grok-number",
+    "name": "Logstash number",
+    "origin": "Logstash grok patterns: BASE10NUM",
+    "flavor": "ruby",
+    "pattern": "(?<![0-9.+-])(?>[+-]?(?:(?:[0-9]+(?:\\.[0-9]+)?)|(?:\\.[0-9]+)))",
+    "options": "",
+    "texts": ["took -12.5ms", "none"],
+    "found": [["-12.5"], null],
+    "reading": "Finds a spot not preceded by one character from 0–9, \".\", \"+\" or \"-\", then an optional \"+\" or \"-\", then (either (one or more digits, then optionally (\".\", then one or more digits)) or (\".\", then one or more digits))."
+  },
+  {
+    "id": "grok-hostname",
+    "name": "Logstash host name",
+    "origin": "Logstash grok patterns: HOSTNAME",
+    "flavor": "ruby",
+    "pattern": "\\b(?:[0-9A-Za-z][0-9A-Za-z-]{0,62})(?:\\.(?:[0-9A-Za-z][0-9A-Za-z-]{0,62}))*(\\.?|\\b)",
+    "options": "",
+    "texts": ["at web-1.example.com now", "..."],
+    "found": [["at", ""], null],
+    "reading": "Finds the edge of a word, then a letter or digit, then up to 62 characters from 0–9, A–Z, a–z or \"-\", then (\".\", then a letter or digit, then up to 62 characters from 0–9, A–Z, a–z or \"-\"), repeated zero or more times, then (either an optional \".\" or the edge of a word)."
+  },
+  {
+    "id": "ruby-email",
+    "name": "Email address in Ruby's URI library",
+    "origin": "Ruby standard library: uri/mailto.rb",
+    "flavor": "ruby",
+    "pattern": "\\A[a-zA-Z0-9.!\\#$%&'*+\\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\\z",
+    "options": "",
+    "texts": ["ada@example.com", "ada@example.com\n"],
+    "found": [["ada@example.com"], null],
+    "reading": "The whole text must be one or more characters from a–z, A–Z, 0–9 or 20 symbols, then \"@\", then a letter or digit, then optionally (up to 61 characters from a–z, A–Z, 0–9 or \"-\", then a letter or digit), then (\".\", then a letter or digit, then optionally (up to 61 characters from a–z, A–Z, 0–9 or \"-\", then a letter or digit)), repeated zero or more times."
+  },
+  {
+    "id": "devise-email",
+    "name": "Email address in Devise",
+    "origin": "Devise: email_regexp",
+    "flavor": "ruby",
+    "pattern": "\\A[^@\\s]+@[^@\\s]+\\z",
+    "options": "",
+    "texts": ["ada@example", "a b@c"],
+    "found": [["ada@example"], null],
+    "reading": "The whole text must be one or more characters other than \"@\" or whitespace, then \"@\", then one or more characters other than \"@\" or whitespace."
+  },
+  {
+    "id": "ruby-xmlschema",
+    "name": "XML Schema date and time",
+    "origin": "Ruby standard library: time.rb",
+    "flavor": "ruby",
+    "pattern": "\\A\\s*\n          (-?\\d+)-(\\d\\d)-(\\d\\d)\n          T\n          (\\d\\d):(\\d\\d):(\\d\\d)\n          (\\.\\d+)?\n          (Z|[+-]\\d\\d(?::?\\d\\d)?)?\n          \\s*\\z",
+    "options": "ix",
+    "texts": ["2026-12-24T10:00:00.5+01:00", "2026-12-24"],
+    "found": [
+      ["2026-12-24T10:00:00.5+01:00", "2026", "12", "24", "10", "00", "00", ".5", "+01:00"],
+      null
+    ],
+    "reading": "The whole text must be zero or more whitespace characters, then an optional \"-\", then one or more digits, then \"-\", then 2 digits, then \"-\", then 2 digits, then \"T\", then 2 digits, 3 times, separated by \":\", then optionally (\".\", then one or more digits), then optionally (either \"Z\" or (\"+\" or \"-\", then 2 digits, then optionally (an optional \":\", then 2 digits))), then zero or more whitespace characters, ignoring case."
+  },
+  {
+    "id": "ruby-http-status",
+    "name": "HTTP status line",
+    "origin": "Ruby standard library: net/http/response.rb",
+    "flavor": "ruby",
+    "pattern": "\\AHTTP(?:\\/(\\d+\\.\\d+))?\\s+(\\d\\d\\d)(?:\\s+(.*))?\\z",
+    "options": "i",
+    "texts": ["HTTP/1.1 404 Not Found", "404"],
+    "found": [["HTTP/1.1 404 Not Found", "1.1", "404", "Not Found"], null],
+    "reading": "The whole text must be \"HTTP\", then optionally (\"/\", then one or more digits, then \".\", then one or more digits), then one or more whitespace characters, then 3 digits, then optionally (one or more whitespace characters, then any text on one line (or nothing)), ignoring case."
+  },
+  {
+    "id": "ruby-cdata",
+    "name": "XML CDATA section",
+    "origin": "Ruby standard library: rexml",
+    "flavor": "ruby",
+    "pattern": "<!\\[CDATA\\[(.*?)\\]\\]>",
+    "options": "m",
+    "texts": ["<![CDATA[a\nb]]>", "<![CDATA["],
+    "found": [["<![CDATA[a\nb]]>", "a\nb"], null],
+    "reading": "Finds \"<![CDATA[\", then any text, even across lines (or nothing), as short as possible, then \"]]>\"."
+  },
+  {
+    "id": "ruby-hex-digest",
+    "name": "SHA-256 digest",
+    "flavor": "ruby",
+    "pattern": "\\A\\h{64}\\z",
+    "options": "",
+    "texts": ["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "e3b0"],
+    "found": [["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"], null],
+    "reading": "The whole text must be 64 hex digits (0–9, a–f, A–F)."
+  },
+  {
+    "id": "java-camel",
+    "name": "Split camelCase and acronyms",
+    "flavor": "java",
+    "pattern": "(?<=[A-Z])(?=[A-Z][a-z])|(?<=[^A-Z])(?=[A-Z])|(?<=[A-Za-z])(?=[^A-Za-z])",
+    "options": "",
+    "texts": ["PDFLoader99", "abc"],
+    "found": [[""], null],
+    "reading": "Finds either (a spot preceded by an uppercase letter, followed by (an uppercase letter, then a lowercase letter)), a spot preceded by any character except A–Z, followed by an uppercase letter or (a spot preceded by a letter, followed by any character except A–Z or a–z)."
+  },
+  {
+    "id": "java-package",
+    "name": "Java package name",
+    "flavor": "java",
+    "pattern": "^[a-z][a-z0-9_]*(?:\\.[a-z0-9_]+)++$",
+    "options": "",
+    "texts": ["com.example.app", "Com"],
+    "found": [["com.example.app"], null],
+    "reading": "The whole text must be a lowercase letter (a–z), then zero or more characters from a–z, 0–9 or \"_\", then (\".\", then one or more characters from a–z, 0–9 or \"_\"), repeated one or more times."
+  },
+  {
+    "id": "java-owasp-email",
+    "name": "Email address, OWASP",
+    "origin": "OWASP Validation Regex Repository",
+    "flavor": "java",
+    "pattern": "^[a-zA-Z0-9_+&*-]+(?:\\.[a-zA-Z0-9_+&*-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}$",
+    "options": "",
+    "texts": ["ada@example.com", "ada@example"],
+    "found": [["ada@example.com"], null],
+    "reading": "The whole text must be one or more characters from a–z, A–Z, 0–9 or 5 symbols, then (\".\", then one or more characters from a–z, A–Z, 0–9 or 5 symbols), repeated zero or more times, then \"@\", then (one or more characters from a–z, A–Z, 0–9 or \"-\", then \".\"), repeated one or more times, then 2 or more letters."
+  },
+  {
+    "id": "java-consonants",
+    "name": "Words without vowels",
+    "flavor": "java",
+    "pattern": "\\b[\\p{Lower}&&[^aeiouy]]+\\b",
+    "options": "",
+    "texts": ["the nth word", "a"],
+    "found": [["nth"], null],
+    "reading": "Finds the edge of a word, then one or more of a lowercase letter (a–z) but not \"a\", \"e\", \"i\", \"o\", \"u\" or \"y\", then the edge of a word."
+  },
+  {
+    "id": "go-dns-label",
+    "name": "Kubernetes name (DNS label)",
+    "origin": "Kubernetes: RFC 1123 label",
+    "flavor": "go",
+    "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+    "options": "",
+    "texts": ["my-pod-1", "My-Pod", "pod-"],
+    "found": [["my-pod-1", "y-pod-1"], null, null],
+    "reading": "The whole text must be one character from a–z or 0–9, then optionally (zero or more characters from \"-\", a–z or 0–9, then one character from a–z or 0–9)."
+  },
+  {
+    "id": "go-docker-digest",
+    "name": "Container image digest",
+    "origin": "distribution/reference",
+    "flavor": "go",
+    "pattern": "[A-Za-z][A-Za-z0-9]*(?:[-_+.][A-Za-z][A-Za-z0-9]*)*[:][[:xdigit:]]{32,}",
+    "options": "",
+    "texts": [
+      "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sha256:e3"
+    ],
+    "found": [["sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"], null],
+    "reading": "Finds a letter (a–z or A–Z), then zero or more letters or digits (a–z, A–Z, 0–9), then (\"-\", \"_\", \"+\" or \".\", then a letter (a–z or A–Z), then zero or more letters or digits (a–z, A–Z, 0–9)), repeated zero or more times, then \":\", then 32 or more hex digits (0–9, a–f, A–F)."
+  },
+  {
+    "id": "go-docker-tag",
+    "name": "Container image tag",
+    "origin": "distribution/reference",
+    "flavor": "go",
+    "pattern": "^[\\w][\\w.-]{0,127}$",
+    "options": "",
+    "texts": ["1.2.3-alpine", ".x"],
+    "found": [["1.2.3-alpine"], null],
+    "reading": "The whole text must be a word character (a–z, A–Z, 0–9 or _), then up to 127 characters from a–z, A–Z, 0–9, _, \".\" or \"-\"."
+  },
+  {
+    "id": "go-gcc-version",
+    "name": "Compiler version",
+    "origin": "Go source: cmd/go",
+    "flavor": "go",
+    "pattern": "[vV]ersion +(\\d+)([.]\\d+)?([.]\\d+)?",
+    "options": "",
+    "texts": ["gcc version 13.2.0", "gcc 13"],
+    "found": [["version 13.2.0", "13", ".2", ".0"], null],
+    "reading": "Finds \"v\" or \"V\", then \"ersion\", then one or more of \" \", then one or more digits, then optionally (\".\", then one or more digits), then optionally (\".\", then one or more digits)."
+  },
+  {
+    "id": "go-package-clause",
+    "name": "Go package clause",
+    "origin": "Go source: cmd/internal/testdir",
+    "flavor": "go",
+    "pattern": "(?m)^package ([\\p{Lu}\\p{Ll}\\w]+)",
+    "options": "",
+    "texts": ["// x\npackage main\n", "import x"],
+    "found": [["package main", "main"], null],
+    "reading": "Finds, at the start of a line: \"package \", then one or more characters from an uppercase letter in any language, a lowercase letter in any language or a–z, A–Z, 0–9, _."
+  },
+  {
+    "id": "go-aws-key",
+    "name": "AWS access key id",
+    "origin": "gitleaks rule: aws-access-token",
+    "flavor": "go",
+    "pattern": "\\b((?:A3T[A-Z0-9]|AKIA|ASIA|ABIA|ACCA)[A-Z2-7]{16})\\b",
+    "options": "",
+    "texts": ["key=AKIAIOSFODNN7EXAMPLE;", "AKIA"],
+    "found": [["AKIAIOSFODNN7EXAMPLE", "AKIAIOSFODNN7EXAMPLE"], null],
+    "reading": "Finds the edge of a word, then (either (\"A3T\", then one character from A–Z or 0–9), \"AKIA\", \"ASIA\", \"ABIA\" or \"ACCA\"), then 16 characters from A–Z or 2–7, then the edge of a word."
+  },
+  {
+    "id": "go-github-token",
+    "name": "GitHub personal access token",
+    "origin": "gitleaks rule: github-pat",
+    "flavor": "go",
+    "pattern": "ghp_[0-9a-zA-Z]{36}",
+    "options": "",
+    "texts": ["ghp_a1B2a1B2a1B2a1B2a1B2a1B2a1B2a1B2a1B2", "ghp_short"],
+    "found": [["ghp_a1B2a1B2a1B2a1B2a1B2a1B2a1B2a1B2a1B2"], null],
+    "reading": "Finds \"ghp_\", then 36 letters or digits (a–z, A–Z, 0–9)."
+  },
+  {
+    "id": "go-private-key",
+    "name": "Private key block",
+    "origin": "gitleaks rule: private-key",
+    "flavor": "go",
+    "pattern": "(?i)-----BEGIN[ A-Z0-9_-]{0,100}PRIVATE KEY(?: BLOCK)?-----[\\s\\S-]{64,}?KEY(?: BLOCK)?-----",
+    "options": "",
+    "texts": [
+      "-----BEGIN RSA PRIVATE KEY-----\nabcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefgh\n-----END RSA PRIVATE KEY-----",
+      "PUBLIC KEY"
+    ],
+    "found": [
+      [
+        "-----BEGIN RSA PRIVATE KEY-----\nabcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefghabcdefgh\n-----END RSA PRIVATE KEY-----"
+      ],
+      null
+    ],
+    "reading": "Finds \"-----BEGIN\", then up to 100 characters from a space, A–Z, 0–9, \"_\" or \"-\", then \"PRIVATE KEY\", then optionally \" BLOCK\", then \"-----\", then 64 or more characters of any kind, even line breaks, as few as possible, then \"KEY\", then optionally \" BLOCK\", then \"-----\", ignoring case."
+  },
+  {
+    "id": "dotnet-duplicate-words",
+    "name": "Duplicate words, .NET style",
+    "origin": ".NET documentation: grouping constructs",
+    "flavor": "csharp",
+    "pattern": "(?<duplicateWord>\\w+)\\s\\k<duplicateWord>\\W(?<nextWord>\\w+)",
+    "options": "i",
+    "texts": ["He said that that was the the correct answer.", "no repeats"],
+    "found": [["that that was", "that", "was"], null],
+    "reading": "Finds one or more word characters as \"duplicateWord\", then a whitespace character, then the same text as group \"duplicateWord\", then a character that isn’t a letter, digit or _ in any language, then one or more word characters as \"nextWord\", ignoring case."
+  },
+  {
+    "id": "dotnet-email",
+    "name": "Email address, .NET documentation",
+    "origin": ".NET documentation",
+    "flavor": "csharp",
+    "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+    "options": "i",
+    "texts": ["ada@example.com", "ada"],
+    "found": [["ada@example.com"], null],
+    "reading": "The whole text must be one or more characters other than \"@\" or whitespace, then \"@\", then one or more characters other than \"@\" or whitespace, then \".\", then one or more characters other than \"@\" or whitespace, ignoring case."
+  },
+  {
+    "id": "dotnet-consonants",
+    "name": "Consonants by subtraction",
+    "flavor": "csharp",
+    "pattern": "[a-z-[aeiou]]+",
+    "options": "",
+    "texts": ["strength", "aeiou"],
+    "found": [["str"], null],
+    "reading": "Finds one or more of a lowercase letter (a–z) but not \"a\", \"e\", \"i\", \"o\" or \"u\"."
+  },
+  {
+    "id": "dotnet-balance",
+    "name": "Balanced angle brackets",
+    "origin": ".NET documentation: balancing groups",
+    "flavor": "csharp",
+    "pattern": "^[^<>]*(((?'Open'<)[^<>]*)+((?'Close-Open'>)[^<>]*)+)*(?(Open)(?!))$",
+    "options": "",
+    "texts": ["<abc><mno<xyz>>", "<a"],
+    "found": [["<abc><mno<xyz>>", "<mno<xyz>>", "<xyz", ">", null, "mno<xyz>"], null],
+    "reading": "The whole text must be zero or more characters other than \"<\" or \">\", then ((\"<\" as \"Open\", then zero or more characters other than \"<\" or \">\"), repeated one or more times, then (\">\" as \"Close-Open\", then zero or more characters other than \"<\" or \">\"), repeated one or more times), repeated zero or more times, then if group Open matched a check that always fails, otherwise nothing."
+  },
+  {
+    "id": "rust-entity",
+    "name": "XML entity declaration",
+    "origin": "quick-xml source",
+    "flavor": "rust",
+    "pattern": "<!ENTITY\\s+([^ \\t\\r\\n]+)\\s+\"([^\"]*)\"\\s*>",
+    "options": "",
+    "texts": ["<!ENTITY msg \"hello\">", "<!ENTITY msg>"],
+    "found": [["<!ENTITY msg \"hello\">", "msg", "hello"], null],
+    "reading": "Finds \"<!ENTITY\", then one or more whitespace characters, then one or more characters other than a space, a tab, a carriage return or a newline, then one or more whitespace characters, then '\"', then zero or more characters other than '\"', then '\"', then zero or more whitespace characters, then \">\"."
+  },
+  {
+    "id": "rust-date",
+    "name": "Date written over several lines",
+    "origin": "Rust regex crate documentation",
+    "flavor": "rust",
+    "pattern": "(?x)\n(?P<y>\\d{4}) # the year\n-\n(?P<m>\\d{2}) # the month\n-\n(?P<d>\\d{2}) # the day\n",
+    "options": "",
+    "texts": ["2026-12-24", "2026/12/24"],
+    "found": [["2026-12-24", "2026", "12", "24"], null],
+    "reading": "Finds 4 digits as \"y\", then \"-\", then 2 digits as \"m\", then \"-\", then 2 digits as \"d\"."
+  },
+  {
+    "id": "rust-greek",
+    "name": "Greek letters",
+    "origin": "Rust regex crate documentation",
+    "flavor": "rust",
+    "pattern": "[\\p{Greek}&&\\pL]+",
+    "options": "",
+    "texts": ["x = αβγ", "abc"],
+    "found": [["αβγ"], null],
+    "reading": "Finds one or more of a Greek character that is also a letter in any language."
+  },
+  {
+    "id": "rust-word-start",
+    "name": "Word starting with rust",
+    "flavor": "rust",
+    "pattern": "(?i)\\b{start}rust\\w*",
+    "options": "",
+    "texts": ["I trust Rustaceans", "trust"],
+    "found": [["Rustaceans"], null],
+    "reading": "Finds the start of a word, then \"rust\", then zero or more word characters (letters and digits in any language, or _), ignoring case."
+  },
+  {
+    "id": "json-number",
+    "name": "JSON number",
+    "origin": "Python standard library: json/scanner.py",
+    "flavor": "python",
+    "pattern": "(-?(?:0|[1-9][0-9]*))(\\.[0-9]+)?([eE][-+]?[0-9]+)?",
+    "options": "msx",
+    "texts": ["-12.5e+3,", "007", "x"],
+    "found": [["-12.5e+3", "-12", ".5", "e+3"], ["0", "0", null, null], null],
+    "reading": "Finds an optional \"-\", then a whole number without leading zeros, then optionally (\".\", then one or more digits), then optionally (\"e\" or \"E\", then an optional \"-\" or \"+\", then one or more digits)."
+  },
+  {
+    "id": "json-escape",
+    "name": "Characters JSON must escape",
+    "origin": "Python standard library: json/encoder.py",
+    "flavor": "python",
+    "pattern": "[\\x00-\\x1f\\\\\"\\b\\f\\n\\r\\t]",
+    "options": "",
+    "texts": ["say \"hi\"\n", "plain"],
+    "found": [["\""], null],
+    "reading": "Finds one character from \"\\u0000\" to \"\\u001f\", \"\\\", '\"', \"\\b\", \"\\f\", a newline, a carriage return or a tab."
+  },
+  {
+    "id": "json-string-chunk",
+    "name": "Next stop in a JSON string",
+    "origin": "Python standard library: json/decoder.py",
+    "flavor": "python",
+    "pattern": "(.*?)([\"\\\\\\x00-\\x1f])",
+    "options": "msx",
+    "texts": ["abc\\n\"", "no end"],
+    "found": [["abc\\", "abc", "\\"], null],
+    "reading": "Finds any text, even across lines (or nothing), as short as possible, then one character from '\"', \"\\\" or \"\\u0000\" to \"\\u001f\"."
+  },
+  {
+    "id": "html-attribute",
+    "name": "HTML attribute",
+    "origin": "Python standard library: html/parser.py",
+    "flavor": "python",
+    "pattern": "\n  (\n    (?<=['\"\\t\\n\\r\\f /])[^\\t\\n\\r\\f />][^\\t\\n\\r\\f /=>]*  # attribute name\n   )\n  ([\\t\\n\\r\\f ]*=[\\t\\n\\r\\f ]*        # value indicator\n    ('[^']*'                        # LITA-enclosed value\n    |\"[^\"]*\"                        # LIT-enclosed value\n    |(?!['\"])[^>\\t\\n\\r\\f ]*         # bare value\n    )\n   )?\n  (?:[\\t\\n\\r\\f ]|/(?!>))*           # possibly followed by a space\n",
+    "options": "x",
+    "texts": [" href=\"a.html\" id=x", "class='a b'>", ">"],
+    "found": [
+      ["href=\"a.html\" ", "href", "=\"a.html\"", "\"a.html\""],
+      ["a ", "a", null, null],
+      null
+    ],
+    "reading": "Finds a spot preceded by \"'\", '\"', a tab, a newline, a carriage return, \"\\f\", a space or \"/\", then any character except a tab, a newline, a carriage return, \"\\f\", a space, \"/\" or \">\", then zero or more characters other than a tab, a newline, a carriage return, \"\\f\", a space, \"/\", \"=\" or \">\", then optionally (a group of 4 parts), then one of 2 alternatives, repeated zero or more times."
+  },
+  {
+    "id": "html-character-reference",
+    "name": "HTML character reference",
+    "origin": "Python standard library: html/__init__.py",
+    "flavor": "python",
+    "pattern": "&(#[0-9]+;?|#[xX][0-9a-fA-F]+;?|[^\\t\\n\\f <&#;]{1,32};?)",
+    "options": "",
+    "texts": ["a &amp; b", "&#x27;", "& nothing"],
+    "found": [["&amp;", "amp;"], ["&#x27;", "#x27;"], null],
+    "reading": "Finds \"&\", then (either (\"#\", then one or more digits, then an optional \";\"), (\"#\", then \"x\" or \"X\", then one or more hex digits (0–9, a–f, A–F), then an optional \";\") or (1 to 32 characters other than a tab, a newline, \"\\f\", a space, \"<\", \"&\", \"#\" or \";\", then an optional \";\"))."
+  },
+  {
+    "id": "cookie-pair",
+    "name": "Cookie name and value",
+    "origin": "Python standard library: http/cookies.py",
+    "flavor": "python",
+    "pattern": "\n    \\s*                            # Optional whitespace at start of cookie\n    (?P<key>                       # Start of group 'key'\n    [\\w\\d!#%&'~_`><@,:/\\$\\*\\+\\-\\.\\^\\|\\)\\(\\?\\}\\{\\=]+?   # Any word of at least one letter\n    )                              # End of group 'key'\n    (                              # Optional group: there may not be a value.\n    \\s*=\\s*                          # Equal Sign\n    (?P<val>                         # Start of group 'val'\n    \"(?:[^\\\\\"]|\\\\.)*\"                  # Any double-quoted string\n    |                                  # or\n    # Special case for \"expires\" attr\n    (\\w{3,6}day|\\w{3}),\\s              # Day of the week or abbreviated day\n    [\\w\\d\\s-]{9,11}\\s[\\d:]{8}\\sGMT     # Date and time in specific format\n    |                                  # or\n    [\\w\\d!#%&'~_`><@,:/\\$\\*\\+\\-\\.\\^\\|\\)\\(\\?\\}\\{\\=\\[\\]]*      # Any word or empty string\n    )                                # End of group 'val'\n    )?                             # End of optional value group\n    \\s*                            # Any number of spaces.\n    (\\s+|;|$)                      # Ending either at space, semicolon, or EOS.\n    ",
+    "options": "xa",
+    "texts": ["theme=dark; lang=en", "id=\"a b\"; x=1", "="],
+    "found": [
+      ["theme=dark;", "theme", "=dark", "dark", null, ";"],
+      ["id=\"a b\";", "id", "=\"a b\"", "\"a b\"", null, ";"],
+      ["=", "=", null, null, null, ""]
+    ],
+    "reading": "Finds zero or more whitespace characters, then one or more characters from a–z, A–Z, 0–9, _ or 27 symbols, as few as possible as \"key\", then optionally (zero or more whitespace characters, then \"=\", then zero or more whitespace characters, then one of 3 alternatives as \"val\"), then zero or more whitespace characters, then (either one or more whitespace characters, \";\" or the end of the text)."
+  },
+  {
+    "id": "http-date",
+    "name": "Loosely written HTTP date",
+    "origin": "Python standard library: http/cookiejar.py",
+    "flavor": "python",
+    "pattern": "^\n    (\\d\\d?)            # day\n       (?:\\s+|[-\\/])\n    (\\w+)              # month\n        (?:\\s+|[-\\/])\n    (\\d+)              # year\n    (?:\n          (?:\\s+|:)    # separator before clock\n       (\\d\\d?):(\\d\\d)  # hour:min\n       (?::(\\d\\d))?    # optional seconds\n    )?                 # optional clock\n       \\s*\n    (?:\n       ([-+]?\\d{2,4}|(?![APap][Mm]\\b)[A-Za-z]+) # timezone\n       \\s*\n    )?\n    (?:\n       \\(\\w+\\)         # ASCII representation of timezone in parens.\n       \\s*\n    )?$",
+    "options": "xa",
+    "texts": ["09 Feb 1994 22:23:32 GMT", "9 Feb 94", "tomorrow"],
+    "found": [
+      ["09 Feb 1994 22:23:32 GMT", "09", "Feb", "1994", "22", "23", "32", "GMT"],
+      ["9 Feb 94", "9", "Feb", "94", null, null, null, null],
+      null
+    ],
+    "reading": "The whole text must be 1 to 2 digits, then one of 2 alternatives, then one or more word characters, then one of 2 alternatives, then one or more digits, then optionally (a group of 5 parts), then zero or more whitespace characters, then optionally (a group of 2 parts), then optionally (a group of 4 parts)."
+  },
+  {
+    "id": "iso-date-loose",
+    "name": "Loosely written ISO date",
+    "origin": "Python standard library: http/cookiejar.py",
+    "flavor": "python",
+    "pattern": "^\n    (\\d{4})              # year\n       [-\\/]?\n    (\\d\\d?)              # numerical month\n       [-\\/]?\n    (\\d\\d?)              # day\n   (?:\n         (?:\\s+|[-:Tt])  # separator before clock\n      (\\d\\d?):?(\\d\\d)    # hour:min\n      (?::?(\\d\\d(?:\\.\\d*)?))?  # optional seconds (and fractional)\n   )?                    # optional clock\n      \\s*\n   (?:\n      ([-+]?\\d\\d?:?(:?\\d\\d)?\n       |Z|z)             # timezone  (Z is \"zero meridian\", i.e. GMT)\n      \\s*\n   )?$",
+    "options": "xa",
+    "texts": ["1994-02-03 14:15:29 -0100", "19940203", "94-2"],
+    "found": [
+      ["1994-02-03 14:15:29 -0100", "1994", "02", "03", "14", "15", "29", "-0100", "00"],
+      ["19940203", "1994", "02", "03", null, null, null, null, null],
+      null
+    ],
+    "reading": "The whole text must be 4 digits, then an optional \"-\" or \"/\", then 1 to 2 digits, then an optional \"-\" or \"/\", then 1 to 2 digits, then optionally (one of 2 alternatives, then 1 to 2 digits, then an optional \":\", then 2 digits, then optionally (a group of 2 parts)), then zero or more whitespace characters, then optionally (one of 3 alternatives, then zero or more whitespace characters)."
+  },
+  {
+    "id": "http-token",
+    "name": "HTTP header token",
+    "origin": "Python standard library: http/cookiejar.py",
+    "flavor": "python",
+    "pattern": "^\\s*([^=\\s;,]+)",
+    "options": "",
+    "texts": ["  path=/", "=x"],
+    "found": [["  path", "path"], null],
+    "reading": "The text must start with zero or more whitespace characters, then one or more characters other than \"=\", whitespace, \";\" or \",\"."
+  },
+  {
+    "id": "fraction",
+    "name": "Fraction or decimal number",
+    "origin": "Python standard library: fractions.py",
+    "flavor": "python",
+    "pattern": "\n    \\A\\s*                                  # optional whitespace at the start,\n    (?P<sign>[-+]?)                        # an optional sign, then\n    (?=\\d|\\.\\d)                            # lookahead for digit or .digit\n    (?P<num>\\d*|\\d+(_\\d+)*)                # numerator (possibly empty)\n    (?:                                    # followed by\n       (?:\\s*/\\s*(?P<denom>\\d+(_\\d+)*))?   # an optional denominator\n    |                                      # or\n       (?:\\.(?P<decimal>\\d*|\\d+(_\\d+)*))?  # an optional fractional part\n       (?:E(?P<exp>[-+]?\\d+(_\\d+)*))?      # and optional exponent\n    )\n    \\s*\\z                                  # and optional whitespace to finish\n",
+    "options": "ix",
+    "texts": [" -3/4 ", "1_000.5e-3", "3/", "abc"],
+    "found": [
+      [" -3/4 ", "-", "3", null, "4", null, null, null, null, null],
+      ["1_000.5e-3", "", "1_000", "_000", null, null, "5", null, "-3", null],
+      null,
+      null
+    ],
+    "reading": "The whole text must be zero or more whitespace characters, then an optional \"-\" or \"+\" as \"sign\", followed by (either a digit or (\".\", then a digit)), then one of 2 alternatives as \"num\", then one of 2 alternatives, then zero or more whitespace characters, ignoring case."
+  },
+  {
+    "id": "decimal-number",
+    "name": "Decimal number, infinity or NaN",
+    "origin": "Python standard library: _pydecimal.py",
+    "flavor": "python",
+    "pattern": "        # A numeric string consists of:\n#    \\s*\n    (?P<sign>[-+])?              # an optional sign, followed by either...\n    (\n        (?=\\d|\\.\\d)              # ...a number (with at least one digit)\n        (?P<int>\\d*)             # having a (possibly empty) integer part\n        (\\.(?P<frac>\\d*))?       # followed by an optional fractional part\n        (E(?P<exp>[-+]?\\d+))?    # followed by an optional exponent, or...\n    |\n        Inf(inity)?              # ...an infinity, or...\n    |\n        (?P<signal>s)?           # ...an (optionally signaling)\n        NaN                      # NaN\n        (?P<diag>\\d*)            # with (possibly empty) diagnostic info.\n    )\n#    \\s*\n    \\z\n",
+    "options": "ix",
+    "texts": ["", "-1.50E+3", "sNaN123", "infinity"],
+    "found": [
+      null,
+      ["-1.50E+3", "-", "1.50E+3", "1", ".50", "50", "E+3", "+3", null, null, null],
+      ["sNaN123", null, "sNaN123", null, null, null, null, null, null, "s", "123"],
+      ["infinity", null, "infinity", null, null, null, null, null, "inity", null, null]
+    ],
+    "reading": "The text must end with optionally \"-\" or \"+\" as \"sign\", then (either (a spot followed by (either a digit or (\".\", then a digit)), then zero or more digits as \"int\", then optionally (\".\", then zero or more digits as \"frac\"), then optionally (\"E\", then (an optional \"-\" or \"+\", then one or more digits) as \"exp\")), (\"Inf\", then optionally \"inity\") or (optionally \"s\" as \"signal\", then \"NaN\", then zero or more digits as \"diag\")), ignoring case."
+  },
+  {
+    "id": "wrap-words",
+    "name": "Where a long line may break",
+    "origin": "Python standard library: textwrap.py",
+    "flavor": "python",
+    "pattern": "\n        ( # any whitespace\n          [\\\t\\\n\\\u000b\\\f\\\r\\ ]+\n        | # em-dash between words\n          (?<=[\\w!\"\\'&.,?]) -{2,} (?=\\w)\n        | # word, possibly hyphenated\n          [^\\\t\\\n\\\u000b\\\f\\\r\\ ]+? (?:\n            # hyphenated word\n              -(?: (?<=[^\\d\\W]{2}-) | (?<=[^\\d\\W]-[^\\d\\W]-))\n              (?= [^\\d\\W] -? [^\\d\\W])\n            | # end of word\n              (?=[\\\t\\\n\\\u000b\\\f\\\r\\ ]|\\z)\n            | # em-dash\n              (?<=[\\w!\"\\'&.,?]) (?=-{2,}\\w)\n            )\n        )",
+    "options": "x",
+    "texts": ["Look, goof-ball -- use the -b option!", "   ", "word"],
+    "found": [["Look,", "Look,"], ["   ", "   "], ["word", "word"]],
+    "reading": "Finds either (one or more characters from a tab, a newline, \"\\u000b\", \"\\f\", a carriage return or a space), (a spot preceded by one character from word characters in any language or 7 symbols, then \"-\" 2 or more times, followed by a word character) or (one or more characters other than a tab, a newline, \"\\u000b\", \"\\f\", a carriage return or a space, as few as possible, then one of 3 alternatives)."
+  },
+  {
+    "id": "sentence-end",
+    "name": "End of a sentence",
+    "origin": "Python standard library: textwrap.py",
+    "flavor": "python",
+    "pattern": "[a-z][\\.\\!\\?][\\\"\\']?\\z",
+    "options": "",
+    "texts": ["It works.", "He said \"no!\"", "no end"],
+    "found": [["s."], ["o!\""], null],
+    "reading": "The text must end with a lowercase letter (a–z), then \".\", \"!\" or \"?\", then optionally '\"' or \"'\"."
+  },
+  {
+    "id": "template-variable",
+    "name": "$variable in a template",
+    "origin": "Python standard library: string",
+    "flavor": "python",
+    "pattern": "\n            \\$(?:\n              (?P<escaped>\\$)  |   # Escape sequence of two delimiters\n              (?P<named>(?a:[_a-z][_a-z0-9]*))       |   # delimiter and a Python identifier\n              {(?P<braced>(?a:[_a-z][_a-z0-9]*))} |   # delimiter and a braced identifier\n              (?P<invalid>)             # Other ill-formed delimiter exprs\n            )\n            ",
+    "options": "ix",
+    "texts": ["$name is ${old}", "$$5", "cost: $"],
+    "found": [
+      ["$name", null, "name", null, null],
+      ["$$", "$", null, null, null],
+      ["$", null, null, null, ""]
+    ],
+    "reading": "Finds \"$\", then (either \"$\" as \"escaped\", ((one character from \"_\" or a–z, then zero or more characters from \"_\", a–z or 0–9) as \"named\"), (\"{\", then (one character from \"_\" or a–z, then zero or more characters from \"_\", a–z or 0–9) as \"braced\", then \"}\") or nothing as \"invalid\"), ignoring case."
+  },
+  {
+    "id": "log-format",
+    "name": "Log format field",
+    "origin": "Python standard library: logging/__init__.py",
+    "flavor": "python",
+    "pattern": "%\\(\\w+\\)[#0+ -]*(\\*|\\d+)?(\\.(\\*|\\d+))?[diouxefgcrsa%]",
+    "options": "i",
+    "texts": ["%(asctime)s %(message)-10s", "100%"],
+    "found": [["%(asctime)s", null, null, null], null],
+    "reading": "Finds \"%(\", then one or more word characters, then \")\", then zero or more characters from \"#\", \"0\", \"+\", a space or \"-\", then optionally (either \"*\" or one or more digits), then optionally (\".\", then (either \"*\" or one or more digits)), then \"d\", \"i\", \"o\", \"u\", \"x\", \"e\", \"f\", \"g\", \"c\", \"r\", \"s\", \"a\" or \"%\", ignoring case."
+  },
+  {
+    "id": "url-scheme-prefix",
+    "name": "Prefix and rest of a reference",
+    "origin": "Python standard library: logging/config.py",
+    "flavor": "python",
+    "pattern": "^(?P<prefix>[a-z]+)://(?P<suffix>.*)$",
+    "options": "",
+    "texts": ["ext://sys.stdout", "Ext://x"],
+    "found": [["ext://sys.stdout", "ext", "sys.stdout"], null],
+    "reading": "The whole text must be one or more lowercase letters (a–z) as \"prefix\", then \"://\", then any text on one line (or nothing) as \"suffix\"."
+  },
+  {
+    "id": "ini-section",
+    "name": "INI section header",
+    "origin": "Python standard library: configparser.py",
+    "flavor": "python",
+    "pattern": "\n        \\[                                 # [\n        (?P<header>.+)                     # very permissive!\n        \\]                                 # ]\n        ",
+    "options": "x",
+    "texts": ["[database]", "[]"],
+    "found": [["[database]", "database"], null],
+    "reading": "Finds \"[\", then any text on one line as \"header\", then \"]\"."
+  },
+  {
+    "id": "ini-option",
+    "name": "INI option",
+    "origin": "Python standard library: configparser.py",
+    "flavor": "python",
+    "pattern": "\n        (?P<option>                        # very permissive!\n            (?:(?!=|:)\\S)*             # non-delimiter non-whitespace\n            (?:(?:(?!=|:)\\s)+          # optionally more\n             (?:(?!=|:)\\S)+)*)         #   space-separated words\n        \\s*(?P<vi>=|:)\\s*              # any number of space/tab,\n                                           # followed by any of the\n                                           # allowed delimiters,\n                                           # followed by any space/tab\n        (?P<value>.*)$                     # everything up to eol\n        ",
+    "options": "x",
+    "texts": ["host = localhost", "path: /usr/bin", ": x"],
+    "found": [
+      ["host = localhost", "host", "=", "localhost"],
+      ["path: /usr/bin", "path", ":", "/usr/bin"],
+      [": x", "", ":", "x"]
+    ],
+    "reading": "The text must end with (a group of 2 parts, repeated zero or more times, then (a group of 2 parts), repeated zero or more times) as \"option\", then zero or more whitespace characters, then (either \"=\" or \":\") as \"vi\", then zero or more whitespace characters, then any text on one line (or nothing) as \"value\"."
+  },
+  {
+    "id": "ini-interpolation",
+    "name": "%(name)s reference",
+    "origin": "Python standard library: configparser.py",
+    "flavor": "python",
+    "pattern": "%\\(([^)]+)\\)s",
+    "options": "",
+    "texts": ["%(home)s/bin", "%home"],
+    "found": [["%(home)s", "home"], null],
+    "reading": "Finds \"%(\", then one or more characters other than \")\", then \")s\"."
+  },
+  {
+    "id": "rfc2231",
+    "name": "RFC 2231 header continuation",
+    "origin": "Python standard library: email/utils.py",
+    "flavor": "python",
+    "pattern": "^(?P<name>\\w+)\\*((?P<num>[0-9]+)\\*?)?$",
+    "options": "a",
+    "texts": ["filename*0*", "title", "a b"],
+    "found": [["filename*0*", "filename", "0*", "0"], null, null],
+    "reading": "The whole text must be one or more word characters (a–z, A–Z, 0–9 or _) as \"name\", then \"*\", then optionally (one or more digits as \"num\", then an optional \"*\")."
+  },
+  {
+    "id": "encoded-header",
+    "name": "Encoded word in an email header",
+    "origin": "Python standard library: email/header.py",
+    "flavor": "python",
+    "pattern": "\n  =\\?                   # literal =?\n  (?P<charset>[^?]*?)   # non-greedy up to the next ? is the charset\n  \\?                    # literal ?\n  (?P<encoding>[qQbB])  # either a \"q\" or a \"b\", case insensitive\n  \\?                    # literal ?\n  (?P<encoded>.*?)      # non-greedy up to the next ?= is the encoded string\n  \\?=                   # literal ?=\n  ",
+    "options": "mx",
+    "texts": ["=?utf-8?q?caf=C3=A9?=", "plain subject"],
+    "found": [["=?utf-8?q?caf=C3=A9?=", "utf-8", "q", "caf=C3=A9"], null],
+    "reading": "Finds \"=?\", then zero or more characters other than \"?\", as few as possible as \"charset\", then \"?\", then \"q\", \"Q\", \"b\" or \"B\" as \"encoding\", then \"?\", then any text on one line (or nothing), as short as possible as \"encoded\", then \"?=\"."
+  },
+  {
+    "id": "printf-field",
+    "name": "printf field",
+    "origin": "Python standard library: locale.py",
+    "flavor": "python",
+    "pattern": "%(?:\\((?P<key>.*?)\\))?(?P<modifiers>[-#0-9 +*.hlL]*?)[eEfFgGdiouxXcrs%]",
+    "options": "",
+    "texts": ["%-10.2f", "%(size)d", "5 % 3"],
+    "found": [["%-10.2f", null, "-10.2"], ["%(size)d", "size", ""], null],
+    "reading": "Finds \"%\", then optionally (\"(\", then any text on one line (or nothing), as short as possible as \"key\", then \")\"), then zero or more characters from 0–9, a space, \"h\", \"l\", \"L\" or 5 symbols, as few as possible as \"modifiers\", then \"e\", \"E\", \"f\", \"F\", \"g\", \"G\", \"d\", \"i\", \"o\", \"u\", \"x\", \"X\", \"c\", \"r\", \"s\" or \"%\"."
+  },
+  {
+    "id": "doctest-example",
+    "name": "Example in a docstring",
+    "origin": "Python standard library: doctest.py",
+    "flavor": "python",
+    "pattern": "\n        # Source consists of a PS1 line followed by zero or more PS2 lines.\n        (?P<source>\n            (?:^(?P<indent> [ ]*) >>>    .*)    # PS1 line\n            (?:\\n           [ ]*  \\.\\.\\. .*)*)  # PS2 lines\n        \\n?\n        # Want consists of any non-blank lines that do not start with PS1.\n        (?P<want> (?:(?![ ]*$)    # Not a blank line\n                     (?![ ]*>>>)  # Not a line starting with PS1\n                     .+$\\n?       # But any other line\n                  )*)\n        ",
+    "options": "mx",
+    "texts": [">>> 1 + 1\n2\n", "    >>> x\n    ... y\n", "no example"],
+    "found": [
+      [">>> 1 + 1\n2\n", ">>> 1 + 1", "", "2\n"],
+      ["    >>> x\n    ... y\n", "    >>> x\n    ... y", "    ", ""],
+      null
+    ],
+    "reading": "Finds (the start of a line, then zero or more of \" \" as \"indent\", then \">>>\", then any text on one line (or nothing), then (a group of 4 parts), repeated zero or more times) as \"source\", then an optional newline, then (a group of 5 parts), repeated zero or more times as \"want\"."
+  },
+  {
+    "id": "url-port",
+    "name": "Host and port",
+    "origin": "Python standard library: urllib/parse.py",
+    "flavor": "python",
+    "pattern": "(.*):([0-9]*)",
+    "options": "",
+    "texts": ["localhost:8080", "localhost"],
+    "found": [["localhost:8080", "localhost", "8080"], null],
+    "reading": "Finds any text on one line (or nothing), then \":\", then zero or more digits."
+  },
+  {
+    "id": "shell-unsafe",
+    "name": "Characters the shell would interpret",
+    "origin": "Python standard library: shlex.py",
+    "flavor": "python",
+    "pattern": "[^\\w@%+=:,./-]",
+    "options": "a",
+    "texts": ["rm -rf $x", "safe-name.txt"],
+    "found": [[" "], null],
+    "reading": "Finds any character except a–z, A–Z, 0–9, _, \"@\", \"%\", \"+\", \"=\", \":\", \",\", \".\", \"/\" or \"-\"."
+  },
+  {
+    "id": "junk-line",
+    "name": "Blank or comment-only line",
+    "origin": "Python standard library: difflib.py",
+    "flavor": "python",
+    "pattern": "\\s*(?:#\\s*)?$",
+    "options": "",
+    "texts": ["   # ", "code # x"],
+    "found": [["   # "], [""]],
+    "reading": "The text must end with zero or more whitespace characters, then optionally (\"#\", then zero or more whitespace characters)."
+  },
+  {
+    "id": "python-version",
+    "name": "Python package version (PEP 440)",
+    "origin": "pypa/packaging: version.py",
+    "flavor": "python",
+    "pattern": "^\\s*\n    v?+                                                   # optional leading v\n    (?a:\n        (?:(?P<epoch>[0-9]+)!)?+                          # epoch\n        (?P<release>[0-9]+(?:\\.[0-9]+)*+)                 # release segment\n        (?P<pre>                                          # pre-release\n            [._-]?+\n            (?P<pre_l>alpha|a|beta|b|preview|pre|c|rc)\n            [._-]?+\n            (?P<pre_n>[0-9]+)?\n        )?+\n        (?P<post>                                         # post release\n            (?:-(?P<post_n1>[0-9]+))\n            |\n            (?:\n                [._-]?\n                (?P<post_l>post|rev|r)\n                [._-]?\n                (?P<post_n2>[0-9]+)?\n            )\n        )?+\n        (?P<dev>                                          # dev release\n            [._-]?+\n            (?P<dev_l>dev)\n            [._-]?+\n            (?P<dev_n>[0-9]+)?\n        )?+\n    )\n    (?a:\\+\n        (?P<local>                                        # local version\n            [a-z0-9]+\n            (?:[._-][a-z0-9]+)*+\n        )\n    )?+\n\\s*$",
+    "options": "ix",
+    "texts": ["1.0.post1", "2!3.4rc1+local.7", "v1.2.dev3", "1..2"],
+    "found": [
+      [
+        "1.0.post1",
+        null,
+        "1.0",
+        null,
+        null,
+        null,
+        ".post1",
+        null,
+        "post",
+        "1",
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        "2!3.4rc1+local.7",
+        "2",
+        "3.4",
+        "rc1",
+        "rc",
+        "1",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "local.7"
+      ],
+      [
+        "v1.2.dev3",
+        null,
+        "1.2",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        ".dev3",
+        "dev",
+        "3",
+        null
+      ],
+      null
+    ],
+    "reading": "The whole text must be zero or more whitespace characters, then an optional \"v\", then optionally (one or more digits as \"epoch\", then \"!\"), then a group of 2 parts as \"release\", then optionally (a group of 4 parts) as \"pre\", then optionally one of 2 alternatives as \"post\", then optionally (a group of 4 parts) as \"dev\", then optionally (\"+\", then a group of 2 parts as \"local\"), then zero or more whitespace characters, ignoring case."
+  }
+]

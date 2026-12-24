@@ -1,6 +1,15 @@
 import { quoteText } from "./display.js";
 import { applyModifiers } from "./flags.js";
-import { WORDINGS } from "./wording.js";
+import { wordingFor } from "./wording.js";
+
+/** Name the options an inline group such as (?i) switches on or off.
+ * @param {string[]} options @param {import('./wording.js').Wording} words
+ */
+export function optionsMeaning(options, words) {
+  return options
+    .map((option) => words.special[`flag ${option}`] ?? words.special["flag other"])
+    .join(", ");
+}
 
 /** @typedef {import('./regex-to-rules.js').PositionedAtom} PositionedAtom */
 /** @typedef {import('./regex-to-rules.js').AtomToken} AtomToken */
@@ -16,6 +25,9 @@ const BRIEF_SUMMARY_LIMIT = 420;
 const BRIEF_GROUP = 48;
 const NUMBERS_LIMIT = 70_000;
 const LISTED_SYMBOLS = 4;
+const DIGITS = 'range "0" to "9"';
+const LOWER = 'range "a" to "z"';
+const UPPER = 'range "A" to "Z"';
 
 /** @type {Record<string, string>} */
 const PROPERTIES = {
@@ -26,13 +38,14 @@ const PROPERTIES = {
   N: "number",
   Nd: "digit",
   P: "punctuation",
+  Emoji: "emoji",
+  Emoji_Presentation: "emoji",
+  Extended_Pictographic: "emoji",
 };
 
 /** @param {{language?: string|undefined, source: string, unicodeWords?: boolean|undefined}} options @returns {Writer} */
 export function createWriter({ language = "en", source, unicodeWords = false }) {
-  if (!Object.hasOwn(WORDINGS, language))
-    throw new RangeError(`Readings are available in ${Object.keys(WORDINGS).join(", ")}.`);
-  return { words: WORDINGS[language], source, unicodeWords, level: 0, depth: 0 };
+  return { words: wordingFor(language), source, unicodeWords, level: 0, depth: 0 };
 }
 
 /** Show text as people write it, without JSON's doubled backslashes and quotes. @param {string} text */
@@ -52,6 +65,8 @@ function propertyNoun(phrase, { words }) {
   const property = /^(not )?unicode property "(.*)"$/u.exec(phrase);
   if (!property) return undefined;
   const known = Object.hasOwn(PROPERTIES, property[2]) ? PROPERTIES[property[2]] : undefined;
+  const script = /^(?:Script(?:_Extensions)?|scx?)=(.*)$/u.exec(property[2]);
+  if (script && !property[1]) return words.script(script[1]);
   return known && !property[1]
     ? words.properties[known]
     : words.property(property[2], property[1] !== undefined);
@@ -79,14 +94,26 @@ function classMember(member, writer) {
  * @param {string[]} raw @param {Writer} writer
  */
 function classList(raw, writer) {
+  const symbols = countedSymbols(raw, writer);
+  const listed = raw.filter(
+    (member) =>
+      !symbols.includes(member) &&
+      !(
+        (raw.includes("digit") && member === DIGITS) ||
+        (raw.includes("word") && [DIGITS, "digit", LOWER, UPPER, '"_"'].includes(member))
+      ),
+  );
+  const names = listed.map((member) => classMember(member, writer));
+  if (symbols.length) names.push(writer.words.symbols(symbols.length));
+  return writer.words.or(names);
+}
+
+/** @param {string[]} raw @param {Writer} writer */
+function countedSymbols(raw, writer) {
   const symbols = raw.filter(
     (member) => member.startsWith('"') && /^[^\p{L}\p{N}\s]$/u.test(JSON.parse(member)),
   );
-  const counted = writer.level > 0 && symbols.length > LISTED_SYMBOLS;
-  const listed = counted ? raw.filter((member) => !symbols.includes(member)) : raw;
-  const names = listed.map((member) => classMember(member, writer));
-  if (counted) names.push(writer.words.symbols(symbols.length));
-  return writer.words.or(names);
+  return writer.level > 0 && symbols.length > LISTED_SYMBOLS ? symbols : [];
 }
 
 /** @param {AtomToken} atom */
@@ -167,10 +194,13 @@ function fullNoun(atom, flags, writer) {
     const raw = atom.set ? atom.set.values.map(quoteText) : (atom.classMembers?.members ?? []);
     const range = !negative && raw.length === 1 && /^range "(\d)" to "(\d)"$/u.exec(raw[0]);
     if (range) return words.digitRange(range[1], range[2]);
+    if (!negative && raw.length === 1 && !/^(?:range )?"/u.test(raw[0]))
+      return fullNoun({ end: atom.end, phrase: raw[0] }, flags, writer);
     if (!negative && isAlphanumeric(raw, flags)) return words.nouns["letter or digit"];
     const list = classList(raw, writer);
     if (negative) return words.noneOf(list);
-    const literals = writer.level === 0 && raw.every((member) => member.startsWith('"'));
+    const literals =
+      raw.every((member) => member.startsWith('"')) && !countedSymbols(raw, writer).length;
     return words.oneOf(list, literals);
   }
   const phrase = wordPhrase(atom.phrase ?? atom.category ?? "", writer);
@@ -275,6 +305,42 @@ export function combineLiterals(sequence) {
   return parts;
 }
 
+/** Read "\d\d" as two digits. @param {PositionedAtom[]} sequence @param {string} source */
+function mergeRepeats(sequence, source) {
+  /** @type {PositionedAtom[]} */
+  const merged = [];
+  const single = (/** @type {PositionedAtom|undefined} */ atom) =>
+    atom !== undefined &&
+    atom.literal === undefined &&
+    (atom.nativeDot ||
+      atom.set ||
+      atom.classMembers ||
+      /^(?:not )?(?:digit|word|space)$/u.test(atom.phrase ?? "")) &&
+    !atom.possessive &&
+    !atom.lazy &&
+    [null, "exact", "optional", "range"].includes(atom.kind);
+  /** @param {PositionedAtom} atom @returns {[number, number]} */
+  const count = ({ kind, min = 1, max = min }) =>
+    kind === null
+      ? [1, 1]
+      : kind === "optional"
+        ? [0, 1]
+        : kind === "exact"
+          ? [min, min]
+          : [min, max];
+  const symbol = (/** @type {PositionedAtom} */ { index, end }) =>
+    source.slice(index, end).replace(/(?:\?|\{[\d,]+\})$/u, "");
+  for (const atom of sequence) {
+    const previous = merged.at(-1);
+    if (previous && single(previous) && single(atom) && symbol(previous) === symbol(atom)) {
+      const [low, high] = [count(previous), count(atom)];
+      const [min, max] = [low[0] + high[0], low[1] + high[1]];
+      merged[merged.length - 1] = { ...previous, kind: min === max ? "exact" : "range", min, max };
+    } else merged.push(atom);
+  }
+  return merged;
+}
+
 /** The meaning of one fragment that contains no others. @param {PositionedAtom} atom @param {string} flags @param {Writer} writer */
 export function fragmentMeaning(atom, flags, writer) {
   const { words } = writer;
@@ -290,6 +356,7 @@ export function groupOpening(atom, number, { words }) {
   if (atom.assertion)
     return words.opening(`${atom.assertion.negative ? "not " : ""}${atom.assertion.direction}`, "");
   const { group } = atom;
+  if (group?.special) return optionsMeaning(group.special, words);
   if (group?.condition !== undefined)
     return group.condition === ""
       ? words.opening("ahead_condition", "")
@@ -411,9 +478,9 @@ function numberRange(atoms, { source, words }) {
 function brief(atoms, text, { words, level, depth }) {
   if (level < 2 || depth < 6 - level || text.length <= BRIEF_GROUP) return text;
   const choices = atoms.length === 1 ? atoms[0].alternation?.branches.length : undefined;
-  return choices === undefined
-    ? words.steps(combineLiterals(atoms).length)
-    : words.choices(choices);
+  if (choices !== undefined) return words.choices(choices);
+  const steps = combineLiterals(atoms).length;
+  return steps === 1 ? text : words.steps(steps);
 }
 
 /** @param {PositionedAtom} atom @param {string} flags @param {Writer} writer @returns {Item} */
@@ -434,6 +501,7 @@ function phrase(atom, flags, writer) {
   const nested = { ...writer, depth: writer.depth + 1 };
   if (atom.assertion) {
     const { direction, negative, atoms, close } = atom.assertion;
+    if (negative && !atoms.length) return { text: words.never };
     const text = brief(atoms, wrap(parts(atoms, flags, nested), nested), nested);
     const repeat = groupRepeat(atom, source.slice(close + 1, atom.end), writer);
     return { text: `${words.check(direction, negative, text)}${repeat}`, check: true };
@@ -453,7 +521,7 @@ function phrase(atom, flags, writer) {
     const repeated = atom.kind !== null && group.atoms.some(({ kind }) => kind !== null);
     const number = numberRange(group.atoms, writer);
     let text = number ?? brief(group.atoms, wrap(contents, nested), nested);
-    if (repeated && !number && !text.startsWith("(")) text = `(${text})`;
+    if (repeated && !number && !enclosed(text)) text = `(${text})`;
     if (inner.includes("i") !== flags.includes("i"))
       text += inner.includes("i") ? words.anyCase : words.exactCase;
     if (atom.kind === "optional" && !atom.lazy)
@@ -475,6 +543,18 @@ function join(items, { words }) {
       return `${check ? words.nextCheck : words.next}${text}`;
     })
     .join("");
+}
+
+/** True when one pair of brackets already holds the whole text. @param {string} text */
+function enclosed(text) {
+  if (!text.startsWith("(")) return false;
+  let depth = 0;
+  const bare = text.replace(/'[^']*'|"[^"]*"/gu, (quote) => "x".repeat(quote.length));
+  for (let index = 0; index < bare.length; index++) {
+    if (bare[index] === "(") depth++;
+    else if (bare[index] === ")" && --depth === 0) return index === bare.length - 1;
+  }
+  return false;
 }
 
 /** @param {Item[]} items @param {Writer} writer */
@@ -513,7 +593,7 @@ function parts(atoms, flags, writer) {
 
 /** @param {PositionedAtom[]} atoms @param {string} flags @param {Writer} writer @returns {Item[]} */
 function sequence(atoms, flags, writer) {
-  return combineLiterals(atoms).flatMap((atom) => {
+  return mergeRepeats(combineLiterals(atoms), writer.source).flatMap((atom) => {
     // A plain group adds nothing to the sentence, so its contents join the sequence.
     const { group } = atom;
     const plain =
@@ -538,7 +618,7 @@ function choice(branches, flags, writer) {
         parts(atoms.slice(first ? 1 : 0, last ? -1 : undefined), flags, writer),
         writer,
       );
-      const body = words.ambiguous.test(text) && !text.startsWith("(") ? `(${text})` : text;
+      const body = words.ambiguous.test(text) && !enclosed(text) ? `(${text})` : text;
       if (first && last) return words.fromTo(body || words.nothing, first, last);
       if (!body) return first || last || words.nothing;
       return first || last ? words.at(body, first || last) : body;

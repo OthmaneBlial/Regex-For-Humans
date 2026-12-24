@@ -107,7 +107,7 @@ test("captures, alternatives, legacy units and Unicode classes get distinct read
   assert.equal(explain(/😀+/u).fragments[0].source, "😀+");
   assert.match(
     explain(/^[\p{ASCII}&&\p{Letter}]$/v).fragments[1].meaning,
-    /intersection.*ASCII.*letter/u,
+    /ASCII that is also a letter/u,
   );
   assert.match(explain(/^.$/s).fragments[1].meaning, /any character, even a line break/u);
 });

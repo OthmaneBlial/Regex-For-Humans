@@ -261,6 +261,46 @@ export interface ExplainOptions {
   language?: ReadingLanguage | undefined;
 }
 export function explain(regex: RegExp, options?: ExplainOptions): RegexExplanation;
+/** The engine a pattern was written for. */
+export type RegexFlavor =
+  | "javascript"
+  | "python"
+  | "php"
+  | "java"
+  | "go"
+  | "csharp"
+  | "ruby"
+  | "rust";
+export interface ReadOptions extends ExplainOptions {
+  /** Read the pattern for this engine instead of detecting it. */
+  flavor?: RegexFlavor | undefined;
+}
+export interface ReadingNote {
+  code: string;
+  /** An "error" means the chosen engine refuses this syntax. */
+  severity: "error" | "warning" | "info";
+  message: string;
+}
+export interface RegexReading extends RegexExplanation {
+  flavor: RegexFlavor;
+  /** How the flavor was found: the code around the pattern, its syntax, no sign at all, or the caller. */
+  detected: "code" | "syntax" | "default" | "chosen";
+  /** Every engine that accepts the pattern, most likely first. */
+  candidates: RegexFlavor[];
+  form: "literal" | "code" | "string" | "bare";
+  /** Where the pattern starts in the input. */
+  offset: number;
+  notes: ReadingNote[];
+  /** An equivalent JavaScript pattern for running tests, or null when JavaScript cannot do the same. */
+  javascript: {
+    source: string;
+    flags: string;
+    /** The captures of the original pattern and the JavaScript group that holds each one. */
+    captures: { index: number; name: string | null; group: number }[];
+  } | null;
+}
+/** Read a regex from any supported engine, bare or inside a line of code. */
+export function read(input: string, options?: ReadOptions): RegexReading;
 export interface ReverseTranslation {
   rules: string;
   flags: string;

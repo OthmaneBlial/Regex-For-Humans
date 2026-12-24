@@ -45,4 +45,5 @@ export { CompileError } from "./src/diagnostics.js";
 export { toSVG } from "./src/diagram.js";
 export { editGroup } from "./src/edit-group.js";
 export { exportRegex } from "./src/export.js";
+export { read } from "./src/read.js";
 export { explain, regexToRules } from "./src/regex-to-rules.js";
