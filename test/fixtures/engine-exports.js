@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { recipePages } from "../../scripts/pages/recipes.js";
 
 export const FOREIGN_TARGETS = ["python", "rust", "go", "java", "csharp", "php", "ruby"];
 const assertions = ["python", "java", "csharp", "php", "ruby"];
@@ -223,13 +224,11 @@ export const EXPORT_CASES = [
   },
 ].map((item) => ({ targets: FOREIGN_TARGETS, flags: "", inputs: INPUTS, ...item }));
 
-const guideRecipes = JSON.parse(
-  readFileSync(new URL("../../scripts/recipe-pages.json", import.meta.url), "utf8"),
-);
 const recipes = JSON.parse(
   readFileSync(new URL("./product-scenarios.json", import.meta.url), "utf8"),
 );
-for (const { id } of guideRecipes) {
+for (const { scenario: id } of recipePages) {
+  if (!id) continue;
   const { rules, flags, positive, negative } = recipes.find((recipe) => recipe.id === id);
   EXPORT_CASES.push({
     name: `guide-${id}`,

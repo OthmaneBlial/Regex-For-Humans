@@ -1,3 +1,4 @@
+import { FLAVORS } from "../src/read.js";
 import { REGEX_LITERAL_INPUT_LIMIT } from "../src/regex-literal.js";
 import { readExpectation } from "./expectations.js";
 
@@ -146,26 +147,28 @@ export function readFixtureLink(hash) {
   }
 }
 
-/** @param {string} pattern @param {string} text */
-export function readingFragment(pattern, text = "") {
-  return `#read=${encodeURIComponent(JSON.stringify({ pattern, text }))}`;
+/** @param {string} pattern @param {string} text @param {string} flavor Named only when the person chose it */
+export function readingFragment(pattern, text = "", flavor = "auto") {
+  const data = flavor === "auto" ? { pattern, text } : { pattern, text, flavor };
+  return `#read=${encodeURIComponent(JSON.stringify(data))}`;
 }
 
-/** @param {string} hash @returns {{pattern: string, text: string}|null} */
+/** @param {string} hash @returns {{pattern: string, text: string, flavor: string}|null} */
 export function readReadingLink(hash) {
   if (!hash.startsWith("#read=")) return null;
   if (hash.length > shareLinkLimit) throw new RangeError(shareSizeMessage);
   try {
     const data = JSON.parse(decodeURIComponent(hash.slice(6)));
     if (
-      !hasOnlyKeys(data, ["pattern", "text"]) ||
+      !hasOnlyKeys(data, ["pattern", "text", "flavor"]) ||
+      (data.flavor !== undefined && !FLAVORS.some((name) => name === data.flavor)) ||
       typeof data.pattern !== "string" ||
       data.pattern.length > REGEX_LITERAL_INPUT_LIMIT ||
       typeof data.text !== "string" ||
       data.text.length > 2048
     )
       throw new TypeError();
-    return { pattern: data.pattern, text: data.text };
+    return { pattern: data.pattern, text: data.text, flavor: String(data.flavor ?? "auto") };
   } catch {
     throw new TypeError("This reading link could not be opened.");
   }

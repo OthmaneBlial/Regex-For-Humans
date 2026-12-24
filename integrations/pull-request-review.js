@@ -2,8 +2,7 @@ import { labelOf, speedLines } from "../bin/report.js";
 import { runJob } from "../bin/run-job.js";
 import { escapeControls, quoteText } from "../src/display.js";
 import { open } from "../src/read.js";
-import { sampleTexts } from "../src/samples.js";
-import { checkSpeed, compareRegexes, runnable, trees } from "../src/speed.js";
+import { checkSpeed, compareRegexes, exampleTexts } from "../src/speed.js";
 import { regexesIn } from "./source-regexes.js";
 
 const REPORT_LIMIT = 12;
@@ -77,20 +76,6 @@ export function changedRegexes(file) {
   });
 }
 
-/** Two short texts the regex matches and two it does not, from the real engine. */
-async function examples(opened) {
-  const pattern = runnable(opened.reading);
-  if (!pattern) return undefined;
-  const texts = sampleTexts(trees(opened), 400).filter((text) => text.length <= 72);
-  const { messages, end } = await runJob({ kind: "find", pattern, texts });
-  if (end !== "done") return undefined;
-  const matched = texts.filter((text, index) => text && messages[index].length);
-  const size = matched[0]?.length ?? 1;
-  // A near miss says more than an empty text.
-  const missed = texts.filter((text, index) => text.length >= size && !messages[index].length);
-  return { matched: matched.slice(0, 2), missed: missed.slice(0, 2) };
-}
-
 const safe = (value) =>
   escapeControls(String(value)).replace(
     /[&<>"'[\]()`*_|!@#\\]/gu,
@@ -136,7 +121,7 @@ export async function renderReview(files, commit) {
         );
       if (!compared.differences.length) lines.push(safe(compared.messages[0]));
     }
-    const shown = await examples(current);
+    const shown = await exampleTexts(current, runJob);
     if (shown?.matched.length) lines.push(`**Matches:** ${exampleList(shown.matched)}`);
     if (shown?.missed.length) lines.push(`**Does not match:** ${exampleList(shown.missed)}`);
     for (const { code: about, message } of current.reading.notes)

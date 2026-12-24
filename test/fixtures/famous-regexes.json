@@ -732,7 +732,7 @@
     "options": "",
     "texts": ["‌ hi", "hi"],
     "found": [["‌ "], null],
-    "reading": "Finds either (one or more characters from whitespace or \"‌\") at the start of the text or (one or more characters from whitespace or \"‌\") at the end of the text."
+    "reading": "Finds either (one or more characters from whitespace or \"\\u200c\") at the start of the text or (one or more characters from whitespace or \"\\u200c\") at the end of the text."
   },
   {
     "id": "evil",

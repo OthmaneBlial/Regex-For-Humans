@@ -131,7 +131,7 @@ export function open(input, options = {}) {
   if (flavor !== undefined && !FLAVORS.includes(flavor))
     throw new RangeError(`Unknown regex flavor "${flavor}". Use one of: ${FLAVORS.join(", ")}.`);
   if (!input.trim()) throw new Error("Paste a regex first, such as `^\\d{4}$`.");
-  return openPattern(unwrap(input), options);
+  return openPattern(unwrap(input, flavor), options);
 }
 
 /** @param {ReturnType<typeof unwrap>} found @param {import('../index.d.ts').ReadOptions} options

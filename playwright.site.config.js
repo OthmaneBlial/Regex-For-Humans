@@ -11,6 +11,6 @@ export default defineConfig({
     command: "npm run build:pages && node scripts/serve-dist.js 4186 site",
     url: baseURL,
     reuseExistingServer: false,
-    timeout: 30_000,
+    timeout: 120_000,
   },
 });

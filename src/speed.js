@@ -523,3 +523,20 @@ export async function compareRegexes(left, right, options, run) {
     ],
   };
 }
+
+/** Short texts the regex matches and near misses it does not, from the real engine.
+ * @param {ReturnType<typeof open>} opened @param {Runner} run @param {number} [most]
+ * @returns {Promise<{matched: string[], missed: string[]}|undefined>}
+ */
+export async function exampleTexts(opened, run, most = 2) {
+  const pattern = runnable(opened.reading);
+  if (!pattern) return undefined;
+  const texts = sampleTexts(trees(opened), 400).filter((text) => text.length <= 72);
+  const { messages, end } = await run({ kind: "find", pattern, texts });
+  if (end !== "done") return undefined;
+  const matched = texts.filter((text, index) => text && messages[index].length);
+  const size = matched[0]?.length ?? 1;
+  // A near miss says more than an empty text.
+  const missed = texts.filter((text, index) => text.length >= size && !messages[index].length);
+  return { matched: matched.slice(0, most), missed: missed.slice(0, most) };
+}

@@ -220,9 +220,9 @@ export function findCalls(text, flavor) {
 }
 
 /** Find the pattern inside a pasted line of code, without running it.
- * @param {string} input @returns {Unwrapped}
+ * @param {string} input @param {string} [chosen] The language the person picked @returns {Unwrapped}
  */
-export function unwrap(input) {
+export function unwrap(input, chosen) {
   let offset = input.length - input.trimStart().length;
   let text = input.trim();
   const bare = { pattern: text, options: "", form: /** @type {const} */ ("bare"), offset };
@@ -281,6 +281,18 @@ export function unwrap(input) {
           form: "string",
           offset: offset + string.start,
         };
+  }
+  // PHP's usual delimiters after the slash. Another chosen language keeps them as text.
+  if (/^[~#]/u.test(ended) && (chosen ?? "php") === "php") {
+    const literal = readDelimited(ended);
+    if (literal?.end === ended.length && /^[imsxADSUXJun]*$/u.test(literal.flags))
+      return {
+        pattern: literal.pattern,
+        options: literal.flags,
+        flavor: "php",
+        form: "literal",
+        offset: offset + 1,
+      };
   }
   return bare;
 }

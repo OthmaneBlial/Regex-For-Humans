@@ -1,9 +1,9 @@
 dist/
-/site/workshop/
-/site/regex/
-/site/syntax/
-/site/fix/
-/site/cheat-sheet/
+# Built by scripts/build-site.js
+/site/*
+!/site/assets/
+!/site/favicon.svg
+!/site/theme.js
 artifacts/
 node_modules/
 playwright-report/

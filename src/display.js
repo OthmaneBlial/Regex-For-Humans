@@ -6,7 +6,9 @@ export function escapeControls(text) {
   // Joiners and emoji tags stay: they are part of readable emoji, Persian and Indic text.
   const invisible =
     /(?! )\p{Zs}|(?!\u200c|\u200d|[\u{e0020}-\u{e007f}])[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Zl}\p{Zp}]/gu;
-  return text.replace(invisible, (character) =>
+  // With no letter beside it a joiner joins nothing, so it would be an empty pair of quotes.
+  const alone = /^(["']?)[\u200c\u200d]+\1$/u.test(text);
+  return text.replace(alone ? /[\u200c\u200d]/gu : invisible, (character) =>
     character
       .split("")
       .map((unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, "0")}`)

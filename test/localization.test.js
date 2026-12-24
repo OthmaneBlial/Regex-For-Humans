@@ -8,7 +8,6 @@ const blocks = (text) => [...text.matchAll(/```([^\n]*)\n([\s\S]*?)\n```/gu)].ma
 const recipes = (text) => [...text.matchAll(/\?example=([a-z0-9-]+)\)/gu)].map((m) => m[1]);
 
 test("all nine README translations retain complete sections and executable examples", () => {
-  const homepage = readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   for (const locale of ["zh-CN", "es", "fr", "pt-BR", "ja", "de", "hi", "ar", "ur"]) {
     const name = `README.${locale}.md`;
     const translated = readFileSync(new URL(`../docs/i18n/${name}`, import.meta.url), "utf8");
@@ -26,7 +25,6 @@ test("all nine README translations retain complete sections and executable examp
     assert.ok(translated.includes("../../README.md"), `${locale}: link back to English`);
     assert.ok(translated.includes("[npm](https://www.npmjs.com/package/regex-for-humans)"));
     assert.ok(canonical.includes(`docs/i18n/${name}`));
-    assert.ok(homepage.includes(`docs/i18n/${name}`));
   }
 });
 

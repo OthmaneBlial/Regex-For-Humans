@@ -10,6 +10,7 @@ test("patterns are found inside a line of code, with their options", () => {
     [raw`EMAIL = re.compile(r"\w+@\w+", re.IGNORECASE | re.M)`, "python", raw`\w+@\w+`, "im"],
     [raw`if re.match('^\\d+$', text):`, "python", raw`^\d+$`, ""],
     [raw`preg_match('~^/a/(\d+)$~i', $url, $m)`, "php", raw`^/a/(\d+)$`, "i"],
+    [raw`#^/a/(\d+)$#i`, "php", raw`^/a/(\d+)$`, "i"],
     [raw`Pattern.compile("\\bfoo\\b", Pattern.CASE_INSENSITIVE);`, "java", raw`\bfoo\b`, "i"],
     ["var re = regexp.MustCompile(`^[a-z]+\\[(\\d+)\\]$`)", "go", raw`^[a-z]+\[(\d+)\]$`, ""],
     [raw`new Regex(@"^""(\d+)""$", RegexOptions.Multiline)`, "csharp", raw`^"(\d+)"$`, "m"],

@@ -14,7 +14,13 @@ import { flagSets } from "./fixtures/advanced-flags-corpus.js";
 test("reading links keep original regex text and reject oversized or malformed data", () => {
   const pattern = String.raw`/^\141$/`;
   const text = "😀\r\n#read=%";
-  assert.deepEqual(readReadingLink(readingFragment(pattern, text)), { pattern, text });
+  assert.deepEqual(readReadingLink(readingFragment(pattern, text)), {
+    pattern,
+    text,
+    flavor: "auto",
+  });
+  assert.equal(readReadingLink(readingFragment(pattern, text, "ruby")).flavor, "ruby");
+  assert.throws(() => readReadingLink(readingFragment(pattern, text, "perl")), /could not/u);
   assert.equal(readReadingLink("#tests=example"), null);
   assert.throws(() => readReadingLink("#read=%zz"), /could not be opened/u);
   assert.throws(
