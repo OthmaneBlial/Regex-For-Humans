@@ -171,7 +171,7 @@ export function openPattern(
       throw new Error(reason);
     }
     const { flags } = regex;
-    const { summary, fragments } = describe(pattern, flags, {
+    const { summary, phrases, fragments } = describe(pattern, flags, {
       language,
       reading: nativeReading(pattern, flags),
     });
@@ -182,6 +182,7 @@ export function openPattern(
         ...base,
         flags,
         summary,
+        phrases,
         fragments,
         notes: [],
         javascript: { source: pattern, flags, captures: captureList(pattern, count) },
@@ -206,11 +207,18 @@ export function openPattern(
   });
   /** @type {import('../index.d.ts').RegexFragment[]} */
   const fragments = [];
-  for (const { start, end, meaning, depth } of reading.fragments) {
+  for (const { start, end, meaning, depth, kind } of reading.fragments) {
     const from = starts[start];
     const to = ends[end - 1];
     if (from < to)
-      fragments.push({ start: from, end: to, source: pattern.slice(from, to), meaning, depth });
+      fragments.push({
+        start: from,
+        end: to,
+        source: pattern.slice(from, to),
+        meaning,
+        depth,
+        kind,
+      });
   }
   for (const { start, end, special, options: letters, depth } of extras)
     fragments.push({
@@ -219,6 +227,7 @@ export function openPattern(
       source: pattern.slice(start, end),
       meaning: special ? words.special[special] : optionsMeaning(letters, words),
       depth,
+      kind: "structure",
     });
   fragments.sort((left, right) => left.start - right.start || right.end - left.end);
 
@@ -247,6 +256,11 @@ export function openPattern(
     ...base,
     flags: translated.options,
     summary: reading.summary,
+    phrases: reading.phrases.map(({ start, end, parts }) => ({
+      start,
+      end,
+      parts: parts.map(([from, to]) => tree.place(from, to)),
+    })),
     fragments,
     notes: [
       ...translated.notes,

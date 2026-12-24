@@ -5,7 +5,10 @@
 /** @typedef {{source: string, flags: string, groups?: number[]}} Pattern Groups to compare, besides the whole match */
 /** @typedef {{index: number, value: string, captures: (string|null)[]}} Found */
 /** @typedef {{text: string, left: [number, string, ...(string|null)[]]|null, right: [number, string, ...(string|null)[]]|null}} Difference */
-/** @typedef {{kind: 'race', pattern: Pattern, attacks: Attack[]}|{kind: 'time', pattern: Pattern, text: string}|{kind: 'find', pattern: Pattern, texts: string[]}|{kind: 'compare', left: Pattern, right: Pattern, texts: string[]}} Job */
+/** @typedef {{kind: 'race', pattern: Pattern, attacks: Attack[]}|{kind: 'time', pattern: Pattern, text: string}|{kind: 'find', pattern: Pattern, texts: string[]}|{kind: 'compare', left: Pattern, right: Pattern, texts: string[]}|{kind: 'trace', pattern: Pattern, text: string, probe: import('./trace.js').Probe|null, flags: string}} Job */
+/** Who took what: the matches, the characters each part of the pattern took, and where a failed match stopped.
+ * @typedef {{matches: [number, number][], spans: [number, number, number][], stop: {at: number, part: number}|null}} Trace
+ */
 
 /** A regex this slow is a problem on a server. */
 export const SLOW_MILLISECONDS = 100;
@@ -119,10 +122,82 @@ function find({ pattern: { source, flags, groups = [] }, texts }, report) {
   }
 }
 
+/** Color a text: which characters did each part of the pattern take?
+ * @param {Extract<Job, {kind: 'trace'}>} job @returns {Trace}
+ */
+function trace({ pattern: { source, flags }, text, probe, flags: readFlags }) {
+  /** @type {Trace} */
+  const result = { matches: [], spans: [], stop: null };
+  const regex = new RegExp(source, flags.replace("g", "") + (flags.includes("y") ? "" : "g"));
+  for (const { index, 0: value } of flags.includes("y")
+    ? [regex.exec(text)].filter((match) => match !== null)
+    : text.matchAll(regex)) {
+    result.matches.push([index, index + value.length]);
+    if (result.matches.length === 100) break;
+  }
+  if (!probe) return result;
+  const letters = readFlags.replace(/[gyd]/gu, "");
+
+  /** Read one stretch of the text again, part by part. False when it does not end where it should.
+   * @param {import('./trace.js').Probe} step @param {number} from @param {number} to
+   * @returns {number|null}
+   */
+  const follow = (step, from, to) => {
+    const again = new RegExp(step.pieces.join(""), `${letters}dy`);
+    again.lastIndex = from;
+    const match = again.exec(text);
+    if (!match?.indices || match.index + match[0].length > to) return null;
+    for (const [name, range] of Object.entries(match.indices.groups ?? {})) {
+      const part = /^p(\d+)_\d+$/u.exec(name);
+      if (range && part && range[1] > range[0])
+        result.spans.push([Number(part[1]), range[0], range[1]]);
+      const loop = step.loops[name];
+      if (!range || !loop) continue;
+      const kept = result.spans.length;
+      let at = range[0];
+      while (at < range[1]) {
+        const next = follow(loop, at, range[1]);
+        if (next === null || next === at) break;
+        at = next;
+      }
+      // The turns were not split the way the engine did: leave the loop unpainted.
+      if (at !== range[1]) result.spans.length = kept;
+    }
+    return match.index + match[0].length;
+  };
+  try {
+    for (const [from, to] of result.matches) {
+      const kept = result.spans.length;
+      if (follow(probe, from, to) !== to) result.spans.length = kept;
+    }
+    if (!result.matches.length) {
+      // The longest beginning of the pattern that still matches says where it stopped.
+      let low = 0;
+      let high = probe.pieces.length;
+      while (low < high - 1) {
+        const middle = Math.floor((low + high) / 2);
+        if (new RegExp(probe.pieces.slice(0, middle).join(""), letters).test(text)) low = middle;
+        else high = middle;
+      }
+      const start = new RegExp(probe.pieces.slice(0, low).join(""), letters).exec(text);
+      if (start) {
+        const at = start.index + start[0].length;
+        if (low) follow({ ...probe, pieces: probe.pieces.slice(0, low) }, start.index, at);
+        result.stop = { at, part: probe.starts[low] ?? 0 };
+      }
+    }
+  } catch {
+    // The pattern cannot be cut this way; the matches above are still right.
+    result.spans = [];
+  }
+  return result;
+}
+
 /** @param {Job} job @param {(message: any) => void} report */
 export function work(job, report) {
   if (job.kind === "race") race(job.pattern, job.attacks, report);
   else if (job.kind === "find") find(job, report);
+  else if (job.kind === "trace") report(trace(job));
   else if (job.kind === "time") {
     const regex = new RegExp(job.pattern.source, job.pattern.flags.replace(/[gy]/gu, ""));
     const start = performance.now();

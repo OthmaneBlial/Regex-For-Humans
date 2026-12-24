@@ -10,6 +10,7 @@ import {
   groupClosing,
   groupOpening,
   summarize,
+  unmark,
 } from "./reading-words.js";
 
 const ESCAPED_ATOMS = new Map([
@@ -52,7 +53,9 @@ const LINE_TERMINATORS = ["\n", "\r", "\u2028", "\u2029"];
 /** @typedef {{end: number, index?: number, literal?: string, phrase?: string, strings?: {value: string, codePoints?: string[]}[], classSet?: {operation: import('./ast.js').ClassSetOperation, negative: boolean, members: SetOperandToken[], close: number}, empty?: boolean, allCharacters?: boolean, nativeDot?: boolean, category?: string, set?: {values: string[], negative: boolean}, classMembers?: {members: string[], negative: boolean}, possessive?: boolean, group?: {capturing: boolean, name: string|null, modifiers?: string, atomic?: boolean, condition?: string, special?: string[], atoms: PositionedAtom[], close: number, openEnd?: number}, assertion?: {direction: 'ahead'|'behind', negative: boolean, atoms: PositionedAtom[], close: number, openEnd?: number}, alternation?: {branches: {atoms: PositionedAtom[], index: number}[], close: number}}} AtomToken */
 /** @typedef {AtomToken & {index: number}} SetOperandToken */
 /** @typedef {{end: number, kind: 'zeroOrMore'|'oneOrMore'|'optional'|'exact'|'range'|'atLeast'|null, min?: number, max?: number, lazy?: boolean}} QuantifierToken */
-/** @typedef {AtomToken & QuantifierToken & {index: number}} PositionedAtom */
+/** `until` is where a run of merged repeats ends.
+ * @typedef {AtomToken & QuantifierToken & {index: number, until?: number}} PositionedAtom
+ */
 
 /** @param {string} message @param {number} index @param {string} [hint] @returns {never} */
 function unsupported(message, index, hint = UNSUPPORTED_HINT) {
@@ -1085,6 +1088,10 @@ function captureShape(source) {
   return { captureCount, hasNamedCapture };
 }
 
+/** True for a part that takes no character. @param {PositionedAtom} atom */
+export const isPlace = (atom) =>
+  Boolean(atom.assertion) || /^(?:line )?(?:start|end)$|boundary/u.test(atom.phrase ?? "");
+
 /** @param {string} source @param {string} flags @returns {Reading} */
 export function nativeReading(source, flags) {
   const legacy = !/[uv]/u.test(flags);
@@ -1116,9 +1123,9 @@ export function describe(source, flags, { language, unicodeWords, reading, adjus
   let captureNumber = 0;
   /** @param {PositionedAtom[]} sequence @param {string} activeFlags @param {number} depth */
   const visit = (sequence, activeFlags, depth) => {
-    /** @param {number} start @param {number} end @param {string} meaning */
-    const add = (start, end, meaning) => {
-      fragments.push({ start, end, source: source.slice(start, end), meaning, depth });
+    /** @param {number} start @param {number} end @param {string} meaning @param {import('../index.d.ts').RegexFragment['kind']} [kind] */
+    const add = (start, end, meaning, kind = "structure") => {
+      fragments.push({ start, end, source: source.slice(start, end), meaning, depth, kind });
     };
     for (const atom of combineLiterals(sequence)) {
       const inner = atom.group ?? atom.assertion;
@@ -1145,12 +1152,17 @@ export function describe(source, flags, { language, unicodeWords, reading, adjus
         if (second) second.meaning = writer.words.otherwise;
         add(inner.close, atom.end, groupClosing(atom, writer));
       } else {
-        add(atom.index, atom.end, fragmentMeaning(atom, activeFlags, writer));
+        const kind = isPlace(atom) ? "place" : "text";
+        add(atom.index, atom.end, fragmentMeaning(atom, activeFlags, writer), kind);
       }
     }
   };
   visit(atoms, flags, 0);
-  return { source, flags, summary: summarize(atoms, flags, writer), fragments };
+  const summary = summarize(atoms, flags, writer);
+  /** @type {[number, number][][]} */
+  const marks = [];
+  const { text, phrases } = unmark(summarize(atoms, flags, { ...writer, marks }), marks);
+  return { source, flags, summary, phrases: text === summary ? phrases : [], fragments };
 }
 
 /** @param {PositionedAtom[]} atoms @param {(atom: PositionedAtom) => void} visit */

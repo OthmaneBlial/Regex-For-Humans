@@ -576,7 +576,9 @@ const fr = {
   nextCheck: ", ",
   check: (direction, negative, text) =>
     `${negative ? "non " : ""}${direction === "ahead" ? "suivi" : "précédé"} par ${text}`,
-  at: (text, place) => `${text} ${place.replace(/^le /u, "au ").replace(/^la /u, "à la ")}`,
+  // A phrase may start with the mark that links it to the regex.
+  at: (text, place) =>
+    `${text} ${place.replace(/^([\ue000-\uf8fe]?)le /u, "$1au ").replace(/^([\ue000-\uf8fe]?)la /u, "$1à la ")}`,
   fromTo: (text, from, to) => `${text} entre ${from} et ${to}`,
   nothing: "rien",
   anyCase: " (majuscules ou minuscules)",
@@ -898,7 +900,7 @@ const es = {
   nextCheck: ", ",
   check: (direction, negative, text) =>
     `${negative ? "no " : ""}${direction === "ahead" ? "seguido" : "precedido"} por ${text}`,
-  at: (text, place) => `${text} ${place.replace(/^el /u, "al ")}`,
+  at: (text, place) => `${text} ${place.replace(/^([\ue000-\uf8fe]?)el /u, "$1al ")}`,
   fromTo: (text, from, to) => `${text} entre ${from} y ${to}`,
   nothing: "nada",
   anyCase: " (mayúsculas o minúsculas)",

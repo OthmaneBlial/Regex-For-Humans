@@ -248,11 +248,22 @@ export interface RegexFragment {
   meaning: string;
   /** How many groups or lookarounds enclose this fragment. */
   depth: number;
+  /** Text takes characters, a place checks a position, structure groups the others. */
+  kind: "text" | "place" | "structure";
+}
+/** Some words of the summary, and the parts of the regex they read. */
+export interface RegexPhrase {
+  /** Offsets in the summary. */
+  start: number;
+  end: number;
+  /** Offsets in the regex. One phrase can read several parts, as in "3 digits, 4 times". */
+  parts: [number, number][];
 }
 export interface RegexExplanation {
   source: string;
   flags: string;
   summary: string;
+  phrases: RegexPhrase[];
   fragments: RegexFragment[];
 }
 export type ReadingLanguage = "en" | "zh-CN" | "es" | "fr";

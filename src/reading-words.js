@@ -17,7 +17,8 @@ export function optionsMeaning(options, words) {
 /** @typedef {import('./wording.js').Wording} Wording */
 /** @typedef {{text: string, check?: boolean, either?: boolean, literal?: boolean}} Item */
 /** How the writer speaks. Higher levels leave more detail to the fragment list.
- * @typedef {{words: Wording, source: string, unicodeWords: boolean, level: number, depth: number}} Writer
+ * @typedef {{words: Wording, source: string, unicodeWords: boolean, level: number, depth: number, marks?: [number, number][][]}} Writer
+ * With `marks`, each phrase is wrapped in private characters that say which parts of the regex it reads.
  */
 
 const SUMMARY_LIMIT = 300;
@@ -46,6 +47,45 @@ const PROPERTIES = {
 /** @param {{language?: string|undefined, source: string, unicodeWords?: boolean|undefined}} options @returns {Writer} */
 export function createWriter({ language = "en", source, unicodeWords = false }) {
   return { words: wordingFor(language), source, unicodeWords, level: 0, depth: 0 };
+}
+
+const MARK = 0xe000;
+const MOST_MARKS = 6000;
+const CLOSE = "\uf8ff";
+const bare = (/** @type {string} */ text) => text.replace(/[\ue000-\uf8ff]/gu, "");
+
+/** @param {Writer} writer @param {string} text @param {[number, number][]} ranges */
+function mark({ marks }, text, ...ranges) {
+  if (!marks || !text || marks.length === MOST_MARKS) return text;
+  marks.push(ranges);
+  return `${String.fromCharCode(MARK + marks.length - 1)}${text}${CLOSE}`;
+}
+
+/** The parts read by the marks in a text, in order. @param {string} text @param {[number, number][][]} marks */
+const marked = (text, marks) =>
+  [...text.matchAll(/[\ue000-\uf8fe]/gu)].map(([code]) => marks[code.charCodeAt(0) - MARK]);
+
+/** Take the marks out of a sentence, keeping where each phrase was and what it reads.
+ * @param {string} sentence @param {[number, number][][]} marks
+ */
+export function unmark(sentence, marks) {
+  /** @type {import('../index.d.ts').RegexPhrase[]} */
+  const phrases = [];
+  /** @type {import('../index.d.ts').RegexPhrase[]} */
+  const open = [];
+  let text = "";
+  for (const character of sentence.split("")) {
+    const code = character.charCodeAt(0);
+    if (character === CLOSE) {
+      const phrase = open.pop();
+      if (phrase) phrase.end = text.length;
+    } else if (code >= MARK && code < MARK + marks.length) {
+      const phrase = { start: text.length, end: 0, parts: marks[code - MARK] };
+      open.push(phrase);
+      phrases.push(phrase);
+    } else text += character;
+  }
+  return { text, phrases };
 }
 
 /** Show text as people write it, without JSON's doubled backslashes and quotes. @param {string} text */
@@ -335,7 +375,13 @@ function mergeRepeats(sequence, source) {
     if (previous && single(previous) && single(atom) && symbol(previous) === symbol(atom)) {
       const [low, high] = [count(previous), count(atom)];
       const [min, max] = [low[0] + high[0], low[1] + high[1]];
-      merged[merged.length - 1] = { ...previous, kind: min === max ? "exact" : "range", min, max };
+      merged[merged.length - 1] = {
+        ...previous,
+        kind: min === max ? "exact" : "range",
+        min,
+        max,
+        until: atom.end,
+      };
     } else merged.push(atom);
   }
   return merged;
@@ -476,7 +522,7 @@ function numberRange(atoms, { source, words }) {
 
 /** @param {PositionedAtom[]} atoms @param {string} text @param {Writer} writer */
 function brief(atoms, text, { words, level, depth }) {
-  if (level < 2 || depth < 6 - level || text.length <= BRIEF_GROUP) return text;
+  if (level < 2 || depth < 6 - level || bare(text).length <= BRIEF_GROUP) return text;
   const choices = atoms.length === 1 ? atoms[0].alternation?.branches.length : undefined;
   if (choices !== undefined) return words.choices(choices);
   const steps = combineLiterals(atoms).length;
@@ -486,9 +532,10 @@ function brief(atoms, text, { words, level, depth }) {
 /** @param {PositionedAtom} atom @param {string} flags @param {Writer} writer @returns {Item} */
 function phrase(atom, flags, writer) {
   const { words, source } = writer;
+  const { index, end, until = end } = atom;
   if (atom.alternation) {
     const number = atom.kind === null && numberRange([atom], writer);
-    if (number) return { text: number };
+    if (number) return { text: mark(writer, number, [index, end]) };
     return {
       text: choice(
         atom.alternation.branches.map(({ atoms }) => atoms),
@@ -520,7 +567,10 @@ function phrase(atom, flags, writer) {
     const name = group.name ? words.as(quoted(group.name)) : "";
     const repeated = atom.kind !== null && group.atoms.some(({ kind }) => kind !== null);
     const number = numberRange(group.atoms, writer);
-    let text = number ?? brief(group.atoms, wrap(contents, nested), nested);
+    let text =
+      number === undefined
+        ? brief(group.atoms, wrap(contents, nested), nested)
+        : mark(writer, number, [index, end]);
     if (repeated && !number && !enclosed(text)) text = `(${text})`;
     if (inner.includes("i") !== flags.includes("i"))
       text += inner.includes("i") ? words.anyCase : words.exactCase;
@@ -530,7 +580,7 @@ function phrase(atom, flags, writer) {
     return { text: `${text}${name}${repeat}` };
   }
   const literal = atom.literal !== undefined && atom.kind === null;
-  return { text: leafMeaning(atom, flags, writer), literal };
+  return { text: mark(writer, leafMeaning(atom, flags, writer), [index, until]), literal };
 }
 
 /** Lookarounds describe the position just reached, so they follow a comma instead of "then".
@@ -564,7 +614,9 @@ function wrap(items, writer) {
 }
 
 /** Fold "a, x, a, x, a" into one phrase that counts the repeats. @param {Item[]} items @param {Writer} writer */
-function foldSeparated(items, { words }) {
+function foldSeparated(items, { words, marks }) {
+  const same = (/** @type {Item|undefined} */ one, /** @type {Item} */ other) =>
+    one !== undefined && bare(one.text) === bare(other.text);
   /** @type {Item[]} */
   const folded = [];
   for (let index = 0; index < items.length; index++) {
@@ -573,12 +625,19 @@ function foldSeparated(items, { words }) {
     while (
       separator?.literal &&
       !item.check &&
-      items[end + 1]?.text === separator.text &&
-      items[end + 2]?.text === item.text
+      same(items[end + 1], separator) &&
+      same(items[end + 2], item)
     )
       end += 2;
     const count = (end - index) / 2 + 1;
     if (count >= 3) {
+      // One phrase now reads every turn.
+      if (marks)
+        for (let turn = index + 2; turn <= end; turn++) {
+          const first = marked(items[turn % 2 === index % 2 ? index : index + 1].text, marks);
+          for (const [order, ranges] of marked(items[turn].text, marks).entries())
+            first[order]?.push(...ranges);
+        }
       folded.push({ text: words.separated(item.text, count, separator.text) });
       index = end;
     } else folded.push(item);
@@ -609,7 +668,9 @@ function sequence(atoms, flags, writer) {
 function choice(branches, flags, writer) {
   const { words } = writer;
   const place = (/** @type {PositionedAtom|undefined} */ atom, /** @type {RegExp} */ kind) =>
-    kind.test(atom?.phrase ?? "") ? words.positions[atom?.phrase ?? ""] : "";
+    atom && kind.test(atom.phrase ?? "")
+      ? mark(writer, words.positions[atom.phrase ?? ""], [atom.index, atom.end])
+      : "";
   return words.either(
     branches.map((atoms) => {
       const first = place(atoms[0], /^(?:line )?start$/u);
@@ -667,7 +728,7 @@ export function summarize(pattern, flags, writer) {
     };
   };
   const size = (/** @type {{items: Item[]}} */ { items }) =>
-    items.reduce((length, { text }) => length + text.length + 7, 0);
+    items.reduce((length, { text }) => length + bare(text).length + 7, 0);
   let reading = read(writer);
   // Say less about each part before leaving parts out of the sentence.
   let limit = SUMMARY_LIMIT;
@@ -679,11 +740,11 @@ export function summarize(pattern, flags, writer) {
   const { conditions } = reading;
   let length = 0;
   const cut = items.findIndex(({ text }) => {
-    length += text.length + 7;
+    length += bare(text).length + 7;
     return length > limit;
   });
   if (cut >= 0 && items.length > 1) {
-    const kept = Math.max(cut, items[0].text.length > limit ? 0 : 1);
+    const kept = Math.max(cut, bare(items[0].text).length > limit ? 0 : 1);
     items = [...items.slice(0, kept), { text: words.parts(items.length - kept, kept > 0) }];
   }
   const body = join(items, writer);
@@ -691,7 +752,14 @@ export function summarize(pattern, flags, writer) {
   const close = `${ignoring}${words.fullStop}`;
   if (!body && !conditions.length) {
     if (starts && ends) return lines ? words.empty.emptyLine : words.empty.emptyText;
-    if (starts || ends) return words.findsPlace(words.positions[starts ? first : last || first]);
+    if (starts || ends)
+      return words.findsPlace(
+        mark(
+          writer,
+          words.positions[starts ? first : last || first],
+          .../** @type {[number, number][]} */ (pattern.map(({ index, end }) => [index, end])),
+        ),
+      );
     return words.empty.emptySpot;
   }
   if (!body) return `${words.onlyConditions(conditions)}${close}`;
@@ -708,5 +776,16 @@ export function summarize(pattern, flags, writer) {
         : ends
           ? "ends"
           : "finds";
-  return `${words.withConditions(words.sentence(lead, body), conditions)}${close}`;
+  // "The text must start with" reads the anchors.
+  /** @type {[number, number][]} */
+  const anchors = [];
+  if (starts) anchors.push([pattern[0].index, pattern[0].end]);
+  if (ends) anchors.push([pattern[pattern.length - 1].index, pattern[pattern.length - 1].end]);
+  let sentence = words.sentence(lead, body);
+  const before = sentence.indexOf(body);
+  if (anchors.length && before > 0) {
+    const opening = sentence.slice(0, before).replace(/\s*[:：]?\s*$/u, "");
+    sentence = mark(writer, opening, ...anchors) + sentence.slice(opening.length);
+  }
+  return `${words.withConditions(sentence, conditions)}${close}`;
 }

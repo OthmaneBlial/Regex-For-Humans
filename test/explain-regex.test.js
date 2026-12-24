@@ -14,9 +14,20 @@ test("the summary and fragment locations refer to the unmodified native pattern"
     flags: "",
     summary: "The whole text must be 4 digits.",
     fragments: [
-      { start: 0, end: 1, source: "^", meaning: "the start of the text", depth: 0 },
-      { start: 1, end: 6, source: String.raw`\d{4}`, meaning: "4 digits", depth: 0 },
-      { start: 6, end: 7, source: "$", meaning: "the end of the text", depth: 0 },
+      { start: 0, end: 1, source: "^", meaning: "the start of the text", depth: 0, kind: "place" },
+      { start: 1, end: 6, source: String.raw`\d{4}`, meaning: "4 digits", depth: 0, kind: "text" },
+      { start: 6, end: 7, source: "$", meaning: "the end of the text", depth: 0, kind: "place" },
+    ],
+    phrases: [
+      {
+        start: 0,
+        end: 22,
+        parts: [
+          [0, 1],
+          [6, 7],
+        ],
+      },
+      { start: 23, end: 31, parts: [[1, 6]] },
     ],
   });
   assert.equal(regex.lastIndex, 5);
