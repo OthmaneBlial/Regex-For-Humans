@@ -1,15 +1,29 @@
 {
   "name": "regex-for-humans",
   "displayName": "Regex For Humans",
-  "description": "Read JavaScript and TypeScript regex literals in plain English when you hover.",
-  "version": "0.1.0",
+  "description": "Read regexes in plain words on hover, and see which ones a text can freeze, with a tested fix. JavaScript, TypeScript, Python, PHP, Go, Java, C#, Ruby and Rust.",
+  "version": "0.2.0",
   "publisher": "othmaneblial",
   "license": "MIT",
+  "icon": "icon.png",
+  "homepage": "https://othmaneblial.github.io/Regex-For-Humans/",
+  "bugs": {
+    "url": "https://github.com/OthmaneBlial/Regex-For-Humans/issues"
+  },
+  "keywords": [
+    "regex",
+    "regular expression",
+    "regexp",
+    "redos",
+    "explain"
+  ],
   "engines": {
     "vscode": "^1.105.0"
   },
   "categories": [
-    "Programming Languages"
+    "Linters",
+    "Programming Languages",
+    "Education"
   ],
   "repository": {
     "type": "git",
@@ -23,7 +37,14 @@
     "onLanguage:javascript",
     "onLanguage:javascriptreact",
     "onLanguage:typescript",
-    "onLanguage:typescriptreact"
+    "onLanguage:typescriptreact",
+    "onLanguage:python",
+    "onLanguage:php",
+    "onLanguage:go",
+    "onLanguage:java",
+    "onLanguage:csharp",
+    "onLanguage:ruby",
+    "onLanguage:rust"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
@@ -38,6 +59,28 @@
         "title": "Copy Regex as English Rules",
         "category": "Regex For Humans"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Regex For Humans",
+      "properties": {
+        "regexForHumans.language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "en",
+            "fr",
+            "es",
+            "zh-CN"
+          ],
+          "default": "auto",
+          "description": "Language of the readings. Auto follows the editor."
+        },
+        "regexForHumans.checkSpeed": {
+          "type": "boolean",
+          "default": true,
+          "description": "Look for texts that make a regex slow when a file is opened or saved."
+        }
+      }
+    }
   }
 }

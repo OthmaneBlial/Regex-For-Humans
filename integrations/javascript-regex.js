@@ -1,6 +1,5 @@
 import ts from "typescript";
-import { analyze, explain, regexToRules } from "../index.js";
-import { parseRegexLiteral, REGEX_LITERAL_INPUT_LIMIT } from "../src/regex-literal.js";
+import { REGEX_LITERAL_INPUT_LIMIT } from "../src/regex-literal.js";
 
 export const SOURCE_LIMIT = 256 * 1024;
 
@@ -39,22 +38,4 @@ export function regexLiterals(path, text) {
     }
   }
   return results.sort((left, right) => left.start - right.start);
-}
-
-export function inspectLiteral(literal) {
-  let regex;
-  try {
-    regex = parseRegexLiteral(literal);
-  } catch {
-    return undefined;
-  }
-  const reading = explain(regex);
-  let editable;
-  try {
-    editable = regexToRules(regex);
-  } catch (error) {
-    if (error.name !== "CompileError") throw error;
-  }
-  const findings = editable ? analyze(editable.rules, { flags: editable.flags }).warnings : [];
-  return { regex, reading, editable, findings };
 }

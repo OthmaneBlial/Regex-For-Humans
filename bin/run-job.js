@@ -1,13 +1,14 @@
 import { Worker } from "node:worker_threads";
 
 /** Run a job from src/race.js, and stop it when it says nothing for a second.
- * @type {import('../src/speed.js').Runner}
+ * @param {import('../src/race.js').Job} job @param {string|URL} [file] The worker, when a bundle moved it
+ * @returns {Promise<import('../src/speed.js').Outcome>}
  */
-export function runJob(job) {
+export function runJob(job, file = new URL("./race-worker.js", import.meta.url)) {
   return new Promise((resolve, reject) => {
     /** @type {any[]} */
     const messages = [];
-    const worker = new Worker(new URL("./race-worker.js", import.meta.url), { workerData: job });
+    const worker = new Worker(file, { workerData: job });
     /** @type {NodeJS.Timeout|undefined} */
     let timer;
     const limit = setTimeout(() => end("late"), 12_000);

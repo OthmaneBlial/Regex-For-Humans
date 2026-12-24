@@ -23,7 +23,7 @@ function run(name, args, cwd) {
 }
 
 try {
-  for (const file of ["package.json", "README.md"])
+  for (const file of ["package.json", "README.md", "icon.png"])
     copyFileSync(join(source, file), join(stage, file));
   copyFileSync(join(root, "LICENSE"), join(stage, "LICENSE"));
   copyFileSync(join(ts, "LICENSE.txt"), join(stage, "TypeScript-LICENSE.txt"));
@@ -31,24 +31,29 @@ try {
     join(ts, "ThirdPartyNoticeText.txt"),
     join(stage, "TypeScript-ThirdPartyNotice.txt"),
   );
-  run(
-    "npm",
-    [
-      "exec",
-      "--yes",
-      "--package=esbuild@0.28.2",
-      "--",
-      "esbuild",
-      join(source, "extension.cjs"),
-      "--bundle",
-      "--minify",
-      "--platform=node",
-      "--target=node22",
-      "--external:vscode",
-      `--outfile=${join(stage, "extension.cjs")}`,
-    ],
-    root,
-  );
+  for (const [entry, output] of [
+    [join(source, "extension.cjs"), "extension.cjs"],
+    [join(root, "bin", "race-worker.js"), "race-worker.cjs"],
+  ])
+    run(
+      "npm",
+      [
+        "exec",
+        "--yes",
+        "--package=esbuild@0.28.2",
+        "--",
+        "esbuild",
+        entry,
+        "--bundle",
+        "--minify",
+        "--platform=node",
+        "--format=cjs",
+        "--target=node22",
+        "--external:vscode",
+        `--outfile=${join(stage, output)}`,
+      ],
+      root,
+    );
   run(
     "npm",
     [

@@ -1,5 +1,5 @@
 name: Regex For Humans
-description: Explain changed regex literals and show examples verified with the original JavaScript flags.
+description: Explain changed regexes in plain English, show the texts that now behave differently, and prove slow patterns with a tested fix.
 inputs:
   token:
     description: GitHub token with pull request permissions.
@@ -17,7 +17,7 @@ runs:
       shell: bash
       working-directory: ${{ github.action_path }}/integrations
       run: npm ci --ignore-scripts --no-audit --no-fund
-    - name: Explain changed regex literals
+    - name: Explain changed regexes
       if: github.event_name == 'pull_request' && steps.parser.outcome == 'success'
       shell: bash
       env:

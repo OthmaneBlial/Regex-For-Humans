@@ -1,7 +1,10 @@
-import { checkExamples } from "../bin/check-examples.js";
+import { labelOf, speedLines } from "../bin/report.js";
+import { runJob } from "../bin/run-job.js";
 import { escapeControls, quoteText } from "../src/display.js";
-import { reviewExamples } from "../web/review-examples.js";
-import { inspectLiteral, regexLiterals } from "./javascript-regex.js";
+import { open } from "../src/read.js";
+import { sampleTexts } from "../src/samples.js";
+import { checkSpeed, compareRegexes, runnable, trees } from "../src/speed.js";
+import { regexesIn } from "./source-regexes.js";
 
 const REPORT_LIMIT = 12;
 export const REVIEW_MARKER = "<!-- regex-for-humans:review -->";
@@ -54,14 +57,14 @@ export function changedRegexes(file) {
   const { path, previousPath = path, patch, after } = file;
   const diff = reversePatch(patch, after);
   if (!diff) return [];
-  const oldPatterns = regexLiterals(previousPath, diff.before);
-  const newPatterns = regexLiterals(path, after);
+  const oldPatterns = regexesIn(previousPath, diff.before);
+  const newPatterns = regexesIn(path, after);
   return diff.groups.flatMap(({ removed, added }) => {
     let previous = oldPatterns.filter(({ line }) => removed.has(line));
     const changes = newPatterns
       .filter(({ line }) => added.has(line))
-      .filter(({ literal }) => {
-        const same = previous.findIndex((item) => item.literal === literal);
+      .filter(({ code }) => {
+        const same = previous.findIndex((item) => item.code === code);
         if (same === -1) return true;
         previous = previous.filter((_, index) => index !== same);
         return false;
@@ -69,35 +72,23 @@ export function changedRegexes(file) {
     return changes.map((item) => ({
       ...item,
       path,
-      previous: changes.length === 1 && previous.length === 1 ? previous[0].literal : undefined,
+      previous: changes.length === 1 && previous.length === 1 ? previous[0] : undefined,
     }));
   });
 }
 
-function samplesFor(...readings) {
-  const values = readings.flatMap((item) =>
-    item?.editable ? reviewExamples(item.editable.rules, []).map(({ text }) => text) : [],
-  );
-  return [
-    ...new Set([
-      ...values,
-      ...values.flatMap((sample) => [sample.toLowerCase(), sample.toUpperCase()]),
-      "",
-      "a",
-      "A",
-      "0",
-    ]),
-  ]
-    .filter((sample) => sample.length <= 72)
-    .slice(0, 24);
-}
-
-async function check(regex, samples) {
-  try {
-    return await checkExamples(regex.source, regex.flags, samples);
-  } catch {
-    return null;
-  }
+/** Two short texts the regex matches and two it does not, from the real engine. */
+async function examples(opened) {
+  const pattern = runnable(opened.reading);
+  if (!pattern) return undefined;
+  const texts = sampleTexts(trees(opened), 400).filter((text) => text.length <= 72);
+  const { messages, end } = await runJob({ kind: "find", pattern, texts });
+  if (end !== "done") return undefined;
+  const matched = texts.filter((text, index) => text && messages[index].length);
+  const size = matched[0]?.length ?? 1;
+  // A near miss says more than an empty text.
+  const missed = texts.filter((text, index) => text.length >= size && !messages[index].length);
+  return { matched: matched.slice(0, 2), missed: missed.slice(0, 2) };
 }
 
 const safe = (value) =>
@@ -108,45 +99,63 @@ const safe = (value) =>
 const code = (value) => `<code>${safe(value)}</code>`;
 const exampleList = (values) => values.map((value) => code(quoteText(value))).join(" · ");
 
+/** @returns {ReturnType<typeof open>|undefined} */
+function openCode({ code: source, flavor }) {
+  try {
+    return open(source, { flavor });
+  } catch {
+    return undefined; // The engine refuses it, or the reader does not know this syntax.
+  }
+}
+
 export async function renderReview(files, commit) {
   const changes = files.flatMap(changedRegexes);
   const rendered = [];
   for (const change of changes.slice(0, REPORT_LIMIT)) {
-    const current = inspectLiteral(change.literal);
+    const { flavor } = change;
+    const current = openCode(change);
     if (!current) continue;
-    const before = change.previous && inspectLiteral(change.previous);
-    const samples = samplesFor(current, before);
-    const result = await check(current.regex, samples);
-    const prior = before && result && (await check(before.regex, samples));
-    const heading = `${code(`${change.path}:${change.line}`)} ${code(change.literal)}`;
-    const lines = [heading, "", `**Reads as:** ${safe(current.reading.summary)}`];
-    if (before)
-      lines.push(`**Previous:** ${code(change.previous)} ${safe(before.reading.summary)}`);
-    if (result) {
-      const accepted = samples.filter((_, index) => result[index] !== null).slice(0, 2);
-      const rejected = samples.filter((_, index) => result[index] === null).slice(0, 2);
-      if (accepted.length) lines.push(`**Matches:** ${exampleList(accepted)}`);
-      if (rejected.length) lines.push(`**Rejects:** ${exampleList(rejected)}`);
-      if (prior) {
-        const gained = samples
-          .filter((_, index) => result[index] !== null && prior[index] === null)
-          .slice(0, 2);
-        const lost = samples
-          .filter((_, index) => result[index] === null && prior[index] !== null)
-          .slice(0, 2);
-        if (gained.length) lines.push(`**Now matches:** ${exampleList(gained)}`);
-        if (lost.length) lines.push(`**Previously matched:** ${exampleList(lost)}`);
-      }
-    } else lines.push("Example tests stopped within their deadline.");
-    const warning = current.findings.find(({ severity }) => severity === "warning");
-    if (warning) lines.push(`**Review:** ${safe(warning.message)}`);
+    const before = change.previous && openCode(change.previous);
+    const lines = [
+      `${code(`${change.path}:${change.line}`)} ${code(change.code)}`,
+      "",
+      `**Reads as:** ${safe(current.reading.summary)}`,
+    ];
+    if (before) {
+      lines.push(`**Before:** ${code(change.previous.code)} ${safe(before.reading.summary)}`);
+      const compared = await compareRegexes(
+        change.previous.code,
+        change.code,
+        { left: change.previous.flavor, right: flavor },
+        runJob,
+      );
+      const found = (match) => (match ? code(quoteText(match.value)) : "nothing");
+      for (const { text, left, right } of compared.differences.slice(0, 3))
+        lines.push(
+          `**On ${code(quoteText(text))}:** found ${found(left)} before, finds ${found(right)} now`,
+        );
+      if (!compared.differences.length) lines.push(safe(compared.messages[0]));
+    }
+    const shown = await examples(current);
+    if (shown?.matched.length) lines.push(`**Matches:** ${exampleList(shown.matched)}`);
+    if (shown?.missed.length) lines.push(`**Does not match:** ${exampleList(shown.missed)}`);
+    for (const { code: about, message } of current.reading.notes)
+      if (about !== "translated" && about !== "untestable")
+        lines.push(`**${safe(labelOf(flavor))}:** ${safe(message)}`);
+    const speed = await checkSpeed(change.code, { flavor }, runJob);
+    if (speed.status === "slow") {
+      const [first, text, ...rest] = speedLines(speed).map((line) => line.trim());
+      const fix = speed.fix && rest.pop();
+      lines.push(`**${safe(first)}** ${code(text)}`, safe(rest.join(" ")));
+      if (fix) lines.push(`**Faster:** ${code(fix)}`);
+    }
     rendered.push(lines.join("  \n"));
   }
   if (!rendered.length) return "";
   const heading = rendered.length === 1 ? "1 changed regex" : `${rendered.length} changed regexes`;
   const footer = [
-    `Examples ran with the original JavaScript flags, starting at index zero. Commit ${code(commit.slice(0, 12))}.`,
-    ...(changes.length > REPORT_LIMIT ? [`Showing up to ${REPORT_LIMIT} changed literals.`] : []),
+    `Examples ran in Node.js. Regexes from other engines ran as an equivalent JavaScript pattern. Commit ${code(commit.slice(0, 12))}.`,
+    ...(changes.length > REPORT_LIMIT ? [`Showing up to ${REPORT_LIMIT} changed regexes.`] : []),
   ].join(" ");
   return `${REVIEW_MARKER}\n### ${heading}\n\n${rendered.join("\n\n---\n\n")}\n\n${footer}\n`;
 }

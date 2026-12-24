@@ -1,8 +1,9 @@
 import { appendFile, readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { escapeControls } from "../src/display.js";
-import { javascriptFile, SOURCE_LIMIT } from "./javascript-regex.js";
+import { SOURCE_LIMIT } from "./javascript-regex.js";
 import { REVIEW_MARKER, renderReview } from "./pull-request-review.js";
+import { flavorOf } from "./source-regexes.js";
 
 const MAX_FILES = 32;
 const MAX_BODY_BYTES = 3 * 1024 * 1024;
@@ -47,7 +48,7 @@ export async function reviewPullRequest({ event, repository, request, summary })
     const listed = await request(`${route}/files?per_page=100&page=${page}`);
     for (const file of listed) {
       if (
-        !javascriptFile(file.filename) ||
+        !flavorOf(file.filename) ||
         !["added", "modified", "renamed"].includes(file.status) ||
         typeof file.patch !== "string" ||
         !/^[\da-f]{40}$/u.test(file.sha ?? "")

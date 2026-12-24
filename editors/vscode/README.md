@@ -1,19 +1,35 @@
 # Regex For Humans for VS Code
 
-Hover over a regex literal in JavaScript, TypeScript, JSX or TSX to see what the pattern means, piece by piece. Structural warnings appear when the pattern can be translated and the analyzer finds a concern. Open the link in the hover to keep reading in the workshop.
+Hover over a regex to read it in plain words, part by part. Regexes that a text can freeze are underlined, with the text that proves it and a tested replacement.
 
-To copy a translation, select the regex or place the cursor inside the literal. Run **Regex For Humans: Copy Regex as English Rules** from the Command Palette. The notification lists any flags you need to keep when compiling the copied rules.
+Works in JavaScript, TypeScript, JSX, TSX, Python, PHP, Go, Java, C#, Ruby and Rust. Readings are in English, French, Spanish or Chinese.
 
-The extension parses and reads code locally. It skips files with syntax errors or over 256 KiB. It can read some JavaScript regexes that cannot be translated into editable rules. The workshop opens in your browser when you choose the link.
+- **Hover** to read what the pattern matches, and where its engine differs from the others.
+- **Slow regexes** are found when you open or save a file. The regex runs in a separate thread that is stopped after a second, so it never blocks the editor.
+- **Quick fix** replaces a slow regex with a version that found the same matches in every test text. It appears only when such a version exists.
+- **Copy Regex as English Rules**, in the Command Palette, turns a JavaScript regex into editable rules.
+
+Everything runs on your computer. The workshop opens in your browser only when you choose its link.
+
+"No warning" means that no attack text was slow. It is a test, not a proof. Times are measured in JavaScript; your engine can be faster or slower. Go and Rust read any text in linear time, so their regexes are never underlined.
+
+## Settings
+
+| Setting | Default | |
+| --- | --- | --- |
+| `regexForHumans.language` | `auto` | Language of the readings: `auto`, `en`, `fr`, `es` or `zh-CN` |
+| `regexForHumans.checkSpeed` | `true` | Look for slow regexes when a file is opened or saved |
+
+## Limits
+
+In JavaScript and TypeScript, regex literals are found with the TypeScript parser, so a file with a syntax error is skipped. In the other languages the extension finds patterns passed to the usual regex functions, such as `re.compile`, `preg_match` or `regexp.MustCompile`; patterns assembled from several strings are skipped. Files over 256 KiB are skipped.
 
 ## Build and install
 
-Run these commands from a clone of the project:
+From a clone of the project:
 
 ```sh
 npm --prefix integrations ci --ignore-scripts
 node scripts/package-vscode.js
-code --install-extension artifacts/regex-for-humans-0.1.0.vsix
+code --install-extension artifacts/regex-for-humans-0.2.0.vsix
 ```
-
-Open a JavaScript file with `/^[A-Z]{2}-\d{4}$/` and hover over the literal. Try the copy command with the cursor inside it. The clipboard should contain `start`, `2 uppercase letter`, `"-"`, `4 digit` and `end` on separate lines.

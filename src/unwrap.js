@@ -150,6 +150,75 @@ const optionsIn = (code) =>
     .map(([, letter]) => letter)
     .join("");
 
+/** The rest of a call after its first argument: options belong to this call only.
+ * @param {string} text @param {string} flavor
+ */
+function restOfCall(text, flavor) {
+  // Rust sets options on the builder, after the call.
+  if (flavor === "rust") return /^[^;]{0,500}/u.exec(text)?.[0] ?? "";
+  let depth = 1;
+  for (const { 0: token, index } of text
+    .slice(0, 2000)
+    .matchAll(/"(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'|[()]/gu)) {
+    if (token === "(") depth++;
+    if (token === ")" && --depth === 0) return text.slice(0, index + 1);
+  }
+  return /^[^\n]*/u.exec(text)?.[0] ?? "";
+}
+
+/** Read the pattern passed to a call. `at` is where its arguments start.
+ * @param {string} text @param {number} at @param {string} flavor @returns {(Unwrapped & {end: number, after: string})|null}
+ */
+function readCall(text, at, flavor) {
+  const rest = text.slice(at);
+  /** @param {string} pattern @param {string} options @param {number} offset @param {number} end */
+  const found = (pattern, options, offset, end) => ({
+    pattern,
+    options,
+    flavor,
+    form: /** @type {const} */ ("code"),
+    offset: at + offset,
+    end: at + end,
+    after: rest.slice(end),
+  });
+  if (/^(?:ruby|javascript|python)$/u.test(flavor) && rest.startsWith("/")) {
+    const literal = readDelimited(rest);
+    if (literal) return found(literal.pattern, literal.flags, 1, literal.end);
+  }
+  const string = readString(rest, flavor);
+  if (!string) return null;
+  const inner = flavor === "php" ? readDelimited(string.value) : null;
+  if (inner) return found(inner.pattern, inner.flags, string.start + 1, string.end);
+  const after = restOfCall(rest.slice(string.end), flavor);
+  const options =
+    flavor === "javascript"
+      ? (/^\s*,\s*["'`]([a-z]*)["'`]/u.exec(after)?.[1] ?? "")
+      : optionsIn(after);
+  return found(string.value, options, string.start, string.end);
+}
+
+/** Find the regexes a source file passes to its own regex functions.
+ * shortcut: a pattern built from several strings is skipped, parse the language when that matters.
+ * @param {string} text @param {string} flavor
+ * @returns {{code: string, start: number, end: number}[]} The call, and where its pattern sits
+ */
+export function findCalls(text, flavor) {
+  /** @type {{code: string, start: number, end: number}[]} */
+  const results = [];
+  for (const [name, call] of CALLS) {
+    if (name !== flavor) continue;
+    for (const match of text.matchAll(new RegExp(call.source, "gu"))) {
+      const found = readCall(text, match.index + match[0].length, flavor);
+      if (!found || /^\s*[+.%]/u.test(found.after)) continue;
+      // An interpolated string is not the pattern the engine receives.
+      if (/^[bru]*f[bru]*["']/iu.test(text.slice(match.index + match[0].length))) continue;
+      const end = found.end + restOfCall(found.after, flavor).length;
+      results.push({ code: text.slice(match.index, end), start: found.offset, end: found.end });
+    }
+  }
+  return results;
+}
+
 /** Find the pattern inside a pasted line of code, without running it.
  * @param {string} input @returns {Unwrapped}
  */
@@ -159,45 +228,15 @@ export function unwrap(input) {
   const bare = { pattern: text, options: "", form: /** @type {const} */ ("bare"), offset };
 
   for (const [flavor, call] of CALLS) {
-    const found = call.exec(text);
-    if (!found) continue;
-    const at = found.index + found[0].length;
-    const rest = text.slice(at);
-    if (flavor === "ruby" || flavor === "javascript" || flavor === "python") {
-      const literal = rest.startsWith("/") ? readDelimited(rest) : null;
-      if (literal)
-        return {
-          pattern: literal.pattern,
-          options: literal.flags,
-          flavor,
-          form: "code",
-          offset: offset + at + 1,
-        };
+    const match = call.exec(text);
+    if (!match) continue;
+    const found = readCall(text, match.index + match[0].length, flavor);
+    if (found) {
+      const { end, after, ...result } = found;
+      return { ...result, offset: offset + result.offset };
     }
-    const string = readString(rest, flavor);
-    if (!string) {
-      if (/^(?:[\w$ .]+=\s*)?$/u.test(text.slice(0, found.index)))
-        throw new Error("The pattern is not written in this code. Paste the pattern itself.");
-      continue;
-    }
-    const start = offset + at + string.start;
-    const after = rest.slice(string.end);
-    if (flavor === "php") {
-      const inner = readDelimited(string.value);
-      if (inner)
-        return {
-          pattern: inner.pattern,
-          options: inner.flags,
-          flavor,
-          form: "code",
-          offset: start + 1,
-        };
-    }
-    const options =
-      flavor === "javascript"
-        ? (/^\s*,\s*["'`]([a-z]*)["'`]/u.exec(after)?.[1] ?? "")
-        : optionsIn(after);
-    return { pattern: string.value, options, flavor, form: "code", offset: start };
+    if (/^(?:[\w$ .]+=\s*)?$/u.test(text.slice(0, match.index)))
+      throw new Error("The pattern is not written in this code. Paste the pattern itself.");
   }
 
   const assignment = ASSIGNMENT.exec(text);

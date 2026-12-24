@@ -31,7 +31,7 @@ test("JavaScript and TypeScript syntax separates literals from division, strings
 test("a unified diff finds only real regex changes and compares the original flags", async () => {
   const changes = changedRegexes({ path, patch, after });
   assert.deepEqual(
-    changes.map(({ literal, previous }) => [literal, previous]),
+    changes.map(({ code, previous }) => [code, previous?.code]),
     [[pattern, pattern.slice(0, -1)]],
   );
   assert.deepEqual(changedRegexes({ path, patch, after: after.replace("code", "different") }), []);
@@ -44,10 +44,26 @@ test("a unified diff finds only real regex changes and compares the original fla
   const report = await renderReview([{ path: "src/<@name>.ts", patch, after }], head);
   assert.match(report, /1 changed regex/u);
   assert.match(report, /\*\*Matches:\*\*/u);
-  assert.match(report, /\*\*Rejects:\*\*/u);
-  assert.match(report, /\*\*Now matches:\*\*.*zz-9999/u);
+  assert.match(report, /\*\*Does not match:\*\*/u);
+  assert.match(report, /found nothing before, finds .* now/u);
   assert.ok(report.includes("src/&#60;&#64;name&#62;.ts:1"));
   assert.doesNotMatch(report, /<@name>/u);
+});
+
+test("other languages are reviewed, with slow patterns and a tested fix", async () => {
+  const before = 'import re\nCODE = re.compile(r"^\\d+$")\n';
+  const after = 'import re\nCODE = re.compile(r"^(\\d+,?)+$")\n';
+  const patch = `@@ -1,2 +1,2 @@\n import re\n-${before.split("\n")[1]}\n+${after.split("\n")[1]}\n`;
+  const report = await renderReview([{ path: "app/rules.py", patch, after }], head);
+  assert.match(report, /app\/rules\.py:2/u);
+  assert.match(report, /still running after 1 second|busy for/u);
+  assert.match(report, /\*\*Faster:\*\* <code>re\.compile/u);
+  assert.match(report, /\*\*Python:\*\* .*final line break/u);
+  assert.equal(
+    await renderReview([{ path: "notes.txt", patch, after }], head),
+    "",
+    "text files are left alone",
+  );
 });
 
 function mockReview({ fork = false, existing, latest = head, files } = {}) {
@@ -94,7 +110,7 @@ test("forks get a job summary while internal pull requests get one reusable comm
   const fork = mockReview({ fork: true });
   await fork.run();
   assert.deepEqual(fork.writes, []);
-  assert.match(fork.summaries[0], /Now matches/u);
+  assert.match(fork.summaries[0], /found nothing before/u);
   const first = mockReview();
   await first.run();
   assert.equal(first.writes.length, 1);
