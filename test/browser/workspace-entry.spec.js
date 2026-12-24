@@ -48,3 +48,12 @@ test("tools open from a link or a click and close again", async ({ page }) => {
   await page.locator("#recipe-drawer > summary").click();
   await expect(page.locator("#recipe-search")).toBeHidden();
 });
+
+test("rules written behind a closed tool never land in the field being used", async ({ page }) => {
+  await page.goto("/?tool=compare");
+  await page.locator("#workspace-input").fill(String.raw`^\d+.\d{2}$`);
+  const other = page.locator("#compare-input");
+  await other.fill(String.raw`^\d+\.\d{2}$`);
+  await expect(page.locator("#rules-input")).toHaveValue(/^start\n/u);
+  await expect(other).toHaveValue(String.raw`^\d+\.\d{2}$`);
+});

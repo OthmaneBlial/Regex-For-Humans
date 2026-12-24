@@ -318,20 +318,22 @@ function replaceRules(rules) {
   replacingRules = true;
   try {
     ui.rules.focus({ preventScroll: true });
-    try {
-      // WebKit keeps typing open across scripted selections; a native round trip closes it.
-      const closeTyping = () => {
-        if (document.queryCommandEnabled("undo") && document.execCommand("undo"))
-          document.execCommand("redo");
-      };
-      closeTyping();
-      ui.rules.select();
-      // Native editing retains the browser's Undo stack; assigning value clears it.
-      document.execCommand("insertText", false, value);
-      closeTyping();
-    } catch {
-      /* Fall back below when native editing is unavailable. */
-    }
+    // A closed panel cannot take focus, and native editing would write into the field that has it.
+    if (document.activeElement === ui.rules)
+      try {
+        // WebKit keeps typing open across scripted selections; a native round trip closes it.
+        const closeTyping = () => {
+          if (document.queryCommandEnabled("undo") && document.execCommand("undo"))
+            document.execCommand("redo");
+        };
+        closeTyping();
+        ui.rules.select();
+        // Native editing retains the browser's Undo stack; assigning value clears it.
+        document.execCommand("insertText", false, value);
+        closeTyping();
+      } catch {
+        /* Fall back below when native editing is unavailable. */
+      }
     // shortcut: fallback clears Undo, replace when a supported textarea history API is available.
     if (ui.rules.value !== value) ui.rules.value = value;
     ui.rules.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
