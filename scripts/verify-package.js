@@ -79,13 +79,18 @@ try {
   const installed = join(consumer, "node_modules", ...packageInfo.name.split("/"));
   run([join(root, "scripts", "check-doc-links.js"), installed], { cwd: consumer });
   const readme = readFileSync(join(installed, "README.md"), "utf8");
-  const libraryExample = /^## Use it anywhere$[\s\S]*?```js\n([\s\S]*?)\n```/mu.exec(readme);
-  if (!libraryExample) throw new Error("The installed README is missing its library example.");
+  const readmeExample = /```js\n(import \{ compile, read[\s\S]*?)\n```/u.exec(readme)?.[1];
+  if (!readmeExample) throw new Error("The installed README is missing its library example.");
+  let promised = 0;
+  // Every line of the example is checked against the comment written under it.
+  const checked = readmeExample.replace(/^(\S.*);\n\/\/ (.+)$/gmu, (_, code, result) => {
+    promised += 1;
+    return `assert.equal(String(${code}), ${JSON.stringify(result)});`;
+  });
+  if (promised !== 3) throw new Error("The README library example must show three results.");
   const readmeSmoke = join(consumer, "readme-smoke.mjs");
-  writeFileSync(readmeSmoke, libraryExample[1]);
-  if (run([readmeSmoke], { cwd: consumer }) !== "^\\d{3}$\ntrue") {
-    throw new Error("The installed README library example did not produce its documented result.");
-  }
+  writeFileSync(readmeSmoke, `import assert from "node:assert/strict";\n${checked}`);
+  run([readmeSmoke], { cwd: consumer });
   const manifest = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"));
   const stable = !manifest.version.includes("-");
   if (stable && existsSync(join(installed, "docs"))) {
@@ -94,9 +99,9 @@ try {
   const expectedKeywords = [
     "javascript",
     "typescript",
-    "regex-compiler",
+    "regex-explainer",
     "regex-builder",
-    "pattern-matching",
+    "mcp-server",
   ];
   if (!expectedKeywords.every((keyword) => manifest.keywords?.includes(keyword))) {
     throw new Error("The packed package is missing its JavaScript regex discovery keywords.");
@@ -690,6 +695,16 @@ void [regex, cachedRegex, pairRegex, fullRegex, segment, source, line, max];
   const version = run([...cliArgs, "--version"], { cwd: consumer });
   if (version !== manifest.version) throw new Error("Installed CLI reported a different version.");
   const help = run([...cliArgs, "--help"], { cwd: consumer });
+  // Both use files of their own: the time-limited process and the MCP server.
+  if (!run([...cliArgs, "^(a+)+$"], { cwd: consumer }).includes("Slow:"))
+    throw new Error("The installed CLI did not measure a slow regex.");
+  const request = { name: "explain_regex", arguments: { regex: "^\\d+$" } };
+  const reply = run([...cliArgs, "--mcp"], {
+    cwd: consumer,
+    input: `${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: request })}\n`,
+  });
+  if (!JSON.parse(reply).result?.content?.[0]?.text.includes("one or more digits"))
+    throw new Error("The installed MCP server did not explain a regex.");
   const example = help.match(/printf '([^']+)' \| regex-for-humans/u);
   if (!example) throw new Error("Installed CLI help is missing its first-use example.");
   const exampleResult = run(cliArgs, {
@@ -735,17 +750,12 @@ void [regex, cachedRegex, pairRegex, fullRegex, segment, source, line, max];
   );
   if (flaggedReverse.flags !== "dgimsvy" || flaggedReverse.rules !== '"a"')
     throw new Error("Installed CLI reverse lost flag options.");
-  const reverseExample =
-    /^printf '%s\\n' '([^']+)' \|\n {2}npx --yes (?:--package=regex-for-humans@[^\s]+ )?regex-for-humans --reverse -$/mu.exec(
-      readme,
-    );
-  if (!reverseExample) throw new Error("The installed README is missing its reverse example.");
   const reverseRules = run([...cliArgs, "--reverse", "-"], {
     cwd: consumer,
-    input: reverseExample[1],
+    input: String.raw`/^[A-Z]{2}-\d{4}$/u`,
   });
-  if (reverseRules !== 'start\n2 uppercase letter\n"-"\n4 digit\nend') {
-    throw new Error("The installed README reverse example did not produce its documented rules.");
+  if (!readme.includes(`\`\`\`text\n${reverseRules}\n\`\`\``)) {
+    throw new Error("The installed README reverse example does not show the rules the CLI writes.");
   }
   if (stable) {
     const reading = JSON.parse(

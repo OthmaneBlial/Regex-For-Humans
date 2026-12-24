@@ -409,6 +409,12 @@ writeFileSync(
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>`).join("\n")}\n</urlset>\n`,
 );
 
+// Public by design: search engines read this file to accept our IndexNow notices.
+writeFileSync(
+  join(site, "ac5a0839bb53b427f07763349943c3a9.txt"),
+  "ac5a0839bb53b427f07763349943c3a9",
+);
+
 const list = (items) =>
   items
     .map(
