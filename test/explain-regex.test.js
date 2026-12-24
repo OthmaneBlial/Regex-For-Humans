@@ -43,7 +43,7 @@ test("short readings describe the contents and repeat count of small consuming g
   );
   assert.equal(
     explain(/^(?:\d-\d-\d)*$/u).summary,
-    'The whole text must be (a digit, then "-", then a digit, then "-", then a digit), repeated zero or more times.',
+    'The whole text must be a digit, 3 times, separated by "-", repeated zero or more times.',
   );
 });
 
@@ -126,10 +126,7 @@ test("summaries read as one unambiguous English sentence", () => {
       /^(?!.*\.\.)\w+$/,
       'The whole text must be one or more word characters (a–z, A–Z, 0–9 or _); it must not contain "..".',
     ],
-    [
-      /^(?:[01]\d|2[0-3])$/,
-      'The whole text must be either ("0" or "1", then a digit) or ("2", then a digit from 0 to 3).',
-    ],
+    [/^(?:[01]\d|2[0-3])$/, "The whole text must be a number from 00 to 23."],
     [/(?<=\$)\d+/, 'Finds a spot preceded by "$", then one or more digits.'],
     [/"[^"]*"/, "Finds '\"', then zero or more characters other than '\"', then '\"'."],
     [/constructor/, 'Finds "constructor".'],
@@ -137,6 +134,80 @@ test("summaries read as one unambiguous English sentence", () => {
     [/^#.*$/m, 'Finds a whole line of: "#", then any text on one line (or nothing).'],
   ])
     assert.equal(explain(regex).summary, summary);
+});
+
+test("choices that spell out a number range are read as that range", () => {
+  const octet = "(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)";
+  for (const [regex, reading] of [
+    [
+      new RegExp(`^(?:${octet}\\.){3}${octet}$`, "u"),
+      '(a number from 0 to 255, then "."), repeated 3 times, then a number from 0 to 255',
+    ],
+    [/^(0[1-9]|1[0-2])$/u, "a number from 01 to 12"],
+    [/^(0|[1-9]\d*)$/u, "a whole number without leading zeros"],
+    // A gap, a mix of widths and an empty choice are not ranges.
+    [/^(?:1|2|4|1[0-9])$/u, 'either "1", "2", "4" or ("1", then a digit)'],
+    [/^(?:0[0-9]|[0-9]|1[0-9])$/u, 'either ("0", then a digit), a digit or ("1", then a digit)'],
+    [/^(?:|[0-1]\d)$/u, "either nothing or (a digit from 0 to 1, then a digit)"],
+  ])
+    assert.equal(explain(regex).summary, `The whole text must be ${reading}.`);
+});
+
+test("scoped case flags, exclusions and separated repeats stay in the sentence", (t) => {
+  assert.equal(
+    explain(/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/u).summary,
+    'The whole text must be 1 to 3 digits, 4 times, separated by ".".',
+  );
+  assert.equal(
+    explain(/^[[a-z]&&[^aeiou]]$/v).summary,
+    'The whole text must be a lowercase letter (a–z) but not "a", "e", "i", "o" or "u".',
+  );
+  let scoped;
+  try {
+    // biome-ignore lint/complexity/useRegexLiterals: Node 22 must parse the test without scoped support.
+    scoped = new RegExp("(?i:abc)def", "u");
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    t.skip("This runtime cannot parse scoped regex flags.");
+    return;
+  }
+  assert.equal(explain(scoped).summary, 'Finds "abc" (ignoring case), then "def".');
+});
+
+test("a long pattern is shortened instead of being counted", () => {
+  const email =
+    /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+  const { summary } = explain(email);
+  assert.match(
+    summary,
+    /^The whole text must be \(either \(one or more characters other than whitespace or 13 symbols/u,
+  );
+  assert.doesNotMatch(summary, /explained below/u);
+});
+
+test("the same structure is read in every interface language", () => {
+  const regex = /^(?<zip>\d{5})(?:-\d{4})?$/u;
+  const english = explain(regex);
+  for (const [language, summary] of [
+    [
+      "fr",
+      'Le texte entier doit être : 5 chiffres sous le nom "zip", puis éventuellement ("-", puis 4 chiffres).',
+    ],
+    [
+      "es",
+      'El texto completo debe ser: 5 dígitos con el nombre "zip", luego opcionalmente ("-", luego 4 dígitos).',
+    ],
+    ["zh-CN", '整个文本必须是：5 个数字（命名为 "zip"），然后是 可选的 ("-"，然后是 4 个数字)。'],
+  ]) {
+    const reading = explain(regex, { language });
+    assert.equal(reading.summary, summary);
+    assert.deepEqual(
+      reading.fragments.map(({ source, depth }) => [source, depth]),
+      english.fragments.map(({ source, depth }) => [source, depth]),
+    );
+    assert.ok(reading.fragments.every(({ meaning }) => meaning && !/undefined/u.test(meaning)));
+  }
+  assert.throws(() => explain(regex, { language: "xx" }), RangeError);
 });
 
 test("fragments report how deeply they are nested", () => {

@@ -5,6 +5,7 @@ import { applyModifiers } from "./flags.js";
 import { LIMITS, parse } from "./parser.js";
 import {
   combineLiterals,
+  createWriter,
   fragmentMeaning,
   groupClosing,
   groupOpening,
@@ -48,7 +49,7 @@ const UNSUPPORTED_HINT =
 const LINE_TERMINATORS = ["\n", "\r", "\u2028", "\u2029"];
 
 /** @typedef {{legacy: boolean, captureCount: number, hasNamedCapture: boolean}} Reading */
-/** @typedef {{end: number, index?: number, literal?: string, phrase?: string, strings?: {value: string, codePoints?: string[]}[], classSet?: {operation: import('./ast.js').ClassSetOperation, negative: boolean, members: SetOperandToken[], close: number}, empty?: boolean, allCharacters?: boolean, nativeDot?: boolean, category?: string, set?: {values: string[], negative: boolean}, classMembers?: {members: string[], negative: boolean}, group?: {capturing: boolean, name: string|null, modifiers?: string, atoms: PositionedAtom[], close: number, openEnd?: number}, assertion?: {direction: 'ahead'|'behind', negative: boolean, atoms: PositionedAtom[], close: number, openEnd?: number}, alternation?: {branches: {atoms: PositionedAtom[], index: number}[], close: number}}} AtomToken */
+/** @typedef {{end: number, index?: number, literal?: string, phrase?: string, strings?: {value: string, codePoints?: string[]}[], classSet?: {operation: import('./ast.js').ClassSetOperation, negative: boolean, members: SetOperandToken[], close: number}, empty?: boolean, allCharacters?: boolean, nativeDot?: boolean, category?: string, set?: {values: string[], negative: boolean}, classMembers?: {members: string[], negative: boolean}, possessive?: boolean, group?: {capturing: boolean, name: string|null, modifiers?: string, atomic?: boolean, condition?: string, atoms: PositionedAtom[], close: number, openEnd?: number}, assertion?: {direction: 'ahead'|'behind', negative: boolean, atoms: PositionedAtom[], close: number, openEnd?: number}, alternation?: {branches: {atoms: PositionedAtom[], index: number}[], close: number}}} AtomToken */
 /** @typedef {AtomToken & {index: number}} SetOperandToken */
 /** @typedef {{end: number, kind: 'zeroOrMore'|'oneOrMore'|'optional'|'exact'|'range'|'atLeast'|null, min?: number, max?: number, lazy?: boolean}} QuantifierToken */
 /** @typedef {AtomToken & QuantifierToken & {index: number}} PositionedAtom */
@@ -843,16 +844,7 @@ function translateSource(source, nativeFlags) {
   const originalDotAll = nativeFlags.includes("s");
   /** @type {PositionedAtom[]} */
   const allAtoms = [];
-  /** @param {PositionedAtom[]} list */
-  const collect = (list) => {
-    for (const atom of list) {
-      allAtoms.push(atom);
-      if (atom.group) collect(atom.group.atoms);
-      if (atom.assertion) collect(atom.assertion.atoms);
-      if (atom.alternation) for (const branch of atom.alternation.branches) collect(branch.atoms);
-    }
-  };
-  collect(atoms);
+  forEachAtom(atoms, (atom) => allAtoms.push(atom));
   const hasModifiers = allAtoms.some((atom) => atom.group?.modifiers !== undefined);
   if (hasModifiers)
     for (const atom of allAtoms)
@@ -1093,17 +1085,32 @@ function captureShape(source) {
   return { captureCount, hasNamedCapture };
 }
 
-/** @param {RegExp} regex @returns {import('../index.d.ts').RegexExplanation} */
-export function explain(regex) {
-  const { source, flags } = nativeRegexInfo(regex);
-  const unicodeSets = flags.includes("v");
-  const legacy = !flags.includes("u") && !unicodeSets;
-  const reading = {
+/** @param {string} source @param {string} flags @returns {Reading} */
+function nativeReading(source, flags) {
+  const legacy = !/[uv]/u.test(flags);
+  return {
     legacy,
     ...(legacy ? captureShape(source) : { captureCount: 0, hasNamedCapture: false }),
   };
-  const { atoms, end } = readDisjunction(source, 0, flags.includes("m"), 0, unicodeSets, reading);
-  if (end !== source.length) unsupported("The regex contains unsupported syntax.", end);
+}
+
+/** @param {RegExp} regex @param {import('../index.d.ts').ExplainOptions} [options]
+ * @returns {import('../index.d.ts').RegexExplanation}
+ */
+export function explain(regex, { language } = {}) {
+  const { source, flags } = nativeRegexInfo(regex);
+  return describe(source, flags, { language, reading: nativeReading(source, flags) });
+}
+
+/** Read source in JavaScript syntax. Another flavor supplies adjusted atoms and words.
+ * @param {string} source @param {string} flags
+ * @param {{language?: string|undefined, unicodeWords?: boolean, reading: Reading, adjust?: (atom: PositionedAtom) => void}} options
+ * @returns {import('../index.d.ts').RegexExplanation}
+ */
+export function describe(source, flags, { language, unicodeWords, reading, adjust }) {
+  const writer = createWriter({ language, source, unicodeWords });
+  const atoms = readAll(source, flags, reading);
+  if (adjust) forEachAtom(atoms, adjust);
   /** @type {import('../index.d.ts').RegexFragment[]} */
   const fragments = [];
   let captureNumber = 0;
@@ -1117,23 +1124,62 @@ export function explain(regex) {
       const inner = atom.group ?? atom.assertion;
       if (atom.alternation) {
         for (const [index, branch] of atom.alternation.branches.entries()) {
-          if (index > 0) add(branch.index - 1, branch.index, "or");
+          if (index > 0) add(branch.index - 1, branch.index, writer.words.orBranch);
           visit(branch.atoms, activeFlags, depth);
         }
       } else if (inner?.openEnd !== undefined) {
         const number = atom.group?.capturing ? ++captureNumber : undefined;
-        add(atom.index, inner.openEnd, groupOpening(atom, number));
+        add(atom.index, inner.openEnd, groupOpening(atom, number, writer));
+        const before = fragments.length;
         visit(
           inner.atoms,
           atom.group?.modifiers ? applyModifiers(activeFlags, atom.group.modifiers) : activeFlags,
           depth + 1,
         );
-        add(inner.close, atom.end, groupClosing(atom, source));
+        const second =
+          atom.group?.condition === undefined
+            ? undefined
+            : fragments
+                .slice(before)
+                .find((part) => part.depth === depth + 1 && part.source === "|");
+        if (second) second.meaning = writer.words.otherwise;
+        add(inner.close, atom.end, groupClosing(atom, writer));
       } else {
-        add(atom.index, atom.end, fragmentMeaning(atom, activeFlags, source));
+        add(atom.index, atom.end, fragmentMeaning(atom, activeFlags, writer));
       }
     }
   };
   visit(atoms, flags, 0);
-  return { source, flags, summary: summarize(atoms, flags, source), fragments };
+  return { source, flags, summary: summarize(atoms, flags, writer), fragments };
+}
+
+/** @param {PositionedAtom[]} atoms @param {(atom: PositionedAtom) => void} visit */
+export function forEachAtom(atoms, visit) {
+  for (const atom of atoms) {
+    visit(atom);
+    if (atom.group) forEachAtom(atom.group.atoms, visit);
+    if (atom.assertion) forEachAtom(atom.assertion.atoms, visit);
+    if (atom.alternation)
+      for (const { atoms: branch } of atom.alternation.branches) forEachAtom(branch, visit);
+  }
+}
+
+/** @param {string} source @param {string} flags @param {Reading} reading */
+function readAll(source, flags, reading) {
+  const { atoms, end } = readDisjunction(
+    source,
+    0,
+    flags.includes("m"),
+    0,
+    flags.includes("v"),
+    reading,
+  );
+  if (end !== source.length) unsupported("The regex contains unsupported syntax.", end);
+  return atoms;
+}
+
+/** Parse a native pattern for tools that build example texts. @param {RegExp} regex */
+export function readAtoms(regex) {
+  const { source, flags } = nativeRegexInfo(regex);
+  return { atoms: readAll(source, flags, nativeReading(source, flags)), source, flags };
 }

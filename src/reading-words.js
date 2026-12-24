@@ -1,18 +1,39 @@
 import { quoteText } from "./display.js";
 import { applyModifiers } from "./flags.js";
+import { WORDINGS } from "./wording.js";
 
 /** @typedef {import('./regex-to-rules.js').PositionedAtom} PositionedAtom */
 /** @typedef {import('./regex-to-rules.js').AtomToken} AtomToken */
-/** @typedef {{one: string, many: string}} Noun */
+/** @typedef {import('./wording.js').Noun} Noun */
+/** @typedef {import('./wording.js').Wording} Wording */
+/** @typedef {{text: string, check?: boolean, either?: boolean, literal?: boolean}} Item */
+/** How the writer speaks. Higher levels leave more detail to the fragment list.
+ * @typedef {{words: Wording, source: string, unicodeWords: boolean, level: number, depth: number}} Writer
+ */
 
 const SUMMARY_LIMIT = 300;
+const BRIEF_SUMMARY_LIMIT = 420;
+const BRIEF_GROUP = 48;
+const NUMBERS_LIMIT = 70_000;
+const LISTED_SYMBOLS = 4;
 
-const CHARACTER_NAMES = new Map([
-  [" ", "space"],
-  ["\t", "tab"],
-  ["\n", "newline"],
-  ["\r", "carriage return"],
-]);
+/** @type {Record<string, string>} */
+const PROPERTIES = {
+  L: "letter",
+  Letter: "letter",
+  Lu: "uppercase",
+  Ll: "lowercase",
+  N: "number",
+  Nd: "digit",
+  P: "punctuation",
+};
+
+/** @param {{language?: string|undefined, source: string, unicodeWords?: boolean|undefined}} options @returns {Writer} */
+export function createWriter({ language = "en", source, unicodeWords = false }) {
+  if (!Object.hasOwn(WORDINGS, language))
+    throw new RangeError(`Readings are available in ${Object.keys(WORDINGS).join(", ")}.`);
+  return { words: WORDINGS[language], source, unicodeWords, level: 0, depth: 0 };
+}
 
 /** Show text as people write it, without JSON's doubled backslashes and quotes. @param {string} text */
 function quoted(text) {
@@ -22,104 +43,50 @@ function quoted(text) {
   return text.includes('"') ? `'${visible}'` : `"${visible}"`;
 }
 
-/** @param {string[]} items */
-function orList(items) {
-  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} or ${items.at(-1)}`;
-}
+/** @param {string} phrase @param {Writer} writer */
+const wordPhrase = (phrase, { unicodeWords }) =>
+  unicodeWords ? phrase.replace(/^(not )?word$/u, "$1unicode word") : phrase;
 
-/** @type {Record<string, Noun>} */
-const NOUNS = {
-  digit: { one: "a digit", many: "digits" },
-  "not digit": { one: "a character that isn’t a digit", many: "characters that aren’t digits" },
-  "hex digit": { one: "a hex digit (0–9, a–f, A–F)", many: "hex digits (0–9, a–f, A–F)" },
-  "uppercase letter": { one: "an uppercase letter (A–Z)", many: "uppercase letters (A–Z)" },
-  "lowercase letter": { one: "a lowercase letter (a–z)", many: "lowercase letters (a–z)" },
-  letter: { one: "a letter (a–z or A–Z)", many: "letters (a–z or A–Z)" },
-  word: {
-    one: "a word character (a–z, A–Z, 0–9 or _)",
-    many: "word characters (a–z, A–Z, 0–9 or _)",
-  },
-  "not word": {
-    one: "a character other than a–z, A–Z, 0–9 or _",
-    many: "characters other than a–z, A–Z, 0–9 or _",
-  },
-  space: { one: "a whitespace character", many: "whitespace characters" },
-  "not space": { one: "a non-whitespace character", many: "non-whitespace characters" },
-  "path segment character": {
-    one: 'a character other than "/", "\\", NUL or a line break',
-    many: 'characters other than "/", "\\", NUL or line breaks',
-  },
-  "empty character class": {
-    one: "an empty class that never matches",
-    many: "an empty class that never matches",
-  },
-};
-
-/** @type {Record<string, string>} */
-const POSITIONS = {
-  start: "the start of the text",
-  end: "the end of the text",
-  "line start": "the start of a line",
-  "line end": "the end of a line",
-  "word boundary": "the edge of a word",
-  "not word boundary": "a spot that isn’t the edge of a word",
-};
-
-/** @type {Record<string, string>} */
-const CLASS_MEMBERS = {
-  digit: "0–9",
-  "not digit": "any non-digit",
-  word: "a–z, A–Z, 0–9, _",
-  "not word": "any non-word character",
-  space: "whitespace",
-  "not space": "any non-whitespace character",
-};
-
-/** @type {Record<string, string>} */
-const PROPERTIES = {
-  L: "letter in any language",
-  Letter: "letter in any language",
-  Lu: "uppercase letter in any language",
-  Ll: "lowercase letter in any language",
-  N: "number in any script",
-  Nd: "digit in any script",
-  P: "punctuation mark",
-};
-
-/** @param {string} phrase @returns {Noun|undefined} */
-function propertyNoun(phrase) {
+/** @param {string} phrase @param {Writer} writer @returns {Noun|undefined} */
+function propertyNoun(phrase, { words }) {
   const property = /^(not )?unicode property "(.*)"$/u.exec(phrase);
   if (!property) return undefined;
-  const name = Object.hasOwn(PROPERTIES, property[2]) ? PROPERTIES[property[2]] : undefined;
-  const verb = property[1] ? "without" : "with";
-  if (name && !property[1]) {
-    const many = name.replace(
-      /^((?:uppercase |lowercase )?letter|number|digit|punctuation mark)/u,
-      "$1s",
-    );
-    return { one: `${/^u/u.test(name) ? "an" : "a"} ${name}`, many };
-  }
-  return {
-    one: `a character ${verb} the Unicode property ${property[2]}`,
-    many: `characters ${verb} the Unicode property ${property[2]}`,
-  };
+  const known = Object.hasOwn(PROPERTIES, property[2]) ? PROPERTIES[property[2]] : undefined;
+  return known && !property[1]
+    ? words.properties[known]
+    : words.property(property[2], property[1] !== undefined);
 }
 
-/** @param {string} member */
-function classMember(member) {
+/** @param {string} member @param {Writer} writer */
+function classMember(member, writer) {
+  const { words } = writer;
   const range = /^range (".*") to (".*")$/u.exec(member);
   if (range) {
     const from = JSON.parse(range[1]);
     const to = JSON.parse(range[2]);
-    return /^[A-Za-z0-9]{2}$/u.test(from + to) ? `${from}–${to}` : `${range[1]} to ${range[2]}`;
+    return /^[A-Za-z0-9]{2}$/u.test(from + to) ? `${from}–${to}` : words.range(range[1], range[2]);
   }
   if (member.startsWith('"')) {
     const value = JSON.parse(member);
-    const name = CHARACTER_NAMES.get(value);
-    return name ? `a ${name}` : quoted(value);
+    return Object.hasOwn(words.names, value) ? words.named(words.names[value]) : quoted(value);
   }
-  if (Object.hasOwn(CLASS_MEMBERS, member)) return CLASS_MEMBERS[member];
-  return propertyNoun(member)?.one ?? member;
+  const phrase = wordPhrase(member, writer);
+  if (Object.hasOwn(words.members, phrase)) return words.members[phrase];
+  return propertyNoun(member, writer)?.one ?? member;
+}
+
+/** Name the members of a class, counting long runs of punctuation in shorter readings.
+ * @param {string[]} raw @param {Writer} writer
+ */
+function classList(raw, writer) {
+  const symbols = raw.filter(
+    (member) => member.startsWith('"') && /^[^\p{L}\p{N}\s]$/u.test(JSON.parse(member)),
+  );
+  const counted = writer.level > 0 && symbols.length > LISTED_SYMBOLS;
+  const listed = counted ? raw.filter((member) => !symbols.includes(member)) : raw;
+  const names = listed.map((member) => classMember(member, writer));
+  if (counted) names.push(writer.words.symbols(symbols.length));
+  return writer.words.or(names);
 }
 
 /** @param {AtomToken} atom */
@@ -134,121 +101,157 @@ function isEverything(atom) {
   );
 }
 
-/** @param {AtomToken} atom @param {string} flags @returns {Noun} */
-function noun(atom, flags) {
-  if (isEverything(atom))
-    return {
-      one: "any character, even a line break",
-      many: "characters of any kind, even line breaks",
-    };
-  if (atom.nativeDot)
-    return flags.includes("s")
-      ? {
-          one: "any character, even a line break",
-          many: "characters of any kind, even line breaks",
-        }
-      : { one: "any character except a line break", many: "characters (no line breaks)" };
+/** @param {string[]} members @param {string} flags */
+function isAlphanumeric(members, flags) {
+  const ranges = new Set(members);
+  const has = (/** @type {string} */ from, /** @type {string} */ to) =>
+    ranges.has(`range "${from}" to "${to}"`);
+  const digits = has("0", "9") || ranges.has("digit");
+  return (
+    digits &&
+    (ranges.size === 3
+      ? has("a", "z") && has("A", "Z")
+      : ranges.size === 2 && flags.includes("i") && (has("a", "z") || has("A", "Z")))
+  );
+}
+
+/** @param {AtomToken} atom @returns {{positive: AtomToken[], excluded: AtomToken[]}|undefined} */
+function exclusion(atom) {
+  if (atom.classSet?.operation !== "intersection") return undefined;
+  const isNegative = (/** @type {AtomToken} */ member) =>
+    (member.set ?? member.classMembers ?? member.classSet)?.negative === true;
+  const positive = atom.classSet.members.filter((member) => !isNegative(member));
+  const excluded = atom.classSet.members.filter(isNegative);
+  return positive.length === 1 && excluded.length > 0 ? { positive, excluded } : undefined;
+}
+
+/** @param {AtomToken} atom @returns {AtomToken} */
+function complement(atom) {
+  if (atom.set) return { ...atom, set: { ...atom.set, negative: false } };
+  if (atom.classMembers)
+    return { ...atom, classMembers: { ...atom.classMembers, negative: false } };
+  return atom.classSet ? { ...atom, classSet: { ...atom.classSet, negative: false } } : atom;
+}
+
+/** @param {AtomToken} atom @param {string} flags @param {Writer} writer @returns {Noun} */
+function noun(atom, flags, writer) {
+  const found = fullNoun(atom, flags, writer);
+  if (writer.level === 0) return found;
+  const short = (/** @type {string} */ text) => text.replace(/\s?[(（][^()（）]*[)）]$/u, "");
+  return { one: short(found.one), many: short(found.many) };
+}
+
+/** @param {AtomToken} atom @param {string} flags @param {Writer} writer @returns {Noun} */
+function fullNoun(atom, flags, writer) {
+  const { words } = writer;
+  if (isEverything(atom)) return words.dot.lines;
+  if (atom.nativeDot) return flags.includes("s") ? words.dot.lines : words.dot.plain;
   if (atom.classSet) {
     const { operation, negative, members } = atom.classSet;
-    const set = members.length
-      ? `the ${operation} of ${members.map((member) => noun(member, flags).one).join(" and ")}`
-      : "the empty set";
-    const text = negative ? `the complement of ${set}` : set;
-    return { one: `a member of ${text}`, many: `members of ${text}` };
+    const one = (/** @type {AtomToken} */ member) =>
+      member.literal === undefined
+        ? noun(member, flags, writer).one
+        : classMember(quoteText(member.literal), writer);
+    const without = negative ? undefined : exclusion(atom);
+    if (without)
+      return words.set(
+        "subtraction",
+        [...without.positive, ...without.excluded.map(complement)].map(one),
+        false,
+      );
+    return words.set(operation, members.map(one), negative);
   }
-  if (atom.strings) {
-    const text = orList(atom.strings.map(({ value }) => quoted(value)));
-    return { one: text, many: `of ${text}` };
-  }
+  if (atom.strings) return words.strings(words.or(atom.strings.map(({ value }) => quoted(value))));
   if (atom.set || atom.classMembers) {
     const negative = (atom.set ?? atom.classMembers)?.negative;
     const raw = atom.set ? atom.set.values.map(quoteText) : (atom.classMembers?.members ?? []);
     const range = !negative && raw.length === 1 && /^range "(\d)" to "(\d)"$/u.exec(raw[0]);
-    if (range)
-      return {
-        one: `a digit from ${range[1]} to ${range[2]}`,
-        many: `digits from ${range[1]} to ${range[2]}`,
-      };
-    const members = raw.map(classMember);
-    const list = orList(members);
-    if (negative)
-      return { one: `any character except ${list}`, many: `characters other than ${list}` };
-    const literals = raw.every((member) => member.startsWith('"'));
-    return { one: literals ? list : `one character from ${list}`, many: `characters from ${list}` };
+    if (range) return words.digitRange(range[1], range[2]);
+    if (!negative && isAlphanumeric(raw, flags)) return words.nouns["letter or digit"];
+    const list = classList(raw, writer);
+    if (negative) return words.noneOf(list);
+    const literals = writer.level === 0 && raw.every((member) => member.startsWith('"'));
+    return words.oneOf(list, literals);
   }
-  const phrase = atom.phrase ?? atom.category ?? "";
-  const known = propertyNoun(phrase);
+  const phrase = wordPhrase(atom.phrase ?? atom.category ?? "", writer);
+  const known = propertyNoun(phrase, writer);
   if (known) return known;
+  if (phrase.startsWith("special: ")) {
+    const special = words.special[phrase.slice(9)];
+    return { one: special, many: special };
+  }
   const letters = ["uppercase letter", "lowercase letter", "letter"];
-  if (flags.includes("i") && letters.includes(phrase))
-    return { one: "a letter (a–z, either case)", many: "letters (a–z, either case)" };
-  return Object.hasOwn(NOUNS, phrase) ? NOUNS[phrase] : { one: phrase, many: phrase };
+  if (flags.includes("i") && letters.includes(phrase)) return words.nouns["letter, either case"];
+  return Object.hasOwn(words.nouns, phrase) ? words.nouns[phrase] : { one: phrase, many: phrase };
 }
 
-/** @param {PositionedAtom} atom @param {string} source */
-function times(atom, source) {
-  switch (atom.kind) {
-    case "zeroOrMore":
-      return "zero or more times";
-    case "oneOrMore":
-      return "one or more times";
-    case "optional":
-      return "optional";
-  }
-  if (!Number.isSafeInteger(atom.min) || (atom.kind === "range" && !Number.isSafeInteger(atom.max)))
-    return `with the count ${quoted(source)}`;
-  if (atom.kind === "atLeast") return `${atom.min} or more times`;
-  if (atom.kind === "range" && atom.min !== atom.max)
-    return atom.min === 0 ? `up to ${atom.max} times` : `${atom.min} to ${atom.max} times`;
-  return atom.min === 1 ? "once" : `${atom.min} times`;
+/** @param {PositionedAtom} atom @param {string} source @param {Writer} writer */
+function times(atom, source, { words }) {
+  const { kind, min, max } = atom;
+  if (kind === "zeroOrMore" || kind === "oneOrMore" || kind === "optional")
+    return words.times(kind, "", "");
+  if (!Number.isSafeInteger(min) || (kind === "range" && !Number.isSafeInteger(max)))
+    return words.times("written", quoted(source), "");
+  if (kind === "atLeast") return words.times("atLeast", String(min), "");
+  if (kind === "range" && min !== max)
+    return words.times(min === 0 ? "upTo" : "between", String(min), String(max));
+  return words.times(min === 1 ? "once" : "exactly", String(min), "");
 }
 
-/** @param {PositionedAtom} atom @param {string} source */
-function groupRepeat(atom, source) {
+/** @param {PositionedAtom} atom @param {string} source @param {Writer} writer */
+function groupRepeat(atom, source, writer) {
   if (atom.kind === null) return "";
-  const count = times(atom, source);
-  const lazy = atom.lazy ? ", as few as possible" : "";
-  return atom.kind === "optional" ? `, optional${lazy}` : `, repeated ${count}${lazy}`;
+  const { words } = writer;
+  const lazy = atom.lazy ? words.lazy : "";
+  return atom.kind === "optional"
+    ? `${words.repeatedOptional}${lazy}`
+    : `${words.repeated(times(atom, source, writer))}${lazy}`;
 }
 
-/** A quantified non-group atom. @param {PositionedAtom} atom @param {string} flags @param {string} source */
-function leafMeaning(atom, flags, source) {
+/** A quantified non-group atom. @param {PositionedAtom} atom @param {string} flags @param {Writer} writer */
+function leafMeaning(atom, flags, writer) {
+  const { words } = writer;
+  const source = writer.source.slice(atom.index, atom.end);
   const phrase = atom.phrase ?? "";
-  const lazy = atom.lazy && atom.kind !== "exact" ? ", as few as possible" : "";
-  const position = Object.hasOwn(POSITIONS, phrase);
+  const lazy = atom.lazy && atom.kind !== "exact" ? words.lazy : "";
+  const position = Object.hasOwn(words.positions, phrase);
   const reference = /^same as capture (.*)$/u.exec(phrase);
-  if (atom.literal !== undefined || position || reference) {
+  const again = /^pattern of group (.*)$/u.exec(phrase);
+  if (atom.literal !== undefined || position || reference || again) {
     const base = reference
-      ? `the same text as group ${reference[1]}`
-      : position
-        ? POSITIONS[phrase]
-        : quoted(atom.literal ?? "");
-    const name = CHARACTER_NAMES.get(atom.literal ?? "");
-    if (atom.kind === null) return name ? `a ${name}` : base;
-    if (atom.kind === "optional") return `an optional ${name ?? base.replace(/^the /u, "")}${lazy}`;
-    if (atom.kind === "oneOrMore" || atom.kind === "zeroOrMore")
-      return `${atom.kind === "oneOrMore" ? "one" : "zero"} or more of ${base}${lazy}`;
-    return `${base} ${times(atom, source)}${lazy}`;
+      ? words.sameAs(reference[1])
+      : again
+        ? words.again(again[1])
+        : position
+          ? words.positions[phrase]
+          : quoted(atom.literal ?? "");
+    const literal = atom.literal ?? "";
+    const name = Object.hasOwn(words.names, literal) ? words.names[literal] : undefined;
+    if (atom.kind === null) return name ? words.named(name) : base;
+    if (atom.kind === "optional") return `${words.optionalLiteral(base, name)}${lazy}`;
+    if (atom.kind === "oneOrMore") return `${words.oneOrMoreOf(base)}${lazy}`;
+    if (atom.kind === "zeroOrMore") return `${words.zeroOrMoreOf(base)}${lazy}`;
+    return `${words.literalTimes(base, times(atom, source, writer))}${lazy}`;
   }
-  const { one, many } = noun(atom, flags);
+  const name = noun(atom, flags, writer);
+  const { one, many } = name;
   if (atom.kind === null) return one;
-  if (atom.kind === "optional")
-    return `${/^(?:an? |")/u.test(one) ? `an optional ${one.replace(/^an? /u, "")}` : `optionally ${one}`}${lazy}`;
+  if (atom.kind === "optional") return `${words.optional(name)}${lazy}`;
   if (atom.kind === "zeroOrMore" || atom.kind === "oneOrMore") {
-    const orNothing = atom.kind === "zeroOrMore" ? " (or nothing)" : "";
-    const short = atom.lazy ? ", as short as possible" : "";
+    const orNothing = atom.kind === "zeroOrMore" ? words.orNothing : "";
+    const short = atom.lazy ? words.shortest : "";
     if (isEverything(atom) || (atom.nativeDot && flags.includes("s")))
-      return `any text, even across lines${orNothing}${short}`;
-    if (atom.nativeDot) return `any text on one line${orNothing}${short}`;
-    return `${atom.kind === "zeroOrMore" ? "zero" : "one"} or more ${many}${lazy}`;
+      return `${words.anyText.lines}${orNothing}${short}`;
+    if (atom.nativeDot) return `${words.anyText.plain}${orNothing}${short}`;
+    return `${atom.kind === "zeroOrMore" ? words.zeroOrMore(many) : words.oneOrMore(many)}${lazy}`;
   }
   const { min, max } = atom;
   if (!Number.isSafeInteger(min) || (atom.kind === "range" && !Number.isSafeInteger(max)))
-    return `${many} ${times(atom, source)}`;
-  if (atom.kind === "atLeast") return `${min} or more ${many}${lazy}`;
+    return words.literalTimes(many, times(atom, source, writer));
+  if (atom.kind === "atLeast") return `${words.atLeast(String(min), many)}${lazy}`;
   if (atom.kind === "range" && min !== max)
-    return min === 0 ? `up to ${max} ${many}${lazy}` : `${min} to ${max} ${many}${lazy}`;
-  return min === 1 ? one : `${min} ${many}`;
+    return `${min === 0 ? words.upTo(String(max), many) : words.between(String(min), String(max), many)}${lazy}`;
+  return min === 1 ? one : words.exactly(String(min), many);
 }
 
 /** @param {PositionedAtom[]} sequence */
@@ -272,148 +275,294 @@ export function combineLiterals(sequence) {
   return parts;
 }
 
-/** The meaning of one fragment that contains no others. @param {PositionedAtom} atom @param {string} flags @param {string} source */
-export function fragmentMeaning(atom, flags, source) {
-  const meaning = leafMeaning(atom, flags, source.slice(atom.index, atom.end));
+/** The meaning of one fragment that contains no others. @param {PositionedAtom} atom @param {string} flags @param {Writer} writer */
+export function fragmentMeaning(atom, flags, writer) {
+  const { words } = writer;
+  const meaning = `${leafMeaning(atom, flags, writer)}${atom.possessive ? words.possessive : ""}`;
   if (atom.phrase?.endsWith("word boundary"))
-    return `${meaning} (words are made of a–z, A–Z, 0–9 and _)`;
-  if (atom.phrase?.startsWith("same as capture "))
-    return `${meaning} (nothing, if it didn’t match)`;
+    return `${meaning}${words.wordNote(writer.unicodeWords)}`;
+  if (atom.phrase?.startsWith("same as capture ")) return `${meaning}${words.unmatchedGroup}`;
   return meaning;
 }
 
-/** @param {PositionedAtom} atom @param {number} [number] */
-export function groupOpening(atom, number) {
-  if (atom.assertion) {
-    const where = atom.assertion.direction === "ahead" ? "what comes next" : "what comes before";
-    return `check that ${where} ${atom.assertion.negative ? "is not" : "is"}:`;
-  }
-  if (atom.group?.capturing)
-    return atom.group.name
-      ? `capture as ${quoted(atom.group.name)}:`
-      : `capture as group ${number}:`;
-  if (atom.group?.modifiers) return `group with the flags ${quoted(atom.group.modifiers)}:`;
-  return "group:";
+/** @param {PositionedAtom} atom @param {number|undefined} number @param {Writer} writer */
+export function groupOpening(atom, number, { words }) {
+  if (atom.assertion)
+    return words.opening(`${atom.assertion.negative ? "not " : ""}${atom.assertion.direction}`, "");
+  const { group } = atom;
+  if (group?.condition !== undefined)
+    return group.condition === ""
+      ? words.opening("ahead_condition", "")
+      : words.opening("condition", group.condition);
+  if (group?.capturing)
+    return group.name
+      ? words.opening("named", quoted(group.name))
+      : words.opening("numbered", String(number));
+  if (group?.atomic) return words.opening("atomic", "");
+  if (group?.modifiers) return words.opening("flags", quoted(group.modifiers));
+  return words.opening("group", "");
 }
 
-/** @param {PositionedAtom} atom @param {string} source */
-export function groupClosing(atom, source) {
+/** @param {PositionedAtom} atom @param {Writer} writer */
+export function groupClosing(atom, writer) {
   const inner = atom.group ?? atom.assertion;
-  const repeat = groupRepeat(atom, source.slice((inner?.close ?? 0) + 1, atom.end));
-  return `end of ${atom.assertion ? "check" : atom.group?.capturing ? "capture" : "group"}${repeat}`;
+  const repeat = groupRepeat(atom, writer.source.slice((inner?.close ?? 0) + 1, atom.end), writer);
+  const kind = atom.assertion
+    ? "check"
+    : atom.group?.condition !== undefined
+      ? "choice"
+      : atom.group?.capturing
+        ? "capture"
+        : "group";
+  return `${writer.words.closing(kind)}${repeat}${atom.possessive ? writer.words.possessive : ""}`;
 }
 
 /** @param {PositionedAtom} atom */
 const isOneLine = (atom) => atom.nativeDot && atom.kind === "zeroOrMore";
 
-/** @param {PositionedAtom[]} atoms @param {string} flags @param {string} source @returns {string} */
-function inline(atoms, flags, source) {
-  return join(parts(atoms, flags, source)) || "nothing";
+/** @param {PositionedAtom[]} atoms @param {string} flags @param {Writer} writer @returns {string} */
+function inline(atoms, flags, writer) {
+  return join(parts(atoms, flags, writer), writer) || writer.words.nothing;
 }
 
-/** @param {PositionedAtom} atom @param {string} flags @param {string} source @returns {string} */
-function phrase(atom, flags, source) {
-  if (atom.alternation)
-    return choice(
-      atom.alternation.branches.map(({ atoms }) => atoms),
-      flags,
-      source,
-    );
+/** Every text a short run of digits can match, or null when it is anything else.
+ * @param {PositionedAtom[]} atoms @returns {string[]|null}
+ */
+function digitTexts(atoms) {
+  let texts = [""];
+  for (const atom of atoms) {
+    /** @type {string[]|null} */
+    let choices = null;
+    if (atom.literal !== undefined) choices = /^\d+$/u.test(atom.literal) ? [atom.literal] : null;
+    else if (atom.alternation) {
+      const branches = atom.alternation.branches.map((branch) => digitTexts(branch.atoms));
+      choices = branches.every((branch) => branch !== null) ? branches.flat() : null;
+    } else if (atom.group && !atom.group.name && atom.group.condition === undefined)
+      choices = digitTexts(atom.group.atoms);
+    else if (atom.phrase === "digit") choices = [..."0123456789"];
+    else if (atom.set && !atom.set.negative) choices = atom.set.values;
+    else if (atom.classMembers && !atom.classMembers.negative)
+      choices = atom.classMembers.members.flatMap((member) => {
+        const range = /^range "(\d)" to "(\d)"$/u.exec(member);
+        if (range)
+          return Array.from({ length: Number(range[2]) - Number(range[1]) + 1 }, (_, index) =>
+            String(Number(range[1]) + index),
+          );
+        return member === "digit" ? [..."0123456789"] : [/^"\d"$/u.test(member) ? member[1] : "?"];
+      });
+    if (!choices?.every((text) => /^\d*$/u.test(text))) return null;
+    const [min, max] =
+      atom.kind === null
+        ? [1, 1]
+        : atom.kind === "optional"
+          ? [0, 1]
+          : atom.kind === "exact"
+            ? [atom.min ?? 0, atom.min ?? 0]
+            : atom.kind === "range"
+              ? [atom.min ?? 0, atom.max ?? 0]
+              : [0, Infinity];
+    if (max > 5) return null;
+    /** @type {string[]} */
+    const next = [];
+    let repeated = texts;
+    for (let count = 0; count <= max; count++) {
+      if (count > 0) {
+        if (repeated.length * choices.length > NUMBERS_LIMIT) return null;
+        const values = choices;
+        repeated = repeated.flatMap((text) => values.map((value) => text + value));
+      }
+      if (count >= min) next.push(...repeated);
+    }
+    if (next.length > NUMBERS_LIMIT) return null;
+    texts = next;
+  }
+  return texts;
+}
+
+/** Say "a number from 0 to 255" when a group spells out exactly that range.
+ * @param {PositionedAtom[]} atoms @param {Writer} writer
+ */
+function numberRange(atoms, { source, words }) {
+  const inner =
+    atoms.length === 1 && atoms[0].group && atoms[0].kind === null ? atoms[0].group.atoms : atoms;
+  const first = inner[0];
+  const last = inner.at(-1);
+  if (!first || !last) return undefined;
+  if (
+    /^(?:0\|\[1-9\](?:\\d|\[0-9\])\*|\[1-9\](?:\\d|\[0-9\])\*\|0)$/u.test(
+      source.slice(first.index, last.end),
+    )
+  )
+    return words.wholeNumber;
+  // Plain digits already read well; only choices and narrowed digits spell out a range.
+  if (!inner.some((atom) => atom.alternation || atom.classMembers || atom.set)) return undefined;
+  const texts = digitTexts(inner);
+  if (!texts || texts.length < 3 || texts.some((text) => text === "")) return undefined;
+  const values = [...new Set(texts)].sort((a, b) => Number(a) - Number(b) || a.length - b.length);
+  const start = Number(values[0]);
+  const padded = values.every((text) => text.length === values[0].length);
+  if (!padded && values.some((text) => text.length > 1 && text.startsWith("0"))) return undefined;
+  if (!values.every((text, index) => Number(text) === start + index)) return undefined;
+  if (Number(values.at(-1)) < 10) return undefined;
+  return words.number(values[0], values.at(-1) ?? "");
+}
+
+/** @param {PositionedAtom[]} atoms @param {string} text @param {Writer} writer */
+function brief(atoms, text, { words, level, depth }) {
+  if (level < 2 || depth < 6 - level || text.length <= BRIEF_GROUP) return text;
+  const choices = atoms.length === 1 ? atoms[0].alternation?.branches.length : undefined;
+  return choices === undefined
+    ? words.steps(combineLiterals(atoms).length)
+    : words.choices(choices);
+}
+
+/** @param {PositionedAtom} atom @param {string} flags @param {Writer} writer @returns {Item} */
+function phrase(atom, flags, writer) {
+  const { words, source } = writer;
+  if (atom.alternation) {
+    const number = atom.kind === null && numberRange([atom], writer);
+    if (number) return { text: number };
+    return {
+      text: choice(
+        atom.alternation.branches.map(({ atoms }) => atoms),
+        flags,
+        writer,
+      ),
+      either: true,
+    };
+  }
+  const nested = { ...writer, depth: writer.depth + 1 };
   if (atom.assertion) {
-    const { direction, negative, atoms } = atom.assertion;
-    return `${negative ? "not " : ""}${direction === "ahead" ? "followed" : "preceded"} by ${wrap(parts(atoms, flags, source))}${groupRepeat(atom, source.slice(atom.assertion.close + 1, atom.end))}`;
+    const { direction, negative, atoms, close } = atom.assertion;
+    const text = brief(atoms, wrap(parts(atoms, flags, nested), nested), nested);
+    const repeat = groupRepeat(atom, source.slice(close + 1, atom.end), writer);
+    return { text: `${words.check(direction, negative, text)}${repeat}`, check: true };
   }
   if (atom.group) {
-    const inner = atom.group.modifiers ? applyModifiers(flags, atom.group.modifiers) : flags;
-    const contents = parts(atom.group.atoms, inner, source);
-    const name = atom.group.name ? ` as ${quoted(atom.group.name)}` : "";
-    const repeated = atom.kind !== null && atom.group.atoms.some(({ kind }) => kind !== null);
-    const text = wrap(contents).replace(/^(?!\().*$/su, repeated ? "($&)" : "$&");
-    if (atom.kind === "optional" && !atom.lazy) return `optionally ${text}${name}`;
-    return `${text}${name}${groupRepeat(atom, source.slice(atom.group.close + 1, atom.end))}`;
+    const { group } = atom;
+    const inner = group.modifiers ? applyModifiers(flags, group.modifiers) : flags;
+    if (group.condition) {
+      const branches = group.atoms[0]?.alternation?.branches.map(({ atoms }) => atoms) ?? [
+        group.atoms,
+      ];
+      const [yes, no = []] = branches.map((atoms) => wrap(parts(atoms, inner, nested), nested));
+      return { text: words.conditional(group.condition, yes, String(no) || words.nothing) };
+    }
+    const contents = parts(group.atoms, inner, nested);
+    const name = group.name ? words.as(quoted(group.name)) : "";
+    const repeated = atom.kind !== null && group.atoms.some(({ kind }) => kind !== null);
+    const number = numberRange(group.atoms, writer);
+    let text = number ?? brief(group.atoms, wrap(contents, nested), nested);
+    if (repeated && !number && !text.startsWith("(")) text = `(${text})`;
+    if (inner.includes("i") !== flags.includes("i"))
+      text += inner.includes("i") ? words.anyCase : words.exactCase;
+    if (atom.kind === "optional" && !atom.lazy)
+      return { text: `${words.optionalGroup(text)}${name}` };
+    const repeat = groupRepeat(atom, source.slice(group.close + 1, atom.end), writer);
+    return { text: `${text}${name}${repeat}` };
   }
-  return leafMeaning(atom, flags, source.slice(atom.index, atom.end));
+  const literal = atom.literal !== undefined && atom.kind === null;
+  return { text: leafMeaning(atom, flags, writer), literal };
 }
 
-/** Lookarounds describe the position just reached, so they follow a comma instead of "then". @param {string[]} items */
-function join(items) {
-  const check = /^(?:not )?(?:followed|preceded) by /u;
+/** Lookarounds describe the position just reached, so they follow a comma instead of "then".
+ * @param {Item[]} items @param {Writer} writer
+ */
+function join(items, { words }) {
   return items
-    .map((item, index) => {
-      if (index === 0) return check.test(item) ? `a spot ${item}` : item;
-      return `${check.test(item) ? ", " : ", then "}${item}`;
+    .map(({ text, check }, index) => {
+      if (index === 0) return check ? words.first(text) : text;
+      return `${check ? words.nextCheck : words.next}${text}`;
     })
     .join("");
 }
 
-/** @param {string[]} items */
-function wrap(items) {
-  const text = join(items) || "nothing";
-  return items.length > 1 || text.startsWith("either ") ? `(${text})` : text;
+/** @param {Item[]} items @param {Writer} writer */
+function wrap(items, writer) {
+  const text = join(items, writer) || writer.words.nothing;
+  return items.length > 1 || items[0]?.either ? `(${text})` : text;
 }
 
-/** @param {PositionedAtom[]} atoms @param {string} flags @param {string} source @returns {string[]} */
-function parts(atoms, flags, source) {
+/** Fold "a, x, a, x, a" into one phrase that counts the repeats. @param {Item[]} items @param {Writer} writer */
+function foldSeparated(items, { words }) {
+  /** @type {Item[]} */
+  const folded = [];
+  for (let index = 0; index < items.length; index++) {
+    const [item, separator] = [items[index], items[index + 1]];
+    let end = index;
+    while (
+      separator?.literal &&
+      !item.check &&
+      items[end + 1]?.text === separator.text &&
+      items[end + 2]?.text === item.text
+    )
+      end += 2;
+    const count = (end - index) / 2 + 1;
+    if (count >= 3) {
+      folded.push({ text: words.separated(item.text, count, separator.text) });
+      index = end;
+    } else folded.push(item);
+  }
+  return folded;
+}
+
+/** @param {PositionedAtom[]} atoms @param {string} flags @param {Writer} writer @returns {Item[]} */
+function parts(atoms, flags, writer) {
+  return foldSeparated(sequence(atoms, flags, writer), writer);
+}
+
+/** @param {PositionedAtom[]} atoms @param {string} flags @param {Writer} writer @returns {Item[]} */
+function sequence(atoms, flags, writer) {
   return combineLiterals(atoms).flatMap((atom) => {
     // A plain group adds nothing to the sentence, so its contents join the sequence.
     const { group } = atom;
-    if (
-      group &&
-      !group.name &&
-      !group.modifiers &&
-      atom.kind === null &&
-      !group.atoms[0]?.alternation
-    )
-      return parts(group.atoms, flags, source);
-    if (
-      group?.atoms[0]?.alternation &&
-      !group.name &&
-      !group.modifiers &&
-      atom.kind === null &&
-      atoms.length === 1
-    )
-      return parts(group.atoms, flags, source);
-    return [phrase(atom, flags, source)];
+    const plain =
+      group && !group.name && !group.modifiers && group.condition === undefined && !atom.kind;
+    if (plain && numberRange(group.atoms, writer)) return [phrase(atom, flags, writer)];
+    if (plain && (!group.atoms[0]?.alternation || atoms.length === 1))
+      return sequence(group.atoms, flags, writer);
+    return [phrase(atom, flags, writer)];
   });
 }
 
-/** @param {PositionedAtom[][]} branches @param {string} flags @param {string} source */
-function choice(branches, flags, source) {
-  const texts = branches.map((atoms) => {
-    const first = /^(?:line )?start$/u.test(atoms[0]?.phrase ?? "")
-      ? POSITIONS[atoms[0].phrase ?? ""]
-      : "";
-    const last = /^(?:line )?end$/u.test(atoms.at(-1)?.phrase ?? "")
-      ? POSITIONS[atoms.at(-1)?.phrase ?? ""]
-      : "";
-    const text = join(parts(atoms.slice(first ? 1 : 0, last ? -1 : undefined), flags, source));
-    const body =
-      /, then |(?<!one| zero| \d) or |^either /u.test(text) && !text.startsWith("(")
-        ? `(${text})`
-        : text;
-    if (first && last) return `${body || "nothing"} from ${first} to ${last}`;
-    const place = first || last;
-    if (!body) return place || "nothing";
-    return place ? `${body} at ${place}` : body;
-  });
-  return `either ${orList(texts)}`;
+/** @param {PositionedAtom[][]} branches @param {string} flags @param {Writer} writer */
+function choice(branches, flags, writer) {
+  const { words } = writer;
+  const place = (/** @type {PositionedAtom|undefined} */ atom, /** @type {RegExp} */ kind) =>
+    kind.test(atom?.phrase ?? "") ? words.positions[atom?.phrase ?? ""] : "";
+  return words.either(
+    branches.map((atoms) => {
+      const first = place(atoms[0], /^(?:line )?start$/u);
+      const last = place(atoms.at(-1), /^(?:line )?end$/u);
+      const text = join(
+        parts(atoms.slice(first ? 1 : 0, last ? -1 : undefined), flags, writer),
+        writer,
+      );
+      const body = words.ambiguous.test(text) && !text.startsWith("(") ? `(${text})` : text;
+      if (first && last) return words.fromTo(body || words.nothing, first, last);
+      if (!body) return first || last || words.nothing;
+      return first || last ? words.at(body, first || last) : body;
+    }),
+  );
 }
 
-/** Conditions such as (?=.*\d) at the start of a pattern. @param {PositionedAtom} atom @param {string} flags @param {string} source */
-function condition(atom, flags, source) {
+/** Conditions such as (?=.*\d) at the start of a pattern. @param {PositionedAtom} atom @param {string} flags @param {Writer} writer
+ * @returns {{must: import('./wording.js').Condition, body: string}|undefined}
+ */
+function condition(atom, flags, writer) {
   if (atom.assertion?.direction !== "ahead" || atom.kind !== null) return undefined;
   const { atoms, negative } = atom.assertion;
-  const must = negative ? "must not" : "must";
   const anywhere = atoms.length > 1 && isOneLine(atoms[0]) && !atoms[0].lazy;
-  const ends = atoms.at(-1)?.phrase === "end";
   // Anchors inside the check change what "contain" and "start with" mean.
-  if (ends) return undefined;
-  const body = inline(anywhere ? atoms.slice(1) : atoms, flags, source);
-  return { must: `${must} ${anywhere ? "contain" : "start with"}`, body };
+  if (atoms.at(-1)?.phrase === "end") return undefined;
+  const body = inline(anywhere ? atoms.slice(1) : atoms, flags, writer);
+  const kind = anywhere ? "contain" : "start with";
+  return { must: negative ? `not ${kind}` : kind, body };
 }
 
-/** One sentence for the whole pattern. @param {PositionedAtom[]} pattern @param {string} flags @param {string} source */
-export function summarize(pattern, flags, source) {
+/** One sentence for the whole pattern. @param {PositionedAtom[]} pattern @param {string} flags @param {Writer} writer */
+export function summarize(pattern, flags, writer) {
+  const { words } = writer;
   let atoms = pattern;
   const first = atoms[0]?.phrase ?? "";
   const last = atoms.length > 1 ? (atoms.at(-1)?.phrase ?? "") : "";
@@ -421,53 +570,63 @@ export function summarize(pattern, flags, source) {
   const ends = last === "end" || last === "line end" || (atoms.length === 1 && first === "end");
   atoms = atoms.slice(starts ? 1 : 0, ends ? -1 : undefined);
   const lines = first === "line start" || last === "line end";
-  /** @type {Map<string, string[]>} */
-  const conditions = new Map();
-  while (starts && !lines && atoms.length > (ends ? 1 : 0)) {
-    const rule = condition(atoms[0], flags, source);
-    if (!rule) break;
-    conditions.set(rule.must, [...(conditions.get(rule.must) ?? []), rule.body]);
-    atoms = atoms.slice(1);
+  /** @param {Writer} voice */
+  const read = (voice) => {
+    /** @type {Map<import('./wording.js').Condition, string[]>} */
+    const found = new Map();
+    let rest = atoms;
+    while (starts && !lines && rest.length > (ends ? 1 : 0)) {
+      const rule = condition(rest[0], flags, voice);
+      if (!rule) break;
+      found.set(rule.must, [...(found.get(rule.must) ?? []), rule.body]);
+      rest = rest.slice(1);
+    }
+    return {
+      items: parts(rest, flags, voice),
+      conditions: [...found].map(([must, bodies]) => words.must(must, bodies)),
+    };
+  };
+  const size = (/** @type {{items: Item[]}} */ { items }) =>
+    items.reduce((length, { text }) => length + text.length + 7, 0);
+  let reading = read(writer);
+  // Say less about each part before leaving parts out of the sentence.
+  let limit = SUMMARY_LIMIT;
+  for (let level = 1; level <= 5 && size(reading) > limit; level++) {
+    limit = BRIEF_SUMMARY_LIMIT;
+    reading = read({ ...writer, level });
   }
-  let items = parts(atoms, flags, source);
+  let { items } = reading;
+  const { conditions } = reading;
   let length = 0;
-  const fits = items.findIndex((item) => {
-    length += item.length + 7;
-    return length > SUMMARY_LIMIT;
+  const cut = items.findIndex(({ text }) => {
+    length += text.length + 7;
+    return length > limit;
   });
-  if (fits === 0)
-    items = [`${items.length} ${items.length === 1 ? "part" : "parts"}, explained below`];
-  else if (fits > 0)
-    items = [
-      ...items.slice(0, fits),
-      `${items.length - fits} more ${items.length - fits === 1 ? "part" : "parts"}, explained below`,
-    ];
-  const body = join(items);
-  const ignoring = flags.includes("i") ? ", ignoring case" : "";
-  const extras = [...conditions]
-    .map(
-      ([must, bodies]) =>
-        `; it ${must} ${bodies.length > 1 ? `${bodies.slice(0, -1).join(", ")} and ${bodies.at(-1)}` : bodies[0]}`,
-    )
-    .join("");
-  if (!body && !extras) {
-    if (starts && ends) return lines ? "Finds an empty line." : "Only empty text matches.";
-    if (starts || ends) return `Finds ${POSITIONS[starts ? first : last || first]}.`;
-    return "Matches an empty spot anywhere.";
+  if (cut >= 0 && items.length > 1) {
+    const kept = Math.max(cut, items[0].text.length > limit ? 0 : 1);
+    items = [...items.slice(0, kept), { text: words.parts(items.length - kept, kept > 0) }];
   }
+  const body = join(items, writer);
+  const ignoring = flags.includes("i") ? words.ignoringCase : "";
+  const close = `${ignoring}${words.fullStop}`;
+  if (!body && !conditions.length) {
+    if (starts && ends) return lines ? words.empty.emptyLine : words.empty.emptyText;
+    if (starts || ends) return words.findsPlace(words.positions[starts ? first : last || first]);
+    return words.empty.emptySpot;
+  }
+  if (!body) return `${words.onlyConditions(conditions)}${close}`;
   const lead = lines
     ? starts && ends
-      ? "Finds a whole line of: "
+      ? "line"
       : starts
-        ? `Finds, at ${POSITIONS[first]}: `
-        : `Finds, at ${POSITIONS[last]}: `
+        ? "lineStart"
+        : "lineEnd"
     : starts && ends
-      ? "The whole text must be "
+      ? "whole"
       : starts
-        ? "The text must start with "
+        ? "starts"
         : ends
-          ? "The text must end with "
-          : "Finds ";
-  if (!body) return `The text${extras.replace("; it", "")}${ignoring}.`;
-  return `${lead}${body}${extras}${ignoring}.`;
+          ? "ends"
+          : "finds";
+  return `${words.withConditions(words.sentence(lead, body), conditions)}${close}`;
 }

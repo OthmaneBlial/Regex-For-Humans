@@ -1,0 +1,1024 @@
+/** Words for one reading language. The sentence structure lives in reading-words.js.
+ * @typedef {{one: string, many: string}} Noun
+ * @typedef {'whole'|'starts'|'ends'|'finds'|'line'|'lineStart'|'lineEnd'} Lead
+ * @typedef {'contain'|'not contain'|'start with'|'not start with'} Condition
+ * @typedef {object} Wording
+ * @property {Record<string, Noun>} nouns
+ * @property {Record<string, string>} positions
+ * @property {Record<string, string>} members Class members, without an article where possible.
+ * @property {Record<string, string>} names Invisible characters, without an article.
+ * @property {(name: string) => string} named One invisible character.
+ * @property {Record<string, Noun>} properties
+ * @property {(name: string, negative: boolean) => Noun} property
+ * @property {(items: string[]) => string} or
+ * @property {(items: string[]) => string} and
+ * @property {(from: string, to: string) => string} range
+ * @property {(from: string, to: string) => Noun} digitRange
+ * @property {(from: string, to: string) => string} number
+ * @property {string} wholeNumber
+ * @property {(list: string, literals: boolean) => Noun} oneOf
+ * @property {(list: string) => Noun} noneOf
+ * @property {(operation: string, members: string[], negative: boolean) => Noun} set
+ * @property {(list: string) => Noun} strings
+ * @property {(count: number) => string} symbols
+ * @property {{plain: Noun, lines: Noun}} dot
+ * @property {{plain: string, lines: string}} anyText
+ * @property {string} orNothing
+ * @property {string} shortest
+ * @property {string} lazy
+ * @property {(noun: Noun) => string} optional
+ * @property {(text: string, name: string|undefined) => string} optionalLiteral
+ * @property {(text: string) => string} optionalGroup
+ * @property {(many: string) => string} zeroOrMore
+ * @property {(many: string) => string} oneOrMore
+ * @property {(text: string) => string} zeroOrMoreOf
+ * @property {(text: string) => string} oneOrMoreOf
+ * @property {(count: string, many: string) => string} exactly
+ * @property {(min: string, many: string) => string} atLeast
+ * @property {(max: string, many: string) => string} upTo
+ * @property {(min: string, max: string, many: string) => string} between
+ * @property {(kind: string, min: string, max: string) => string} times
+ * @property {(text: string, times: string) => string} literalTimes
+ * @property {(times: string) => string} repeated
+ * @property {string} repeatedOptional
+ * @property {(group: string) => string} sameAs
+ * @property {string} unmatchedGroup
+ * @property {(unicode: boolean) => string} wordNote
+ * @property {(name: string) => string} as
+ * @property {(texts: string[]) => string} either
+ * @property {RegExp} ambiguous Text that needs parentheses inside a list of alternatives.
+ * @property {(text: string) => string} first
+ * @property {string} next
+ * @property {(text: string, count: number, separator: string) => string} separated
+ * @property {string} nextCheck
+ * @property {(direction: 'ahead'|'behind', negative: boolean, text: string) => string} check
+ * @property {(text: string, place: string) => string} at
+ * @property {(text: string, from: string, to: string) => string} fromTo
+ * @property {string} nothing
+ * @property {string} anyCase
+ * @property {string} exactCase
+ * @property {(lead: Lead, body: string) => string} sentence
+ * @property {(place: string) => string} findsPlace
+ * @property {Record<'emptyLine'|'emptyText'|'emptySpot', string>} empty
+ * @property {(condition: Condition, bodies: string[]) => string} must
+ * @property {(conditions: string[]) => string} onlyConditions
+ * @property {(body: string, conditions: string[]) => string} withConditions
+ * @property {string} ignoringCase
+ * @property {string} fullStop
+ * @property {(count: number, more: boolean) => string} parts
+ * @property {(count: number) => string} choices
+ * @property {(count: number) => string} steps
+ * @property {(kind: string, detail: string) => string} opening
+ * @property {(kind: 'check'|'capture'|'group'|'choice') => string} closing
+ * @property {string} orBranch
+ * @property {string} otherwise
+ * @property {(group: string, yes: string, no: string) => string} conditional
+ * @property {string} possessive
+ * @property {(group: string) => string} again
+ * @property {Record<string, string>} special
+ */
+
+/** @param {string[]} items @param {string} word @param {string} [comma] */
+const list = (items, word, comma = ", ") =>
+  items.length < 2 ? items.join("") : `${items.slice(0, -1).join(comma)}${word}${items.at(-1)}`;
+
+/** @type {Wording} */
+const en = {
+  nouns: {
+    digit: { one: "a digit", many: "digits" },
+    "not digit": { one: "a character that isn’t a digit", many: "characters that aren’t digits" },
+    "hex digit": { one: "a hex digit (0–9, a–f, A–F)", many: "hex digits (0–9, a–f, A–F)" },
+    "uppercase letter": { one: "an uppercase letter (A–Z)", many: "uppercase letters (A–Z)" },
+    "lowercase letter": { one: "a lowercase letter (a–z)", many: "lowercase letters (a–z)" },
+    letter: { one: "a letter (a–z or A–Z)", many: "letters (a–z or A–Z)" },
+    "letter, either case": {
+      one: "a letter (a–z, either case)",
+      many: "letters (a–z, either case)",
+    },
+    "letter or digit": {
+      one: "a letter or digit (a–z, A–Z, 0–9)",
+      many: "letters or digits (a–z, A–Z, 0–9)",
+    },
+    word: {
+      one: "a word character (a–z, A–Z, 0–9 or _)",
+      many: "word characters (a–z, A–Z, 0–9 or _)",
+    },
+    "unicode word": {
+      one: "a word character (a letter or digit in any language, or _)",
+      many: "word characters (letters and digits in any language, or _)",
+    },
+    "not word": {
+      one: "a character other than a–z, A–Z, 0–9 or _",
+      many: "characters other than a–z, A–Z, 0–9 or _",
+    },
+    "not unicode word": {
+      one: "a character that isn’t a letter, digit or _ in any language",
+      many: "characters that aren’t letters, digits or _ in any language",
+    },
+    space: { one: "a whitespace character", many: "whitespace characters" },
+    "not space": { one: "a non-whitespace character", many: "non-whitespace characters" },
+    "path segment character": {
+      one: 'a character other than "/", "\\", NUL or a line break',
+      many: 'characters other than "/", "\\", NUL or line breaks',
+    },
+    "empty character class": {
+      one: "an empty class that never matches",
+      many: "an empty class that never matches",
+    },
+  },
+  positions: {
+    start: "the start of the text",
+    end: "the end of the text",
+    "line start": "the start of a line",
+    "line end": "the end of a line",
+    "word boundary": "the edge of a word",
+    "not word boundary": "a spot that isn’t the edge of a word",
+  },
+  members: {
+    digit: "0–9",
+    "not digit": "any non-digit",
+    word: "a–z, A–Z, 0–9, _",
+    "unicode word": "word characters in any language",
+    "not word": "any non-word character",
+    "not unicode word": "any non-word character",
+    space: "whitespace",
+    "not space": "any non-whitespace character",
+  },
+  names: { " ": "space", "\t": "tab", "\n": "newline", "\r": "carriage return" },
+  named: (name) => `a ${name}`,
+  properties: {
+    letter: { one: "a letter in any language", many: "letters in any language" },
+    uppercase: {
+      one: "an uppercase letter in any language",
+      many: "uppercase letters in any language",
+    },
+    lowercase: {
+      one: "a lowercase letter in any language",
+      many: "lowercase letters in any language",
+    },
+    number: { one: "a number in any script", many: "numbers in any script" },
+    digit: { one: "a digit in any script", many: "digits in any script" },
+    punctuation: { one: "a punctuation mark", many: "punctuation marks" },
+  },
+  property: (name, negative) => ({
+    one: `a character ${negative ? "without" : "with"} the Unicode property ${name}`,
+    many: `characters ${negative ? "without" : "with"} the Unicode property ${name}`,
+  }),
+  or: (items) => list(items, " or "),
+  and: (items) => list(items, " and "),
+  range: (from, to) => `${from} to ${to}`,
+  digitRange: (from, to) => ({
+    one: `a digit from ${from} to ${to}`,
+    many: `digits from ${from} to ${to}`,
+  }),
+  number: (from, to) => `a number from ${from} to ${to}`,
+  wholeNumber: "a whole number without leading zeros",
+  oneOf: (text, literals) => ({
+    one: literals ? text : `one character from ${text}`,
+    many: `characters from ${text}`,
+  }),
+  noneOf: (text) => ({
+    one: `any character except ${text}`,
+    many: `characters other than ${text}`,
+  }),
+  set: (operation, members, negative) => {
+    const set = members.length
+      ? operation === "subtraction"
+        ? `${members[0]} but not ${list(members.slice(1), " or ")}`
+        : `the ${operation} of ${members.join(" and ")}`
+      : "the empty set";
+    const text = negative ? `the complement of ${set}` : set;
+    return operation === "subtraction" && members.length && !negative
+      ? { one: text, many: `of ${text}` }
+      : { one: `a member of ${text}`, many: `members of ${text}` };
+  },
+  strings: (text) => ({ one: text, many: `of ${text}` }),
+  symbols: (count) => `${count} symbols`,
+  dot: {
+    plain: { one: "any character except a line break", many: "characters (no line breaks)" },
+    lines: {
+      one: "any character, even a line break",
+      many: "characters of any kind, even line breaks",
+    },
+  },
+  anyText: { plain: "any text on one line", lines: "any text, even across lines" },
+  orNothing: " (or nothing)",
+  shortest: ", as short as possible",
+  lazy: ", as few as possible",
+  optional: ({ one }) =>
+    /^(?:an? |")/u.test(one) ? `an optional ${one.replace(/^an? /u, "")}` : `optionally ${one}`,
+  optionalLiteral: (text, name) => `an optional ${name ?? text.replace(/^the /u, "")}`,
+  optionalGroup: (text) => `optionally ${text}`,
+  zeroOrMore: (many) => `zero or more ${many}`,
+  oneOrMore: (many) => `one or more ${many}`,
+  zeroOrMoreOf: (text) => `zero or more of ${text}`,
+  oneOrMoreOf: (text) => `one or more of ${text}`,
+  exactly: (count, many) => `${count} ${many}`,
+  atLeast: (min, many) => `${min} or more ${many}`,
+  upTo: (max, many) => `up to ${max} ${many}`,
+  between: (min, max, many) => `${min} to ${max} ${many}`,
+  times: (kind, min, max) =>
+    ({
+      zeroOrMore: "zero or more times",
+      oneOrMore: "one or more times",
+      optional: "optional",
+      atLeast: `${min} or more times`,
+      upTo: `up to ${max} times`,
+      between: `${min} to ${max} times`,
+      once: "once",
+      exactly: `${min} times`,
+      written: `with the count ${min}`,
+    })[kind] ?? "",
+  literalTimes: (text, times) => `${text} ${times}`,
+  repeated: (times) => `, repeated ${times}`,
+  repeatedOptional: ", optional",
+  sameAs: (group) => `the same text as group ${group}`,
+  unmatchedGroup: " (nothing, if it didn’t match)",
+  wordNote: (unicode) =>
+    unicode
+      ? " (words are made of letters, digits and _ in any language)"
+      : " (words are made of a–z, A–Z, 0–9 and _)",
+  as: (name) => ` as ${name}`,
+  either: (texts) => `either ${list(texts, " or ")}`,
+  ambiguous: /, then |(?<!one| zero| \d) or |^either /u,
+  first: (text) => `a spot ${text}`,
+  next: ", then ",
+  separated: (text, count, separator) => `${text}, ${count} times, separated by ${separator}`,
+  nextCheck: ", ",
+  check: (direction, negative, text) =>
+    `${negative ? "not " : ""}${direction === "ahead" ? "followed" : "preceded"} by ${text}`,
+  at: (text, place) => `${text} at ${place}`,
+  fromTo: (text, from, to) => `${text} from ${from} to ${to}`,
+  nothing: "nothing",
+  anyCase: " (ignoring case)",
+  exactCase: " (exact case)",
+  sentence: (lead, body) =>
+    ({
+      whole: `The whole text must be ${body}`,
+      starts: `The text must start with ${body}`,
+      ends: `The text must end with ${body}`,
+      finds: `Finds ${body}`,
+      line: `Finds a whole line of: ${body}`,
+      lineStart: `Finds, at the start of a line: ${body}`,
+      lineEnd: `Finds, at the end of a line: ${body}`,
+    })[lead],
+  findsPlace: (place) => `Finds ${place}.`,
+  empty: {
+    emptyLine: "Finds an empty line.",
+    emptyText: "Only empty text matches.",
+    emptySpot: "Matches an empty spot anywhere.",
+  },
+  must: (condition, bodies) => `must ${condition} ${list(bodies, " and ")}`,
+  onlyConditions: (conditions) => `The text ${conditions.join("; it ")}`,
+  withConditions: (body, conditions) => [body, ...conditions].join("; it "),
+  ignoringCase: ", ignoring case",
+  fullStop: ".",
+  parts: (count, more) =>
+    `${count}${more ? " more" : ""} ${count === 1 ? "part" : "parts"}, explained below`,
+  choices: (count) => `one of ${count} alternatives`,
+  steps: (count) => `a group of ${count} parts`,
+  opening: (kind, detail) =>
+    ({
+      ahead: "check that what comes next is:",
+      "not ahead": "check that what comes next is not:",
+      behind: "check that what comes before is:",
+      "not behind": "check that what comes before is not:",
+      named: `capture as ${detail}:`,
+      numbered: `capture as group ${detail}:`,
+      flags: `group with the flags ${detail}:`,
+      group: "group:",
+      atomic: "group that is never retried:",
+      condition: `if group ${detail} matched:`,
+      ahead_condition: "if what comes next is:",
+    })[kind] ?? "",
+  closing: (kind) => `end of ${kind}`,
+  orBranch: "or",
+  otherwise: "otherwise",
+  conditional: (group, yes, no) => `if group ${group} matched ${yes}, otherwise ${no}`,
+  possessive: ", never given back",
+  again: (group) =>
+    group === "0" ? "the whole pattern again" : `the pattern of group ${group} again`,
+  special: {
+    "ignore case on": "from here on, ignore case",
+    "flags on": "from here on, other flags apply",
+    comment: "a comment",
+    "last match end": "the spot where the last match ended",
+    keep: "start the reported match here",
+    "line break": "a line break",
+    grapheme: "one visible character, such as an emoji with its modifiers",
+    "end, before a final line break": "the end of the text, or just before a final line break",
+  },
+};
+
+/** @type {Wording} */
+const fr = {
+  nouns: {
+    digit: { one: "un chiffre", many: "chiffres" },
+    "not digit": {
+      one: "un caractère qui n’est pas un chiffre",
+      many: "caractères qui ne sont pas des chiffres",
+    },
+    "hex digit": {
+      one: "un chiffre hexadécimal (0–9, a–f, A–F)",
+      many: "chiffres hexadécimaux (0–9, a–f, A–F)",
+    },
+    "uppercase letter": { one: "une majuscule (A–Z)", many: "majuscules (A–Z)" },
+    "lowercase letter": { one: "une minuscule (a–z)", many: "minuscules (a–z)" },
+    letter: { one: "une lettre (a–z ou A–Z)", many: "lettres (a–z ou A–Z)" },
+    "letter, either case": {
+      one: "une lettre (a–z, majuscule ou minuscule)",
+      many: "lettres (a–z, majuscules ou minuscules)",
+    },
+    "letter or digit": {
+      one: "une lettre ou un chiffre (a–z, A–Z, 0–9)",
+      many: "lettres ou chiffres (a–z, A–Z, 0–9)",
+    },
+    word: {
+      one: "un caractère de mot (a–z, A–Z, 0–9 ou _)",
+      many: "caractères de mot (a–z, A–Z, 0–9 ou _)",
+    },
+    "unicode word": {
+      one: "un caractère de mot (lettre ou chiffre de toute langue, ou _)",
+      many: "caractères de mot (lettres et chiffres de toute langue, ou _)",
+    },
+    "not word": {
+      one: "un caractère autre que a–z, A–Z, 0–9 ou _",
+      many: "caractères autres que a–z, A–Z, 0–9 ou _",
+    },
+    "not unicode word": {
+      one: "un caractère qui n’est ni une lettre, ni un chiffre, ni _",
+      many: "caractères qui ne sont ni des lettres, ni des chiffres, ni _",
+    },
+    space: { one: "un caractère d’espacement", many: "caractères d’espacement" },
+    "not space": {
+      one: "un caractère autre qu’un espacement",
+      many: "caractères autres que des espacements",
+    },
+    "path segment character": {
+      one: 'un caractère autre que "/", "\\", NUL ou un saut de ligne',
+      many: 'caractères autres que "/", "\\", NUL ou un saut de ligne',
+    },
+    "empty character class": {
+      one: "une classe vide qui ne correspond jamais",
+      many: "une classe vide qui ne correspond jamais",
+    },
+  },
+  positions: {
+    start: "le début du texte",
+    end: "la fin du texte",
+    "line start": "le début d’une ligne",
+    "line end": "la fin d’une ligne",
+    "word boundary": "le bord d’un mot",
+    "not word boundary": "un endroit qui n’est pas le bord d’un mot",
+  },
+  members: {
+    digit: "0–9",
+    "not digit": "tout sauf un chiffre",
+    word: "a–z, A–Z, 0–9, _",
+    "unicode word": "les caractères de mot de toute langue",
+    "not word": "tout sauf un caractère de mot",
+    "not unicode word": "tout sauf un caractère de mot",
+    space: "les espacements",
+    "not space": "tout sauf un espacement",
+  },
+  names: { " ": "espace", "\t": "tabulation", "\n": "saut de ligne", "\r": "retour chariot" },
+  named: (name) =>
+    `${name === "saut de ligne" || name === "retour chariot" ? "un" : "une"} ${name}`,
+  properties: {
+    letter: { one: "une lettre de toute langue", many: "lettres de toute langue" },
+    uppercase: { one: "une majuscule de toute langue", many: "majuscules de toute langue" },
+    lowercase: { one: "une minuscule de toute langue", many: "minuscules de toute langue" },
+    number: { one: "un nombre de toute écriture", many: "nombres de toute écriture" },
+    digit: { one: "un chiffre de toute écriture", many: "chiffres de toute écriture" },
+    punctuation: { one: "un signe de ponctuation", many: "signes de ponctuation" },
+  },
+  property: (name, negative) => ({
+    one: `un caractère ${negative ? "sans" : "avec"} la propriété Unicode ${name}`,
+    many: `caractères ${negative ? "sans" : "avec"} la propriété Unicode ${name}`,
+  }),
+  or: (items) => list(items, " ou "),
+  and: (items) => list(items, " et "),
+  range: (from, to) => `de ${from} à ${to}`,
+  digitRange: (from, to) => ({
+    one: `un chiffre de ${from} à ${to}`,
+    many: `chiffres de ${from} à ${to}`,
+  }),
+  number: (from, to) => `un nombre de ${from} à ${to}`,
+  wholeNumber: "un nombre entier sans zéro au début",
+  oneOf: (text, literals) => ({
+    one: literals ? text : `un caractère parmi ${text}`,
+    many: `caractères parmi ${text}`,
+  }),
+  noneOf: (text) => ({
+    one: `tout caractère sauf ${text}`,
+    many: `caractères autres que ${text}`,
+  }),
+  set: (operation, members, negative) => {
+    const set = members.length
+      ? operation === "subtraction"
+        ? `${members[0]} mais pas ${list(members.slice(1), " ou ")}`
+        : `${operation === "union" ? "l’union" : "l’intersection"} de ${members.join(" et ")}`
+      : "l’ensemble vide";
+    const text = negative ? `tout sauf ${set}` : set;
+    return operation === "subtraction" && members.length && !negative
+      ? { one: text, many: `fois ${text}` }
+      : { one: `un caractère de : ${text}`, many: `caractères de : ${text}` };
+  },
+  strings: (text) => ({ one: text, many: `fois ${text}` }),
+  symbols: (count) => `${count} symboles`,
+  dot: {
+    plain: {
+      one: "n’importe quel caractère sauf un saut de ligne",
+      many: "caractères (sans saut de ligne)",
+    },
+    lines: {
+      one: "n’importe quel caractère, même un saut de ligne",
+      many: "caractères quelconques, même des sauts de ligne",
+    },
+  },
+  anyText: {
+    plain: "n’importe quel texte sur une ligne",
+    lines: "n’importe quel texte, même sur plusieurs lignes",
+  },
+  orNothing: " (ou rien)",
+  shortest: ", le plus court possible",
+  lazy: ", le moins possible",
+  optional: ({ one }) => `éventuellement ${one}`,
+  optionalLiteral: (text, name) => `éventuellement ${name ? fr.named(name) : text}`,
+  optionalGroup: (text) => `éventuellement ${text}`,
+  zeroOrMore: (many) => `0 ou plusieurs ${many}`,
+  oneOrMore: (many) => `1 ou plusieurs ${many}`,
+  zeroOrMoreOf: (text) => `0 ou plusieurs fois ${text}`,
+  oneOrMoreOf: (text) => `1 ou plusieurs fois ${text}`,
+  exactly: (count, many) => `${count} ${many}`,
+  atLeast: (min, many) => `au moins ${min} ${many}`,
+  upTo: (max, many) => `au plus ${max} ${many}`,
+  between: (min, max, many) => `${min} à ${max} ${many}`,
+  times: (kind, min, max) =>
+    ({
+      zeroOrMore: "0 ou plusieurs fois",
+      oneOrMore: "1 ou plusieurs fois",
+      optional: "facultatif",
+      atLeast: `au moins ${min} fois`,
+      upTo: `au plus ${max} fois`,
+      between: `${min} à ${max} fois`,
+      once: "une fois",
+      exactly: `${min} fois`,
+      written: `selon le nombre ${min}`,
+    })[kind] ?? "",
+  literalTimes: (text, times) => `${text} ${times}`,
+  repeated: (times) => `, répété ${times}`,
+  repeatedOptional: ", facultatif",
+  sameAs: (group) => `le même texte que le groupe ${group}`,
+  unmatchedGroup: " (rien, s’il n’a pas correspondu)",
+  wordNote: (unicode) =>
+    unicode
+      ? " (un mot se compose de lettres et chiffres de toute langue, et de _)"
+      : " (un mot se compose de a–z, A–Z, 0–9 et _)",
+  as: (name) => ` sous le nom ${name}`,
+  either: (texts) => (texts.length < 2 ? texts.join("") : `soit ${texts.join(", soit ")}`),
+  ambiguous: /, puis |, soit |(?<!\d) ou |^soit /u,
+  first: (text) => `un endroit ${text}`,
+  next: ", puis ",
+  separated: (text, count, separator) => `${text}, ${count} fois, séparés par ${separator}`,
+  nextCheck: ", ",
+  check: (direction, negative, text) =>
+    `${negative ? "non " : ""}${direction === "ahead" ? "suivi" : "précédé"} par ${text}`,
+  at: (text, place) => `${text} ${place.replace(/^le /u, "au ").replace(/^la /u, "à la ")}`,
+  fromTo: (text, from, to) => `${text} entre ${from} et ${to}`,
+  nothing: "rien",
+  anyCase: " (majuscules ou minuscules)",
+  exactCase: " (casse exacte)",
+  sentence: (lead, body) =>
+    ({
+      whole: `Le texte entier doit être : ${body}`,
+      starts: `Le texte doit commencer par : ${body}`,
+      ends: `Le texte doit finir par : ${body}`,
+      finds: `Trouve ${body}`,
+      line: `Trouve une ligne entière : ${body}`,
+      lineStart: `Trouve, au début d’une ligne : ${body}`,
+      lineEnd: `Trouve, à la fin d’une ligne : ${body}`,
+    })[lead],
+  findsPlace: (place) => `Trouve ${place}.`,
+  empty: {
+    emptyLine: "Trouve une ligne vide.",
+    emptyText: "Seul un texte vide correspond.",
+    emptySpot: "Correspond à un endroit vide, n’importe où.",
+  },
+  must: (condition, bodies) =>
+    `${
+      {
+        contain: "doit contenir",
+        "not contain": "ne doit pas contenir",
+        "start with": "doit commencer par",
+        "not start with": "ne doit pas commencer par",
+      }[condition]
+    } ${list(bodies, " et ")}`,
+  onlyConditions: (conditions) => `Le texte ${conditions.join(" ; il ")}`,
+  withConditions: (body, conditions) => [body, ...conditions].join(" ; il "),
+  ignoringCase: ", sans tenir compte de la casse",
+  fullStop: ".",
+  parts: (count, more) =>
+    `${count} ${count === 1 ? "partie" : "parties"}${more ? " de plus" : ""}, ${count === 1 ? "expliquée" : "expliquées"} ci-dessous`,
+  choices: (count) => `une de ${count} possibilités`,
+  steps: (count) => `un groupe de ${count} parties`,
+  opening: (kind, detail) =>
+    ({
+      ahead: "vérifie que la suite est :",
+      "not ahead": "vérifie que la suite n’est pas :",
+      behind: "vérifie que ce qui précède est :",
+      "not behind": "vérifie que ce qui précède n’est pas :",
+      named: `capture sous le nom ${detail} :`,
+      numbered: `capture dans le groupe ${detail} :`,
+      flags: `groupe avec les options ${detail} :`,
+      group: "groupe :",
+      atomic: "groupe jamais réessayé :",
+      condition: `si le groupe ${detail} a correspondu :`,
+      ahead_condition: "si la suite est :",
+    })[kind] ?? "",
+  closing: (kind) =>
+    ({
+      check: "fin de la vérification",
+      capture: "fin de la capture",
+      group: "fin du groupe",
+      choice: "fin du choix",
+    })[kind],
+  orBranch: "ou",
+  otherwise: "sinon",
+  conditional: (group, yes, no) => `si le groupe ${group} a correspondu ${yes}, sinon ${no}`,
+  possessive: ", jamais rendu",
+  again: (group) =>
+    group === "0" ? "le motif entier à nouveau" : `le motif du groupe ${group} à nouveau`,
+  special: {
+    "ignore case on": "à partir d’ici, ignore la casse",
+    "flags on": "à partir d’ici, d’autres options s’appliquent",
+    comment: "un commentaire",
+    "last match end": "l’endroit où la dernière correspondance s’est arrêtée",
+    keep: "commence ici la correspondance renvoyée",
+    "line break": "un saut de ligne",
+    grapheme: "un caractère visible, comme un emoji avec ses modificateurs",
+    "end, before a final line break": "la fin du texte, ou juste avant un dernier saut de ligne",
+  },
+};
+
+/** @type {Wording} */
+const es = {
+  nouns: {
+    digit: { one: "un dígito", many: "dígitos" },
+    "not digit": { one: "un carácter que no es un dígito", many: "caracteres que no son dígitos" },
+    "hex digit": {
+      one: "un dígito hexadecimal (0–9, a–f, A–F)",
+      many: "dígitos hexadecimales (0–9, a–f, A–F)",
+    },
+    "uppercase letter": { one: "una mayúscula (A–Z)", many: "mayúsculas (A–Z)" },
+    "lowercase letter": { one: "una minúscula (a–z)", many: "minúsculas (a–z)" },
+    letter: { one: "una letra (a–z o A–Z)", many: "letras (a–z o A–Z)" },
+    "letter, either case": {
+      one: "una letra (a–z, mayúscula o minúscula)",
+      many: "letras (a–z, mayúsculas o minúsculas)",
+    },
+    "letter or digit": {
+      one: "una letra o un dígito (a–z, A–Z, 0–9)",
+      many: "letras o dígitos (a–z, A–Z, 0–9)",
+    },
+    word: {
+      one: "un carácter de palabra (a–z, A–Z, 0–9 o _)",
+      many: "caracteres de palabra (a–z, A–Z, 0–9 o _)",
+    },
+    "unicode word": {
+      one: "un carácter de palabra (letra o dígito de cualquier idioma, o _)",
+      many: "caracteres de palabra (letras y dígitos de cualquier idioma, o _)",
+    },
+    "not word": {
+      one: "un carácter distinto de a–z, A–Z, 0–9 o _",
+      many: "caracteres distintos de a–z, A–Z, 0–9 o _",
+    },
+    "not unicode word": {
+      one: "un carácter que no es letra, dígito ni _",
+      many: "caracteres que no son letras, dígitos ni _",
+    },
+    space: { one: "un carácter de espacio", many: "caracteres de espacio" },
+    "not space": {
+      one: "un carácter que no es un espacio",
+      many: "caracteres que no son espacios",
+    },
+    "path segment character": {
+      one: 'un carácter distinto de "/", "\\", NUL o un salto de línea',
+      many: 'caracteres distintos de "/", "\\", NUL o un salto de línea',
+    },
+    "empty character class": {
+      one: "una clase vacía que nunca coincide",
+      many: "una clase vacía que nunca coincide",
+    },
+  },
+  positions: {
+    start: "el inicio del texto",
+    end: "el final del texto",
+    "line start": "el inicio de una línea",
+    "line end": "el final de una línea",
+    "word boundary": "el borde de una palabra",
+    "not word boundary": "un punto que no es el borde de una palabra",
+  },
+  members: {
+    digit: "0–9",
+    "not digit": "todo menos un dígito",
+    word: "a–z, A–Z, 0–9, _",
+    "unicode word": "caracteres de palabra de cualquier idioma",
+    "not word": "todo menos un carácter de palabra",
+    "not unicode word": "todo menos un carácter de palabra",
+    space: "espacios",
+    "not space": "todo menos un espacio",
+  },
+  names: { " ": "espacio", "\t": "tabulación", "\n": "salto de línea", "\r": "retorno de carro" },
+  named: (name) => `${name === "tabulación" ? "una" : "un"} ${name}`,
+  properties: {
+    letter: { one: "una letra de cualquier idioma", many: "letras de cualquier idioma" },
+    uppercase: { one: "una mayúscula de cualquier idioma", many: "mayúsculas de cualquier idioma" },
+    lowercase: { one: "una minúscula de cualquier idioma", many: "minúsculas de cualquier idioma" },
+    number: { one: "un número de cualquier escritura", many: "números de cualquier escritura" },
+    digit: { one: "un dígito de cualquier escritura", many: "dígitos de cualquier escritura" },
+    punctuation: { one: "un signo de puntuación", many: "signos de puntuación" },
+  },
+  property: (name, negative) => ({
+    one: `un carácter ${negative ? "sin" : "con"} la propiedad Unicode ${name}`,
+    many: `caracteres ${negative ? "sin" : "con"} la propiedad Unicode ${name}`,
+  }),
+  or: (items) => list(items, " o "),
+  and: (items) => list(items, " y "),
+  range: (from, to) => `de ${from} a ${to}`,
+  digitRange: (from, to) => ({
+    one: `un dígito de ${from} a ${to}`,
+    many: `dígitos de ${from} a ${to}`,
+  }),
+  number: (from, to) => `un número de ${from} a ${to}`,
+  wholeNumber: "un número entero sin ceros iniciales",
+  oneOf: (text, literals) => ({
+    one: literals ? text : `un carácter entre ${text}`,
+    many: `caracteres entre ${text}`,
+  }),
+  noneOf: (text) => ({
+    one: `cualquier carácter excepto ${text}`,
+    many: `caracteres distintos de ${text}`,
+  }),
+  set: (operation, members, negative) => {
+    const set = members.length
+      ? operation === "subtraction"
+        ? `${members[0]} pero no ${list(members.slice(1), " o ")}`
+        : `${operation === "union" ? "la unión" : "la intersección"} de ${members.join(" y ")}`
+      : "el conjunto vacío";
+    const text = negative ? `todo menos ${set}` : set;
+    return operation === "subtraction" && members.length && !negative
+      ? { one: text, many: `veces ${text}` }
+      : { one: `un carácter de: ${text}`, many: `caracteres de: ${text}` };
+  },
+  strings: (text) => ({ one: text, many: `veces ${text}` }),
+  symbols: (count) => `${count} símbolos`,
+  dot: {
+    plain: {
+      one: "cualquier carácter salvo un salto de línea",
+      many: "caracteres (sin saltos de línea)",
+    },
+    lines: {
+      one: "cualquier carácter, incluso un salto de línea",
+      many: "caracteres de cualquier tipo, incluso saltos de línea",
+    },
+  },
+  anyText: {
+    plain: "cualquier texto en una línea",
+    lines: "cualquier texto, incluso en varias líneas",
+  },
+  orNothing: " (o nada)",
+  shortest: ", lo más corto posible",
+  lazy: ", lo menos posible",
+  optional: ({ one }) => `opcionalmente ${one}`,
+  optionalLiteral: (text, name) => `opcionalmente ${name ? es.named(name) : text}`,
+  optionalGroup: (text) => `opcionalmente ${text}`,
+  zeroOrMore: (many) => `0 o más ${many}`,
+  oneOrMore: (many) => `1 o más ${many}`,
+  zeroOrMoreOf: (text) => `0 o más veces ${text}`,
+  oneOrMoreOf: (text) => `1 o más veces ${text}`,
+  exactly: (count, many) => `${count} ${many}`,
+  atLeast: (min, many) => `${min} o más ${many}`,
+  upTo: (max, many) => `hasta ${max} ${many}`,
+  between: (min, max, many) => `de ${min} a ${max} ${many}`,
+  times: (kind, min, max) =>
+    ({
+      zeroOrMore: "0 o más veces",
+      oneOrMore: "1 o más veces",
+      optional: "opcional",
+      atLeast: `${min} o más veces`,
+      upTo: `hasta ${max} veces`,
+      between: `de ${min} a ${max} veces`,
+      once: "una vez",
+      exactly: `${min} veces`,
+      written: `según el número ${min}`,
+    })[kind] ?? "",
+  literalTimes: (text, times) => `${text} ${times}`,
+  repeated: (times) => `, repetido ${times}`,
+  repeatedOptional: ", opcional",
+  sameAs: (group) => `el mismo texto que el grupo ${group}`,
+  unmatchedGroup: " (nada, si no coincidió)",
+  wordNote: (unicode) =>
+    unicode
+      ? " (una palabra se compone de letras y dígitos de cualquier idioma, y _)"
+      : " (una palabra se compone de a–z, A–Z, 0–9 y _)",
+  as: (name) => ` con el nombre ${name}`,
+  either: (texts) => (texts.length < 2 ? texts.join("") : `o bien ${texts.join(", o bien ")}`),
+  ambiguous: /, luego |, o bien |(?<!\d) o |^o bien /u,
+  first: (text) => `un punto ${text}`,
+  next: ", luego ",
+  separated: (text, count, separator) => `${text}, ${count} veces, separados por ${separator}`,
+  nextCheck: ", ",
+  check: (direction, negative, text) =>
+    `${negative ? "no " : ""}${direction === "ahead" ? "seguido" : "precedido"} por ${text}`,
+  at: (text, place) => `${text} ${place.replace(/^el /u, "al ")}`,
+  fromTo: (text, from, to) => `${text} entre ${from} y ${to}`,
+  nothing: "nada",
+  anyCase: " (mayúsculas o minúsculas)",
+  exactCase: " (mayúsculas y minúsculas exactas)",
+  sentence: (lead, body) =>
+    ({
+      whole: `El texto completo debe ser: ${body}`,
+      starts: `El texto debe empezar con: ${body}`,
+      ends: `El texto debe terminar con: ${body}`,
+      finds: `Encuentra ${body}`,
+      line: `Encuentra una línea completa: ${body}`,
+      lineStart: `Encuentra, al inicio de una línea: ${body}`,
+      lineEnd: `Encuentra, al final de una línea: ${body}`,
+    })[lead],
+  findsPlace: (place) => `Encuentra ${place}.`,
+  empty: {
+    emptyLine: "Encuentra una línea vacía.",
+    emptyText: "Solo coincide un texto vacío.",
+    emptySpot: "Coincide con un punto vacío en cualquier lugar.",
+  },
+  must: (condition, bodies) =>
+    `${
+      {
+        contain: "debe contener",
+        "not contain": "no debe contener",
+        "start with": "debe empezar con",
+        "not start with": "no debe empezar con",
+      }[condition]
+    } ${list(bodies, " y ")}`,
+  onlyConditions: (conditions) => `El texto ${conditions.join("; ")}`,
+  withConditions: (body, conditions) => [body, ...conditions].join("; "),
+  ignoringCase: ", sin distinguir mayúsculas y minúsculas",
+  fullStop: ".",
+  parts: (count, more) =>
+    `${count} ${count === 1 ? "parte" : "partes"}${more ? " más" : ""}, ${count === 1 ? "explicada" : "explicadas"} abajo`,
+  choices: (count) => `una de ${count} alternativas`,
+  steps: (count) => `un grupo de ${count} partes`,
+  opening: (kind, detail) =>
+    ({
+      ahead: "comprueba que lo que sigue es:",
+      "not ahead": "comprueba que lo que sigue no es:",
+      behind: "comprueba que lo anterior es:",
+      "not behind": "comprueba que lo anterior no es:",
+      named: `captura con el nombre ${detail}:`,
+      numbered: `captura en el grupo ${detail}:`,
+      flags: `grupo con las opciones ${detail}:`,
+      group: "grupo:",
+      atomic: "grupo que nunca se reintenta:",
+      condition: `si el grupo ${detail} coincidió:`,
+      ahead_condition: "si lo que sigue es:",
+    })[kind] ?? "",
+  closing: (kind) =>
+    ({
+      check: "fin de la comprobación",
+      capture: "fin de la captura",
+      group: "fin del grupo",
+      choice: "fin de la elección",
+    })[kind],
+  orBranch: "o",
+  otherwise: "si no",
+  conditional: (group, yes, no) => `si el grupo ${group} coincidió ${yes}, si no ${no}`,
+  possessive: ", nunca devuelto",
+  again: (group) =>
+    group === "0" ? "el patrón completo otra vez" : `el patrón del grupo ${group} otra vez`,
+  special: {
+    "ignore case on": "desde aquí, ignora mayúsculas y minúsculas",
+    "flags on": "desde aquí, se aplican otras opciones",
+    comment: "un comentario",
+    "last match end": "el punto donde terminó la última coincidencia",
+    keep: "empieza aquí la coincidencia devuelta",
+    "line break": "un salto de línea",
+    grapheme: "un carácter visible, como un emoji con sus modificadores",
+    "end, before a final line break":
+      "el final del texto, o justo antes de un último salto de línea",
+  },
+};
+
+/** @type {Wording} */
+const zh = {
+  nouns: {
+    digit: { one: "一个数字", many: "数字" },
+    "not digit": { one: "一个非数字字符", many: "非数字字符" },
+    "hex digit": {
+      one: "一个十六进制数字（0–9、a–f、A–F）",
+      many: "十六进制数字（0–9、a–f、A–F）",
+    },
+    "uppercase letter": { one: "一个大写字母（A–Z）", many: "大写字母（A–Z）" },
+    "lowercase letter": { one: "一个小写字母（a–z）", many: "小写字母（a–z）" },
+    letter: { one: "一个字母（a–z 或 A–Z）", many: "字母（a–z 或 A–Z）" },
+    "letter, either case": { one: "一个字母（a–z，不分大小写）", many: "字母（a–z，不分大小写）" },
+    "letter or digit": {
+      one: "一个字母或数字（a–z、A–Z、0–9）",
+      many: "字母或数字（a–z、A–Z、0–9）",
+    },
+    word: { one: "一个单词字符（a–z、A–Z、0–9 或 _）", many: "单词字符（a–z、A–Z、0–9 或 _）" },
+    "unicode word": {
+      one: "一个单词字符（任何语言的字母、数字或 _）",
+      many: "单词字符（任何语言的字母、数字或 _）",
+    },
+    "not word": { one: "一个 a–z、A–Z、0–9、_ 以外的字符", many: "a–z、A–Z、0–9、_ 以外的字符" },
+    "not unicode word": { one: "一个非单词字符", many: "非单词字符" },
+    space: { one: "一个空白字符", many: "空白字符" },
+    "not space": { one: "一个非空白字符", many: "非空白字符" },
+    "path segment character": {
+      one: '一个除 "/"、"\\"、NUL 和换行符以外的字符',
+      many: '除 "/"、"\\"、NUL 和换行符以外的字符',
+    },
+    "empty character class": { one: "永不匹配的空字符类", many: "永不匹配的空字符类" },
+  },
+  positions: {
+    start: "文本开头",
+    end: "文本结尾",
+    "line start": "行首",
+    "line end": "行尾",
+    "word boundary": "单词边界",
+    "not word boundary": "非单词边界的位置",
+  },
+  members: {
+    digit: "0–9",
+    "not digit": "任何非数字",
+    word: "a–z、A–Z、0–9、_",
+    "unicode word": "任何语言的单词字符",
+    "not word": "任何非单词字符",
+    "not unicode word": "任何非单词字符",
+    space: "空白",
+    "not space": "任何非空白字符",
+  },
+  names: { " ": "空格", "\t": "制表符", "\n": "换行符", "\r": "回车符" },
+  named: (name) => `一个${name}`,
+  properties: {
+    letter: { one: "一个任何语言的字母", many: "任何语言的字母" },
+    uppercase: { one: "一个任何语言的大写字母", many: "任何语言的大写字母" },
+    lowercase: { one: "一个任何语言的小写字母", many: "任何语言的小写字母" },
+    number: { one: "一个任何文字的数字", many: "任何文字的数字" },
+    digit: { one: "一个任何文字的十进制数字", many: "任何文字的十进制数字" },
+    punctuation: { one: "一个标点符号", many: "标点符号" },
+  },
+  property: (name, negative) => ({
+    one: `一个${negative ? "不具有" : "具有"} Unicode 属性 ${name} 的字符`,
+    many: `${negative ? "不具有" : "具有"} Unicode 属性 ${name} 的字符`,
+  }),
+  or: (items) => list(items, " 或 ", "、"),
+  and: (items) => list(items, " 和 ", "、"),
+  range: (from, to) => `${from} 到 ${to}`,
+  digitRange: (from, to) => ({
+    one: `一个 ${from} 到 ${to} 的数字`,
+    many: `${from} 到 ${to} 的数字`,
+  }),
+  number: (from, to) => `一个 ${from} 到 ${to} 的数`,
+  wholeNumber: "一个没有前导零的整数",
+  oneOf: (text, literals) => ({
+    one: literals ? text : `一个取自 ${text} 的字符`,
+    many: `取自 ${text} 的字符`,
+  }),
+  noneOf: (text) => ({
+    one: `除 ${text} 以外的任何字符`,
+    many: `除 ${text} 以外的字符`,
+  }),
+  set: (operation, members, negative) => {
+    const set = members.length
+      ? operation === "subtraction"
+        ? `${members[0]}（但不包括${list(members.slice(1), " 或 ", "、")}）`
+        : `${members.join(" 与 ")} 的${operation === "union" ? "并集" : "交集"}`
+      : "空集";
+    const text = negative ? `除${set}以外` : set;
+    return operation === "subtraction" && members.length && !negative
+      ? { one: text, many: `字符（${text}）` }
+      : { one: `一个属于${text}的字符`, many: `属于${text}的字符` };
+  },
+  strings: (text) => ({ one: text, many: `次 ${text}` }),
+  symbols: (count) => `${count} 个符号`,
+  dot: {
+    plain: { one: "任何字符（换行符除外）", many: "字符（不含换行符）" },
+    lines: { one: "任何字符，包括换行符", many: "任意字符，包括换行符" },
+  },
+  anyText: { plain: "一行内的任意文本", lines: "任意文本，可跨行" },
+  orNothing: "（可为空）",
+  shortest: "，尽可能短",
+  lazy: "，尽可能少",
+  optional: ({ one }) => `可选的${one}`,
+  optionalLiteral: (text, name) => `可选的${name ? zh.named(name) : ` ${text}`}`,
+  optionalGroup: (text) => `可选的 ${text}`,
+  zeroOrMore: (many) => `零个或多个${many}`,
+  oneOrMore: (many) => `一个或多个${many}`,
+  zeroOrMoreOf: (text) => `零个或多个 ${text}`,
+  oneOrMoreOf: (text) => `一个或多个 ${text}`,
+  exactly: (count, many) => `${count} 个${many}`,
+  atLeast: (min, many) => `至少 ${min} 个${many}`,
+  upTo: (max, many) => `最多 ${max} 个${many}`,
+  between: (min, max, many) => `${min} 到 ${max} 个${many}`,
+  times: (kind, min, max) =>
+    ({
+      zeroOrMore: "零次或多次",
+      oneOrMore: "一次或多次",
+      optional: "可选",
+      atLeast: `至少 ${min} 次`,
+      upTo: `最多 ${max} 次`,
+      between: `${min} 到 ${max} 次`,
+      once: "一次",
+      exactly: `${min} 次`,
+      written: `次数为 ${min}`,
+    })[kind] ?? "",
+  literalTimes: (text, times) => `${text} ${times}`,
+  repeated: (times) => `，重复${/^[\d]/u.test(times) ? " " : ""}${times}`,
+  repeatedOptional: "，可选",
+  sameAs: (group) => `与第 ${group} 组相同的文本`,
+  unmatchedGroup: "（若该组未匹配则为空）",
+  wordNote: (unicode) =>
+    unicode ? "（单词由任何语言的字母、数字和 _ 组成）" : "（单词由 a–z、A–Z、0–9 和 _ 组成）",
+  as: (name) => `（命名为 ${name}）`,
+  either: (texts) => (texts.length < 2 ? texts.join("") : `${list(texts, " 或 ", "、")} 之一`),
+  ambiguous: /，然后是 |(?<!零个|一个) 或 |之一$/u,
+  first: (text) => `一个位置，${text}`,
+  next: "，然后是 ",
+  separated: (text, count, separator) => `${text}，共 ${count} 次，以 ${separator} 分隔`,
+  nextCheck: "，",
+  check: (direction, negative, text) =>
+    `${direction === "ahead" ? "后面" : "前面"}${negative ? "不是" : "是"} ${text}`,
+  at: (text, place) => `位于${place}的 ${text}`,
+  fromTo: (text, from, to) => `从${from}到${to}的 ${text}`,
+  nothing: "空",
+  anyCase: "（不分大小写）",
+  exactCase: "（区分大小写）",
+  sentence: (lead, body) =>
+    ({
+      whole: `整个文本必须是：${body}`,
+      starts: `文本必须以此开头：${body}`,
+      ends: `文本必须以此结尾：${body}`,
+      finds: `查找：${body}`,
+      line: `查找整行：${body}`,
+      lineStart: `在行首查找：${body}`,
+      lineEnd: `在行尾查找：${body}`,
+    })[lead],
+  findsPlace: (place) => `查找${place}。`,
+  empty: {
+    emptyLine: "查找空行。",
+    emptyText: "只匹配空文本。",
+    emptySpot: "匹配任意位置的空白处。",
+  },
+  must: (condition, bodies) =>
+    `${
+      {
+        contain: "必须包含",
+        "not contain": "不得包含",
+        "start with": "必须以此开头：",
+        "not start with": "不得以此开头：",
+      }[condition]
+    }${list(bodies, " 和 ", "、")}`,
+  onlyConditions: (conditions) => `文本${conditions.join("；")}`,
+  withConditions: (body, conditions) => [body, ...conditions].join("；"),
+  ignoringCase: "，不分大小写",
+  fullStop: "。",
+  parts: (count, more) => `${more ? "另有 " : ""}${count} 个部分，见下方说明`,
+  choices: (count) => `${count} 种选择之一`,
+  steps: (count) => `由 ${count} 个部分组成的组`,
+  opening: (kind, detail) =>
+    ({
+      ahead: "检查后面是：",
+      "not ahead": "检查后面不是：",
+      behind: "检查前面是：",
+      "not behind": "检查前面不是：",
+      named: `捕获，命名为 ${detail}：`,
+      numbered: `捕获为第 ${detail} 组：`,
+      flags: `使用标志 ${detail} 的组：`,
+      group: "组：",
+      atomic: "不再重试的组：",
+      condition: `如果第 ${detail} 组已匹配：`,
+      ahead_condition: "如果后面是：",
+    })[kind] ?? "",
+  closing: (kind) =>
+    ({ check: "检查结束", capture: "捕获结束", group: "组结束", choice: "选择结束" })[kind],
+  orBranch: "或",
+  otherwise: "否则",
+  conditional: (group, yes, no) => `若第 ${group} 组已匹配则为 ${yes}，否则为 ${no}`,
+  possessive: "，不再退回",
+  again: (group) => (group === "0" ? "再次使用整个模式" : `再次使用第 ${group} 组的模式`),
+  special: {
+    "ignore case on": "从这里起不分大小写",
+    "flags on": "从这里起使用其他标志",
+    comment: "注释",
+    "last match end": "上一次匹配结束的位置",
+    keep: "从这里开始返回匹配结果",
+    "line break": "一个换行",
+    grapheme: "一个可见字符，例如带修饰符的表情符号",
+    "end, before a final line break": "文本结尾，或最后一个换行符之前",
+  },
+};
+
+/** @type {Readonly<Record<string, Wording>>} */
+export const WORDINGS = Object.freeze({ en, "zh-CN": zh, es, fr });

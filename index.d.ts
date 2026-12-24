@@ -255,7 +255,12 @@ export interface RegexExplanation {
   summary: string;
   fragments: RegexFragment[];
 }
-export function explain(regex: RegExp): RegexExplanation;
+export type ReadingLanguage = "en" | "zh-CN" | "es" | "fr";
+export interface ExplainOptions {
+  /** Language of the summary and fragment meanings. English by default. */
+  language?: ReadingLanguage | undefined;
+}
+export function explain(regex: RegExp, options?: ExplainOptions): RegexExplanation;
 export interface ReverseTranslation {
   rules: string;
   flags: string;

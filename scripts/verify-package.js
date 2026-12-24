@@ -736,7 +736,7 @@ void [regex, cachedRegex, pairRegex, fullRegex, segment, source, line, max];
   if (flaggedReverse.flags !== "dgimsvy" || flaggedReverse.rules !== '"a"')
     throw new Error("Installed CLI reverse lost flag options.");
   const reverseExample =
-    /^printf '%s\\n' '([^']+)' \|\n  npx --yes (?:--package=regex-for-humans@[^\s]+ )?regex-for-humans --reverse -$/mu.exec(
+    /^printf '%s\\n' '([^']+)' \|\n {2}npx --yes (?:--package=regex-for-humans@[^\s]+ )?regex-for-humans --reverse -$/mu.exec(
       readme,
     );
   if (!reverseExample) throw new Error("The installed README is missing its reverse example.");
