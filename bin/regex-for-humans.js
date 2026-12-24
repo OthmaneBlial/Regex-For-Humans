@@ -3,45 +3,54 @@
 import { createReadStream, existsSync, readFileSync } from "node:fs";
 import { stderr, stdin, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
-import {
-  analyze,
-  CompileError,
-  compile,
-  explain as explainRegex,
-  exportRegex,
-  regexToRules,
-} from "../index.js";
+import { CompileError, compile, exportRegex, regexToRules } from "../index.js";
 import { escapeControls } from "../src/display.js";
+import { FlavorError } from "../src/flavors.js";
 import { LIMITS, validateSourceLength } from "../src/parser.js";
+import { FLAVORS } from "../src/read.js";
 import {
-  PYTHON_IMPORT_NOTE,
-  parseRegexClipboard,
   parseRegexLiteral,
   REGEX_LITERAL_INPUT_LIMIT,
   validateRegexLiteralLength,
 } from "../src/regex-literal.js";
-import { checkExamples } from "./check-examples.js";
+import { checkSpeed, compareRegexes } from "../src/speed.js";
+import { unwrap } from "../src/unwrap.js";
+import { comparisonLines, foundLine, readingLines, speedLines, tryTexts } from "./report.js";
+import { runJob } from "./run-job.js";
 
-const usage = String.raw`Usage: regex-for-humans [options] [--] [file|-]
-       regex-for-humans [--json] [--regex] /pattern/flags [text]
+const usage = String.raw`Usage: regex-for-humans [options] <regex> [text]
+       regex-for-humans [options] [--] [file|-]
 
-Compile controlled English into a JavaScript regex.
-Read a file or stdin; use - for stdin.
-Use --reverse to translate a slash-delimited regex back into rules.
+Read a regex in plain words: what it matches, part by part, and whether a text
+can freeze it. Paste a bare pattern, a /literal/, or the whole line of code from
+JavaScript, Python, PHP, Go, Java, .NET, Ruby or Rust.
 
-Options:
-  --json         Print a result or error as JSON
-  --reverse      Translate a JavaScript regex literal into rules
-  --regex        Read the argument as a regex, including bare or quoted patterns
-  --explain      Explain each generated fragment
-  --ignore-case  Add the JavaScript i flag
-  --dot-all      Add the JavaScript s flag
-  --flags FLAGS  Select unique JavaScript d, g, i, m, s, u, v, y flags
-  --target NAME  Export source code: javascript, typescript, python, rust,
-                 go, java, csharp, php or ruby (target-specific syntax and flag limits)
-  --             Treat the next argument as the input path
-  --help         Show this help
-  --version      Show the package version
+  regex-for-humans '/^(\w+\s?)*$/'
+  regex-for-humans 're.compile(r"(?P<year>\d{4})")' "since 2026"
+  regex-for-humans --compare '/^\d+$/' '/^[0-9]*$/'
+
+Reading:
+  --flavor NAME    Engine of the regex: javascript, python, php, go, java,
+                   csharp, ruby or rust (detected when left out)
+  --language CODE  Language of the reading: en, fr, es or zh-CN
+  --compare        Find texts on which two regexes do not agree
+  --regex          Treat the argument as a regex, or read one from stdin with -
+  --mcp            Serve the reader to Claude Code, Codex, Cursor and other
+                   MCP clients over standard input and output
+
+Writing: turn controlled English rules, from a file or stdin, into a regex.
+  --explain        Explain each generated fragment
+  --ignore-case    Add the JavaScript i flag
+  --dot-all        Add the JavaScript s flag
+  --flags FLAGS    Select unique JavaScript d, g, i, m, s, u, v, y flags
+  --target NAME    Export source code: javascript, typescript, python, rust,
+                   go, java, csharp, php or ruby (target-specific syntax and flag limits)
+  --reverse        Translate a slash-delimited JavaScript regex into rules
+
+  --json           Print a result or error as JSON
+  --               Treat the next argument as the input path
+  --help           Show this help
+  --version        Show the package version
 
 Example (POSIX shell):
   printf 'start "ABC"\n3 digits\nend\n' | regex-for-humans
@@ -53,39 +62,53 @@ Exit codes:
   2  Invalid command arguments
 `;
 
-/** @param {import('../index.d.ts').RegexExplanation} result */
-function printReading(result) {
-  const withColor = stdout.isTTY && !("NO_COLOR" in process.env);
-  /** @param {string} text @param {number} index */
-  const fragment = (text, index) => {
-    const safe = escapeControls(text);
-    return withColor ? `\x1b[${[36, 33, 32, 35, 34, 31][index % 6]}m${safe}\x1b[0m` : safe;
-  };
-  stdout.write(
-    `/${result.fragments.map(({ source }, index) => fragment(source, index)).join("")}/${result.flags}\n`,
-  );
-  stdout.write(`${escapeControls(result.summary)}\n`);
-  const width = Math.min(
-    20,
-    Math.max(...result.fragments.map(({ source }) => escapeControls(source).length)),
-  );
-  result.fragments.forEach(({ source, meaning, depth }, index) => {
-    const safe = escapeControls(source);
-    if (safe.length > width) stdout.write(`  ${fragment(source, index)}\n  `);
-    else stdout.write(`  ${fragment(source, index)}${" ".repeat(width - safe.length + 2)}`);
-    stdout.write(`→ ${"  ".repeat(depth)}${escapeControls(meaning)}\n`);
-  });
+const LANGUAGES = ["en", "fr", "es", "zh-CN"];
+
+/** Does an argument that is not a file look like a regex, and not like a mistyped file name? @param {string} text */
+const looksLikeRegex = (text) =>
+  /[\\^$[\](){}|+*?]/u.test(text) || /^\s*\/.+\/[a-z]*\s*$/su.test(text);
+
+/** @param {string} text @param {number} index */
+const paint = (text, index) => `\x1b[${[36, 33, 32, 35, 34, 31][index % 6]}m${text}\x1b[0m`;
+
+/** @param {string} input @param {string|undefined} text @param {import('../index.d.ts').ReadOptions} options
+ * @param {{json: boolean, comparing: boolean}} how
+ */
+async function readRegex(input, text, options, { json, comparing }) {
+  /** @param {string[]} lines */
+  const print = (lines) => stdout.write(`${lines.join("\n")}\n`);
+  if (comparing) {
+    const { flavor, language } = options;
+    const sides = { left: flavor, right: flavor, language };
+    const comparison = await compareRegexes(input, text ?? "", sides, runJob);
+    return print(json ? [escapeControls(JSON.stringify(comparison))] : comparisonLines(comparison));
+  }
+  const { reading, tried } = await tryTexts(input, text === undefined ? [] : [text], options);
+  const speed = await checkSpeed(input, options, runJob);
+  const found = tried[0]?.found;
+  if (json) {
+    const first = found?.[0] ?? null;
+    const note = reading.notes.at(-1)?.message;
+    return print([
+      escapeControls(
+        JSON.stringify({ ...reading, note, test: text === undefined ? undefined : first, speed }),
+      ),
+    ]);
+  }
+  const colored = stdout.isTTY && !("NO_COLOR" in process.env);
+  print([
+    ...readingLines(reading, colored ? paint : undefined),
+    ...reading.notes.map(({ message }) => message),
+    ...speedLines(speed),
+  ]);
+  if (tried[0] === undefined) return;
+  if (!found) throw new Error("The regex did not finish on this text.");
+  print([found.length ? `Matched ${foundLine(reading, tried[0])}.` : "No match."]);
 }
 
-/** Structural warnings, when the pattern has editable rules to inspect. @param {RegExp} regex */
-function readWarnings(regex) {
-  try {
-    const { rules, flags } = regexToRules(regex);
-    return analyze(rules, { flags }).warnings.filter(({ severity }) => severity === "warning");
-  } catch (error) {
-    if (error instanceof CompileError) return [];
-    throw error;
-  }
+function version() {
+  const path = fileURLToPath(new URL("../package.json", import.meta.url));
+  return JSON.parse(readFileSync(path, "utf8")).version;
 }
 
 async function main() {
@@ -108,6 +131,9 @@ async function main() {
   let optionsEnded = false;
   let explicitRegex = false;
   let forcedPath = false;
+  let comparing = false;
+  /** @type {import('../index.d.ts').ReadOptions} */
+  const options = {};
   /** @type {string|undefined} */
   let sample;
   /** @type {string|undefined} */
@@ -123,6 +149,7 @@ async function main() {
       error = new Error("Input must be valid UTF-8. Save the input as UTF-8 and try again.");
     }
     process.exitCode = 1;
+    const index = error instanceof FlavorError ? error.index : undefined;
     if (json) {
       const detail =
         error instanceof CompileError
@@ -130,6 +157,7 @@ async function main() {
           : {
               code: "CLI_ERROR",
               message: error instanceof Error ? error.message : String(error),
+              ...(index !== undefined && { index }),
             };
       stderr.write(`${escapeControls(JSON.stringify({ error: detail }))}\n`);
     } else if (error instanceof CompileError) {
@@ -137,7 +165,14 @@ async function main() {
         `Line ${error.line}, column ${error.column}: ${escapeControls(error.message)}${error.hint ? `\n${escapeControls(error.hint)}` : ""}\n`,
       );
     } else {
-      stderr.write(`${escapeControls(String(error))}\n`);
+      stderr.write(
+        `${escapeControls(error instanceof FlavorError ? error.message : String(error))}\n`,
+      );
+      if (index !== undefined && file !== undefined) {
+        const pattern = unwrap(file).pattern;
+        const before = escapeControls(pattern.slice(0, index));
+        stderr.write(`  ${escapeControls(pattern)}\n  ${" ".repeat([...before].length)}^\n`);
+      }
     }
   }
 
@@ -168,8 +203,7 @@ async function main() {
       return;
     }
     if (!optionsEnded && arg === "--version") {
-      const packagePath = fileURLToPath(new URL("../package.json", import.meta.url));
-      stdout.write(`${JSON.parse(readFileSync(packagePath, "utf8")).version}\n`);
+      stdout.write(`${version()}\n`);
       return;
     }
     if (!optionsEnded && arg === "--json") {
@@ -182,6 +216,26 @@ async function main() {
     }
     if (!optionsEnded && arg === "--regex") {
       explicitRegex = true;
+      continue;
+    }
+    if (!optionsEnded && arg === "--compare") {
+      comparing = true;
+      explicitRegex = true;
+      continue;
+    }
+    if (!optionsEnded && arg === "--mcp") {
+      if (args.length > 1) return usageError("--mcp takes no other argument.");
+      const { serveMcp } = await import("./mcp.js");
+      return serveMcp(version());
+    }
+    const choice = optionsEnded ? null : /^--(flavor|language)(?:=(.*))?$/su.exec(arg);
+    if (choice) {
+      const name = /** @type {"flavor"|"language"} */ (choice[1]);
+      const value = choice[2] ?? args[++argIndex];
+      /** @type {readonly string[]} */
+      const known = name === "flavor" ? FLAVORS : LANGUAGES;
+      if (!known.includes(value)) return usageError(`--${name} needs one of: ${known.join(", ")}.`);
+      Object.assign(options, { [name]: value });
       continue;
     }
     if (!optionsEnded && arg === "--reverse") {
@@ -226,18 +280,22 @@ async function main() {
 
   for (const flag of aliasFlags) if (!flags.includes(flag)) flags += flag;
 
+  const reading = options.flavor !== undefined || options.language !== undefined;
   const directRegex =
     explicitRegex ||
     (!reverse &&
       !forcedPath &&
       file !== undefined &&
-      /^\s*(?:\/[\s\S]*\/[dgimsuvy]*;?|(?:[\w$ ]+=\s*)?new\s+RegExp\s*\([\s\S]*|[\w$ ]+=\s*(?:\/|[rR]["'])[\s\S]*)\s*$/u.test(
-        file,
-      ) &&
+      (reading || looksLikeRegex(file)) &&
       !existsSync(file));
+  if (reading && !directRegex)
+    return usageError("--flavor and --language need a regex argument to read.");
   if (directRegex && (reverse || explain || flagsSupplied || target !== undefined))
-    return usageError("Reading a regex argument accepts --json and an optional test string.");
+    return usageError(
+      "Reading a regex accepts --json, --flavor, --language and an optional test text.",
+    );
   if (explicitRegex && file === undefined) return usageError("--regex needs a regex argument.");
+  if (comparing && sample === undefined) return usageError("--compare needs two regexes.");
   if (!directRegex && sample !== undefined) return usageError("Only one input file is allowed.");
 
   if (reverse && (explain || flagsSupplied || target !== undefined)) {
@@ -263,7 +321,7 @@ async function main() {
     /** @type {string[]} */
     const chunks = [];
     let length = 0;
-    const inputLimit = reverse ? REGEX_LITERAL_INPUT_LIMIT : LIMITS.sourceLength;
+    const inputLimit = reverse || directRegex ? REGEX_LITERAL_INPUT_LIMIT : LIMITS.sourceLength;
     // Keep a leading BOM in source positions while rejecting malformed UTF-8.
     const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
     for await (const chunk of stream) {
@@ -272,7 +330,7 @@ async function main() {
       if (length > inputLimit) {
         stream.destroy();
         const source = chunks.join("") + text;
-        if (reverse) validateRegexLiteralLength(source);
+        if (reverse || directRegex) validateRegexLiteralLength(source);
         else validateSourceLength(source);
       }
       chunks.push(text);
@@ -283,32 +341,8 @@ async function main() {
 
   try {
     if (directRegex && file !== undefined) {
-      const { regex, form } = parseRegexClipboard(file);
-      const reading = explainRegex(regex);
-      const checked =
-        sample === undefined
-          ? undefined
-          : (await checkExamples(reading.source, reading.flags, [sample]))[0];
-      const note =
-        form === "python-named"
-          ? PYTHON_IMPORT_NOTE
-          : form === "python-raw"
-            ? "Read as a JavaScript regex from a Python raw string."
-            : undefined;
-      if (json) {
-        stdout.write(`${escapeControls(JSON.stringify({ ...reading, note, test: checked }))}\n`);
-      } else {
-        printReading(reading);
-        for (const { message } of readWarnings(regex))
-          stdout.write(`Careful: ${escapeControls(message)}\n`);
-        if (note) stdout.write(`${note}\n`);
-        if (checked === null) stdout.write("No match.\n");
-        else if (checked)
-          stdout.write(
-            `Matched ${escapeControls(JSON.stringify(checked.value))} at index ${checked.index}.\n`,
-          );
-      }
-      return;
+      const input = file === "-" ? (await readInput(stdin)).trim() : file;
+      return await readRegex(input, sample, options, { json, comparing });
     }
     const input = await readInput(
       file === undefined || file === "-" ? stdin : createReadStream(file),

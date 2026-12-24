@@ -3,8 +3,9 @@
 /** @typedef {{prefix: string, pump: string, suffix: string}} Attack */
 /** @typedef {{attack: number, count: number, milliseconds: number|null}} Lap The time is null while the regex still runs. */
 /** @typedef {{source: string, flags: string, groups?: number[]}} Pattern Groups to compare, besides the whole match */
+/** @typedef {{index: number, value: string, captures: (string|null)[]}} Found */
 /** @typedef {{text: string, left: [number, string, ...(string|null)[]]|null, right: [number, string, ...(string|null)[]]|null}} Difference */
-/** @typedef {{kind: 'race', pattern: Pattern, attacks: Attack[]}|{kind: 'time', pattern: Pattern, text: string}|{kind: 'compare', left: Pattern, right: Pattern, texts: string[]}} Job */
+/** @typedef {{kind: 'race', pattern: Pattern, attacks: Attack[]}|{kind: 'time', pattern: Pattern, text: string}|{kind: 'find', pattern: Pattern, texts: string[]}|{kind: 'compare', left: Pattern, right: Pattern, texts: string[]}} Job */
 
 /** A regex this slow is a problem on a server. */
 export const SLOW_MILLISECONDS = 100;
@@ -101,9 +102,27 @@ function compare({ left, right, texts }, report) {
   }
 }
 
+/** Every match in each text, up to a hundred. @param {Extract<Job, {kind: 'find'}>} job @param {(found: Found[]) => void} report */
+function find({ pattern: { source, flags, groups = [] }, texts }, report) {
+  for (const text of texts) {
+    /** @type {Found[]} */
+    const found = [];
+    for (const match of text.matchAll(new RegExp(source, flags.replace("g", "") + "g"))) {
+      found.push({
+        index: match.index,
+        value: match[0],
+        captures: groups.map((group) => match[group] ?? null),
+      });
+      if (found.length === 100) break;
+    }
+    report(found);
+  }
+}
+
 /** @param {Job} job @param {(message: any) => void} report */
 export function work(job, report) {
   if (job.kind === "race") race(job.pattern, job.attacks, report);
+  else if (job.kind === "find") find(job, report);
   else if (job.kind === "time") {
     const regex = new RegExp(job.pattern.source, job.pattern.flags.replace(/[gy]/gu, ""));
     const start = performance.now();

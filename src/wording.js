@@ -354,7 +354,9 @@ const en = {
     noFix:
       "No tested fix found. Make neighbouring repeated parts unable to match the same characters, or limit the length of the text.",
     safe: (attacks) =>
-      `No slow text found: ${attacks} attacks tried, up to 25,000 characters. This is a test, not a proof.`,
+      attacks
+        ? `No slow text found: ${attacks} attacks tried, up to 25,000 characters. This is a test, not a proof.`
+        : "Nothing here repeats often enough to slow this regex down.",
     linear: (label) =>
       `${label} reads any text in a time that grows with its length, so this regex cannot freeze it.`,
     unknown: "The speed of this regex could not be tested here.",
@@ -674,7 +676,9 @@ const fr = {
     noFix:
       "Aucune correction testée. Fais en sorte que deux parties répétées voisines n’acceptent pas les mêmes caractères, ou limite la longueur du texte.",
     safe: (attacks) =>
-      `Aucun texte lent trouvé : ${attacks} attaques essayées, jusqu’à 25 000 caractères. C’est un test, pas une preuve.`,
+      attacks
+        ? `Aucun texte lent trouvé : ${attacks} attaques essayées, jusqu’à 25 000 caractères. C’est un test, pas une preuve.`
+        : "Rien ne se répète assez ici pour ralentir cette regex.",
     linear: (label) =>
       `${label} lit tout texte en un temps proportionnel à sa longueur : cette regex ne peut pas le bloquer.`,
     unknown: "La vitesse de cette regex n’a pas pu être testée ici.",
@@ -994,7 +998,9 @@ const es = {
     noFix:
       "No hay una corrección probada. Haz que las partes repetidas vecinas no acepten los mismos caracteres, o limita la longitud del texto.",
     safe: (attacks) =>
-      `Ningún texto lento encontrado: ${attacks} ataques probados, hasta 25 000 caracteres. Es una prueba, no una demostración.`,
+      attacks
+        ? `Ningún texto lento encontrado: ${attacks} ataques probados, hasta 25 000 caracteres. Es una prueba, no una demostración.`
+        : "Aquí nada se repite lo suficiente para frenar esta regex.",
     linear: (label) =>
       `${label} lee cualquier texto en un tiempo proporcional a su longitud, así que esta regex no puede bloquearlo.`,
     unknown: "No se pudo medir aquí la velocidad de esta regex.",
@@ -1272,7 +1278,9 @@ const zh = {
     partly: "它更快了，但更长的文本仍可能让它变慢。",
     noFix: "没有找到经过测试的修复。请让相邻的重复部分不能匹配相同的字符，或限制文本长度。",
     safe: (attacks) =>
-      `没有发现慢文本：尝试了 ${attacks} 种攻击，最长 25,000 个字符。这是测试，不是证明。`,
+      attacks
+        ? `没有发现慢文本：尝试了 ${attacks} 种攻击，最长 25,000 个字符。这是测试，不是证明。`
+        : "这里没有重复次数多到会拖慢正则的部分。",
     linear: (label) => `${label} 读取文本的时间与长度成正比，这个正则不会让它卡死。`,
     unknown: "这里无法测试这个正则的速度。",
   },

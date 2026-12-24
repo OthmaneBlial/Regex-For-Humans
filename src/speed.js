@@ -377,7 +377,7 @@ function slowLap({ messages, end }) {
 }
 
 /** @param {import('../index.d.ts').RegexReading} reading */
-const runnable = ({ javascript }) =>
+export const runnable = ({ javascript }) =>
   javascript && {
     source: javascript.source,
     flags: javascript.flags,

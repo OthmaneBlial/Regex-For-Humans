@@ -175,7 +175,11 @@ export function unwrap(input) {
         };
     }
     const string = readString(rest, flavor);
-    if (!string) continue;
+    if (!string) {
+      if (/^(?:[\w$ .]+=\s*)?$/u.test(text.slice(0, found.index)))
+        throw new Error("The pattern is not written in this code. Paste the pattern itself.");
+      continue;
+    }
     const start = offset + at + string.start;
     const after = rest.slice(string.end);
     if (flavor === "php") {

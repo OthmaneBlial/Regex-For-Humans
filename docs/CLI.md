@@ -1,28 +1,54 @@
 # Command line
 
-With Node.js 22+, install the package globally if you want the command on your PATH:
+Read a regex without installing anything:
 
 ```sh
-npm install --global regex-for-humans
-printf 'start "ABC"\n3 digits\nend\n' | regex-for-humans
-```
-
-Or run directly from a clone:
-
-```sh
-git clone https://github.com/OthmaneBlial/Regex-For-Humans.git
-cd Regex-For-Humans
-printf 'start "ABC"\n3 digits\nend\n' | node bin/regex-for-humans.js
+npx regex-for-humans '/^(\w+\s?)*$/'
 ```
 
 ```text
-/^ABC\d{3}$/u
+/^(\w+\s?)*$/
+The whole text must be (one or more word characters (a–z, A–Z, 0–9 or _), then an optional whitespace character), repeated zero or more times.
+  ^    → the start of the text
+  (    → capture as group 1:
+  \w+  →   one or more word characters (a–z, A–Z, 0–9 or _)
+  \s?  →   an optional whitespace character
+  )*   → end of capture, repeated zero or more times
+  $    → the end of the text
+Slow: on a text of 27 characters, this regex was still running after 1 second.
+  "a" × 26 + "!"
+  The cause is (\w+\s?)*: the engine tries the same characters again and again.
+  This version found the same thing in 1,505 test texts, and reads the slow text in < 1 ms.
+  /^(?:\w+\s(?=\w))*(\w+\s?)?$/
 ```
 
-✅ `ABC123` &nbsp; ❌ `ABC12`, `ABC1234`, `abc123`
+Paste a bare pattern, a `/literal/flags`, or the whole line of code. Python, PHP, Go, Java, .NET, Ruby and Rust are recognized from the code around the pattern or from its syntax. Add a text to run the regex on it:
+
+```sh
+npx regex-for-humans 're.compile(r"(?P<year>\d{4})-(?P<month>\d\d)")' "since 2026-12"
+npx regex-for-humans --flavor ruby '^\d+$'
+npx regex-for-humans --language fr '/^\d{4}$/'
+npx regex-for-humans --compare '/^\d+$/' '/^[0-9]*$/'
+pbpaste | npx regex-for-humans --regex -
+```
+
+An argument that names a file is read as [rules](#write-a-regex-from-rules); anything else that looks like a regex opens the reader. `--regex` forces the reader and `--` forces the file. Tests run in a worker that is stopped when the regex does not come back. Patterns from other engines are tested in JavaScript on an equivalent pattern, and the output says so. `--json` returns the reading, the test result and the speed report. Piped output and terminals with `NO_COLOR` use plain text.
+
+"No slow text found" means that every attack the reader could build ran quickly. It is a test, not a proof.
+
+## Use it from Claude Code, Codex or Cursor
+
+`npx -y regex-for-humans --mcp` starts a local [MCP server](MCP.md) with three tools: explain, test and compare.
+
+## Options
 
 | Option | What it does |
 | --- | --- |
+| `--flavor` | Read the regex for this engine instead of detecting it |
+| `--language` | Write the reading in `en`, `fr`, `es` or `zh-CN` |
+| `--compare` | Find texts on which two regexes do not agree |
+| `--regex` | Treat the argument as a regex, or read one from standard input with `-` |
+| `--mcp` | Serve the reader to MCP clients |
 | `--explain` | Show each rule's fragment and meaning |
 | `--json` | Structured results on stdout; errors on stderr |
 | `--ignore-case` | Add flag `i` |
@@ -32,8 +58,22 @@ printf 'start "ABC"\n3 digits\nend\n' | node bin/regex-for-humans.js
 | `--help` | Show usage |
 | `--target` | export supported semantics to the named language; see [profiles](LANGUAGE.md#engine-exports) |
 | `--reverse` | Translate a JavaScript regex literal into rules |
-| `--regex` | Read a regex argument explicitly, including a bare pattern or quoted constructor |
 | `--version` | Show the package version |
+
+## Write a regex from rules
+
+With Node.js 22+, install the package globally if you want the command on your PATH:
+
+```sh
+npm install --global regex-for-humans
+printf 'start "ABC"\n3 digits\nend\n' | regex-for-humans
+```
+
+```text
+/^ABC\d{3}$/u
+```
+
+✅ `ABC123` &nbsp; ❌ `ABC12`, `ABC1234`, `abc123`
 
 Read UTF-8 rules from a file or stdin. Use `--` before a filename starting with `-`.
 
@@ -70,27 +110,6 @@ From a source checkout, `node bin/regex-for-humans.js --reverse` also accepts co
 
 Use `--reverse --json` for `{ rules, flags }`, matching `regexToRules()`. Pass the returned `flags` to `compile(rules, { flags })` to preserve native matching and cursor behavior. All eight flags are supported; g/y regexes remain stateful. Text output reports required options on stderr while retaining a successful exit code.
 
-
-## Read and test a pattern from a source checkout
-
-```sh
-node bin/regex-for-humans.js '/^\d{4}$/'
-node bin/regex-for-humans.js '/^\d{4}$/' 2026
-node bin/regex-for-humans.js --regex 'const pin = new RegExp("^\\d{4}$");'
-```
-
-A slash-delimited argument opens the reader when there is no file at that path. Use `--regex` for a bare pattern, a quoted constructor, or a Python raw string interpreted with JavaScript matching. Use `--` before a file path to skip automatic detection. The optional second argument is tested in a separate worker, with a 2,048-unit input limit and a 1.2-second deadline. A completed test reports its result with exit code 0, including when there was no match. `--json` returns the summary, fragment offsets and test result. Piped output and terminals with `NO_COLOR` use plain text.
-
-
-### Read a Python named capture
-
-From the source checkout, use the same reader for Python patterns that contain `(?P<name>…)`:
-
-```sh
-node bin/regex-for-humans.js --regex '(?P<year>\d{4})' '٢٠٢٦'
-```
-
-The reader translates default Python named groups, Unicode decimal digits, dots and input boundaries into JavaScript. The CLI and workshop label the import and run tests in JavaScript. Import supports this subset with default Python options. Use Python for patterns with inline flags, named backreferences or Unicode word boundaries. [Python regular expression reference](https://docs.python.org/3/library/re.html)
 
 ## Use the verification skill
 

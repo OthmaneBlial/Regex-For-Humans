@@ -17,18 +17,18 @@ export function runJob(job) {
       void worker.terminate();
       resolve({ messages, end: how });
     };
-    // Starting a worker takes longer than a second on a busy machine, so the first wait is longer.
     const wait = (/** @type {number} */ milliseconds) => {
       clearTimeout(timer);
       timer = setTimeout(() => end("stuck"), milliseconds);
     };
+    // Starting a worker can take seconds on a busy machine.
     wait(5000);
+    // "find" reports after every text; the other jobs can be busy without news.
+    const patience = job.kind === "find" ? 1500 : 5000;
     worker.on("message", (message) => {
-      if (message === "done") end("done");
-      else {
-        messages.push(message);
-        wait(message.milliseconds === null ? 1000 : 5000);
-      }
+      if (message === "done") return end("done");
+      if (message !== "ready") messages.push(message);
+      wait(message.milliseconds === null ? 1000 : patience);
     });
     worker.once("error", (error) => {
       clearTimeout(timer);

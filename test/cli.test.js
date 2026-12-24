@@ -331,10 +331,7 @@ test("CLI exposes flags, help and version", () => {
   assert.equal(result.stdout, "/./isu\n");
   const help = run(["--help"]).stdout;
   assert.match(help, /Usage: regex-for-humans/u);
-  assert.match(
-    help,
-    /Compile controlled English into a JavaScript regex\.\nRead a file or stdin; use - for stdin\./u,
-  );
+  assert.match(help, /turn controlled English rules, from a file or stdin, into a regex\./u);
   assert.match(help, /--\s+Treat the next argument as the input path/u);
   const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   const shown = run(["--version"]);

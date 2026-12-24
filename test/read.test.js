@@ -92,4 +92,5 @@ test("a pattern no engine accepts says what is wrong and where", () => {
       },
     );
   assert.throws(() => read("  "), /Paste a regex first/u);
+  assert.throws(() => read("const re = new RegExp(source);"), /not written in this code/u);
 });

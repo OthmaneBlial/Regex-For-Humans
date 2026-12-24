@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { explain } from "../index.js";
+import { read } from "../index.js";
 
 const cli = fileURLToPath(new URL("../bin/regex-for-humans.js", import.meta.url));
 const run = (...args) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
@@ -20,7 +20,10 @@ test("one-line CLI reads the native pattern and tests the original flags", () =>
 
   const asJson = run("--json", pattern, "123");
   assert.equal(asJson.status, 0, asJson.stderr);
-  assert.deepEqual(JSON.parse(asJson.stdout), { ...explain(/^\d{4}$/), test: null });
+  const { speed, test: tested, ...reading } = JSON.parse(asJson.stdout);
+  assert.deepEqual(reading, read(pattern));
+  assert.equal(tested, null);
+  assert.equal(speed.status, "ok");
 
   const original = run("/^.$/", "😀");
   assert.equal(original.status, 0, original.stderr);
@@ -38,9 +41,9 @@ test("explicit reading accepts clipboard forms without needing editable rules", 
   assert.equal(invalid.status, 1);
   assert.equal(JSON.parse(invalid.stderr).error.code, "CLI_ERROR");
 
-  const long = run("--regex", "/x/", "x".repeat(2049));
-  assert.equal(long.status, 1);
-  assert.match(long.stderr, /2,048 UTF-16/u);
+  const slow = run("--regex", "/^(a+)+$/", `${"a".repeat(40)}!`);
+  assert.equal(slow.status, 1);
+  assert.match(slow.stderr, /did not finish/u);
 });
 
 test("a real file wins over regex argument detection", () => {
@@ -59,20 +62,50 @@ test("a real file wins over regex argument detection", () => {
   }
 });
 
-test("one-line CLI labels Python imports and tests their converted native pattern", () => {
-  const output = run("--json", "--regex", String.raw`(?P<year>\d{4})`, "٢٠٢٦");
+test("one-line CLI reads other engines and tests an equivalent pattern", () => {
+  const output = run("--json", String.raw`(?P<year>\d{4})`, "٢٠٢٦");
   assert.equal(output.status, 0, output.stderr);
   const result = JSON.parse(output.stdout);
-  assert.match(result.note, /Imported Python named groups/u);
-  assert.deepEqual(result.test, { value: "٢٠٢٦", index: 0 });
+  assert.equal(result.flavor, "python");
+  assert.match(result.note, /This is a Python pattern/u);
+  assert.deepEqual(result.test, { value: "٢٠٢٦", index: 0, captures: ["٢٠٢٦"] });
+
+  const code = run(String.raw`preg_match('~^(?<key>\w++)=~i', $line)`, "Name=1");
+  assert.match(code.stdout, /^PHP \(PCRE\): \^\(\?<key>/u);
+  assert.match(code.stdout, /Matched "Name=" at index 0 \(key="Name"\)/u);
+
+  const chosen = run("--flavor", "ruby", "--language=fr", "^a$");
+  assert.match(chosen.stdout, /^Ruby: \^a\$\n.*ligne/u);
+  assert.equal(run("--flavor", "perl6", "a+").status, 2);
+  assert.equal(run("--flavor", "go").status, 2);
 });
 
-test("one-line CLI reads a pasted assignment and warns about slow patterns", () => {
+test("one-line CLI reads a pasted assignment and proves slow patterns", () => {
   for (const pasted of ["const re = /^foo$/i;", 'new RegExp("^foo$", "i")']) {
     const result = run(pasted);
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /must be "foo", ignoring case/u);
   }
-  assert.match(run("/^(a+)+$/").stdout, /Careful: /u);
-  assert.doesNotMatch(run(String.raw`/^\d{4}$/`).stdout, /Careful/u);
+  const slow = run("/^(a+)+$/").stdout;
+  assert.match(slow, /Slow: .*\n {2}"a" × \d+ \+ "!"\n/u);
+  assert.match(slow, /\n {2}\/\^\(a\+\)\$\/\n$/u);
+  assert.doesNotMatch(run(String.raw`/^\d{4}$/`).stdout, /Slow/u);
+});
+
+test("one-line CLI compares two regexes and points at a syntax error", () => {
+  const compared = run("--compare", "/^ab?$/", "/^a$/");
+  assert.equal(compared.status, 0, compared.stderr);
+  assert.match(compared.stdout, /"ab": first finds "ab", second no match/u);
+  assert.equal(run("--compare", "/a/").status, 2);
+
+  const broken = run("a(bc");
+  assert.equal(broken.status, 1);
+  assert.match(broken.stderr, /not closed\.\n {2}a\(bc\n {3}\^\n$/u);
+  assert.match(run("missing.txt").stderr, /ENOENT/u);
+
+  const piped = spawnSync(process.execPath, [cli, "--regex", "-"], {
+    input: String.raw`re.compile(r"^\d+$")`,
+    encoding: "utf8",
+  });
+  assert.match(piped.stdout, /^Python: /u);
 });
