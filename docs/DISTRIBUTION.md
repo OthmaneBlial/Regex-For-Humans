@@ -1,5 +1,27 @@
 # Distribution decision record
 
+## 0.2.0
+
+On 24 December 2026 tag `v0.2.0` was set on `e8bd828` and [released on GitHub](https://github.com/OthmaneBlial/Regex-For-Humans/releases/tag/v0.2.0) as the latest version.
+
+`npm run verify` did not run from start to end on that commit. Othmane asked to publish before it finished, because other work had filled the machine and tests were timing out. What did run:
+
+- 639 Node tests, the package check and 870 Chrome checks passed at `65e9b72`.
+- The Firefox and WebKit run at the same commit had 544 passes, 3 passes on a retry and 1 failure. An emoji before thousands of hard spaces froze Safari. `e8bd828` fixes it, and the failing files then passed in both browsers.
+- 37 site checks passed with that fix.
+- The library, CLI and README did not change between the two commits.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `regex-for-humans-0.2.0.tgz` | 154,461 | `778bff52e99e0c1bad40b193e0fcbd1ebc23362cfbcb486516fcbf56fd537aaa` |
+| `regex-for-humans-0.2.0.vsix` | 1,128,116 | `539f3886088f0463fbeb12182a9285364516b28b961753d5fd7e778de1bebc07` |
+
+Both files are in `artifacts/release-0.2.0/`. The archive downloaded from GitHub installed in an empty project and read a pattern.
+
+GitHub built Pages commit [4729dae](https://github.com/OthmaneBlial/OthmaneBlial.github.io/commit/4729dae661e6366606b1f267b31ace0dc93c3cba). All 208 public files matched the build. The site is served from the `master` branch of that repository. A first push went to `main`, which nothing serves. IndexNow accepted 69 addresses.
+
+npm still serves 0.1.0, because this computer is not signed in to npm.
+
 ## Plain English readings
 
 On 8 December 2026, `3589825` passed 485 Node tests, 866 Chromium checks, 548 Firefox and WebKit checks and 70 homepage and guide checks. The suites ran separately.
