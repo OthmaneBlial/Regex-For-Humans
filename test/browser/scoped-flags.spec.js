@@ -7,7 +7,7 @@ test("local i/m/s groups preserve native matches and cursor state across all 128
   page,
 }) => {
   test.setTimeout(120_000);
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const proof = await page.evaluate(
     async ({ flagSets, scopedInputs, scopedPatterns }) => {
       const { compile, regexToRules, toRegExp } = await import("/index.js");
@@ -69,7 +69,7 @@ test("local i/m/s groups preserve native matches and cursor state across all 128
 test("local options reach source traces, worker matching, imports and scoped group conversion", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#example-list button").first()).toBeEnabled();
   const rules =
     'start\ncapture "word" {\n"k"\n}\ngroup with flags "i" {\nsame as capture 1\n}\nend';
@@ -100,10 +100,9 @@ test("local options reach source traces, worker matching, imports and scoped gro
   }
   await page.locator("#interface-language").selectOption("en");
   await page.locator("#explanation-mode").selectOption("intermediate");
-  await page.locator("#reverse-translator summary").click();
-  await page.locator("#reverse-regex").fill(String.raw`/(?<word>k)(?i:\k<word>)/u`);
-  await page.locator("#reverse-regex").press("Control+Enter");
-  await expect(page.locator("#reverse-regex")).toHaveAttribute("aria-invalid", "false");
+  await page.locator("#workspace-input").fill(String.raw`/(?<word>k)(?i:\k<word>)/u`);
+  await page.locator("#workspace-input").press("Control+Enter");
+  await expect(page.locator("#workspace-input")).toHaveAttribute("aria-invalid", "false");
   await expect(page.locator("#rules-input")).toHaveValue(/group with flags "i"/u);
   const converted = await page.evaluate(async () => {
     const { compile, editGroup, toRegExp, regexToRules, analyze, toSVG, exportRegex } =

@@ -4,7 +4,7 @@ import { compile } from "../../index.js";
 test("worker preserves every canonical flag combination and recovers from invalid flags", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const requests = [];
   for (const flags of ["u", "iu", "mu", "su", "imu", "isu", "msu", "imsu"]) {
     const i = flags.includes("i");

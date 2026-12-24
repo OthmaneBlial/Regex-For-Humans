@@ -17,7 +17,7 @@ test("identical rule input events preserve the active worker while real edits st
       }
     };
   });
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#example-list button").first()).toBeEnabled();
   const row = page.locator("#test-list .test-row").first();
   await row.locator("textarea").fill("A");
@@ -56,7 +56,7 @@ test("native workers reject aggregate output atomically and recover at unchanged
 }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const source = compile(Array(100).fill("capture {\n}").join("\n")).source;
   const outcome = await page.evaluate(async (source) => {
     const { TestRunner } = await import("/web/test-runner.js");
@@ -148,7 +148,7 @@ test("native workers reject aggregate output atomically and recover at unchanged
 test("workshop translates output limits and keeps every example editable for recovery", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#example-list button").first()).toBeEnabled();
   const rows = page.locator("#test-list .test-row");
   for (const row of await rows.all()) await row.locator("textarea").fill("A".repeat(99));

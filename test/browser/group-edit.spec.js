@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("group renaming updates references, preserves pending fields and rejects destructive edits", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const rules =
     'start\ngroup {\n  capture "word" {\n    letter\n  }\n  capture "suffix" {\n    digit\n  }\n  same as capture "word"\n  same as capture 2\n}\nend';
   const editor = page.getByRole("textbox", { name: "Write your rules", exact: true });
@@ -32,7 +32,7 @@ test("group renaming updates references, preserves pending fields and rejects de
   await expect(page.locator("#group-feedback")).toContainText("reference targets it");
   await expect(editor).toHaveValue(renamed);
   await expect(editor).toHaveAttribute("aria-invalid", "false");
-  await expect(page.getByRole("button", { name: "Copy regex ↗", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Copy regex", exact: true })).toBeEnabled();
   await page.getByRole("button", { name: "Reference on line 9", exact: true }).press("Enter");
   expect(
     await editor.evaluate((field) => field.value.slice(field.selectionStart, field.selectionEnd)),
@@ -51,7 +51,7 @@ test("group renaming updates references, preserves pending fields and rejects de
 test("capture conversion renumbers later references and highlights native capture ranges", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const rules =
     'start\ngroup {\n  "X"\n  capture {\n    digit\n  }\n}\ncapture {\n  "B"\n}\nsame as capture 2\nend';
   const editor = page.getByRole("textbox", { name: "Write your rules", exact: true });
@@ -91,7 +91,7 @@ test("capture conversion renumbers later references and highlights native captur
 test("capture highlighting distinguishes empty, absent and lookaround positions", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const editor = page.getByRole("textbox", { name: "Write your rules", exact: true });
   await editor.fill(
     'start\noptional capture "absent" {\n"x"\n}\ncapture "empty" {\noptional "y"\n}\nend',

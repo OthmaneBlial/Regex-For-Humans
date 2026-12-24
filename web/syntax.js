@@ -141,6 +141,18 @@ export function tokenizeRules(source, diagnostic = null) {
   return tokens;
 }
 
+/** The short `font` value is empty when a variable font has settings, so copy each part.
+ * @param {CSSStyleDeclaration} style
+ */
+export const fontOf = ({
+  fontFamily,
+  fontSize,
+  fontWeight,
+  fontVariationSettings,
+  letterSpacing,
+  lineHeight,
+}) => ({ fontFamily, fontSize, fontWeight, fontVariationSettings, letterSpacing, lineHeight });
+
 /** @param {HTMLTextAreaElement} input @param {HTMLDivElement} viewport */
 export function initializeSyntaxEditor(input, viewport) {
   const parent = input.parentElement;
@@ -159,9 +171,8 @@ export function initializeSyntaxEditor(input, viewport) {
     });
     Object.assign(content.style, {
       padding: style.padding,
-      font: style.font,
+      ...fontOf(style),
       tabSize: style.tabSize,
-      letterSpacing: style.letterSpacing,
       wordSpacing: style.wordSpacing,
       fontKerning: style.fontKerning,
       direction: style.direction,

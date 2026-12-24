@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("Unicode properties expose native multilingual captures, alias errors and complement behavior", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const rules = page.locator("#rules-input");
@@ -37,24 +37,21 @@ test("Unicode properties expose native multilingual captures, alias errors and c
   await rules.fill('unicode property "Script_Extensions=Thaana"');
   await row.locator("textarea").fill("٢");
   await expect(row.locator(".test-result")).toHaveText('✓ Matched "٢" at 0');
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   await reverse.fill("/\\P{Lowercase_Letter}/iu");
-  await page.locator("#reverse-button").press("Enter");
+  await page.locator("#workspace-open").press("Enter");
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
   await expect(rules).toHaveValue('not unicode property "Lowercase_Letter"');
   await row.locator("textarea").fill("a");
   await expect(row.locator(".test-result")).toHaveText('✓ Matched "a" at 0');
   await page.locator("#ignore-case").uncheck();
   await expect(row.locator(".test-result")).toHaveText("! No match");
-  const retained = await rules.inputValue();
   await reverse.fill("/a[]/u");
-  await page.locator("#reverse-button").press("Enter");
-  await expect(reverse).toHaveAttribute("aria-invalid", "true");
-  await expect(rules).toHaveValue(retained);
+  await page.locator("#workspace-open").press("Enter");
   await expect(page.locator("#reverse-feedback")).toContainText("empty character class");
+  await expect(rules).toHaveValue("");
   await reverse.fill("/\\p{L}{0}/u");
-  await page.locator("#reverse-button").press("Enter");
+  await page.locator("#workspace-open").press("Enter");
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
   await row.locator("textarea").fill("😀");
   await expect(row.locator(".capture-match > summary")).toHaveText([
@@ -73,7 +70,7 @@ test("Unicode properties expose native multilingual captures, alias errors and c
 test("property imports preserve native captures and indices with all supported flag combinations", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const proof = await page.evaluate(async () => {
     const { compile, regexToRules } = await import("/index.js");
     const patterns = [

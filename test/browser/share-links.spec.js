@@ -37,7 +37,7 @@ const fixture = {
 const fragment = (value) => `#tests=${Buffer.from(JSON.stringify(value)).toString("base64url")}`;
 
 async function ready(page) {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
   await page.locator("#test-fixtures > summary").press("Enter");
 }
@@ -137,7 +137,7 @@ test("shared initialization precedes delayed recipes and recipe selection remove
     await gate;
     await route.continue();
   });
-  await page.goto(`/${fragment(fixture)}`, { waitUntil: "domcontentloaded" });
+  await page.goto(`/?tool=recipes${fragment(fixture)}`, { waitUntil: "domcontentloaded" });
   await expect.poll(() => requested).toBe(true);
   await expect(page.locator("#fixture-status")).toHaveText("Loaded 2 shared examples.");
   await expect(page.locator(".test-row").first()).toHaveAttribute("data-result", "pass");
@@ -194,7 +194,8 @@ test("rules edited before the app arrives are preserved until the shared link is
     await gate;
     await route.continue();
   });
-  await page.goto(`/${fragment(fixture)}`, { waitUntil: "commit" });
+  await page.goto(`/?tool=recipes${fragment(fixture)}`, { waitUntil: "commit" });
+  await page.locator("#rules-tool > summary").click();
   await page.locator("#rules-input").fill('start\n"EARLY"\nend');
   release();
   await expect(page.locator("#regex-output")).toHaveText("/^EARLY$/u");
@@ -216,7 +217,7 @@ test("malformed and oversized initial links preserve saved data and leave the ed
     `#tests=${"A".repeat(shareLinkLimit)}`,
   ];
   for (const [index, hash] of invalid.entries()) {
-    await page.goto(`/?invalid=${index}${hash}`);
+    await page.goto(`/?tool=rules&invalid=${index}${hash}`);
     await expect(page.locator("#fixture-status")).toHaveAttribute("data-state", "error");
     await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
     expect(

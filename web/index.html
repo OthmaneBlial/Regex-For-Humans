@@ -3,81 +3,119 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a0b10" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#15161a" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="description" content="Write clear rules. Inspect the JavaScript regex and test examples locally.">
+  <meta name="description" content="Test a regex, replace and extract text, export it to nine languages, compare two versions and edit it as plain English rules. Runs in your browser.">
   <link rel="canonical" href="https://othmaneblial.github.io/Regex-For-Humans/workshop/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Regex For Humans">
-  <meta property="og:title" content="Regex For Humans — Workshop">
-  <meta property="og:description" content="Write clear rules. Inspect the JavaScript regex and test examples locally.">
+  <meta property="og:title" content="Regex workshop: test, replace, extract, export and compare">
+  <meta property="og:description" content="Test a regex, replace and extract text, export it to nine languages, compare two versions and edit it as plain English rules. Runs in your browser.">
   <meta property="og:url" content="https://othmaneblial.github.io/Regex-For-Humans/workshop/">
   <meta property="og:image" content="https://othmaneblial.github.io/Regex-For-Humans/assets/social-card.png">
   <meta property="og:image:secure_url" content="https://othmaneblial.github.io/Regex-For-Humans/assets/social-card.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="A colorful Regex For Humans card showing clear English rules turning into an explained JavaScript regex.">
+  <meta property="og:image:alt" content="A regex in color fields above the text that it matches. The dot took a dash.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Regex For Humans — Workshop">
-  <meta name="twitter:description" content="Write clear rules. Inspect the JavaScript regex and test examples locally.">
+  <meta name="twitter:title" content="Regex workshop: test, replace, extract, export and compare">
+  <meta name="twitter:description" content="Test a regex, replace and extract text, export it to nine languages, compare two versions and edit it as plain English rules. Runs in your browser.">
   <meta name="twitter:image" content="https://othmaneblial.github.io/Regex-For-Humans/assets/social-card.png">
-  <meta name="twitter:image:alt" content="A colorful Regex For Humans card showing clear English rules turning into an explained JavaScript regex.">
+  <meta name="twitter:image:alt" content="A regex in color fields above the text that it matches. The dot took a dash.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'">
-  <title>Regex For Humans — Workshop</title>
+  <title>Regex workshop: test, replace, extract, export and compare</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="preload" href="./assets/ibm-plex-sans-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./assets/jetbrains-mono-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="preload" href="./assets/recursive-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./base.css">
+  <link rel="stylesheet" href="./workshop.css">
   <script type="module" src="./theme.js"></script>
   <script type="module" src="./app.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to workshop</a>
-  <div class="app-shell">
-    <main id="main" class="main-content" tabindex="-1">
-      <header class="topbar">
-        <a class="workshop-home" href="../">Regex For Humans</a>
-        <div class="topbar-tools"><div class="topbar-setting"><label for="interface-language">Interface language</label><select id="interface-language" aria-describedby="interface-language-help" disabled><option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option></select></div><div class="topbar-setting"><label for="interface-theme">Theme</label><select id="interface-theme" disabled><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
-      </header>
-
-      <section class="hero" aria-labelledby="page-title">
-        <div class="hero-copy">
-          
-          <h1 id="page-title">Regex workshop</h1>
-          <form id="workspace-entry" class="workspace-entry">
-            <label for="workspace-input">Paste a regex, write rules, or look up a recipe</label>
-            <textarea id="workspace-input" spellcheck="false" autocomplete="off" autocapitalize="off" dir="ltr" rows="2" placeholder="/^INV-\d{5,}$/ or email" aria-describedby="workspace-entry-status" disabled></textarea>
-            <div class="workspace-controls">
-              <label for="workspace-kind">Use as</label>
-              <select id="workspace-kind" disabled>
-                <option value="auto" selected>Detect automatically</option>
-                <option value="regex">JavaScript regex</option>
-                <option value="rules">English rules</option>
-                <option value="recipe">Recipe search</option>
-              </select>
-              <button type="submit" class="secondary-button" id="workspace-open" disabled>Open</button>
-            </div>
-            <p id="workspace-entry-status" role="status"></p>
-          </form>
-          <nav class="workspace-actions" aria-label="Workshop actions">
-            <a href="#examples-title">Test and fix</a>
-            <a href="#replace-text">Replace</a>
-            <a href="#extract-text">Extract</a>
-            <a href="#pattern-review">Review</a>
-            <a href="#language-export">Export</a>
-            <a href="#test-fixtures">Share</a>
-            <a href="#recipe-search">Recipes</a>
-          </nav>
+  <header class="site-header">
+    <a class="wordmark" href="../" aria-label="Regex For Humans, home"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="mark-wall" d="M0 0h6v32H0z"/><path fill="#5aa5ff" d="M6 0h11v32H6z"/><path fill="#ffd21f" d="M17 0h5v32h-5z"/><path fill="#ff7557" d="M22 0h10v32H22z"/></svg><span><b>Regex</b> For Humans</span></a>
+    <nav class="site-nav" aria-label="Site"><a href="../cheat-sheet/">Cheat sheet</a><a href="https://github.com/OthmaneBlial/Regex-For-Humans">GitHub</a></nav>
+    <div class="settings">
+      <label for="interface-language" class="visually-hidden">Interface language</label><select id="interface-language" aria-describedby="interface-language-help" disabled><option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option></select>
+      <label for="interface-theme" class="visually-hidden">Theme</label><select id="interface-theme" disabled><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <h1 id="page-title">Regex workshop</h1>
+    <noscript><p class="noscript">This workshop needs JavaScript to compile rules and test examples. <a href="./language.html">Read the syntax guide</a> without JavaScript.</p></noscript>
+    <section class="reader" id="reader" data-follow="" aria-label="Regex reader">
+      <form id="workspace-entry">
+        <div class="reader-regex">
+          <label class="reader-label" for="workspace-input">Your regex</label>
+          <div class="field" data-lines="1"><div class="paint code" aria-hidden="true"></div><textarea id="workspace-input" rows="1" dir="ltr" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="workspace-entry-status reverse-feedback" placeholder="/^INV-\d{5,}$/"></textarea></div>
         </div>
-      </section>
+        <div class="reader-bar">
+          <label for="workspace-kind"><span>Written for</span> <select id="workspace-kind" class="reader-flavor" disabled><option value="auto" selected>Detect automatically</option></select></label>
+          <span class="reader-detected"></span>
+          <span class="end"><button type="submit" class="button" id="workspace-open" aria-keyshortcuts="Control+Enter Meta+Enter" title="Ctrl/Cmd + Enter" disabled>Edit as rules</button><button type="button" class="button quiet" id="copy-link" disabled>Copy link</button></span>
+        </div>
+      </form>
+      <div class="reader-answer">
+        <div><p id="workspace-entry-status" role="status"></p><p class="sentence" aria-live="polite" data-size="l"></p></div>
+        <ul class="reader-notes" aria-live="polite" aria-label="Notes"></ul>
+      </div>
+      <div class="reader-text">
+        <label class="reader-label" for="sample-input">Try a text</label>
+        <div class="field" data-lines="1"><div class="paint code" aria-hidden="true"></div><textarea id="sample-input" rows="1" dir="ltr" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea></div>
+        <p class="verdict" role="status"></p>
+        <div class="reader-tries"></div>
+      </div>
+      <details class="reader-detail">
+        <summary>Part by part</summary>
+        <ol class="reader-parts"></ol>
+        <div class="group-edit-actions">
+          <button class="chip" id="reverse-copy-markdown" type="button">Copy Markdown reading</button>
+          <button class="chip" id="reverse-copy-comment" type="button">Copy code comment</button>
+          <button class="chip" id="reverse-download-image" type="button">Download reading image</button>
+        </div>
+        <p id="reverse-copy-status" role="status"></p>
+      </details>
+    </section>
 
-      <div class="workbench">
-        <section class="panel editor-panel" aria-labelledby="rules-title">
-          <div class="panel-heading"><div><h2 id="rules-title">Write your rules</h2></div></div>
-          <p id="recipe-note" class="recipe-note" hidden></p>
-          <noscript><p class="recipe-note">This workshop needs JavaScript to compile rules and test examples. <a href="./language.html">Read the syntax guide</a> without JavaScript.</p></noscript>
-          <details id="rule-builder" class="reverse-translator rule-builder">
+    <section class="tools" aria-labelledby="tools-title">
+      <h2 id="tools-title">Work on this regex</h2>
+      <details class="tool" id="rules-tool" data-tool="rules">
+        <summary><strong>Rules</strong><span>Edit the regex as short English rules</span></summary>
+        <div class="tool-body">
+          <p id="reverse-feedback" class="tool-note" role="status" hidden></p>
+          <button id="reverse-error" class="button quiet" type="button" aria-controls="workspace-input" hidden>Go to regex error</button>
+          <details id="pattern-report" class="part pattern-report" hidden>
+            <summary>Report this pattern</summary>
+            <p id="pattern-report-help" class="field-hint">Opening GitHub sends the pattern shown below to prefill a public issue. Replace private text with a short example. Any test text stays here.</p>
+            <label for="pattern-report-input" class="field-label">Pattern to send</label>
+            <textarea id="pattern-report-input" rows="2" dir="ltr" spellcheck="false" maxlength="300" aria-describedby="pattern-report-help" placeholder="Enter a short example"></textarea>
+            <button id="pattern-report-open" class="button quiet" type="button" disabled>Open issue draft on GitHub</button>
+          </details>
+          <div class="columns">
+            <div class="editor-panel">
+              <p id="recipe-note" class="recipe-note" hidden></p>
+          
+          <label for="rules-input" class="field-label">Write your rules</label>
+          <div class="rules-editor">
+            <textarea id="rules-input" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-invalid="false" aria-describedby="rules-help recipe-note diagnostic" placeholder="start &quot;ABC&quot;&#10;3 digits&#10;end"></textarea>
+            <div id="rules-syntax" class="syntax-viewport" aria-hidden="true" hidden></div>
+          </div>
+          <div class="rule-focus-slot"><p id="rule-focus" class="rule-focus" hidden></p></div>
+          <div class="editor-footer"><p id="rules-help">A controlled language, not a free-form prompt. <a href="./language.html" target="_blank" rel="noopener noreferrer">Read the syntax</a> · <a href="https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/COMPLEX-EXAMPLES.md" target="_blank" rel="noopener noreferrer">Complex examples</a></p><span id="rule-count">0 rules</span></div>
+          <button id="complete-rule" class="button quiet" type="button" aria-controls="rule-completions" aria-expanded="false" aria-keyshortcuts="Control+Space" disabled>Complete a rule</button>
+          <section id="rule-completions" class="rule-completions" aria-labelledby="completion-label" hidden>
+            <label id="completion-label" for="completion-choice">Rule suggestions</label>
+            <p id="completion-help" class="field-hint">Complete built-in classes or references to earlier closed captures. Named references also complete inside quotes; counts stay in place. Suggestions use English syntax and must compile with the whole document. Ctrl + Space opens the list; Enter applies; Escape closes.</p>
+            <p id="completion-block-help" class="field-hint">Complete groups and assertions on standalone lines. Groups, captures, alternatives and sets also accept repetition modifiers. Review the whole document and updated references before applying.</p>
+            <p id="completion-set-help" class="field-hint">Choose Unicode v for set union, intersection and subtraction templates, including negated forms.</p>
+            <select id="completion-choice" size="5" dir="ltr" aria-describedby="completion-help completion-block-help completion-set-help completion-status"></select>
+            <p id="completion-preview-field" class="completion-preview" hidden><span>Suggested rule:</span><code id="completion-preview" dir="ltr"></code></p>
+            <p id="completion-status" role="status"></p>
+            <div class="completion-actions"><button id="completion-apply" class="button quiet" type="button">Apply suggestion</button><button id="completion-close" class="button quiet" type="button">Close suggestions</button></div>
+          </section>
+              <details id="rule-builder" class="part">
             <summary>Build a rule</summary>
             <p id="builder-help" class="field-hint">Insert a template before the current line or selection, between the outer anchors. Edit it freely in the rule field.</p>
             <form id="builder-form" class="builder-form" aria-label="Build a rule">
@@ -87,29 +125,12 @@
                 <option value="alternative">Alternative</option><option value="repetition">Repetition</option>
                 <option value="class">Character class</option><option value="assertion">Assertion</option>
               </select>
-              <button id="builder-insert" class="secondary-button" type="submit" aria-controls="rules-input" disabled>Insert rule</button>
+              <button id="builder-insert" class="button quiet" type="submit" aria-controls="rules-input" disabled>Insert rule</button>
             </form>
             <p id="builder-feedback" role="status"></p>
           </details>
-          <label for="rules-input" class="field-label">Write your rules</label>
-          <div class="rules-editor">
-            <textarea id="rules-input" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-invalid="false" aria-describedby="rules-help recipe-note diagnostic" placeholder="start &quot;ABC&quot;&#10;3 digits&#10;end"></textarea>
-            <div id="rules-syntax" class="syntax-viewport" aria-hidden="true" hidden></div>
-          </div>
-          <div class="rule-focus-slot"><p id="rule-focus" class="rule-focus" hidden></p></div>
-          <div class="editor-footer"><p id="rules-help">A controlled language, not a free-form prompt. <a href="./language.html" target="_blank" rel="noopener noreferrer">Read the syntax ↗</a> · <a href="https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/COMPLEX-EXAMPLES.md" target="_blank" rel="noopener noreferrer">Complex examples ↗</a></p><span id="rule-count">0 rules</span></div>
-          <button id="complete-rule" class="secondary-button" type="button" aria-controls="rule-completions" aria-expanded="false" aria-keyshortcuts="Control+Space" disabled>Complete a rule</button>
-          <section id="rule-completions" class="rule-completions" aria-labelledby="completion-label" hidden>
-            <label id="completion-label" for="completion-choice">Rule suggestions</label>
-            <p id="completion-help" class="field-hint">Complete built-in classes or references to earlier closed captures. Named references also complete inside quotes; counts stay in place. Suggestions use English syntax and must compile with the whole document. Ctrl + Space opens the list; Enter applies; Escape closes.</p>
-            <p id="completion-block-help" class="field-hint">Complete groups and assertions on standalone lines. Groups, captures, alternatives and sets also accept repetition modifiers. Review the whole document and updated references before applying.</p>
-            <p id="completion-set-help" class="field-hint">Choose Unicode v for set union, intersection and subtraction templates, including negated forms.</p>
-            <select id="completion-choice" size="5" dir="ltr" aria-describedby="completion-help completion-block-help completion-set-help completion-status"></select>
-            <p id="completion-preview-field" class="completion-preview" hidden><span>Suggested rule:</span><code id="completion-preview" dir="ltr"></code></p>
-            <p id="completion-status" role="status"></p>
-            <div class="completion-actions"><button id="completion-apply" class="secondary-button" type="button">Apply suggestion</button><button id="completion-close" class="secondary-button" type="button">Close suggestions</button></div>
-          </section>
-          <fieldset class="flag-controls" aria-label="Regex options" aria-describedby="flags-help">
+              <details class="part" id="options" open><summary>Options</summary>
+              <fieldset class="flag-controls" aria-label="Regex options" aria-describedby="flags-help">
             <label class="flag-toggle"><input id="ignore-case" type="checkbox" autocomplete="off"><span class="toggle-track" aria-hidden="true"></span><span>Ignore case <code>i</code></span></label>
             <label class="flag-toggle"><input id="dot-all" type="checkbox" autocomplete="off"><span class="toggle-track" aria-hidden="true"></span><span>Dot matches newlines <code>s</code></span></label>
             <label class="flag-toggle"><input id="global-flag" type="checkbox" autocomplete="off"><span class="toggle-track" aria-hidden="true"></span><span>Global <code>g</code></span></label>
@@ -119,42 +140,14 @@
             <label class="flag-toggle" for="unicode-mode">Unicode mode <select id="unicode-mode" autocomplete="off"><option value="u">Unicode u</option><option value="v">Unicode sets v</option></select></label>
           </fieldset>
           <p id="flags-help" class="field-hint">Each example starts at position 0. Sticky matching starts there and stops at the first gap. Search lists up to 100 matches; global and sticky flags make repeated calls to the copied regex stateful. Input anchors remain absolute with multiline mode. Finite strings, Unicode string properties and nested set union/intersection/subtraction require v. Set complements follow native structural string restrictions.</p>
-          <details id="reverse-translator" class="reverse-translator">
-            <summary>Already have a regex? Translate it ↙</summary>
-            <p id="reverse-help">Paste a JavaScript regex literal such as <code>/^[A-Z]{2}-\d{4}$/</code>. Supported patterns become editable rules. The translator flags possible changes in Unicode matching. Limit: 16,392 UTF-16 code units, including outer whitespace. Press Ctrl/Cmd + Enter in this field to translate.</p>
-            <label for="reverse-regex" class="field-label">JavaScript regex literal</label>
-            <textarea id="reverse-regex" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-invalid="false" aria-describedby="reverse-help reverse-feedback" placeholder="/^#[0-9A-Fa-f]{6}$/"></textarea>
-            <button id="reverse-button" class="secondary-button" type="button" aria-keyshortcuts="Control+Enter Meta+Enter" disabled>Translate to rules</button>
-            <p id="reverse-feedback" role="status" hidden></p>
-            <div id="reverse-reading" hidden>
-              <p id="reverse-reading-summary" lang="en" role="status"></p>
-              <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users scroll long readings -->
-              <ol id="reverse-reading-fragments" lang="en" tabindex="0" aria-label="Regex fragments"></ol>
-              <div class="group-edit-actions">
-                <button class="secondary-button" id="reverse-copy-markdown" type="button">Copy Markdown reading</button>
-                <button class="secondary-button" id="reverse-copy-comment" type="button">Copy code comment</button>
-                <button class="secondary-button" id="reverse-download-image" type="button">Download reading image</button>
-              </div>
-              <p id="reverse-copy-status" role="status"></p>
+              </details>
             </div>
-            <button id="reverse-error" class="secondary-button" type="button" aria-controls="reverse-regex" hidden>Go to regex error</button>
-          </details>
-          <details id="pattern-report" class="reverse-translator pattern-report" hidden>
-            <summary>Report this pattern</summary>
-            <p id="pattern-report-help" class="field-hint">Opening GitHub sends the pattern shown below to prefill a public issue. Replace private text with a short example. Any test text stays here.</p>
-            <label for="pattern-report-input" class="field-label">Pattern to send</label>
-            <textarea id="pattern-report-input" rows="2" dir="ltr" spellcheck="false" maxlength="300" aria-describedby="pattern-report-help" placeholder="Enter a short example"></textarea>
-            <button id="pattern-report-open" class="secondary-button" type="button" disabled>Open issue draft on GitHub ↗</button>
-          </details>
-        </section>
-
-        <section class="panel result-panel" aria-labelledby="result-title">
-          <div class="panel-heading"><div><h2 id="result-title">Understand the pattern</h2></div></div>
-          <div class="result-label-row"><span>JAVASCRIPT REGEXP</span><span id="compile-state" class="state-pill" role="status">Ready</span></div>
+            <div class="result-panel">
+              <div class="result-label-row"><span>JavaScript regex</span><span id="compile-state" class="state-pill" role="status">Ready</span></div>
           <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard focus enables native scrolling of clipped regex. -->
           <section class="pattern-box" aria-label="Generated JavaScript regex" tabindex="0"><code id="regex-output">Select a recipe or write a rule</code></section>
           <p id="pattern-reading" class="pattern-reading" lang="en" dir="ltr"></p>
-          <div class="result-actions"><span id="flags-summary">Unicode mode always on</span><button id="copy-button" class="copy-button" type="button" disabled>Copy regex <span aria-hidden="true">↗</span></button></div>
+          <div class="result-actions"><span id="flags-summary">Unicode mode always on</span><button id="copy-button" class="button" type="button" disabled>Copy regex</button></div>
           <p id="copy-pattern-hint" class="field-hint" hidden>Open Python in Export to review compatibility before copying these edits.</p>
           <textarea id="copy-pattern-manual" rows="2" readonly dir="ltr" spellcheck="false" aria-label="Pattern to copy" hidden></textarea>
           <section id="pattern-change" class="pattern-change" aria-label="Last regex edit" hidden>
@@ -170,9 +163,65 @@
             </div>
           </section>
           <div id="diagnostic" class="diagnostic" role="alert" hidden></div>
-          <details id="language-export" class="group-editor language-export">
-            <summary>Export to a programming language</summary>
-            <div class="group-edit-form export-controls">
+              <div class="explanation-controls"><label for="explanation-mode">Explanation level</label><select id="explanation-mode" aria-describedby="explanation-help"><option value="beginner">Beginner</option><option value="intermediate" selected>Intermediate</option><option value="expert">Expert</option></select></div>
+          <p id="explanation-help" class="explanation-help">Each rule maps to its generated fragment and compiler explanation.</p>
+          <div id="trace-list" class="trace-list" aria-live="polite"><p class="empty-trace">Each rule will appear here with its generated fragment and meaning.</p></div>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details class="tool" id="tests-tool" data-tool="tests">
+        <summary><strong>Tests</strong><span>Keep several texts with the result you expect</span></summary>
+        <div class="tool-body">
+          <div class="test-controls"><label for="match-mode">Match mode</label><select id="match-mode" autocomplete="off" aria-describedby="match-mode-help"><option value="full">Entire string</option><option value="search">Search anywhere</option></select><button id="add-example" class="button quiet" type="button" disabled>+ Add example</button></div>
+        <div id="test-summary" class="test-summary" role="status">Choose a recipe to load example strings.</div>
+        <div id="match-change-summary" class="match-change" role="status"></div>
+        <div id="test-list" class="test-list"></div>
+        <p id="example-limits" class="examples-intro">Up to 100 examples; 2,048 UTF-16 code units per string. Longer input is kept but cannot be tested. Leave a field blank to test an empty string.</p>
+        <details class="part"><summary>How the tests work</summary><p class="examples-intro">Mark what should match. The workshop shows where the pattern agrees or surprises you.</p>
+        <p id="match-mode-help" class="examples-intro">Entire string requires a match covering the whole example. Search anywhere lists up to 100 nonoverlapping matches, including empty matches. Positions start at 0 and count UTF-16 code units; an emoji such as 😀 counts as two. Open a match to inspect its captures.</p></details>
+        </div>
+      </details>
+      <details class="tool text-tool" id="replace-text" data-tool="replace">
+        <summary><strong>Replace</strong><span>Change what the regex finds</span></summary>
+        <div class="tool-body">
+          <form id="replace-form">
+          <div class="group-edit-actions"><label for="replace-preset">Start from a replacement</label><select id="replace-preset"><option value="">Current pattern</option></select></div>
+          <label for="replace-input">Text to change</label>
+          <textarea id="replace-input" rows="4" spellcheck="false" aria-describedby="replace-help"></textarea>
+          <label for="replace-template">Replace with</label>
+          <input id="replace-template" type="text" spellcheck="false" autocomplete="off" dir="ltr" aria-describedby="replace-help">
+          <p id="replace-help">Use a named capture such as {last} in the replacement. Text stays in this browser.</p>
+          <div class="group-edit-actions"><label class="text-tool-check"><input id="replace-all" type="checkbox" checked> <span>Replace all matches</span></label><button class="button quiet" type="submit">Preview replacement</button></div>
+          <p role="status"></p>
+          <section aria-label="Replacement preview" hidden>
+            <div class="replace-preview"><div><h3>Before</h3><pre id="replace-before"></pre></div><div><h3>After</h3><pre id="replace-after"></pre></div></div>
+            <p><span>JavaScript pattern used</span> <code id="replace-pattern" dir="ltr"></code></p>
+            <div class="group-edit-actions"><label for="replace-format">Replacement format</label><select id="replace-format"><option value="javascript">JavaScript</option><option value="python">Python (same capture names)</option><option value="numbered">Numbered groups</option></select></div>
+            <pre id="replacement-code" dir="ltr"></pre>
+            <div class="group-edit-actions"><button class="button quiet" id="replace-copy" type="button" disabled>Copy replacement</button><button class="button quiet" id="replace-copy-result" type="button" disabled>Copy result</button></div>
+          </section>
+        </form>
+        </div>
+      </details>
+      <details class="tool text-tool" id="extract-text" data-tool="extract">
+        <summary><strong>Extract</strong><span>Turn matches into a table, CSV or JSON</span></summary>
+        <div class="tool-body">
+          <form id="extraction-form">
+          <label for="extraction-input">Text to extract from</label>
+          <textarea id="extraction-input" rows="4" spellcheck="false" aria-describedby="extraction-help"></textarea>
+          <p id="extraction-help">Uses your current regex. Up to 2,048 UTF-16 code units and 100 matches. Your text stays in this browser.</p>
+          <div class="group-edit-actions"><button class="button quiet" type="submit">Extract matches</button><button class="button quiet" type="button" id="extract-csv" disabled>Copy as CSV</button><button class="button quiet" type="button" id="extract-json" disabled>Copy as JSON</button></div>
+          <p role="status"></p>
+          <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard focus enables scrolling a wide result table. -->
+          <section aria-label="Extracted matches" tabindex="0" hidden><table><thead><tr></tr></thead><tbody></tbody></table></section>
+        </form>
+        </div>
+      </details>
+      <details class="tool" id="language-export" data-tool="export">
+        <summary><strong>Export</strong><span>Code for nine languages</span></summary>
+        <div class="tool-body">
+          <div class="group-edit-form export-controls">
               <label for="export-target">Target language</label>
               <select id="export-target" aria-describedby="export-help export-status">
                 <option value="javascript">JavaScript</option><option value="typescript">TypeScript</option>
@@ -182,21 +231,45 @@
             </div>
             <p id="export-help">Code generation translates supported regex semantics through the shared compiler. Unsupported flags or constructs explain why export is unavailable. Example tests below still use JavaScript.</p>
             <p id="export-status" role="status">Compile valid rules to export source code.</p>
-            <button id="export-error" class="secondary-button" type="button" aria-controls="rules-input" hidden>Go to export error</button>
+            <button id="export-error" class="button quiet" type="button" aria-controls="rules-input" hidden>Go to export error</button>
             <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard focus enables native scrolling of generated source code. -->
             <section id="export-code-region" class="export-code-box" aria-label="Generated source code" tabindex="0" dir="ltr"><code id="export-code"></code></section>
             <ul id="export-requirements" class="review-limitations" aria-label="Export requirements"></ul>
             <ul id="export-captures" class="review-limitations" aria-label="Export capture mapping" dir="ltr"></ul>
-            <div class="group-edit-actions"><button id="export-download" class="secondary-button" type="button" disabled>Download code</button><button id="export-json" class="secondary-button" type="button" disabled>Download export JSON</button></div>
-          </details>
-          <details id="group-editor" class="group-editor" hidden>
-            <summary>Edit groups and references</summary>
-            <p id="group-edit-help">Rename a capture or change its type. Numbered references keep their original targets. A referenced capture cannot become noncapturing.</p>
+            <div class="group-edit-actions"><button id="export-download" class="button quiet" type="button" disabled>Download code</button><button id="export-json" class="button quiet" type="button" disabled>Download export JSON</button></div>
+        </div>
+      </details>
+      <details class="tool text-tool" id="compare-tool" data-tool="compare">
+        <summary><strong>Compare</strong><span>Find texts that two regexes treat differently</span></summary>
+        <div class="tool-body">
+          <form id="compare-form">
+            <label for="compare-input">The other regex</label>
+            <textarea id="compare-input" rows="2" dir="ltr" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="compare-help"></textarea>
+            <p id="compare-help">It is compared with the regex at the top of this page.</p>
+            <button class="button" type="submit">Compare</button>
+            <p id="compare-status" role="status"></p>
+            <table id="compare-results" hidden><thead><tr><th scope="col">Text</th><th scope="col">Your regex</th><th scope="col">The other regex</th></tr></thead><tbody></tbody></table>
+          </form>
+        </div>
+      </details>
+      <details class="tool" id="structure-diagram" data-tool="diagram">
+        <summary><strong>Diagram</strong><span>The regex as a railroad drawing</span></summary>
+        <div class="tool-body">
+          <div class="diagram-toolbar"><p>Hover to connect the views. Select a node, or press Enter/Space, to return to its rule.</p><label for="diagram-scale">Diagram view <select id="diagram-scale" aria-label="Diagram view" disabled><option value="actual">Actual size</option><option value="fit">Fit overview</option></select></label><button id="diagram-export" class="button quiet" type="button" disabled>Export SVG</button></div>
+          <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard focus enables native scrolling of a large diagram. -->
+          <section id="diagram-viewport" class="diagram-viewport" aria-label="Scrollable regex diagram" tabindex="0" data-scale="actual"></section>
+          <p id="diagram-message" class="diagram-message" role="status">Compile valid rules to explore their structure.</p>
+        </div>
+      </details>
+      <details class="tool" id="group-editor" data-tool="groups" hidden>
+        <summary><strong>Groups</strong><span>Rename groups and change what they save</span></summary>
+        <div class="tool-body">
+          <p id="group-edit-help">Rename a capture or change its type. Numbered references keep their original targets. A referenced capture cannot become noncapturing.</p>
             <form id="group-edit-form" class="group-edit-form" aria-label="Edit a group">
               <label for="group-select">Group to edit</label><select id="group-select" aria-describedby="group-edit-help" disabled></select>
               <label for="group-type">Group type</label><select id="group-type" disabled><option value="named">Named capture</option><option value="numbered">Numbered capture</option><option value="none">Noncapturing group</option></select>
               <label for="group-name">Capture name</label><input id="group-name" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-invalid="false" disabled>
-              <div class="group-edit-actions"><button id="group-apply" class="secondary-button" type="submit" disabled>Apply group edit</button><button id="group-preview-button" class="secondary-button" type="button" aria-controls="group-preview" aria-expanded="false" disabled>Preview group edit</button><button id="group-locate" class="secondary-button" type="button" disabled>Go to group rule</button></div>
+              <div class="group-edit-actions"><button id="group-apply" class="button quiet" type="submit" disabled>Apply group edit</button><button id="group-preview-button" class="button quiet" type="button" aria-controls="group-preview" aria-expanded="false" disabled>Preview group edit</button><button id="group-locate" class="button quiet" type="button" disabled>Go to group rule</button></div>
             </form>
             <p id="group-info"></p><ul id="group-references" class="group-edit-actions" aria-label="References to this group"></ul>
             <p id="group-feedback" role="status"></p>
@@ -217,134 +290,66 @@
                 <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard focus enables native scrolling of long regexes. -->
                 <section class="group-change-code" aria-label="Regex after the edit" tabindex="0" dir="ltr"><code id="group-after-regex"></code></section>
               </div>
-              <button id="group-preview-close" class="secondary-button" type="button">Close preview</button>
+              <button id="group-preview-close" class="button quiet" type="button">Close preview</button>
             </section>
-          </details>
-          <details id="pattern-review" class="group-editor pattern-review">
-            <summary>Review the pattern <span id="review-count">Open to review</span></summary>
-            <p id="review-reading"></p>
+        </div>
+      </details>
+      <details class="tool" id="pattern-review" data-tool="review">
+        <summary><strong>Review</strong><span>Risks, limits and boundary texts</span></summary>
+        <div class="tool-body">
+          <p id="review-count"></p>
+<p id="review-reading"></p>
             <div class="group-edit-actions" id="review-copy-actions" hidden>
-              <button class="secondary-button" id="review-copy-markdown" type="button">Copy Markdown reading</button>
-              <button class="secondary-button" id="review-copy-comment" type="button">Copy code comment</button>
-              <button class="secondary-button" id="review-download-image" type="button">Download reading image</button>
+              <button class="button quiet" id="review-copy-markdown" type="button">Copy Markdown reading</button>
+              <button class="button quiet" id="review-copy-comment" type="button">Copy code comment</button>
+              <button class="button quiet" id="review-download-image" type="button">Download reading image</button>
             </div>
             <p id="review-copy-status" role="status"></p>
             <p id="review-status" role="status">Compile valid rules to review the pattern.</p>
             <div id="review-findings" class="review-findings"></div>
-            <button type="button" class="secondary-button" id="review-examples-button" disabled>Check boundary examples</button>
+            <button type="button" class="button quiet" id="review-examples-button" disabled>Check boundary examples</button>
             <p id="review-examples-status" role="status"></p>
             <div id="review-examples" class="review-examples"></div>
             <p>Analysis inspects structure; it does not run matches or measure backtracking. Example matching still runs in an isolated worker with a time limit.</p>
             <ul id="review-limitations" class="review-limitations" aria-label="Analysis limitations"></ul>
-          </details>
-          <div class="trace-heading"><h3>How it was built</h3><span>RULE → FRAGMENT</span></div>
-          <div class="explanation-controls"><label for="explanation-mode">Explanation level</label><select id="explanation-mode" aria-describedby="explanation-help"><option value="beginner">Beginner</option><option value="intermediate" selected>Intermediate</option><option value="expert">Expert</option></select></div>
-          <p id="explanation-help" class="explanation-help">Each rule maps to its generated fragment and compiler explanation.</p>
-          <div id="trace-list" class="trace-list" aria-live="polite"><p class="empty-trace">Each rule will appear here with its generated fragment and meaning.</p></div>
-        </section>
-      </div>
-
-      <details id="structure-diagram" class="panel structure-diagram">
-        <summary><span><strong>Explore the pattern</strong></span></summary>
-        <div class="diagram-body">
-          <div class="diagram-toolbar"><p>Hover to connect the views. Select a node, or press Enter/Space, to return to its rule.</p><label for="diagram-scale">Diagram view <select id="diagram-scale" aria-label="Diagram view" disabled><option value="actual">Actual size</option><option value="fit">Fit overview</option></select></label><button id="diagram-export" class="secondary-button" type="button" disabled>Export SVG ↗</button></div>
-          <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard focus enables native scrolling of a large diagram. -->
-          <section id="diagram-viewport" class="diagram-viewport" aria-label="Scrollable regex diagram" tabindex="0" data-scale="actual"></section>
-          <p id="diagram-message" class="diagram-message" role="status">Compile valid rules to explore their structure.</p>
         </div>
       </details>
-
-      <details id="replace-text" class="panel text-tool">
-        <summary>Find and replace</summary>
-        <form id="replace-form">
-          <div class="group-edit-actions"><label for="replace-preset">Start from a replacement</label><select id="replace-preset"><option value="">Current pattern</option></select></div>
-          <label for="replace-input">Text to change</label>
-          <textarea id="replace-input" rows="4" spellcheck="false" aria-describedby="replace-help"></textarea>
-          <label for="replace-template">Replace with</label>
-          <input id="replace-template" type="text" spellcheck="false" autocomplete="off" dir="ltr" aria-describedby="replace-help">
-          <p id="replace-help">Use a named capture such as {last} in the replacement. Text stays in this browser.</p>
-          <div class="group-edit-actions"><label class="text-tool-check"><input id="replace-all" type="checkbox" checked> <span>Replace all matches</span></label><button class="secondary-button" type="submit">Preview replacement</button></div>
-          <p role="status"></p>
-          <section aria-label="Replacement preview" hidden>
-            <div class="replace-preview"><div><h3>Before</h3><pre id="replace-before"></pre></div><div><h3>After</h3><pre id="replace-after"></pre></div></div>
-            <p><span>JavaScript pattern used</span> <code id="replace-pattern" dir="ltr"></code></p>
-            <div class="group-edit-actions"><label for="replace-format">Replacement format</label><select id="replace-format"><option value="javascript">JavaScript</option><option value="python">Python (same capture names)</option><option value="numbered">Numbered groups</option></select></div>
-            <pre id="replacement-code" dir="ltr"></pre>
-            <div class="group-edit-actions"><button class="secondary-button" id="replace-copy" type="button" disabled>Copy replacement</button><button class="secondary-button" id="replace-copy-result" type="button" disabled>Copy result</button></div>
-          </section>
-        </form>
-      </details>
-
-      <details id="extract-text" class="panel text-tool">
-        <summary>Extract matches from text</summary>
-        <form id="extraction-form">
-          <label for="extraction-input">Text to extract from</label>
-          <textarea id="extraction-input" rows="4" spellcheck="false" aria-describedby="extraction-help"></textarea>
-          <p id="extraction-help">Uses your current regex. Up to 2,048 UTF-16 code units and 100 matches. Your text stays in this browser.</p>
-          <div class="group-edit-actions"><button class="secondary-button" type="submit">Extract matches</button><button class="secondary-button" type="button" id="extract-csv" disabled>Copy as CSV</button><button class="secondary-button" type="button" id="extract-json" disabled>Copy as JSON</button></div>
-          <p role="status"></p>
-          <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard focus enables scrolling a wide result table. -->
-          <section aria-label="Extracted matches" tabindex="0" hidden><table><thead><tr></tr></thead><tbody></tbody></table></section>
-        </form>
-      </details>
-
-      <section class="panel examples-panel" aria-labelledby="examples-title">
-        <div class="examples-heading"><div class="panel-heading"><div><h2 id="examples-title">Check the edge cases</h2></div></div><div class="test-controls"><label for="match-mode">Match mode</label><select id="match-mode" autocomplete="off" aria-describedby="match-mode-help"><option value="full">Entire string</option><option value="search">Search anywhere</option></select><button id="add-example" class="secondary-button" type="button" disabled>+ Add example</button></div></div>
-        <p class="examples-intro">Mark what should match. The workshop shows where the pattern agrees or surprises you. <span id="example-limits">Up to 100 examples; 2,048 UTF-16 code units per string. Longer input is kept but cannot be tested. Leave a field blank to test an empty string.</span></p>
-        <p id="match-mode-help" class="examples-intro">Entire string requires a match covering the whole example. Search anywhere lists up to 100 nonoverlapping matches, including empty matches. Positions start at 0 and count UTF-16 code units; an emoji such as 😀 counts as two. Open a match to inspect its captures.</p>
-        <details id="test-fixtures" class="reverse-translator test-fixtures">
-          <summary>Test fixtures</summary>
+      <details class="tool" id="test-fixtures" data-tool="share">
+        <summary><strong>Save and share</strong><span>Keep a draft, or send the rules and tests</span></summary>
+        <div class="tool-body">
           <p class="capture-note">Keep rules, flags, examples and exact expectations in a versioned JSON file. Saving and restoring locally are manual; storage belongs to this browser and can be cleared.</p>
           <p id="fixture-markdown-help" class="capture-note">Download a Markdown snapshot of the build, rules, JavaScript regex, options and intended tests. The export does not run tests.</p>
-          <div class="group-edit-actions"><button id="fixture-import" class="secondary-button" type="button">Import JSON</button><button id="fixture-export" class="secondary-button" type="button">Export tests</button><button id="fixture-markdown" class="secondary-button" type="button" aria-describedby="fixture-markdown-help" disabled>Export Markdown report</button><button id="fixture-save" class="secondary-button" type="button">Save locally</button><button id="fixture-restore" class="secondary-button" type="button">Restore saved tests</button><button id="fixture-share" class="secondary-button" type="button" aria-describedby="fixture-share-help">Copy share link</button></div>
+          <div class="group-edit-actions"><button id="fixture-import" class="button quiet" type="button">Import JSON</button><button id="fixture-export" class="button quiet" type="button">Export tests</button><button id="fixture-markdown" class="button quiet" type="button" aria-describedby="fixture-markdown-help" disabled>Export Markdown report</button><button id="fixture-save" class="button quiet" type="button">Save locally</button><button id="fixture-restore" class="button quiet" type="button">Restore saved tests</button><button id="fixture-share" class="button quiet" type="button" aria-describedby="fixture-share-help">Copy share link</button></div>
           <p id="fixture-share-help" class="capture-note">Links include your rules, examples and expectations. Anyone with the link can read them.</p>
-          <button id="fixture-load-link" class="secondary-button" type="button" hidden>Load shared link</button>
+          <button id="fixture-load-link" class="button quiet" type="button" hidden>Load shared link</button>
           <div id="fixture-link-output" hidden><label for="fixture-link" class="field-label">Share link</label><textarea id="fixture-link" rows="3" readonly dir="ltr" spellcheck="false" aria-describedby="fixture-share-help fixture-status"></textarea></div>
           <input id="fixture-file" type="file" accept=".json,application/json" hidden>
           <p id="fixture-status" class="capture-note" role="status">No fixture loaded. Import limit: 4 MiB.</p>
           <label class="flag-toggle"><input id="draft-save" type="checkbox" autocomplete="off" aria-describedby="draft-help draft-status" disabled><span class="toggle-track" aria-hidden="true"></span><span>Keep a draft in this browser</span></label>
           <p id="draft-help" class="capture-note">Optional automatic recovery, including unfinished rules and expectation JSON. Stored only in this browser; turning it off removes the draft. Manual saved tests stay separate.</p>
           <p id="draft-status" class="capture-note" role="status">Draft saving is off.</p>
-        </details>
-        <div id="test-summary" class="test-summary" role="status">Choose a recipe to load example strings.</div>
-        <div id="match-change-summary" class="match-change" role="status"></div>
-        <div id="test-list" class="test-list"></div>
-      </section>
-
-      <details class="workshop-language-help">
-        <summary>Language help</summary>
-        <p id="interface-language-help" class="interface-language-help">Interface labels are translated. Rules use controlled English; compiler explanations, diagram labels and exported technical requirements stay in English.</p>
+        </div>
       </details>
-      <footer class="footer"><span class="build-label">DEVELOPMENT BUILD</span><a href="https://github.com/OthmaneBlial/Regex-For-Humans" target="_blank" rel="noopener noreferrer">Project & documentation ↗</a></footer>
-    </main>
-    <aside class="sidebar" aria-label="Workshop navigation">
-      <div class="brand">
-        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9.5 23 13 9M19 23l3.5-14"/><circle cx="16" cy="16.5" r="2.2"/></svg>
-        <div class="brand-name">Regex <i>for</i> Humans</div>
-      </div>
-
-      <p class="sidebar-intro">Small English rules.<br>Readable regex.<br>Fewer surprises.</p>
-
-      <details id="recipe-drawer" open>
-      <summary class="sidebar-section-label"><span>Recipes</span><span id="recipe-count" class="sidebar-count"></span></summary>
-      <search aria-label="Search example recipes"><form id="recipe-filters" class="recipe-filters">
+      <details class="tool" id="recipe-drawer" data-tool="recipes">
+        <summary><strong>Recipes</strong><span>60 tested patterns to start from</span></summary>
+        <div class="tool-body">
+          <search aria-label="Search example recipes"><form id="recipe-filters" class="recipe-filters">
         <label for="recipe-search">Search recipes</label>
         <input id="recipe-search" type="search" maxlength="128" autocomplete="off" disabled>
         <div class="recipe-filter-row">
           <div><label for="recipe-category">Category</label><select id="recipe-category" disabled><option value="">All categories</option></select></div>
           <div><label for="recipe-level">Difficulty</label><select id="recipe-level" disabled><option value="">All levels</option></select></div>
         </div>
-        <div class="recipe-filter-summary"><span id="recipe-results" role="status" aria-live="polite" aria-atomic="true"></span><button id="recipe-clear" type="button" disabled>Clear filters</button></div>
+        <div class="recipe-filter-summary"><span id="recipe-results" role="status" aria-live="polite" aria-atomic="true"></span><button id="recipe-clear" class="button quiet" type="button" disabled>Clear filters</button></div>
       </form></search>
       <nav id="example-list" class="example-list" aria-label="Example recipes"></nav>
+        </div>
       </details>
-
-      <div class="sidebar-bottom">
-        <div class="local-indicator"><span class="local-dot" aria-hidden="true"></span> Rules stay local</div>
-        <p>JavaScript RegExp · Controlled English · No account</p>
-      </div>
-    </aside>
-
-  </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <p id="interface-language-help">Interface labels are translated. Rules use controlled English; compiler explanations, diagram labels and exported technical requirements stay in English.</p>
+    <p><span class="build-label">DEVELOPMENT BUILD</span> <a href="https://github.com/OthmaneBlial/Regex-For-Humans">Source on GitHub</a></p>
+  </footer>
 </body>
 </html>

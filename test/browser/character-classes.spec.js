@@ -7,7 +7,7 @@ test("class unions test multilingual captures, source navigation, range errors a
 }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const rules = page.locator("#rules-input");
   const row = page.locator("#test-list .test-row").first();
   await page.locator("#match-mode").selectOption("search");
@@ -44,15 +44,14 @@ test("class unions test multilingual captures, source navigation, range errors a
     'Match 2: "3" at 2',
     'Match 3: "🙏" at 3',
   ]);
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   await reverse.fill(String.raw`/[^\p{Lowercase_Letter}]/iu`);
-  await page.locator("#reverse-button").press("Enter");
+  await page.locator("#workspace-open").press("Enter");
   await expect(rules).toHaveValue('not character class: unicode property "Lowercase_Letter"');
   await row.locator("textarea").fill("a");
   await expect(row.locator(".test-result")).toHaveText("! No match");
   await reverse.fill(String.raw`/[\P{Lowercase_Letter}]/iu`);
-  await page.locator("#reverse-button").press("Enter");
+  await page.locator("#workspace-open").press("Enter");
   await expect(rules).toHaveValue('character class: not unicode property "Lowercase_Letter"');
   await expect(row.locator(".test-result")).toHaveText('✓ Matched "a" at 0');
   await rules.fill('character class: unicode property "letter", "_"');
@@ -72,7 +71,7 @@ test("class unions test multilingual captures, source navigation, range errors a
 test("class imports preserve native capture arrays and indices across Unicode flag combinations", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const proof = await page.evaluate(
     async ({ patterns, inputs }) => {
       const { compile, regexToRules } = await import("/index.js");

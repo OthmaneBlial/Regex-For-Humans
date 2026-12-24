@@ -1,155 +1,83 @@
-.docs-nav {
+/* The guide to the words of a rule. Tokens and header are in base.css. */
+main {
+  padding: 24px var(--gutter) 88px;
+}
+.guide-title {
   display: grid;
-  gap: 7px;
-}
-.docs-nav a,
-.sidebar-back {
-  display: block;
-  padding: 10px 13px;
-  border: 1px solid #ffffff33;
-  border-radius: 8px;
-  color: #eaf1fa;
-  font-size: 13px;
-  text-decoration: none;
-}
-.docs-nav a:hover,
-.sidebar-back:hover {
-  background: #ffffff15;
-  border-color: #ffffff88;
-}
-.sidebar-back {
-  margin-bottom: 16px;
-  color: var(--gold);
-}
-.guide-hero {
-  min-height: 220px;
-}
-.guide-panel {
-  margin-bottom: 17px;
-  padding: 25px 28px;
-  scroll-margin-top: 24px;
-}
-.guide-panel > p {
-  max-width: 78ch;
-  margin: 16px 0 0;
-  color: var(--ink-soft);
-  line-height: 1.6;
-}
-.guide-panel a {
-  color: var(--orange);
-  font-weight: 700;
-}
-.guide-panel code {
-  font-family: var(--mono);
-  font-size: 0.9em;
-}
-.guide-example {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(230px, 0.8fr);
   gap: 16px;
+  max-width: 48em;
 }
-.guide-example pre,
-.guide-example > div {
+h1 {
+  font-size: clamp(32px, 4.2vw, 60px);
+}
+.docs-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.docs-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+main > section {
+  padding-top: 64px;
+  scroll-margin-top: 8px;
+}
+h2 {
+  padding-bottom: 16px;
+  font-size: clamp(26px, 3vw, 40px);
+}
+section > p {
+  max-width: 44em;
+  padding-top: 12px;
+  line-height: 1.65;
+}
+p code,
+td code {
+  padding: 2px 5px;
+  background: var(--panel);
+  font-size: 0.94em;
+  overflow-wrap: anywhere;
+}
+.guide-example,
+.guide-facts {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 12px;
+}
+.guide-example > *,
+.guide-facts > * {
   min-width: 0;
-  margin: 0;
   padding: 20px;
-  border-radius: 10px;
+  background: var(--panel);
 }
 .guide-example pre {
   overflow-x: auto;
-  background: #0e1017;
-  color: #eef0f6;
-  font: 14px / 1.8 var(--mono);
-}
-.guide-example > div {
-  border: 1px solid var(--line);
-  background: var(--paper);
-}
-.guide-example > div > span {
-  display: block;
-  margin-bottom: 15px;
-  color: var(--orange);
-  font: 700 11px var(--mono);
-  letter-spacing: 0.12em;
+  font-size: 20px;
 }
 .guide-example > div > code {
   display: block;
-  overflow-x: auto;
-  font-size: 18px;
-  font-weight: 700;
-}
-.guide-example > div > p {
-  margin: 17px 0 0;
-  line-height: 1.6;
-}
-.guide-table-wrap {
-  overflow-x: auto;
+  padding: 8px 0;
+  font-size: 22px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .guide-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
+}
+.guide-table :is(th, td) {
+  padding: 10px 16px 10px 0;
+  border-bottom: 1px solid var(--line);
   text-align: left;
-  line-height: 1.5;
-}
-.guide-table th {
-  padding: 10px 12px;
-  color: var(--ink-soft);
-  font: 700 11px var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.guide-table td {
-  padding: 13px 12px;
-  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
   vertical-align: top;
 }
-.guide-table td:nth-child(2) {
-  white-space: nowrap;
-  font-weight: 700;
-}
-.guide-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-.guide-facts > div {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--paper);
-}
-.guide-facts strong {
-  color: var(--ink);
-}
-.guide-facts > div > p {
-  margin: 8px 0 0;
-  color: var(--ink-soft);
-  font-size: 13px;
-  line-height: 1.5;
-}
-@media (max-width: 920px) {
+@media (min-width: 800px) {
   .guide-example,
   .guide-facts {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 760px) {
-  .docs-nav {
-    display: flex;
-    overflow-x: auto;
-    margin-top: 13px;
-  }
-  .docs-nav a {
-    flex: none;
-  }
-  .guide-panel {
-    padding: 18px;
-  }
-  .guide-table th,
-  .guide-table td {
-    overflow-wrap: anywhere;
-  }
-  .guide-table td:nth-child(2) {
-    white-space: normal;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

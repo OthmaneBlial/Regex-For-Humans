@@ -18,7 +18,7 @@ for (const narrow of [false, true]) {
     });
     const width = narrow ? 320 : viewport.width;
     await page.setViewportSize({ width, height: viewport.height });
-    await page.goto("/");
+    await page.goto("/?tool=rules&tool=tests&tool=recipes");
     await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
     await page.evaluate(async () => {
       await document.fonts.ready;

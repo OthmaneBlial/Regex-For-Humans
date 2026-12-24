@@ -9,7 +9,7 @@ const help =
   "Complete groups and assertions on standalone lines. Groups, captures, alternatives and sets also accept repetition modifiers. Review the whole document and updated references before applying.";
 
 async function ready(page) {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   return page.locator("#rules-input");
 }

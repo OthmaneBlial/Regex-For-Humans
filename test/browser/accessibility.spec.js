@@ -12,7 +12,7 @@ for (const state of ["ready", "error"]) {
   test(`${state} workshop has no automatically detectable WCAG A/AA violation`, async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/?tool=rules&tool=tests&tool=recipes");
     await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
     if (state === "error") {
       const editor = page.getByRole("textbox", { name: "Write your rules" });
@@ -38,35 +38,29 @@ for (const state of ["ready", "error"]) {
 test("reverse translation exposes invalid input and clears stale errors on edit and success", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.getByRole("textbox", { name: "JavaScript regex literal", exact: true });
-  const button = page.locator("#reverse-button");
+  const reverse = page.getByRole("textbox", { name: "Your regex", exact: true });
+  const button = page.locator("#workspace-open");
   const feedback = page.locator("#reverse-feedback");
   const rules = page.locator("#rules-input");
-  const original = await rules.inputValue();
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
   for (const [literal, message] of [
-    ["(", "That is not a valid JavaScript regex"],
     ["/^a(?=ab[])$/u", "Column 8: An empty character class"],
     ["/^(?:😀(?=ab[]))$/u", "Column 12: An empty character class"],
     [String.raw`/\141/`, "This regex uses legacy JavaScript syntax"],
   ]) {
     await reverse.fill(literal);
-    await expect(reverse).toHaveAttribute("aria-invalid", "false");
-    await expect(feedback).toBeHidden();
-    await expect(reverse).not.toHaveAccessibleDescription(new RegExp(message));
     await button.focus();
     await button.press("Enter");
-    await expect(reverse).toHaveAttribute("aria-invalid", "true");
+    // The regex works, but it has no English rules.
+    await expect(reverse).toHaveAttribute("aria-invalid", "false");
     await expect(reverse).toHaveAccessibleDescription(new RegExp(message));
     await expect(feedback).toBeVisible();
     await expect(button).toBeFocused();
     await expect(reverse).toHaveValue(literal);
-    await expect(rules).toHaveValue(original);
+    await expect(rules).toHaveValue("");
     await expect(rules).toHaveAttribute("aria-invalid", "false");
-    await expect(page.locator("#copy-button")).toBeEnabled();
   }
   const invalid = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
   expect(invalid.violations.map((violation) => violation.id)).toEqual([]);
@@ -86,7 +80,7 @@ test("reverse translation exposes invalid input and clears stale errors on edit 
 
 test("workshop reduces toggle motion for reduced-motion preference", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const milliseconds = await page
     .locator(".toggle-track")
     .first()
@@ -99,7 +93,7 @@ test("workshop reduces toggle motion for reduced-motion preference", async ({ pa
 });
 
 test("keyboard can reach the editor, options, copy and test controls", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to workshop" })).toBeFocused();
   await page.getByRole("textbox", { name: "Write your rules" }).focus();
@@ -107,9 +101,13 @@ test("keyboard can reach the editor, options, copy and test controls", async ({ 
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: /Read the syntax/ })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Complex examples ↗", exact: true })).toBeFocused();
+  await expect(page.getByRole("link", { name: "Complex examples", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.locator("#complete-rule")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#rule-builder summary")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#options summary")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.locator("#ignore-case")).toBeFocused();
   await page.keyboard.press("Space");
@@ -117,15 +115,11 @@ test("keyboard can reach the editor, options, copy and test controls", async ({ 
   await page.locator("#copy-button").focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("#copy-button")).toContainText("Copied");
-  const reverse = page.locator("#reverse-translator");
-  const reverseSummary = reverse.locator("summary");
-  await reverseSummary.focus();
-  await page.keyboard.press("Enter");
-  await expect(reverse).toHaveAttribute("open", "");
+  await page.locator("#workspace-input").focus();
   await page.keyboard.press("Tab");
-  await expect(page.locator("#reverse-regex")).toBeFocused();
+  await expect(page.locator("#workspace-kind")).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.locator("#reverse-button")).toBeFocused();
+  await expect(page.locator("#workspace-open")).toBeFocused();
   await page.locator("#match-mode").focus();
   await expect(page.locator("#match-mode")).toBeFocused();
 });
@@ -140,7 +134,7 @@ test("generated regex is a named keyboard stop with horizontal scrolling", async
       },
     });
   });
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
   const output = page.getByRole("region", { name: "Generated JavaScript regex", exact: true });
   const copy = page.locator("#copy-button");
@@ -152,8 +146,6 @@ test("generated regex is a named keyboard stop with horizontal scrolling", async
     for (const width of [viewport.width, 320]) {
       await page.setViewportSize({ width, height: viewport.height });
       await page.locator("#unicode-mode").focus();
-      await page.keyboard.press("Tab");
-      await expect(page.locator("#reverse-translator summary")).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(output).toBeFocused();
       await expect(output).toHaveCSS("outline-style", "solid");
@@ -197,7 +189,7 @@ test("generated regex is a named keyboard stop with horizontal scrolling", async
 });
 
 test("result panel keyboard focus contrasts with its surrounding background", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
   await page.keyboard.press("Tab");
   for (const state of ["ready", "error"]) {
@@ -219,12 +211,16 @@ test("result panel keyboard focus contrasts with its surrounding background", as
       const indicator = await control.evaluate((element) => {
         const { Color, getContrast } = window.axe.commons.color;
         const style = getComputedStyle(element);
-        const surrounding =
-          Number.parseFloat(style.outlineOffset) < 0
-            ? style
-            : getComputedStyle(element.closest(".diagnostic, .result-panel"));
         const outline = new Color().parseString(style.outlineColor);
-        const background = new Color().parseString(surrounding.backgroundColor);
+        const background = new Color();
+        // The nearest painted background is the one the outline is seen on.
+        let surrounding =
+          Number.parseFloat(style.outlineOffset) < 0 ? element : element.parentElement;
+        background.parseString(getComputedStyle(surrounding).backgroundColor);
+        while (background.alpha < 1 && surrounding.parentElement) {
+          surrounding = surrounding.parentElement;
+          background.parseString(getComputedStyle(surrounding).backgroundColor);
+        }
         return {
           visible: element.matches(":focus-visible"),
           width: Number.parseFloat(style.outlineWidth),
@@ -241,7 +237,7 @@ test("result panel keyboard focus contrasts with its surrounding background", as
 });
 
 test("a diagnostic can focus its exact source position from the keyboard", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
   const editor = page.locator("#rules-input");
   for (const [rules, marker, selectionLength] of [
@@ -285,7 +281,7 @@ test("a diagnostic can focus its exact source position from the keyboard", async
 test("source navigation reveals wrapped and middle lines after the caret moves", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
   const editor = page.locator("#rules-input");
   const viewport = page.viewportSize();
@@ -350,7 +346,7 @@ test("source navigation reveals wrapped and middle lines after the caret moves",
 });
 
 test("source navigation reveals its destination in the page viewport", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
   const editor = page.locator("#rules-input");
   const viewport = page.viewportSize();
@@ -398,7 +394,7 @@ test("source navigation reveals its destination in the page viewport", async ({ 
 test("native resize grip enlarges the editor and retains its height through edits and recipes", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -473,7 +469,7 @@ test("example resize heights follow their identities when adding and removing ro
   const viewport = page.viewportSize();
   for (const width of [viewport.width, 320]) {
     await page.setViewportSize({ width, height: viewport.height });
-    await page.goto("/");
+    await page.goto("/?tool=rules&tool=tests&tool=recipes");
     await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
     await page.evaluate(async () => {
       await document.fonts.ready;
@@ -553,39 +549,32 @@ test("skip link focuses the workshop without resetting edited rules", async ({
   page,
   browserName,
 }) => {
-  await page.goto("/?example=line-rule");
+  await page.goto("/?example=line-rule&tool=rules&tool=tests&tool=recipes");
   const editor = page.getByRole("textbox", { name: "Write your rules" });
   await editor.fill('start "XYZ"\nend');
   await page.getByRole("link", { name: "Skip to workshop" }).press("Enter");
-  await expect(page).toHaveURL(/\/\?example=line-rule#main$/u);
+  await expect(page).toHaveURL(/\/\?example=line-rule.*#main$/u);
   await expect(page.locator("#main")).toBeFocused();
   await expect(editor).toHaveValue('start "XYZ"\nend');
   // Safari on macOS includes links and implicit buttons through Option-Tab.
   const forward = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
-  const workspaceActions = page.getByRole("navigation", { name: "Workshop actions" });
-  await expect(page.locator("#workspace-open")).toBeDisabled();
   const firstControls = [
-    page.getByRole("link", { name: "Regex For Humans", exact: true }),
-    page.getByRole("combobox", { name: "Interface language", exact: true }),
-    page.getByRole("combobox", { name: "Theme", exact: true }),
-    page.locator("#workspace-input"),
-    page.locator("#workspace-kind"),
-    ...(await workspaceActions.getByRole("link").all()),
-  ];
+    "#workspace-input",
+    "#workspace-kind",
+    "#workspace-open",
+    "#copy-link",
+  ].map((id) => page.locator(id));
   for (const control of firstControls) {
     await page.keyboard.press(forward);
     await expect(control).toBeFocused();
   }
-  await page.keyboard.press(forward);
-  await expect(page.locator("#rule-builder summary")).toBeFocused();
+  await page.locator("#rule-builder summary").focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("#rule-builder")).toHaveAttribute("open", "");
   await page.keyboard.press("Tab");
   await expect(page.locator("#builder-kind")).toBeFocused();
   await page.keyboard.press(forward);
   await expect(page.locator("#builder-insert")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(editor).toBeFocused();
   await expect(editor).toHaveValue('start "XYZ"\nend');
 });
 
@@ -600,7 +589,7 @@ test("example controls have distinct numbered accessible names after delayed rec
     await route.continue();
   });
   try {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.goto("/?tool=rules&tool=tests&tool=recipes", { waitUntil: "domcontentloaded" });
     await expect.poll(() => typeof release).toBe("function");
     await expect(page.locator("#test-list .test-row")).toHaveCount(0);
     release();
@@ -631,7 +620,7 @@ test("example controls have distinct numbered accessible names after delayed rec
 test("example length limits are visible and described for loaded, added and renumbered fields", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   const limits =
     "Up to 100 examples; 2,048 UTF-16 code units per string. Longer input is kept but cannot be tested. Leave a field blank to test an empty string.";
@@ -659,7 +648,7 @@ test("example length limits are visible and described for loaded, added and renu
 });
 
 test("example descriptions follow matching results and rule repairs", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   const limits = await page.locator("#example-limits").textContent();
   const field = page.locator("#test-list textarea").first();
@@ -717,7 +706,7 @@ test("example descriptions follow matching results and rule repairs", async ({ p
 });
 
 test("removing examples keeps keyboard focus in the example controls", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list .test-row")).toHaveCount(4);
   let remaining = 4;
   for (const number of [2, 3, 2, 1]) {
@@ -747,7 +736,7 @@ test("syntax guide is readable without horizontal overflow or detectable WCAG A/
     if (response.status() >= 400) failedResponses.push(`${response.status()} ${response.url()}`);
   });
   await page.goto("/web/language.html");
-  await expect(page.getByRole("heading", { name: /Say only/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The words of a rule" })).toBeVisible();
   await expect(page.getByRole("table")).toHaveCount(2);
   await expect(page.locator(".guide-table").first()).toContainText(
     "Longest text up to the next rule. s includes line breaks.",
@@ -782,7 +771,7 @@ test("syntax guide is readable without horizontal overflow or detectable WCAG A/
 });
 
 test("the tested build version is visible in the workshop and guide", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator(".build-label")).toBeVisible();
   await expect(page.locator(".build-label")).toHaveText(versionLabel);
   await page.goto("/web/language.html");

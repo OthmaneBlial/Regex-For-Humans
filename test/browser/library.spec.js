@@ -10,7 +10,7 @@ const recipes = JSON.parse(
 test("library filters preserve the workspace and selected recipe through empty results", async ({
   page,
 }) => {
-  await page.goto("/?example=unicode-word");
+  await page.goto("/?example=unicode-word&tool=rules&tool=tests&tool=recipes");
   const rules = await page.locator("#rules-input").inputValue();
   await expect(page.locator("#test-summary")).toHaveText("11 of 11 examples behave as expected");
   await page.locator("#recipe-category").selectOption("unicode-text");
@@ -44,14 +44,6 @@ test("library filters preserve the workspace and selected recipe through empty r
   );
   await expect(page.locator("#recipe-clear")).toBeDisabled();
   if (page.viewportSize().width > 760) {
-    expect(
-      await page
-        .locator(".sidebar")
-        .evaluate(
-          (sidebar) =>
-            sidebar.clientHeight <= innerHeight && sidebar.scrollHeight > sidebar.clientHeight,
-        ),
-    ).toBe(true);
     await page.locator('[data-scenario="replace-word"]').focus();
     await expect(page.locator('[data-scenario="replace-word"]')).toBeInViewport();
   }
@@ -61,7 +53,7 @@ test("translated search, keyboard selection and palette controls keep the DSL in
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   for (const [locale, query] of [
     ["en", "syntax"],
     ["zh-CN", "预发布"],
@@ -100,7 +92,7 @@ test("translated search, keyboard selection and palette controls keep the DSL in
 test("replacement examples preload detailed expectations and survive catalog filtering", async ({
   page,
 }) => {
-  await page.goto("/?example=replace-word");
+  await page.goto("/?example=replace-word&tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("6 of 6 examples behave as expected");
   const row = page.locator("#test-list .test-row").nth(1);
   await row
@@ -136,7 +128,7 @@ test("delayed catalog keeps filters disabled and binds options in the chosen lan
     await route.continue();
   });
   try {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.goto("/?tool=rules&tool=tests&tool=recipes", { waitUntil: "domcontentloaded" });
     await expect(page.locator("#interface-language")).toBeEnabled();
     await expect(page.locator("#recipe-search")).toBeDisabled();
     await expect(page.locator("#recipe-category")).toBeDisabled();
@@ -159,7 +151,7 @@ test("delayed catalog keeps filters disabled and binds options in the chosen lan
 test("everyday search terms and prompts open recipes with their original flags and cases", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   const rules = page.locator("#rules-input");
   await rules.fill("an email address");
@@ -181,7 +173,7 @@ test("the workshop opens everyday phrases with their recipes and cases", async (
     ["split camelcase", "camel-case-split", "7 of 7"],
     ["markdown link", "simple-markdown-link", "7 of 7"],
   ]) {
-    await page.goto("/");
+    await page.goto("/?tool=rules&tool=tests&tool=recipes");
     await expect(page.locator("#recipe-search")).toBeEnabled();
     await page.locator("#workspace-input").fill(prompt);
     await page.locator("#workspace-open").click();

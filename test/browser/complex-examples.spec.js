@@ -16,7 +16,7 @@ for (const [id, cases] of [
   test(`loading ${id} starts the rules, explanation and regex at the beginning`, async ({
     page,
   }) => {
-    await page.goto(`/?example=${id}`);
+    await page.goto(`/?example=${id}&tool=rules&tool=tests&tool=recipes`);
     const editor = page.locator("#rules-input");
     const trace = page.locator("#trace-list");
     const pattern = page.locator(".pattern-box");
@@ -42,11 +42,10 @@ for (const [id, cases] of [
         await recipe.press("Enter");
         await expect(recipe).toBeFocused();
       } else {
-        await page.locator("#reverse-translator summary").click();
         await page
-          .locator("#reverse-regex")
+          .locator("#workspace-input")
           .fill(await page.locator("#regex-output").textContent());
-        await page.locator("#reverse-regex").press("Control+Enter");
+        await page.locator("#workspace-input").press("Control+Enter");
         await expect(editor).toBeFocused();
       }
       expect(
@@ -64,10 +63,8 @@ for (const [id, cases] of [
   });
 }
 
-test("editing and failed translation retain regex and explanation scroll positions", async ({
-  page,
-}) => {
-  await page.goto("/?example=access-log");
+test("editing retains regex and explanation scroll positions", async ({ page }) => {
+  await page.goto("/?example=access-log&tool=rules&tool=tests&tool=recipes");
   const editor = page.locator("#rules-input");
   const trace = page.locator("#trace-list");
   const pattern = page.locator(".pattern-box");
@@ -90,18 +87,6 @@ test("editing and failed translation retain regex and explanation scroll positio
     expect(await trace.evaluate((list) => list.scrollTop)).toBe(previous);
     expect(await pattern.evaluate((box) => box.scrollLeft)).toBe(previousPattern);
   }
-  const rules = await editor.inputValue();
-  const output = await page.locator("#regex-output").textContent();
-  await page.locator("#reverse-translator summary").click();
-  await page.locator("#reverse-regex").fill("/^(?=ab[])Hello$/u");
-  await page.locator("#reverse-regex").press("Control+Enter");
-  await expect(page.locator("#reverse-feedback")).toContainText(
-    "An empty character class has no rule-language equivalent",
-  );
-  await expect(editor).toHaveValue(rules);
-  await expect(page.locator("#regex-output")).toHaveText(output);
-  expect(await trace.evaluate((list) => list.scrollTop)).toBe(previous);
-  expect(await pattern.evaluate((box) => box.scrollLeft)).toBe(previousPattern);
 });
 
 for (const [, id, section] of examples) {
@@ -114,7 +99,7 @@ for (const [, id, section] of examples) {
     const reverse = regexToRules(toRegExp(compiled));
     const rebuilt = compile(reverse.rules, { flags: reverse.flags });
     const preloaded = id !== "multiline-order";
-    await page.goto(preloaded ? `/?example=${id}` : "/");
+    await page.goto(preloaded ? `/?example=${id}` : "/?tool=rules&tool=tests&tool=recipes");
     await expect(page.locator("#test-list textarea")).toHaveCount(preloaded ? cases.length : 4);
     if (preloaded) {
       await expect(page.locator("#rules-input")).toHaveValue(rules);
@@ -134,9 +119,11 @@ for (const [, id, section] of examples) {
 
     for (const translated of [false, true]) {
       if (translated) {
-        await page.locator("#reverse-translator summary").click();
-        await page.locator("#reverse-regex").fill(`/${compiled.source}/${compiled.flags}`);
-        await page.locator("#reverse-regex").press("Control+Enter");
+        // The same regex keeps the rules that made it, so start from another one.
+        await page.locator("#workspace-input").fill("/x/u");
+        await expect(editor).toHaveValue('"x"');
+        await page.locator("#workspace-input").fill(`/${compiled.source}/${compiled.flags}`);
+        await page.locator("#workspace-input").press("Control+Enter");
         await expect(editor).toHaveValue(reverse.rules);
         await expect(editor).toBeFocused();
         await expect(page.locator("#regex-output")).toHaveText(

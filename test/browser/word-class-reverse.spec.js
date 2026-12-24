@@ -14,7 +14,7 @@ test("complete word classes and partial unions preserve native matching and reco
       },
     });
   });
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   const native = await page.evaluate(async () => {
     const { compile, regexToRules, toRegExp } = await import(new URL("./index.js", location.href));
@@ -65,8 +65,7 @@ test("complete word classes and partial unions preserve native matching and reco
     return { variants, failures };
   });
   expect(native).toEqual({ variants: 64, failures: [] });
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   const editor = page.locator("#rules-input");
   const output = page.locator("#regex-output");
   const sample = page.locator("#test-list textarea").first();
@@ -79,7 +78,7 @@ test("complete word classes and partial unions preserve native matching and reco
   ]) {
     const anchor = flags.includes("m") ? "line " : "";
     await reverse.fill(`/^[${body}]{2,4}$/${flags}`);
-    await page.locator("#reverse-button").click();
+    await page.locator("#workspace-open").click();
     await expect(editor).toHaveValue(`${anchor}start\nbetween 2 and 4 ${phrase}\n${anchor}end`);
     await expect(output).toHaveText(`/^\\${token}{2,4}$/${flags}`);
     await expect(reverse).toHaveAttribute("aria-invalid", "false");
@@ -96,7 +95,7 @@ test("complete word classes and partial unions preserve native matching and reco
     ["^A-Za-z0-9_é", "😀😀", "éé"],
   ]) {
     await reverse.fill(`/^[${body}]{2,4}$/u`);
-    await page.locator("#reverse-button").click();
+    await page.locator("#workspace-open").click();
     await expect(reverse).toHaveAttribute("aria-invalid", "false");
     await expect(editor).toHaveValue(/character class/u);
     await sample.fill(accepted);
@@ -104,18 +103,13 @@ test("complete word classes and partial unions preserve native matching and reco
     await sample.fill(rejected);
     await expect(result).toHaveText("! No match");
   }
-  const previousRules = await editor.inputValue();
-  const previousOutput = await output.textContent();
   for (const literal of ["/^ab[]{2,4}$/u", "/^(?:😀)ab[]$/u", "/^A(?=ab[])$/u"]) {
     await reverse.fill(literal);
-    await page.locator("#reverse-button").click();
-    await expect(reverse).toHaveAttribute("aria-invalid", "true");
+    await page.locator("#workspace-open").click();
     await expect(page.locator("#reverse-feedback")).toContainText(
       "An empty character class has no rule-language equivalent.",
     );
-    await expect(editor).toHaveValue(previousRules);
-    await expect(output).toHaveText(previousOutput);
-    await expect(page.locator("#copy-button")).toBeEnabled();
+    await expect(editor).toHaveValue("");
     await page.locator("#reverse-error").click();
     await expect(reverse).toBeFocused();
     expect(
@@ -125,7 +119,7 @@ test("complete word classes and partial unions preserve native matching and reco
     ).toBe("[");
   }
   await reverse.fill("/^[_0-9a-zA-Z]{2,4}$/iu");
-  await page.locator("#reverse-button").click();
+  await page.locator("#workspace-open").click();
   await expect(editor).toHaveValue("start\nbetween 2 and 4 word\nend");
   await expect(output).toHaveText("/^\\w{2,4}$/iu");
   await expect(page.locator("#reverse-feedback")).toContainText("Translated");

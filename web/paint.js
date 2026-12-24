@@ -28,10 +28,9 @@ export function paintKeys({ fragments, phrases }) {
 const fragmentAt = ({ fragments }, at) =>
   fragments.findLastIndex(({ start, end }) => start <= at && at < end);
 
-/** The pattern, cut into its parts. @param {RegexReading} reading @returns {Stretch[]} */
-export function patternStretches(reading) {
-  const { source, fragments, notes } = reading;
-  const keys = paintKeys(reading);
+/** The pattern, cut into its parts. @param {import('../index.d.ts').RegexExplanation & {notes?: {start?: number, end?: number}[]}} reading @returns {Stretch[]} */
+export function patternStretches({ source, fragments, notes = [], phrases }) {
+  const keys = paintKeys({ fragments, phrases });
   /** @type {Stretch[]} */
   const stretches = [];
   let at = 0;

@@ -6,8 +6,8 @@ test("find and replace previews named fields and copies the selected format", as
   page,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/");
-  await page.getByRole("link", { name: "Replace", exact: true }).click();
+  await page.goto("/?tool=rules&tool=tests");
+  await page.locator("#replace-text > summary").click();
   const tool = page.locator("#replace-text");
   await tool
     .getByRole("combobox", { name: "Start from a replacement" })

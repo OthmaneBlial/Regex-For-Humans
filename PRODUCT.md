@@ -10,23 +10,23 @@ web
 
 ## Users
 
-JavaScript and TypeScript developers who need a regular expression now: to validate a field, pull fields out of a log line, or understand a regex someone else wrote. They know what they want to match but do not remember the syntax, or they distrust a pattern they cannot read. They meet the project on its GitHub README, on npm, or on the GitHub Pages site.
+Developers who meet a regex they cannot read: in a review, in old code, in an answer from a coding agent, in a config file. They write JavaScript, TypeScript, Python, PHP, Go, Java, C#, Ruby or Rust. They want to know what it says, whether it is right, and whether it can hang. They find the project through a search, GitHub, npm or a coworker's link.
 
 ## Product Purpose
 
-Regex For Humans compiles short controlled-English rules (`start`, `4 digits`, `"-"`, `capture "month" { … }`) into a native JavaScript `RegExp`, and translates a supported regex back into those rules. Two jobs: **write my regex** and **explain my regex**. Success is a visitor who installs the package or uses the workshop because they understood, in seconds, what it does to their own pattern *(inferred: "people should install it to write my regex or explain my regex")*.
+Regex For Humans reads a regex written for any of eight engines and says it in one sentence, shows what it matches, names the classic mistakes and finds a text that makes it hang. It also compiles short English rules into a regex. Success is a visitor who understands their own pattern in seconds, then installs it where they meet the next one.
 
 ## Positioning
 
-A deterministic compiler, not AI: the same rules always give the same regex, and every rule maps to one visible fragment of the output. It runs locally (library, CLI, static workshop) with no service, no telemetry and no dependency. The reverse direction (regex → rules) is checked by recompiling.
+A parser and fixed rules, not a language model: the same regex always gives the same reading. It runs locally (library, command line, MCP server, editor, browser) with no service, no telemetry and no dependency. When tests run on another engine than the one the pattern was written for, it says so.
 
 ## Operating Context
 
-Used in an editor, a terminal (`npx regex-for-humans`), or the browser workshop at `/workshop/`. The homepage and README are where people decide whether to try it.
+Used on the site, in the workshop at `/workshop/`, in a terminal (`npx regex-for-humans`), in VS Code, in a coding agent (`--mcp`) and in pull requests. The homepage and README are where people decide whether to try it.
 
 ## Capabilities and Constraints
 
-- Library `compile()`, `toRegExp()`, `explain()`, `regexToRules()`, `analyze()`, `exportRegex()`, `toSVG()`; The source CLI reads a regex in one command. The workshop includes recipe search, mismatch checks, verified pattern review, sharing, captures, replacement and four interface languages.
+- Library `read()`, `compile()`, `toRegExp()`, `explain()`, `regexToRules()`, `analyze()`, `exportRegex()`, `toSVG()`; The command line reads a regex in one command. The workshop includes recipe search, mismatch checks, verified pattern review, sharing, captures, replacement and four interface languages.
 - Reverse translation accepts common JavaScript patterns as pasted. Editable rules use Unicode mode and flag possible differences from legacy matching.
 - The [recipe catalog](docs/RECIPES.md) includes shape checks and range-checked versions for IPv4, 24-hour time and calendar dates. The IPv4 shape accepts `999.999.999.999`.
 - See [npm versions](https://www.npmjs.com/package/regex-for-humans?activeTab=versions) for the published package. GitHub Pages site is published from the `OthmaneBlial.github.io` repository under `Regex-For-Humans/`.

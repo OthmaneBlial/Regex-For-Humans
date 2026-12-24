@@ -20,7 +20,7 @@ test("oversized rules skip counting and keep error navigation within the source 
       ),
     });
   });
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   const editor = page.locator("#rules-input");
   const counter = page.locator("#rule-count");

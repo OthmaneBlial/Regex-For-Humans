@@ -5,7 +5,7 @@ import { draftStorageKey } from "../../web/fixtures.js";
 test.describe.configure({ timeout: 90_000 });
 
 async function ready(page) {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   return page.locator("#rules-input");
 }
@@ -96,9 +96,8 @@ test("regex and fixture imports and recipe changes preserve rule history without
   const editor = await ready(page);
   const original = 'start\n"😀"\nend';
   await editor.fill(original);
-  await page.locator("#reverse-translator > summary").click();
-  await page.locator("#reverse-regex").fill("/(?<word>A)\\k<word>/iu");
-  await page.locator("#reverse-button").click();
+  await page.locator("#workspace-input").fill("/(?<word>A)\\k<word>/iu");
+  await page.locator("#workspace-open").click();
   const translated = await editor.inputValue();
   await history(editor, "undo", original);
   await expect(page.locator("#ignore-case")).toBeChecked();

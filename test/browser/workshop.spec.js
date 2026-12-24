@@ -10,11 +10,10 @@ const scenarios = JSON.parse(
 test("supported JavaScript regexes translate into editable rules and keep their flags", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.getByRole("textbox", { name: "JavaScript regex literal", exact: true });
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
+  const reverse = page.getByRole("textbox", { name: "Your regex", exact: true });
   await reverse.fill("/^[A-Z]{2}-\\d{3,}$/isu");
-  await page.getByRole("button", { name: "Translate to rules", exact: true }).click();
+  await page.getByRole("button", { name: "Edit as rules", exact: true }).click();
 
   await expect(page.locator("#rules-input")).toHaveValue(
     'start\n2 uppercase letter\n"-"\nat least 3 digit\nend',
@@ -31,9 +30,8 @@ test("supported JavaScript regexes translate into editable rules and keep their 
 test("reverse translation keeps empty negative classes and ordinary dots distinct", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
+  const reverse = page.locator("#workspace-input");
   const rules = page.locator("#rules-input");
   const example = page.locator("#test-list textarea").first();
   const result = page.locator("#test-list .test-result").first();
@@ -55,67 +53,41 @@ test("reverse translation keeps empty negative classes and ordinary dots distinc
   await expect(result).toHaveText("! No match");
 });
 
-test("translation confirmation follows the current rules and options", async ({ page }) => {
-  await page.goto("/");
+test("a reason that a regex has no rules leaves with that regex", async ({ page }) => {
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   const feedback = page.locator("#reverse-feedback");
-  for (const action of ["rules", "ignore-case", "dot-all", "recipe"]) {
-    await reverse.fill("/^Hello$/u");
+  for (const action of ["rules", "recipe"]) {
+    await reverse.fill("/^(?=ab[])Hello$/u");
     await reverse.press("Control+Enter");
-    await expect(feedback).toHaveText("Translated. Review the rules and test your examples.");
     await expect(feedback).toBeVisible();
-
-    await page.locator("#test-list textarea").first().fill("Hello");
-    await expect(page.locator("#test-list .test-result").first()).toHaveText(
-      '✓ Matched "Hello" at 0',
+    await expect(reverse).toHaveAccessibleDescription(
+      /An empty character class has no rule-language equivalent/,
     );
-    await page.locator("#match-mode").selectOption("search");
-    await expect(feedback).toBeVisible();
-
-    if (action === "rules") await page.locator("#rules-input").fill('start\n"Hi"\nend');
-    else if (action === "recipe")
+    await page.locator("#reverse-error").press("Enter");
+    await expect(reverse).toBeFocused();
+    expect(await reverse.evaluate((field) => [field.selectionStart, field.selectionEnd])).toEqual([
+      7, 8,
+    ]);
+    if (action === "rules") {
+      await page.locator("#rules-input").fill('start\n"Hi"\nend');
+      await expect(reverse).toHaveValue("/^Hi$/u");
+    } else {
       await page.getByRole("button", { name: "Read a complex artifact manifest" }).press("Enter");
-    else await page.locator(`#${action}`).check();
+      await expect(page.locator('#test-list .test-row[data-result="pass"]')).toHaveCount(9);
+    }
     await expect(feedback).toBeHidden();
-    await expect(feedback).toHaveText("");
-    await expect(reverse).toHaveValue("/^Hello$/u");
-    await expect(reverse).toHaveAttribute("aria-invalid", "false");
     await expect(page.locator("#reverse-error")).toBeHidden();
-    await expect(reverse).toHaveAccessibleDescription(/Ctrl\/Cmd \+ Enter/);
-    await expect(reverse).not.toHaveAccessibleDescription(/Translated/);
   }
-
-  await reverse.fill("/^(?=ab[])Hello$/u");
-  await reverse.press("Control+Enter");
-  const error = await feedback.textContent();
-  await page.locator("#rules-input").fill('start\n"Hi"\nend');
-  await page.locator("#ignore-case").check();
-  await page.locator("#dot-all").check();
-  await page.getByRole("button", { name: "Read a complex artifact manifest" }).press("Enter");
-  await expect(feedback).toBeVisible();
-  await expect(feedback).toHaveText(error);
-  await expect(reverse).toHaveAttribute("aria-invalid", "true");
-  await expect(reverse).toHaveValue("/^(?=ab[])Hello$/u");
-  await expect(reverse).toHaveAccessibleDescription(
-    /An empty character class has no rule-language equivalent/,
-  );
-  await page.locator("#reverse-error").press("Enter");
-  await expect(reverse).toBeFocused();
-  expect(await reverse.evaluate((field) => [field.selectionStart, field.selectionEnd])).toEqual([
-    7, 8,
-  ]);
-  await expect(page.locator('#test-list .test-row[data-result="pass"]')).toHaveCount(9);
 });
 
-test("Control and Meta Enter translate regexes without replacing edits on failure", async ({
+test("Control and Meta Enter open the rules and stay in the regex when there are none", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   const rules = page.locator("#rules-input");
   const output = page.locator("#regex-output");
   for (const modifier of ["Control", "Meta"]) {
@@ -137,31 +109,23 @@ test("Control and Meta Enter translate regexes without replacing edits on failur
     await reverse.press(`${modifier}+Enter`);
     await expect(reverse).toBeFocused();
     await expect(reverse).toHaveValue("/^(?=😀ab[])😀AB$/isu");
-    await expect(reverse).toHaveAttribute("aria-invalid", "true");
     await expect(page.locator("#reverse-feedback")).toContainText(
       "An empty character class has no rule-language equivalent",
     );
-    await expect(rules).toHaveValue('start\n"😀AB"\nend');
-    await expect(output).toHaveText(literal);
-    await expect(page.locator("#ignore-case")).toBeChecked();
-    await expect(page.locator("#dot-all")).toBeChecked();
-    await expect(page.locator("#copy-button")).toBeEnabled();
+    await expect(rules).toHaveValue("");
   }
-  await expect(page.locator("#reverse-button")).toHaveAttribute(
+  await expect(page.locator("#workspace-open")).toHaveAttribute(
     "aria-keyshortcuts",
     "Control+Enter Meta+Enter",
   );
-  await expect(reverse).toHaveAccessibleDescription(/Ctrl\/Cmd \+ Enter/);
 });
 
-test("ordinary Enter, extra modifiers and IME composition do not translate regexes", async ({
+test("ordinary Enter, extra modifiers and IME composition stay in the regex field", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
-  const rules = await page.locator("#rules-input").inputValue();
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   await reverse.fill("/^OTHER$/u");
   const composing = await reverse.evaluate((field) => {
     const event = new KeyboardEvent("keydown", {
@@ -184,18 +148,15 @@ test("ordinary Enter, extra modifiers and IME composition do not translate regex
     "Control+Alt+Enter",
   ]) {
     await reverse.press(key);
-    await expect(page.locator("#rules-input")).toHaveValue(rules);
-    await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
-    await expect(page.locator("#reverse-feedback")).toBeHidden();
+    await expect(reverse).toBeFocused();
   }
   expect(await reverse.inputValue()).toContain("\n");
 });
 
 test("leading-zero code-point escapes translate and match in the workshop", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   const editor = page.locator("#rules-input");
   const sample = page.locator("#test-list textarea").first();
   const result = page.locator("#test-list .test-result").first();
@@ -229,7 +190,7 @@ test("leading-zero code-point escapes translate and match in the workshop", asyn
     ],
   ]) {
     await reverse.fill(literal);
-    await page.locator("#reverse-button").click();
+    await page.locator("#workspace-open").click();
     await expect(reverse).toHaveValue(literal);
     await expect(reverse).toHaveAttribute("aria-invalid", "false");
     await expect(editor).toHaveValue(rules);
@@ -246,7 +207,7 @@ test("leading-zero code-point escapes translate and match in the workshop", asyn
 test("the browser API accepts a genuine regex from an iframe without changing its state", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   const results = await page.evaluate(async () => {
     const { compile, regexToRules, toRegExp } = await import("/index.js");
@@ -321,10 +282,9 @@ test("the browser API accepts a genuine regex from an iframe without changing it
 test("equivalent letter and hex range orders become editable rules with the same matching", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   const editor = page.locator("#rules-input");
   const sample = page.locator("#test-list textarea").first();
   const result = page.locator("#test-list .test-result").first();
@@ -340,7 +300,7 @@ test("equivalent letter and hex range orders become editable rules with the same
   ]) {
     const literal = `/^[${body}]{2,3}$/isu`;
     await reverse.fill(literal);
-    await page.locator("#reverse-button").click();
+    await page.locator("#workspace-open").click();
     await expect(reverse).toHaveValue(literal);
     await expect(reverse).toHaveAttribute("aria-invalid", "false");
     await expect(editor).toHaveValue(`start\nbetween 2 and 3 ${phrase}\nend`);
@@ -353,7 +313,7 @@ test("equivalent letter and hex range orders become editable rules with the same
     await expect(result).toHaveText("! No match");
   }
   await reverse.fill("/^[a-z0-9]{2}$/u");
-  await page.locator("#reverse-button").click();
+  await page.locator("#workspace-open").click();
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
   await expect(editor).toHaveValue(
     'start\n2 character class: range "a" to "z", range "0" to "9"\nend',
@@ -364,12 +324,11 @@ test("equivalent letter and hex range orders become editable rules with the same
 });
 
 test("literal edge hyphens translate and ranges preserve native classes", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   const editor = page.locator("#rules-input");
-  const button = page.locator("#reverse-button");
+  const button = page.locator("#workspace-open");
   const sample = page.locator("#test-list textarea").first();
   const result = page.locator("#test-list .test-result").first();
   for (const [literal, rules, source, positive, negative] of [
@@ -425,20 +384,17 @@ test("literal edge hyphens translate and ranges preserve native classes", async 
 test("control-letter escapes become visible rules and invalid control escapes preserve edits", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   const editor = page.locator("#rules-input");
-  const button = page.locator("#reverse-button");
+  const button = page.locator("#workspace-open");
   const original = await editor.inputValue();
-  for (const literal of [String.raw`/^\c0$/u`, String.raw`/^[\c_]$/u`, String.raw`/^\cK$/u`]) {
+  for (const literal of [String.raw`/^\c0$/u`, String.raw`/^\cK$/u`]) {
     await reverse.fill(literal);
-    await button.press("Enter");
+    await expect(button).toBeDisabled();
     await expect(reverse).toHaveAttribute("aria-invalid", "true");
-    await expect(page.locator("#reverse-feedback")).toHaveText(
-      "That is not a valid JavaScript regex literal.",
-    );
+    await expect(page.locator(".sentence")).toHaveAttribute("data-state", "error");
     await expect(editor).toHaveValue(original);
   }
   const sample = page.locator("#test-list textarea").first();
@@ -479,15 +435,14 @@ test("control-letter escapes become visible rules and invalid control escapes pr
 test("alternation imports editable choices and still distinguishes a literal pipe", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   const rules = page.locator("#rules-input");
   await rules.fill("start\n3 digits\nend");
   await page.locator("#ignore-case").check();
   await page.locator("#dot-all").check();
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
-  const button = page.locator("#reverse-button");
+  const reverse = page.locator("#workspace-input");
+  const button = page.locator("#workspace-open");
   for (const literal of ["/^a|b$/u", "/^(?:😀|b)$/u", String.raw`/^a\|b|c$/u`]) {
     await reverse.fill(literal);
     await button.press("Enter");
@@ -516,18 +471,15 @@ test("alternation imports editable choices and still distinguishes a literal pip
   await expect(result).toHaveText("! No match");
 });
 
-test("reverse output limits explain the expansion, preserve edits and recover", async ({
-  page,
-}) => {
-  await page.goto("/");
+test("reverse output limits explain the expansion and recover", async ({ page }) => {
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
   const editor = page.locator("#rules-input");
   await editor.fill("start\n3 digits\nend");
   await page.locator("#ignore-case").check();
   await page.locator("#dot-all").check();
   await expect(page.locator("#regex-output")).toHaveText("/^\\d{3}$/isu");
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   const feedback = page.locator("#reverse-feedback");
   for (const [source, limit] of [
     [String.raw`\d`.repeat(201), "200 lines"],
@@ -535,25 +487,15 @@ test("reverse output limits explain the expansion, preserve edits and recover", 
   ]) {
     const literal = `/${source}/u`;
     await reverse.fill(literal);
-    await expect(feedback).toBeHidden();
-    await expect(reverse).toHaveAttribute("aria-invalid", "false");
-    await page.locator("#reverse-button").click();
-    await expect(reverse).toHaveAttribute("aria-invalid", "true");
+    await page.locator("#workspace-open").click();
     await expect(feedback).toHaveText(
-      `Column 1: Translated rules cannot exceed ${limit}. Simplify the regex so its translated rules fit these limits.`,
-    );
-    await expect(reverse).toHaveAccessibleDescription(
-      new RegExp(`Translated rules cannot exceed ${limit}`),
+      `This regex cannot be written as rules. Column 1: Translated rules cannot exceed ${limit}. Simplify the regex so its translated rules fit these limits. Tests, replacement and extraction still work.`,
     );
     await expect(reverse).toHaveValue(literal);
-    await expect(editor).toHaveValue("start\n3 digits\nend");
-    await expect(page.locator("#ignore-case")).toBeChecked();
-    await expect(page.locator("#dot-all")).toBeChecked();
-    await expect(page.locator("#regex-output")).toHaveText("/^\\d{3}$/isu");
-    await expect(page.locator("#copy-button")).toBeEnabled();
+    await expect(editor).toHaveValue("");
   }
   await reverse.fill(String.raw`/^\d{2}$/u`);
-  await page.locator("#reverse-button").click();
+  await page.locator("#workspace-open").click();
   await expect(feedback).toHaveText("Translated. Review the rules and test your examples.");
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
   await expect(editor).toHaveValue("start\n2 digit\nend");
@@ -568,33 +510,14 @@ test("reverse output limits explain the expansion, preserve edits and recover", 
   await expect(result).toHaveText("! No match");
 });
 
-test("regex literals require escaped line breaks and recover without losing edits", async ({
-  page,
-}) => {
-  await page.goto("/");
+test("line breaks inside and around a pasted regex are read as they are", async ({ page }) => {
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
   const editor = page.locator("#rules-input");
-  await editor.fill("start\n3 digits\nend");
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   const feedback = page.locator("#reverse-feedback");
-  const message = "Escape line breaks inside a regex literal, such as `\\n`.";
-  for (const separator of ["\n", "\r", "\r\n", "\u2028", "\u2029"]) {
-    for (const source of [`a${separator}b`, `[a${separator}b]`, `a\\${separator}b`]) {
-      await reverse.fill(`/${source}/u`);
-      const original = await reverse.inputValue();
-      await page.locator("#reverse-button").click();
-      await expect(feedback).toHaveText(message);
-      await expect(reverse).toHaveAttribute("aria-invalid", "true");
-      await expect(reverse).toHaveAccessibleDescription(
-        /Escape line breaks inside a regex literal/,
-      );
-      await expect(reverse).toHaveValue(original);
-      await expect(editor).toHaveValue("start\n3 digits\nend");
-      await expect(page.locator("#regex-output")).toHaveText("/^\\d{3}$/u");
-      await expect(page.locator("#copy-button")).toBeEnabled();
-    }
-  }
+  await reverse.fill("/a\nb/u");
+  await expect(editor).toHaveValue(String.raw`"a\nb"`);
   const example = page.locator("#test-list textarea").first();
   const result = page.locator("#test-list .test-result").first();
   for (const [literal, rules, sample] of [
@@ -604,7 +527,7 @@ test("regex literals require escaped line breaks and recover without losing edit
     [String.raw`/^a\u2029b$/u`, 'start\n"a\\u2029b"\nend', "a\u2029b"],
   ]) {
     await reverse.fill(`\n ${literal} \n`);
-    await page.locator("#reverse-button").click();
+    await page.locator("#workspace-open").click();
     await expect(feedback).toHaveText("Translated. Review the rules and test your examples.");
     await expect(reverse).toHaveAttribute("aria-invalid", "false");
     await expect(editor).toHaveValue(rules);
@@ -616,13 +539,12 @@ test("regex literals require escaped line breaks and recover without losing edit
 });
 
 test("reverse translation keeps escaped emoji whole while testing examples", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
-  await page.locator("#reverse-translator summary").click();
   await page
-    .getByRole("textbox", { name: "JavaScript regex literal", exact: true })
+    .getByRole("textbox", { name: "Your regex", exact: true })
     .fill(String.raw`/^[\uD83D\uDE00]{2}$/u`);
-  await page.getByRole("button", { name: "Translate to rules", exact: true }).click();
+  await page.getByRole("button", { name: "Edit as rules", exact: true }).click();
   await expect(page.locator("#rules-input")).toHaveValue('start\n2 "😀"\nend');
   await expect(page.locator("#regex-output")).toHaveText("/^😀{2}$/u");
   const example = page.locator("#test-list textarea").first();
@@ -641,15 +563,16 @@ async function openBeforeWorkshopAppLoads(page) {
     });
     await route.continue();
   });
-  await page.goto("/", { waitUntil: "commit" });
+  await page.goto("/?tool=rules&tool=tests&tool=recipes", { waitUntil: "commit" });
   await expect.poll(() => typeof release).toBe("function");
+  for (const tool of ["rules-tool", "tests-tool"]) await page.locator(`#${tool} > summary`).click();
   return release;
 }
 
 test("trailing list commas select the separator and recover without changing character data", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   const editor = page.locator("#rules-input");
   for (const prefix of ["one of:", "none of:", "text without:", "between 2 and 4 one of:"]) {
@@ -684,7 +607,7 @@ test("trailing list commas select the separator and recover without changing cha
 test("counted sequences explain replacement items and recover with preserved bounds", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   const editor = page.locator("#rules-input");
   const first = page.locator("#test-list textarea").first();
@@ -729,7 +652,7 @@ test("counted sequences explain replacement items and recover with preserved bou
 test("mixed anchors preserve absolute and line boundaries and recover from duplicate anchors", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   const editor = page.locator("#rules-input");
   const first = page.locator("#test-list textarea").first();
@@ -785,7 +708,7 @@ test("example testing uses the newline-normalized text displayed by native field
       }
     };
   });
-  await page.goto("/?example=filename-shape");
+  await page.goto("/?example=filename-shape&tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("21 of 21 examples behave as expected");
   const inputs = page.locator("#test-list textarea");
   await expect(inputs.last()).toHaveValue("a\nb.txt");
@@ -841,7 +764,7 @@ test("spaces explains whitespace, supports count overrides and recovers from uns
       },
     });
   });
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   const editor = page.locator("#rules-input");
   const first = page.locator("#test-list textarea").first();
@@ -873,7 +796,7 @@ test("spaces explains whitespace, supports count overrides and recovers from uns
   await expect(page.locator("#copy-button")).toContainText("Copied");
   expect(await page.evaluate(() => window.copiedPattern)).toBe("/^\\s{3}$/u");
   const opened = page.waitForEvent("popup");
-  await page.getByRole("link", { name: "Read the syntax ↗", exact: true }).click();
+  await page.getByRole("link", { name: "Read the syntax", exact: true }).click();
   const guide = await opened;
   await expect(guide.getByRole("row").filter({ hasText: /^spaces/u })).toContainText(
     "One or more JavaScript whitespace characters, including tabs and line breaks",
@@ -893,7 +816,7 @@ test("filename shape teaches exclusions, Unicode bounds and editable extensions"
       },
     });
   });
-  await page.goto("/?example=filename-shape");
+  await page.goto("/?example=filename-shape&tool=rules&tool=tests&tool=recipes");
   const recipe = scenarios.find(({ id }) => id === "filename-shape");
   const editor = page.locator("#rules-input");
   await expect(editor).toHaveValue(recipe.rules);
@@ -926,7 +849,7 @@ test("filename shape teaches exclusions, Unicode bounds and editable extensions"
 });
 
 test("empty literals explain how to match empty input and recover", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   const editor = page.locator("#rules-input");
   for (const rules of ['""', '\n  start 3 ""', 'between 0 and 1 ""']) {
@@ -971,7 +894,7 @@ test("phone shape teaches the optional modifier and supports requiring its liter
       },
     });
   });
-  await page.goto("/?example=phone-shape");
+  await page.goto("/?example=phone-shape&tool=rules&tool=tests&tool=recipes");
   const editor = page.locator("#rules-input");
   const rules = 'start\noptional "+"\nbetween 7 and 15 digits\nend';
   await expect(editor).toHaveValue(rules);
@@ -1023,17 +946,13 @@ for (const scenario of scenarios) {
       if (response.status() >= 400) failedResponses.push(`${response.status()} ${response.url()}`);
     });
 
-    await page.goto(`/?example=${scenario.id}`);
-    await expect(page.locator(".local-indicator")).toHaveText("Rules stay local");
+    await page.goto(`/?example=${scenario.id}&tool=rules&tool=tests&tool=recipes`);
     await expect(page.locator("noscript")).toBeHidden();
     await expect(page.locator("#rules-input")).toHaveValue(scenario.rules);
     await expect(page.locator("#recipe-note")).toBeVisible();
     await expect(page.locator("#recipe-note")).toHaveText(scenario.note);
     await expect(page.locator("#rules-input")).toHaveAccessibleDescription(
-      `A controlled language, not a free-form prompt. Read the syntax ↗ · Complex examples ↗ ${scenario.note}`,
-    );
-    await expect(page.locator("#recipe-count")).toHaveText(
-      `01—${String(scenarios.length).padStart(2, "0")}`,
+      `A controlled language, not a free-form prompt. Read the syntax · Complex examples ${scenario.note}`,
     );
     const segments = compile(scenario.rules, { flags: scenario.flags }).segments;
     const trace = page.locator("#trace-list button");
@@ -1109,7 +1028,7 @@ test("time shape explains its limits and supports editing, expectation changes a
       },
     });
   });
-  await page.goto("/?example=time-shape");
+  await page.goto("/?example=time-shape&tool=rules&tool=tests&tool=recipes");
   const scenario = scenarios.find(({ id }) => id === "time-shape");
   const count = scenario.positive.length + scenario.negative.length;
   const editor = page.locator("#rules-input");
@@ -1152,7 +1071,7 @@ test("time shape explains its limits and supports editing, expectation changes a
 test("unsupported quote styles explain the required delimiters and recover after repair", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
   const editor = page.locator("#rules-input");
   for (const [opening, closing] of [
@@ -1193,7 +1112,7 @@ test("unsupported quote styles explain the required delimiters and recover after
 });
 
 test("editing rules reports errors without stale output and recovers", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   const editor = page.getByRole("textbox", { name: "Write your rules" });
   await editor.fill("alphanumeric character");
@@ -1252,7 +1171,7 @@ test("editing rules reports errors without stale output and recovers", async ({ 
 test("incomplete unbounded modifiers explain repairs and recover with correct matching", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
   const editor = page.locator("#rules-input");
   for (const [modifier, message, example] of [
@@ -1287,7 +1206,7 @@ test("incomplete unbounded modifiers explain repairs and recover with correct ma
 });
 
 test("numeric count errors focus their token and recover after a valid edit", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
   const editor = page.locator("#rules-input");
   for (const token of ["-1", "1.5", "1e2", "٣"]) {
@@ -1329,7 +1248,7 @@ test("numeric count errors focus their token and recover after a valid edit", as
 test("manual edits clear the recipe highlight and reselecting restores its short rules", async ({
   page,
 }) => {
-  await page.goto("/?example=line-rule");
+  await page.goto("/?example=line-rule&tool=rules&tool=tests&tool=recipes");
   const editor = page.locator("#rules-input");
   const recipe = page.locator('[data-scenario="line-rule"]');
   await expect(recipe).toHaveAttribute("aria-current", "true");
@@ -1354,15 +1273,17 @@ test("completed checks reuse one worker across edits, options and recipes until 
     window.Worker = class extends NativeWorker {
       constructor(...args) {
         super(...args);
-        window.workerStarts += 1;
+        // The reader has a worker of its own.
+        this.counted = !String(args[0]).includes("race-worker");
+        if (this.counted) window.workerStarts += 1;
       }
       terminate() {
-        window.workerStops += 1;
+        if (this.counted) window.workerStops += 1;
         super.terminate();
       }
     };
   });
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   const initialStarts = await page.evaluate(() => window.workerStarts);
   expect(initialStarts).toBe(1);
@@ -1438,9 +1359,8 @@ test("reverse translation waits for its handler and preserves pasted input and r
   });
   const releaseApp = await openBeforeWorkshopAppLoads(page);
   try {
-    await page.locator("#reverse-translator summary").click();
-    const button = page.locator("#reverse-button");
-    const reverse = page.locator("#reverse-regex");
+    const button = page.locator("#workspace-open");
+    const reverse = page.locator("#workspace-input");
     const literal = String.raw`/^CODE\d{2}$/isu`;
     await expect(button).toBeDisabled();
     await reverse.fill(literal);
@@ -1553,7 +1473,7 @@ test("JavaScript-disabled workshop explains its controls and opens the static sy
       await expect(staticPage.locator("noscript p")).toContainText("needs JavaScript");
       await expect(staticPage.locator("#copy-button")).toBeDisabled();
       await expect(staticPage.locator("#add-example")).toBeDisabled();
-      await expect(staticPage.locator("#reverse-button")).toBeDisabled();
+      await expect(staticPage.locator("#workspace-open")).toBeDisabled();
       await expect(staticPage.locator("#regex-output")).toHaveText(
         "Select a recipe or write a rule",
       );
@@ -1569,7 +1489,7 @@ test("JavaScript-disabled workshop explains its controls and opens the static sy
       await guide.focus();
       await guide.press("Enter");
       await expect(staticPage).toHaveURL(/\/web\/language\.html\?v=[\da-f]{12}$/u);
-      await expect(staticPage.getByRole("heading", { name: /Say only/ })).toBeVisible();
+      await expect(staticPage.getByRole("heading", { name: "The words of a rule" })).toBeVisible();
     }
     expect(failedResponses).toEqual([]);
   } finally {
@@ -1585,7 +1505,7 @@ test("late recipes preserve edits made while loading", async ({ page }) => {
     });
     await route.continue();
   });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.goto("/?tool=rules&tool=tests&tool=recipes", { waitUntil: "domcontentloaded" });
   await expect.poll(() => typeof release).toBe("function");
   const editor = page.locator("#rules-input");
   const rules = 'start "CUSTOM"\nend';
@@ -1619,7 +1539,7 @@ test("failed recipes leave compiler diagnostics and manual editing available", a
     });
     await route.fulfill({ status: 503, body: "Recipes unavailable" });
   });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.goto("/?tool=rules&tool=tests&tool=recipes", { waitUntil: "domcontentloaded" });
   await expect.poll(() => typeof release).toBe("function");
   const editor = page.locator("#rules-input");
   await editor.fill("invalid rule");
@@ -1645,7 +1565,7 @@ test("failed recipes leave compiler diagnostics and manual editing available", a
 });
 
 test("rule counter counts instructions and ignores blank lines", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const counter = page.locator("#rule-count");
   const editor = page.locator("#rules-input");
   await expect(counter).toHaveText("3 rules");
@@ -1656,7 +1576,7 @@ test("rule counter counts instructions and ignores blank lines", async ({ page }
 });
 
 test("trace selection and rule count use the compiler's line separators", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const editor = page.locator("#rules-input");
   for (const separator of ["\n", "\r", "\r\n", "\u2028", "\u2029"]) {
     const rules = ["start", JSON.stringify("A\u2028B\u2029C"), "", "2 digits", "end"].join(
@@ -1676,7 +1596,7 @@ test("trace selection and rule count use the compiler's line separators", async 
 test("rule and example inputs request literal text entry and preserve typed case and punctuation", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   for (const add of [false, true]) {
     if (add) await page.locator("#add-example").click();
@@ -1728,7 +1648,7 @@ test("direction and C1 controls stay visible and surrogate boundaries follow Uni
       },
     });
   });
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   const points = [
     ...Array.from({ length: 32 }, (_, index) => index + 0x80),
@@ -1834,7 +1754,7 @@ test("oversized examples stay intact and stop testing until repaired or removed"
       }
     };
   });
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   await page.locator("#rules-input").fill('start 1000 "aa"\n48 "a"\nend');
   const valid = "a".repeat(2048);
@@ -1920,7 +1840,7 @@ test("oversized examples stay intact and stop testing until repaired or removed"
 });
 
 test("positive and negative examples expose a changed outcome", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   await page
     .getByRole("textbox", { name: /^Example \d+ string$/u })
@@ -1947,7 +1867,7 @@ test("positive and negative examples expose a changed outcome", async ({ page })
 });
 
 test("line-mode sample keeps its newline and changes under full-match mode", async ({ page }) => {
-  await page.goto("/?example=line-rule");
+  await page.goto("/?example=line-rule&tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea").nth(1)).toHaveValue("note\nitem 123");
   await page.locator("#match-mode").selectOption("full");
   await expect(page.locator("#test-summary")).toHaveText("3 of 4 examples behave as expected");
@@ -1958,7 +1878,7 @@ test("line-mode sample keeps its newline and changes under full-match mode", asy
 test("entire string mode backtracks past a partial greedy match and preserves search results", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   const editor = page.locator("#rules-input");
   const sample = page.locator("#test-list textarea").first();
@@ -1985,7 +1905,7 @@ test("entire string mode backtracks past a partial greedy match and preserves se
 });
 
 test("Unicode literals and dot-all behavior are visible in example results", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const editor = page.getByRole("textbox", { name: "Write your rules" });
   const firstSample = page.getByRole("textbox", { name: /^Example \d+ string$/u }).first();
   await editor.fill("any character");
@@ -2001,13 +1921,12 @@ test("Unicode literals and dot-all behavior are visible in example results", asy
 });
 
 test("zero-or-more list explanations agree with direct and reverse matching", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   const editor = page.locator("#rules-input");
   const sample = page.locator("#test-list textarea").first();
   const result = page.locator("#test-list .test-result").first();
   const trace = page.locator("#trace-list button").nth(1);
-  await page.locator("#reverse-translator summary").click();
   for (const [rule, literal, source, explanation, positive, negative] of [
     [
       "zero or more one of: a, b",
@@ -2046,9 +1965,9 @@ test("zero-or-more list explanations agree with direct and reverse matching", as
     await page.locator("#ignore-case").setChecked(literal.endsWith("iu"));
     for (const reverse of [false, true]) {
       if (reverse) {
-        await page.locator("#reverse-regex").fill(literal);
-        await page.locator("#reverse-button").press("Enter");
-        await expect(page.locator("#reverse-regex")).toHaveAttribute("aria-invalid", "false");
+        await page.locator("#workspace-input").fill(literal);
+        await page.locator("#workspace-open").press("Enter");
+        await expect(page.locator("#workspace-input")).toHaveAttribute("aria-invalid", "false");
       }
       await expect(page.locator("#regex-output")).toHaveText(source);
       await expect(trace).toContainText(explanation);
@@ -2063,7 +1982,7 @@ test("zero-or-more list explanations agree with direct and reverse matching", as
 });
 
 test("ignore-case option explains case-insensitive character sets", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await page.getByRole("textbox", { name: "Write your rules" }).fill("one of: K");
   await page.locator("#ignore-case").check();
   await expect(page.locator("#trace-list")).toContainText('One of "K", ignoring case (i).');
@@ -2072,7 +1991,7 @@ test("ignore-case option explains case-insensitive character sets", async ({ pag
 test("hex rules explain single digits, sequences and exact counts in the workshop", async ({
   page,
 }) => {
-  await page.goto("/?example=hex-color");
+  await page.goto("/?example=hex-color&tool=rules&tool=tests&tool=recipes");
   const editor = page.locator("#rules-input");
   const sample = page.locator("#test-list textarea").first();
   for (const [rule, source, text, explanation] of [
@@ -2098,7 +2017,7 @@ test("hex rules explain single digits, sequences and exact counts in the worksho
 test("letter rules show counts, alphabetic matching and Unicode case-folding behavior", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const editor = page.locator("#rules-input");
   const sample = page.locator("#test-list textarea").first();
   for (const [rule, source, text, explanation] of [
@@ -2142,7 +2061,7 @@ test("unsupported assertion contents identify the feature and preserve edited ru
   page,
   context,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   await context.grantPermissions(["clipboard-read", "clipboard-write"], {
     origin: new URL(page.url()).origin,
@@ -2154,9 +2073,7 @@ test("unsupported assertion contents identify the feature and preserve edited ru
   await page.locator("#dot-all").check();
   const output = page.locator("#regex-output");
   await expect(output).toHaveText("/^Saved$/isu");
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
-  const help = await page.locator("#reverse-help").innerText();
+  const reverse = page.locator("#workspace-input");
   for (const [literal, column, message] of [
     ["/^😀(?=ab[])AB/u", 9, "An empty character class has no rule-language equivalent."],
     ["/^(?!ab[])CD/u", 7, "An empty character class has no rule-language equivalent."],
@@ -2165,22 +2082,14 @@ test("unsupported assertion contents identify the feature and preserve edited ru
     ["/^(?:😀(?<=ab[])B)/u", 13, "An empty character class has no rule-language equivalent."],
   ]) {
     await reverse.fill(literal);
-    await expect(reverse).toHaveAttribute("aria-invalid", "false");
-    await expect(page.locator("#reverse-feedback")).toBeHidden();
-    await page.locator("#reverse-button").press("Enter");
-    await expect(reverse).toHaveAttribute("aria-invalid", "true");
-    await expect(reverse).toHaveAccessibleDescription(
-      `${help} Column ${column}: ${message} Supported syntax includes literals, anchors, common character classes, greedy/lazy repetition, nested groups, captures, backward capture references, ordered alternatives, lookahead/lookbehind and d/g/i/m/s/u/v/y flags. Forward/open references are not supported.`,
+    await page.locator("#workspace-open").press("Enter");
+    await expect(page.locator("#reverse-feedback")).toHaveText(
+      `This regex cannot be written as rules. Column ${column}: ${message} Supported syntax includes literals, anchors, common character classes, greedy/lazy repetition, nested groups, captures, backward capture references, ordered alternatives, lookahead/lookbehind and d/g/i/m/s/u/v/y flags. Forward/open references are not supported. Tests, replacement and extraction still work.`,
     );
-    await expect(editor).toHaveValue(rules);
-    await expect(output).toHaveText("/^Saved$/isu");
-    await expect(page.locator("#ignore-case")).toBeChecked();
-    await expect(page.locator("#dot-all")).toBeChecked();
-    await page.locator("#copy-button").click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("/^Saved$/isu");
+    await expect(editor).toHaveValue("");
   }
   await reverse.fill("/^(?:AB){2}$/u");
-  await page.locator("#reverse-button").press("Enter");
+  await page.locator("#workspace-open").press("Enter");
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
   await expect(editor).toHaveValue('start\n2 "AB"\nend');
   await expect(editor).toBeFocused();
@@ -2201,10 +2110,9 @@ test("unsupported assertion contents identify the feature and preserve edited ru
 test("reverse syntax errors select their source character and reveal wrapped or enlarged inputs", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   const jump = page.getByRole("button", { name: "Go to regex error", exact: true });
   const editor = page.locator("#rules-input");
   const original = await editor.inputValue();
@@ -2219,11 +2127,10 @@ test("reverse syntax errors select their source character and reveal wrapped or 
   ]) {
     await reverse.fill(literal);
     await expect(jump).toBeHidden();
-    await page.locator("#reverse-button").press("Enter");
+    await page.locator("#workspace-open").press("Enter");
     await expect(jump).toBeVisible();
-    await expect(jump).toHaveAttribute("aria-controls", "reverse-regex");
-    await expect(reverse).toHaveAttribute("aria-invalid", "true");
-    await expect(editor).toHaveValue(original);
+    await expect(jump).toHaveAttribute("aria-controls", "workspace-input");
+    await expect(editor).toHaveValue("");
     await jump.focus();
     await jump.press("Enter");
     await expect(reverse).toBeFocused();
@@ -2235,17 +2142,13 @@ test("reverse syntax errors select their source character and reveal wrapped or 
         field.value.slice(field.selectionStart, field.selectionEnd),
       ]),
     ).toEqual([position, position + 1, character]);
-    await expect(editor).toHaveValue(original);
-    await expect(page.locator("#copy-button")).toBeEnabled();
-    if (literal.includes("A".repeat(700))) {
-      expect(await reverse.evaluate((field) => field.scrollTop)).toBeGreaterThan(0);
-    }
+    await expect(editor).toHaveValue("");
   }
   await reverse.evaluate((field) => {
     field.style.height = "1400px";
   });
   await reverse.fill("/^😀a(?=ab[])b$/u");
-  await page.locator("#reverse-button").press("Enter");
+  await page.locator("#workspace-open").press("Enter");
   await jump.focus();
   await jump.press("Enter");
   await expect(reverse).toBeFocused();
@@ -2271,13 +2174,12 @@ test("reverse syntax errors select their source character and reveal wrapped or 
   ]) {
     await reverse.fill(literal);
     await expect(jump).toBeHidden();
-    await page.locator("#reverse-button").press("Enter");
-    await expect(reverse).toHaveAttribute("aria-invalid", "true");
+    await page.locator("#workspace-open").press("Enter");
     await expect(jump).toBeHidden();
-    await expect(editor).toHaveValue(original);
+    await expect(editor).toHaveValue("");
   }
   await reverse.fill("/^😀AB$/u");
-  await page.locator("#reverse-button").press("Enter");
+  await page.locator("#workspace-open").press("Enter");
   await expect(jump).toBeHidden();
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
   await expect(editor).toHaveValue('start\n"😀AB"\nend');
@@ -2289,13 +2191,12 @@ test("empty non-capturing groups preserve zero-count matching in full and search
   page,
   context,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   await context.grantPermissions(["clipboard-read", "clipboard-write"], {
     origin: new URL(page.url()).origin,
   });
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   const editor = page.locator("#rules-input");
   const sample = page.locator("#test-list textarea").first();
   const result = page.locator("#test-list .test-result").first();
@@ -2358,7 +2259,7 @@ test("empty non-capturing groups preserve zero-count matching in full and search
   ]) {
     await page.locator("#match-mode").selectOption("full");
     await reverse.fill(literal);
-    await page.locator("#reverse-button").press("Enter");
+    await page.locator("#workspace-open").press("Enter");
     await expect(editor).toHaveValue(rules);
     await expect(editor).toBeFocused();
     await expect(reverse).toHaveAttribute("aria-invalid", "false");
@@ -2380,13 +2281,13 @@ test("empty non-capturing groups preserve zero-count matching in full and search
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(source);
   }
   await reverse.fill("/(?:)*?/u");
-  await page.locator("#reverse-button").press("Enter");
+  await page.locator("#workspace-open").press("Enter");
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
   await expect(editor).toHaveValue("lazy 0 any character");
   await expect(output).toHaveText("/.{0}?/u");
   await expect(page.locator("#copy-button")).toBeEnabled();
   await reverse.fill("/(?:){0,4}/u");
-  await page.locator("#reverse-button").press("Enter");
+  await page.locator("#workspace-open").press("Enter");
   await expect(editor).toHaveValue("0 any character");
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
   await expect(output).toHaveText("/.{0}/u");
@@ -2395,7 +2296,7 @@ test("empty non-capturing groups preserve zero-count matching in full and search
 test("bounded counts show inclusive matches, literal grouping and positioned errors", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   const editor = page.locator("#rules-input");
   const sample = page.locator("#test-list textarea").first();
@@ -2449,17 +2350,16 @@ test("edited constructor and Python patterns retain their copy format", async ({
     });
     document.execCommand = () => false;
   });
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await page.locator("#interface-theme").selectOption("light");
   const editor = page.locator("#rules-input");
   await expect(editor).toHaveValue(/3 digits/u);
-  const reverse = page.locator("#reverse-regex");
-  const interpret = page.locator("#reverse-button");
-  await page.locator("#reverse-translator summary").click();
+  const reverse = page.locator("#workspace-input");
+  const interpret = page.locator("#workspace-open");
   await reverse.fill(String.raw`new RegExp("^\\d{3}$")`);
   await interpret.click();
   await editor.fill("start\n4 digits\nend");
-  await page.getByRole("button", { name: "Copy RegExp constructor ↗" }).click();
+  await page.getByRole("button", { name: "Copy RegExp constructor" }).click();
   await expect
     .poll(() => page.evaluate(() => window.copiedPattern))
     .toBe(String.raw`new RegExp("^\\d{4}$", "u")`);
@@ -2468,7 +2368,7 @@ test("edited constructor and Python patterns retain their copy format", async ({
   await interpret.click();
   await editor.fill("start\n3 uppercase letters\nend");
   const python = String.raw`r"\A[A-Z]{3}\Z"`;
-  const copy = page.getByRole("button", { name: "Copy Python string ↗" });
+  const copy = page.getByRole("button", { name: "Copy Python string" });
   await copy.click();
   await expect.poll(() => page.evaluate(() => window.copiedPattern)).toBe(python);
 
@@ -2518,12 +2418,12 @@ test("edited constructor and Python patterns retain their copy format", async ({
   await page.locator("#workspace-input").fill('start\n"A"\nend');
   await page.locator("#workspace-kind").selectOption("rules");
   await page.locator("#workspace-open").click();
-  await page.getByRole("button", { name: "Copy regex ↗" }).click();
+  await page.getByRole("button", { name: "Copy regex" }).click();
   await expect.poll(() => page.evaluate(() => window.copiedPattern)).toBe("/^A$/u");
 });
 
 test("copy button places the real generated regex on the clipboard", async ({ page, context }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await context.grantPermissions(["clipboard-read", "clipboard-write"], {
     origin: new URL(page.url()).origin,
   });
@@ -2533,16 +2433,16 @@ test("copy button places the real generated regex on the clipboard", async ({ pa
   expect(copied).toBe("/^ABC\\d{3}$/u");
   await page.locator("#rules-input").fill(`start\n${JSON.stringify("\ud800")}\nend`);
   await expect(page.locator("#regex-output")).toHaveText("/^\\u{d800}$/u");
-  expect(await page.locator("#copy-button").textContent()).toBe("Copy regex ↗");
+  expect(await page.locator("#copy-button").textContent()).toBe("Copy regex");
   await page.locator("#copy-button").click();
   await expect(page.locator("#copy-button")).toContainText("Copied");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("/^\\u{d800}$/u");
   await page.locator("#ignore-case").check();
-  expect(await page.locator("#copy-button").textContent()).toBe("Copy regex ↗");
+  expect(await page.locator("#copy-button").textContent()).toBe("Copy regex");
   await page.locator("#copy-button").click();
   await expect(page.locator("#copy-button")).toContainText("Copied");
   await page.locator('[data-scenario="excluded-characters"]').click();
-  expect(await page.locator("#copy-button").textContent()).toBe("Copy regex ↗");
+  expect(await page.locator("#copy-button").textContent()).toBe("Copy regex");
 });
 
 test("repeated copies keep feedback until the latest copy expires", async ({ page }) => {
@@ -2551,7 +2451,7 @@ test("repeated copies keep feedback until the latest copy expires", async ({ pag
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => {} } });
   });
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
   const button = page.locator("#copy-button");
   await button.click();
@@ -2562,7 +2462,7 @@ test("repeated copies keep feedback until the latest copy expires", async ({ pag
   await page.clock.fastForward(900);
   expect(await button.textContent()).toBe("Copied ✓");
   await page.clock.fastForward(1000);
-  await expect(button).toHaveText("Copy regex ↗");
+  await expect(button).toHaveText("Copy regex");
 });
 
 for (const latestSucceeded of [true, false]) {
@@ -2585,7 +2485,7 @@ for (const latestSucceeded of [true, false]) {
         return false;
       };
     });
-    await page.goto("/");
+    await page.goto("/?tool=rules&tool=tests&tool=recipes");
     await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
     const button = page.locator("#copy-button");
     await button.click();
@@ -2611,10 +2511,10 @@ for (const latestSucceeded of [true, false]) {
       await page.clock.fastForward(1200);
       await expect(button).toHaveText("Copied ✓");
       await page.clock.fastForward(101);
-      await expect(button).toHaveText("Copy regex ↗");
+      await expect(button).toHaveText("Copy regex");
     } else {
       await expect(page.locator("#diagnostic")).toContainText("The pattern is selected");
-      await expect(button).toHaveText("Copy regex ↗");
+      await expect(button).toHaveText("Copy regex");
       expect(await page.evaluate(() => window.getSelection().toString())).toBe("/^ABC\\d{3}$/u");
     }
   });
@@ -2640,7 +2540,7 @@ for (const timeout of [false, true]) {
         return false;
       };
     });
-    await page.goto("/");
+    await page.goto("/?tool=rules&tool=tests&tool=recipes");
     await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
     const button = page.locator("#copy-button");
     const input = page.locator("#test-list textarea").first();
@@ -2683,7 +2583,7 @@ test("a stalled workshop copy clears old confirmation, keeps fallback focus and 
     });
     document.execCommand = () => false;
   });
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
   const button = page.locator("#copy-button");
   await button.click();
@@ -2691,13 +2591,13 @@ test("a stalled workshop copy clears old confirmation, keeps fallback focus and 
   await expect(button).toHaveText("Copied ✓");
   await page.clock.fastForward(200);
   await button.press("Enter");
-  await expect(button).toHaveText("Copy regex ↗");
+  await expect(button).toHaveText("Copy regex");
   await page.clock.fastForward(1001);
   await expect(page.locator("#diagnostic")).toContainText("The pattern is selected");
   await expect(button).toBeFocused();
   expect(await page.evaluate(() => window.getSelection().toString())).toBe("/^ABC\\d{3}$/u");
   await page.evaluate(() => window.copyRequests[1].resolve());
-  await expect(button).toHaveText("Copy regex ↗");
+  await expect(button).toHaveText("Copy regex");
   await expect(page.locator("#diagnostic")).toBeVisible();
   await button.press("Enter");
   await page.evaluate(() => window.copyRequests[2].resolve());
@@ -2717,7 +2617,7 @@ for (const copied of [true, false]) {
         return copied;
       };
     }, copied);
-    await page.goto("/");
+    await page.goto("/?tool=rules&tool=tests&tool=recipes");
     await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
     const button = page.locator("#copy-button");
     await button.focus();
@@ -2748,7 +2648,7 @@ for (const success of [true, false]) {
       });
       document.execCommand = () => false;
     }, success);
-    await page.goto("/");
+    await page.goto("/?tool=rules&tool=tests&tool=recipes");
     await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
     await page.locator("#copy-button").click();
     const editor = page.locator("#rules-input");
@@ -2777,10 +2677,10 @@ for (const success of [true, false]) {
 }
 
 test("syntax link opens the local rendered guide", async ({ page, context }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const complexUrl =
     "https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/COMPLEX-EXAMPLES.md";
-  await expect(page.getByRole("link", { name: "Complex examples ↗", exact: true })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Complex examples", exact: true })).toHaveAttribute(
     "href",
     complexUrl,
   );
@@ -2791,7 +2691,7 @@ test("syntax link opens the local rendered guide", async ({ page, context }) => 
   await guide.waitForLoadState();
   await expect(
     guide.getByRole("link", {
-      name: "four complex examples with complete explanations ↗",
+      name: "four complex examples with complete explanations",
       exact: true,
     }),
   ).toHaveAttribute("href", complexUrl);
@@ -2808,7 +2708,7 @@ test("syntax link opens the local rendered guide", async ({ page, context }) => 
   await expect(guide.getByRole("heading", { name: "Match one thing" })).toBeVisible();
   await expect(guide.locator("#atoms")).toContainText("[A-Za-z]");
   await expect(guide.locator("#atoms")).toContainText("K");
-  await expect(guide.locator(".guide-hero .hero-copy")).toContainText("Use short rules.");
+  await expect(guide.locator(".guide-title")).toContainText("one short English line");
   await expect(guide.getByText(/They reject a final line break/u)).toBeVisible();
   await expect(guide.locator("#repetition tbody tr").first()).toContainText("3 <item>");
   await expect(guide.locator("#repetition tbody tr").nth(1)).toContainText(
@@ -2821,7 +2721,7 @@ test("syntax link opens the local rendered guide", async ({ page, context }) => 
   ]) {
     await expect(guide.getByRole("row").filter({ hasText: form })).toContainText(source);
   }
-  await guide.getByRole("link", { name: "Regex → rules", exact: true }).click();
+  await guide.getByRole("link", { name: "From a regex", exact: true }).click();
   await expect(
     guide.getByRole("heading", { name: "Translate an existing regex", exact: true }),
   ).toBeInViewport();
@@ -2837,7 +2737,7 @@ test("syntax link opens the local rendered guide", async ({ page, context }) => 
 });
 
 test("empty rules prompt for input without marking the examples as errors", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   const editor = page.locator("#rules-input");
   for (const rules of ["", "\n \t\r\n\u2028 "]) {
@@ -2866,24 +2766,17 @@ test("empty rules prompt for input without marking the examples as errors", asyn
 test("workshop reads the original even when translation cannot replace the rules", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const editor = page.locator("#rules-input");
-  const original = await editor.inputValue();
-  await page.locator("#reverse-translator > summary").click();
-  const field = page.locator("#reverse-regex");
+  const field = page.locator("#workspace-input");
   await field.fill(String.raw`const letter = new RegExp("^\\141$");`);
-  await page.locator("#reverse-button").click();
-  await expect(page.locator("#reverse-reading-summary")).toHaveText('The whole text must be "a".');
-  await expect(editor).toHaveValue(original);
-  await expect(page.locator("#reverse-reading-fragments code")).toHaveText([
-    "^",
-    String.raw`\141`,
-    "$",
-  ]);
+  await page.locator("#workspace-open").click();
+  await expect(page.locator(".sentence")).toHaveText('The whole text must be "a".');
+  await expect(editor).toHaveValue("");
+  await expect(page.locator(".reader-parts code")).toHaveText(["^", String.raw`\141`, "$"]);
   await field.fill(String.raw`pin = r'^\d{4}$'`);
-  await page.locator("#reverse-button").click();
-  await expect(page.locator("#reverse-reading-summary")).toHaveText(
-    "The whole text must be 4 digits. Read as JavaScript.",
-  );
+  await page.locator("#workspace-open").click();
+  await expect(page.locator(".sentence")).toHaveText("The whole text must be 4 digits.");
+  await expect(page.locator(".reader-detected")).toHaveText("Detected: Python");
   await expect(editor).toHaveValue("start\n4 digit\nend");
 });

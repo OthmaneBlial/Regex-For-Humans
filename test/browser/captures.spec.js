@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("date captures expose native values and keyboard links to their rules", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/?example=date-shape");
+  await page.goto("/?example=date-shape&tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toContainText("6 of 6 examples behave as expected");
   const row = page.locator("#test-list .test-row").first();
   await row.locator("textarea").fill("2026-10-10");
@@ -43,7 +43,7 @@ test("date captures expose native values and keyboard links to their rules", asy
 });
 
 test("absent, empty, repeated and escaped capture values stay distinct", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#example-list button").first()).toBeEnabled();
   const row = page.locator("#test-list .test-row").first();
   const rules = page.locator("#rules-input");
@@ -79,7 +79,7 @@ test("absent, empty, repeated and escaped capture values stay distinct", async (
 test("search lists nonoverlapping Unicode and empty matches with an honest display limit", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#example-list button").first()).toBeEnabled();
   await page.locator("#match-mode").selectOption("search");
   const row = page.locator("#test-list .test-row").first();
@@ -120,7 +120,7 @@ test("search lists nonoverlapping Unicode and empty matches with an honest displ
 test("worker exploration agrees with native matchAll across captures, Unicode and every flag combination", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const comparisons = await page.evaluate(async () => {
     const { TestRunner } = await import("/web/test-runner.js");
     const runner = new TestRunner(() => new Worker("/web/match-worker.js", { type: "module" }));
@@ -213,7 +213,7 @@ test("engines without capture indices return values and reject invalid capture m
       body: "import '/web/match-worker.js'; const NativeRegExp = RegExp; globalThis.RegExp = class extends NativeRegExp { constructor(source, flags) { if (flags?.includes('d')) throw new SyntaxError('No indices'); super(source, flags); } };",
     }),
   );
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const outcome = await page.evaluate(async () => {
     const { TestRunner } = await import("/web/test-runner.js");
     const runner = new TestRunner(

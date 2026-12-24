@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("word boundaries retain native empty captures, Unicode positions and source navigation", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const rules = page.locator("#rules-input");
@@ -29,10 +29,9 @@ test("word boundaries retain native empty captures, Unicode positions and source
   );
   await row.locator("textarea").fill("_cat_");
   await expect(row.locator(".test-result")).toHaveText("! No match");
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   await reverse.fill("/\\B/iu");
-  await page.locator("#reverse-button").press("Enter");
+  await page.locator("#workspace-open").press("Enter");
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
   await expect(rules).toHaveValue("not word boundary");
   await row.locator("textarea").fill("😀");
@@ -71,7 +70,7 @@ test("word boundaries retain native empty captures, Unicode positions and source
 test("native boundary imports preserve captures and indices under every supported flag set", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const proof = await page.evaluate(async () => {
     const { compile, regexToRules } = await import("/index.js");
     const patterns = [

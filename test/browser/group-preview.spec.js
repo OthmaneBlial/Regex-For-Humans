@@ -6,7 +6,7 @@ const original =
   'start\ncapture "word" {\n  letter\n}\nsame as capture "word"\nsame as capture 1\nend';
 
 async function ready(page, rules = original) {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#example-list button").first()).toBeEnabled();
   await page.locator("#rules-input").fill(rules);
   await page.locator("#group-editor > summary").press("Enter");
@@ -197,9 +197,8 @@ test("selecting another group or replacing the workspace clears temporary compar
   await page.locator("#group-select").selectOption("5:1");
   await expect(preview).toBeHidden();
   await show();
-  await page.locator("#reverse-translator > summary").click();
-  await page.locator("#reverse-regex").fill("/^(?<imported>A)$/u");
-  await page.locator("#reverse-regex").press("Control+Enter");
+  await page.locator("#workspace-input").fill("/^(?<imported>A)$/u");
+  await page.locator("#workspace-input").press("Control+Enter");
   await expect(preview).toBeHidden();
   await expect(page.locator("#regex-output")).toHaveText("/^(?<imported>A)$/u");
   await show();

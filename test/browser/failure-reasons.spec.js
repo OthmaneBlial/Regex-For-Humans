@@ -5,7 +5,7 @@ import { translate } from "../../web/i18n.js";
 test("wrong anchored literal positions explain failures in every interface language", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const rules = page.locator("#rules-input");
   await rules.fill('start\n"ABC"\n1 digit\n"XYZ"\nend');
   const row = page.locator(".test-row").first();
@@ -34,7 +34,7 @@ test("wrong anchored literal positions explain failures in every interface langu
 test("failure explanations prove necessary conditions and clear after edits or invalid rules", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const rules = page.locator("#rules-input");
   const row = page.locator(".test-row").first();
   const input = row.locator("textarea").first();
@@ -66,7 +66,7 @@ test("failure explanations prove necessary conditions and clear after edits or i
 test("failure explanations show actual UTF-16 ranges and retain exact expectation checks", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   await page.locator("#rules-input").fill('"A"');
   const row = page.locator(".test-row").first();
   await row.locator("textarea").first().fill("😀A!");
@@ -96,7 +96,7 @@ for (const [scenario, value, key] of [
     test(`${locale} failure explanations for ${scenario} are described and accessible at 320px`, async ({
       page,
     }) => {
-      await page.goto("/");
+      await page.goto("/?tool=rules&tool=tests");
       await page.setViewportSize({ width: 320, height: 800 });
       await page.locator("#rules-input").fill(`start\n${JSON.stringify(markupText)}\nend`);
       const row = page.locator(".test-row").first();
@@ -122,7 +122,7 @@ for (const [scenario, value, key] of [
 test("failed examples show verified progress and offer a change without applying it automatically", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const rules = page.locator("#rules-input");
   const row = page.locator(".test-row").first();
   const input = row.locator("textarea");
@@ -211,7 +211,7 @@ test("the workshop verifies input anchors against all examples before applying t
 test("word boundary diagnosis marks the position of a verified match without the boundary", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   await page.locator("#rules-input").fill('word boundary\n"éclair"\nword boundary');
   await page.locator("#match-mode").selectOption("search");
   const row = page.locator(".test-row").first();
@@ -246,7 +246,7 @@ test("a stalled diagnosis leaves native results usable and disappears after an e
       }
     };
   });
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const row = page.locator(".test-row").first();
   await page.locator("#rules-input").fill("start\n4 digits\nend");
   await row.locator("textarea").fill("123x");

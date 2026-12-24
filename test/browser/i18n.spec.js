@@ -5,7 +5,7 @@ import { exportRegex } from "../../index.js";
 import { languageStorageKey, languages, translate } from "../../web/i18n.js";
 
 async function ready(page) {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   await expect(page.locator("#test-summary")).not.toHaveText("Checking examples…");
 }
@@ -49,17 +49,10 @@ test("all four languages and both themes preserve user data, selections and resu
   await page.locator("#match-mode").selectOption("search");
   await page.locator("#test-list textarea").first().fill("Ready");
   await expect(page.locator(".test-row").first()).toContainText('Matched "Ready" at 0');
-  for (const id of [
-    "language-export",
-    "group-editor",
-    "structure-diagram",
-    "pattern-review",
-    "reverse-translator",
-  ])
+  for (const id of ["language-export", "group-editor", "structure-diagram", "pattern-review"])
     await page.locator(`#${id} > summary`).press("Enter");
   await page.locator("#export-target").selectOption("typescript");
   await page.locator("#group-name").fill("pending_name");
-  await page.locator("#reverse-regex").fill("/^Ready$/u");
   await page.locator(".capture-explorer").first().locator(":scope > summary").press("Enter");
   await page.locator(".capture-match").first().locator(":scope > summary").press("Enter");
   await expect(page.locator(".capture-value").first()).toHaveText('"Ready"');
@@ -72,7 +65,8 @@ test("all four languages and both themes preserve user data, selections and resu
     window.i18nWorkerCalls = 0;
     const send = Worker.prototype.postMessage;
     Worker.prototype.postMessage = function (...args) {
-      window.i18nWorkerCalls += 1;
+      // The reader reads again in the new language.
+      if (!args[0]?.kind) window.i18nWorkerCalls += 1;
       return send.apply(this, args);
     };
   });
@@ -81,7 +75,9 @@ test("all four languages and both themes preserve user data, selections and resu
   for (const language of ["zh-CN", "es", "fr", "en"]) {
     await page.locator("#interface-language").selectOption(language);
     await expect(page.locator("html")).toHaveAttribute("lang", language);
-    await expect(page.locator("#rules-title")).toHaveText(translate(language, "Write your rules"));
+    await expect(page.locator("label[for=rules-input]")).toHaveText(
+      translate(language, "Write your rules"),
+    );
     await expect(page.locator("#compile-state")).toHaveText(translate(language, "Compiled"));
     await expect(page.locator("#export-download")).toHaveText(translate(language, "Download code"));
     await expect(page.locator("#test-list textarea").first()).toHaveAttribute(
@@ -114,9 +110,8 @@ test("localized errors keep source navigation; reverse translation and downloads
   await expect(page.locator("#diagnostic")).toContainText("Línea 1, columna 1");
   await page.getByRole("button", { name: "Ir al error", exact: true }).press("Enter");
   await expect(page.locator("#rules-input")).toBeFocused();
-  await page.locator("#reverse-translator > summary").press("Enter");
-  await page.locator("#reverse-regex").fill("/^Ready$/u");
-  await page.getByRole("button", { name: "Traducir a reglas", exact: true }).press("Enter");
+  await page.locator("#workspace-input").fill("/^Ready$/u");
+  await page.getByRole("button", { name: "Editar como reglas", exact: true }).press("Enter");
   await expect(page.locator("#rules-input")).toHaveValue('start\n"Ready"\nend');
   await page.locator("#language-export > summary").press("Enter");
   await page.locator("#export-target").selectOption("python");
@@ -182,7 +177,7 @@ test("theme loads before the compiler; language and theme choices during recipe 
     await gate;
     await route.continue();
   });
-  await page.goto("/", { waitUntil: "commit" });
+  await page.goto("/?tool=rules&tool=tests&tool=recipes", { waitUntil: "commit" });
   await expect(page.locator("#interface-language")).toBeDisabled();
   await expect(page.locator("#interface-theme")).toBeEnabled();
   await page.locator("#interface-theme").selectOption("dark");
@@ -229,6 +224,6 @@ for (const language of languages)
       .analyze();
     expect(audit.violations).toEqual([]);
     await page
-      .locator(".hero")
+      .locator("#reader")
       .screenshot({ path: testInfo.outputPath(`localized-${language}.png`) });
   });

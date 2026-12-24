@@ -13,6 +13,7 @@ import { createRunner } from "./run-job.js";
 
 /** Past this length a line is wrapped instead of shrunk. */
 const ONE_LINE = 36;
+const LONG = 20_000;
 
 export const labelOf = (/** @type {string} */ flavor) =>
   flavor === "javascript" ? "JavaScript" : PROFILES[flavor].label;
@@ -86,6 +87,13 @@ export function mountReader(root, options = {}) {
 
   /** One line of any length up to a point fits the width; the page sets the size from the count. @param {HTMLElement} field @param {string} text */
   const fit = (field, text) => {
+    // A very long paste stays plain text: painting it would block the page.
+    field.toggleAttribute("data-plain", text.length > LONG);
+    if (text.length > LONG) {
+      field.dataset.lines = "many";
+      field.style.setProperty("--n", String(ONE_LINE));
+      return;
+    }
     const lines = text.split("\n");
     const longest = Math.max(1, ...lines.map((line) => [...line].length));
     field.style.setProperty("--n", String(longest));
@@ -152,8 +160,8 @@ export function mountReader(root, options = {}) {
       "data-whole",
       field.dataset.lines === "1" && input.value === opened?.reading.source,
     );
-    if (!opened || at === null) {
-      inputPaint.replaceChildren(input.value, "\u200b");
+    if (!opened || at === null || input.value.length > LONG) {
+      inputPaint.replaceChildren(input.value.length > LONG ? "" : input.value, "\u200b");
       return;
     }
     const { source } = opened.reading;
@@ -235,7 +243,12 @@ export function mountReader(root, options = {}) {
     const mended = mend(reading);
     if (mended) {
       const sides = { left: reading.flavor, right: reading.flavor, language };
-      const { differences } = await compareRegexes(reading.source, mended, sides, examine);
+      const { differences } = await compareRegexes(
+        reading.source,
+        mended,
+        /** @type {any} */ (sides),
+        examine,
+      );
       if (turn !== round) return;
       const wrong = differences.find(({ left, right, text }) => left && !right && text);
       if (wrong) {
@@ -295,7 +308,9 @@ export function mountReader(root, options = {}) {
     } else {
       opened = null;
       sentence.textContent = "";
+      delete sentence.dataset.state;
     }
+    input.setAttribute("aria-invalid", String(sentence.dataset.state === "error"));
     if (!opened) {
       parts.replaceChildren();
       notes.replaceChildren();
@@ -304,7 +319,7 @@ export function mountReader(root, options = {}) {
     }
     const accepted = opened?.reading.candidates ?? [];
     for (const option of flavor.options)
-      if (option.value !== "auto")
+      if (FLAVORS.some((name) => name === option.value))
         option.textContent =
           labelOf(option.value) +
           (opened && !accepted.includes(/** @type {any} */ (option.value)) ? " ✕" : "");
@@ -323,7 +338,7 @@ export function mountReader(root, options = {}) {
     const text = sample.value;
     const current = opened;
     fit(find(".reader-text .field", HTMLElement), text);
-    samplePaint.replaceChildren(text, "\u200b");
+    samplePaint.replaceChildren(text.length > LONG ? "" : text, "\u200b");
     delete verdict.dataset.state;
     if (!current || !text) {
       verdict.textContent = "";
@@ -352,8 +367,8 @@ export function mountReader(root, options = {}) {
     }
     /** @type {import('../src/race.js').Trace} */
     const found = messages[0];
-    const stretches = textStretches(text, found, current.reading);
-    samplePaint.replaceChildren(paint(stretches), "\u200b");
+    if (text.length <= LONG)
+      samplePaint.replaceChildren(paint(textStretches(text, found, current.reading)), "\u200b");
     const [first] = found.matches;
     verdict.dataset.state = first ? "yes" : "no";
     if (!first) {

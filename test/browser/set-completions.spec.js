@@ -9,7 +9,7 @@ const help =
   "Choose Unicode v for set union, intersection and subtraction templates, including negated forms.";
 
 async function ready(page) {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   return page.locator("#rules-input");
 }

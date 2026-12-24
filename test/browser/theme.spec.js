@@ -1,10 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const storageKey = "regex-for-humans:workshop-theme";
+const storageKey = "regex-for-humans-theme";
 
 async function ready(page) {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   await expect(page.locator("#test-summary")).not.toHaveText("Checking examples…");
 }
@@ -123,13 +123,7 @@ for (const theme of ["light", "dark"])
       await expect(page.locator(".test-row").first()).toHaveAttribute("data-result", "pass");
       await page.locator("#test-list textarea").nth(1).fill("ABC-");
       await expect(page.locator(".test-row").nth(1)).toHaveAttribute("data-result", "fail");
-      for (const id of [
-        "group-editor",
-        "language-export",
-        "structure-diagram",
-        "pattern-review",
-        "reverse-translator",
-      ])
+      for (const id of ["group-editor", "language-export", "structure-diagram", "pattern-review"])
         await page.locator(`#${id} > summary`).press("Enter");
       await page.locator(".capture-explorer").first().locator(":scope > summary").press("Enter");
       await page.locator(".capture-match").first().locator(":scope > summary").press("Enter");

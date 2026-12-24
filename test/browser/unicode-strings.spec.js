@@ -6,7 +6,7 @@ for (let offset = 0; offset < flagSets.length; offset += 8) {
   test(`native v strings preserve captures and cursors: flags ${offset + 1}–${offset + 8} of 64`, async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/?tool=rules&tool=tests");
     const comparisons = await page.evaluate(
       async ({ flagSets, inputs, patterns }) => {
         const { compile, regexToRules, toRegExp } = await import("/index.js");
@@ -55,7 +55,7 @@ for (let offset = 0; offset < flagSets.length; offset += 8) {
 test("isolated worker keeps native strings and nested sets, complete captures and Unicode empty-match advancement", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const batches = await page.evaluate(async () => {
     const { TestRunner } = await import("/web/test-runner.js");
     const runner = new TestRunner(() => new Worker("/web/match-worker.js", { type: "module" }));
@@ -137,7 +137,7 @@ test("workshop imports native strings, selects v explicitly and shows complete s
 }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const rules = page.locator("#rules-input");
   await rules.fill('capture "value" {\none of strings: "a", "ab"\n}');
   await expect(page.locator("#diagnostic")).toContainText("require the v flag");
@@ -170,9 +170,8 @@ test("workshop imports native strings, selects v explicitly and shows complete s
   await row.locator(".capture-match > summary").first().press("Enter");
   await expect(row.locator(".capture-value")).toHaveText(['"👨‍👩‍👧"', '"👨‍👩‍👧"']);
   await expect(row.locator(".capture-span")).toHaveText(["1–9", "1–9"]);
-  await page.locator("#reverse-translator summary").click();
-  await page.locator("#reverse-regex").fill(String.raw`/(?<value>[\q{a|ab|}])/dv`);
-  await page.locator("#reverse-button").press("Enter");
+  await page.locator("#workspace-input").fill(String.raw`/(?<value>[\q{a|ab|}])/dv`);
+  await page.locator("#workspace-open").press("Enter");
   await expect(rules).toHaveValue(
     'capture "value" {\ncharacter class: string "a", string "ab", string ""\n}',
   );

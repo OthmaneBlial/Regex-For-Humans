@@ -8,7 +8,7 @@ const rules =
   'start\ncapture "word" {\n  either {\n    "ab"\n    "cd"\n  }\n}\noptional "/"\nsame as capture "word"\nend';
 
 async function openDiagram(page, source = rules) {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const editor = page.getByRole("textbox", { name: "Write your rules", exact: true });
   await editor.fill(source);
   await expect(page.locator("#diagram-viewport svg")).toHaveCount(0);
@@ -118,7 +118,7 @@ test("SVG export is standalone and current; flag edits and invalid rules clear o
   await expect(page.locator("#diagram-viewport svg")).toHaveAttribute("data-flags", "iu");
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: "Export SVG ↗", exact: true }).click(),
+    page.getByRole("button", { name: "Export SVG", exact: true }).click(),
   ]);
   expect(download.suggestedFilename()).toBe("regex-structure.svg");
   const svg = readFileSync(await download.path(), "utf8");
@@ -136,7 +136,7 @@ test("SVG export is standalone and current; flag edits and invalid rules clear o
   expect(document).toEqual({ errors: 0, scripts: 0, name: "svg" });
   await editor.fill("not a rule");
   await expect(page.locator("#diagram-viewport svg")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Export SVG ↗", exact: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Export SVG", exact: true })).toBeDisabled();
   await expect(editor).not.toHaveAttribute("data-highlight", /./);
   await editor.fill("digit");
   await expect(page.locator("#diagram-viewport svg")).toHaveAttribute("data-flags", "iu");

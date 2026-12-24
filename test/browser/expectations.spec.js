@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("worker verifies exact native spans, participation and original-flag replacements", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const output = await page.evaluate(async () => {
     const { TestRunner } = await import("/web/test-runner.js");
     const runner = new TestRunner(() => new Worker("/web/match-worker.js", { type: "module" }));
@@ -68,7 +68,7 @@ test("worker verifies exact native spans, participation and original-flag replac
 });
 
 test("exact expectations never pass when the native search list is truncated", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const output = await page.evaluate(async () => {
     const { TestRunner } = await import("/web/test-runner.js");
     const runner = new TestRunner(() => new Worker("/web/match-worker.js", { type: "module" }));
@@ -129,7 +129,7 @@ test("exact expectations never pass when the native search list is truncated", a
 test("worker validates the entire batch before matching and bounded replacements recover", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const output = await page.evaluate(async () => {
     const worker = new Worker("/web/match-worker.js", { type: "module" });
     let timer;

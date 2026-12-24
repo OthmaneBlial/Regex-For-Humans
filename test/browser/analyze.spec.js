@@ -4,7 +4,7 @@ import { analyze, compile, regexToRules } from "../../index.js";
 
 async function openReview(page, expression = /(a+)+$/u) {
   const translated = regexToRules(expression);
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const editor = page.getByRole("textbox", { name: "Write your rules", exact: true });
   await page.getByLabel("Unicode mode").selectOption(translated.flags.includes("v") ? "v" : "u");
   await editor.fill(translated.rules);
@@ -57,7 +57,7 @@ test("review is on demand and notes connect source, regex, explanation and diagr
     await editor.evaluate((field) => field.value.slice(field.selectionStart, field.selectionEnd)),
   ).toBe(rules.split("\n")[finding.line - 1]);
   await expect(page.locator("#regex-output")).toHaveText(`/${result.source}/${result.flags}`);
-  await expect(page.getByRole("button", { name: "Copy regex ↗", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Copy regex", exact: true })).toBeEnabled();
 });
 
 test("flag, invalid-input, group and recipe edits refresh review notes while worker matching remains available", async ({
@@ -141,7 +141,7 @@ test("review renders inert source text and remains accessible at 320 pixels", as
 test("review shows native boundary examples and clears them when the rules change", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const rules = page.locator("#rules-input");
   await rules.fill('start\n4 digits\n"-"\n2 digits\n"-"\n2 digits\nend');
   await page.locator("#pattern-review summary").click();

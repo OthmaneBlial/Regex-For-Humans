@@ -1,0 +1,863 @@
+/* The workshop: the reader of base.css, then one row per tool. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.settings {
+  display: flex;
+  gap: 8px;
+}
+#main:focus {
+  outline: none;
+}
+h1 {
+  padding: 8px var(--gutter) 24px;
+  font-size: clamp(24px, 2.4vw, 32px);
+}
+.noscript {
+  padding: 0 var(--gutter) 24px;
+}
+#workspace-entry-status:not(:empty) {
+  padding-bottom: 12px;
+  font-size: 20px;
+}
+.sentence:empty {
+  display: none;
+}
+.reader {
+  padding-bottom: 24px;
+}
+
+/* Tools */
+.tools > h2 {
+  padding: 40px var(--gutter) 16px;
+  font-size: clamp(26px, 3vw, 40px);
+}
+.tool {
+  border-top: 1px solid var(--line);
+}
+.tool:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.tool > summary {
+  display: grid;
+  grid-template-columns: minmax(150px, 22%) 1fr 24px;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 64px;
+  padding: 12px var(--gutter);
+  list-style: none;
+}
+.tool > summary::-webkit-details-marker {
+  display: none;
+}
+.tool > summary::after {
+  content: "";
+  justify-self: end;
+  width: 10px;
+  height: 10px;
+  border: solid var(--text);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-3px) rotate(45deg);
+}
+.tool[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.tool > summary:hover,
+.tool[open] > summary {
+  background: var(--panel);
+}
+.tool > summary:focus-visible {
+  outline-offset: -3px;
+}
+.tool > summary strong {
+  font-size: 22px;
+  font-variation-settings: var(--human);
+}
+.tool > summary span {
+  color: var(--soft);
+}
+.tool-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 24px var(--gutter) 48px;
+}
+.tool-body > *,
+.columns > * > *,
+.part > * {
+  max-width: 100%;
+}
+.tool-body p {
+  max-width: 44em;
+}
+.columns {
+  display: grid;
+  gap: 40px;
+}
+.tools {
+  overflow-wrap: anywhere;
+}
+.editor-panel,
+.result-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+}
+.field-hint,
+.editor-footer,
+.examples-intro,
+.capture-note,
+.explanation-help,
+.diagram-toolbar p,
+.recipe-note,
+#export-help,
+#group-edit-help,
+#replace-help,
+#extraction-help,
+#compare-help,
+#interface-language-help,
+.group-preview > p {
+  color: var(--soft);
+  font-size: 15px;
+}
+h3 {
+  font-size: 20px;
+}
+h4 {
+  font-size: 16px;
+}
+label,
+legend,
+.field-label {
+  font-weight: 600;
+}
+.part {
+  border-top: 1px solid var(--line);
+}
+.part > summary {
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 600;
+}
+.part[open] {
+  padding-bottom: 16px;
+}
+.tool textarea,
+.tool input:is([type="text"], [type="search"], :not([type])) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--control);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.tool textarea {
+  display: block;
+  resize: vertical;
+}
+.tool [aria-invalid="true"] {
+  border-color: var(--bad);
+}
+.tool select {
+  min-height: 44px;
+}
+.tool .button:disabled,
+.reader .button:disabled {
+  opacity: 0.45;
+}
+.group-edit-actions,
+.test-controls,
+.result-actions,
+.result-label-row,
+.explanation-controls,
+.completion-actions,
+.export-controls,
+.recipe-filter-row,
+.recipe-filter-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.reader-detail .group-edit-actions {
+  padding-top: 16px;
+}
+[data-state="error"]:not(.sentence, .test-summary),
+.test-summary[data-state="error"],
+.expectation-error {
+  color: var(--bad);
+}
+.test-summary[data-state="success"] {
+  color: var(--ok);
+}
+.tool-note {
+  padding: 12px 16px;
+  background: var(--panel);
+}
+
+/* Rules editor. The colored copy sits behind a transparent textarea. */
+.rules-editor {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+#rules-input {
+  flex: 1 0 auto;
+  min-height: 240px;
+  padding: 16px;
+  font-size: 17px;
+  line-height: 1.8;
+  tab-size: 2;
+  background: var(--panel);
+}
+#rules-input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+#rules-input[data-highlight],
+.rules-editor:has(#rules-input[data-highlight]) .syntax-viewport {
+  background-image: linear-gradient(
+    to bottom,
+    transparent var(--rule-highlight-top),
+    var(--match) var(--rule-highlight-top),
+    var(--match) var(--rule-highlight-bottom),
+    transparent var(--rule-highlight-bottom)
+  );
+}
+.syntax-viewport {
+  position: absolute;
+  max-height: calc(100% - 2px);
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--panel);
+}
+.syntax-source {
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  color: var(--text);
+}
+.syntax-source::after {
+  content: "\200b";
+}
+.rules-editor[data-colorized] #rules-input {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--text);
+}
+.rules-editor[data-colorized] #rules-input[data-highlight] {
+  background-image: none;
+}
+#rules-input::selection {
+  background: color-mix(in srgb, var(--focus) 40%, transparent);
+  color: var(--text);
+}
+:root {
+  --syntax-keyword: #0b57b7;
+  --syntax-string: #a13213;
+  --syntax-capture: #7a4b00;
+  --syntax-quantifier: #0a6b3b;
+  --syntax-assertion: #a01968;
+  --syntax-alternation: #5b3bb5;
+  --syntax-comment: #545963;
+  --syntax-invalid: #b3261e;
+}
+:root[data-theme="dark"] {
+  --syntax-keyword: #8abfff;
+  --syntax-string: #ffa28d;
+  --syntax-capture: #ffda5c;
+  --syntax-quantifier: #6fdc9d;
+  --syntax-assertion: #ffa9d6;
+  --syntax-alternation: #c4b4ff;
+  --syntax-comment: #a9aeb9;
+  --syntax-invalid: #ff9d8c;
+}
+.syntax-keyword {
+  color: var(--syntax-keyword);
+}
+.syntax-string {
+  color: var(--syntax-string);
+}
+.syntax-capture {
+  color: var(--syntax-capture);
+}
+.syntax-quantifier {
+  color: var(--syntax-quantifier);
+}
+.syntax-assertion {
+  color: var(--syntax-assertion);
+}
+.syntax-alternation {
+  color: var(--syntax-alternation);
+}
+.syntax-comment {
+  color: var(--syntax-comment);
+}
+.syntax-invalid {
+  position: relative;
+  color: var(--syntax-invalid);
+  text-decoration: underline wavy 1.5px;
+  text-underline-offset: 3px;
+}
+.syntax-invalid:empty::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 1em;
+  background: var(--syntax-invalid);
+}
+.rule-focus-slot {
+  min-height: 28px;
+}
+.rule-focus {
+  font-size: 15px;
+}
+.editor-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.editor-panel > .button {
+  justify-self: start;
+}
+.rule-completions,
+.builder-form,
+.diagnostic {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: var(--panel);
+}
+#completion-choice {
+  width: 100%;
+  min-height: 150px;
+}
+.completion-preview {
+  overflow-wrap: anywhere;
+}
+#completion-preview {
+  white-space: pre-wrap;
+}
+.builder-form {
+  justify-items: start;
+}
+.flag-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0 0 12px;
+  border: 0;
+}
+.flag-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 400;
+}
+input[type="checkbox"] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--text);
+}
+.toggle-track {
+  display: none;
+}
+
+/* The regex that the rules make */
+.result-label-row {
+  justify-content: space-between;
+  font-size: 15px;
+}
+.state-pill[data-state="success"] {
+  color: var(--ok);
+}
+.pattern-box,
+.group-change-code,
+.export-code-box {
+  max-height: 320px;
+  overflow: auto;
+  padding: 16px;
+  background: var(--panel);
+}
+.pattern-box {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.9;
+}
+.pattern-box code {
+  white-space: pre;
+}
+.pattern-box [data-c] {
+  padding-block: 0.32em;
+}
+.regex-focus {
+  background: var(--text);
+  color: var(--bg);
+}
+.pattern-reading {
+  font-size: 18px;
+  font-variation-settings: var(--human);
+}
+.result-actions {
+  justify-content: space-between;
+  color: var(--soft);
+  font-size: 15px;
+}
+.pattern-change,
+.group-preview {
+  display: grid;
+  gap: 16px;
+}
+.pattern-change > div,
+.group-preview-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.group-change-code code {
+  white-space: pre-wrap;
+}
+.export-code-box code {
+  white-space: pre;
+}
+.group-change-code mark,
+.group-change-code [class*="change"] {
+  background: var(--c2);
+  color: var(--ink);
+}
+.diagnostic {
+  justify-items: start;
+  white-space: pre-line;
+}
+.trace-list {
+  max-height: 480px;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+}
+.trace-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 4px 16px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+.trace-item:hover,
+.trace-item[data-selected],
+.trace-item[aria-pressed="true"],
+.trace-item[aria-current="true"] {
+  background: var(--panel);
+}
+.trace-item[data-c] {
+  color: var(--text);
+}
+.trace-item[data-c]:not(:hover, [data-selected], [aria-pressed="true"], [aria-current="true"]) {
+  background: none;
+}
+.trace-item:focus-visible {
+  outline-offset: -3px;
+}
+.trace-fragment {
+  justify-self: start;
+  align-self: start;
+  padding: 4px 6px;
+  background: var(--field, var(--group));
+  color: var(--mark, var(--ink));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.trace-note {
+  grid-column: 2;
+  color: var(--soft);
+  font-size: 15px;
+}
+.empty-trace {
+  padding: 16px 0;
+  color: var(--soft);
+}
+
+/* Tests */
+.test-list {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+.test-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.4fr) auto minmax(180px, 1fr) 44px;
+  align-items: start;
+  gap: 8px 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.test-row > textarea {
+  min-height: 48px;
+}
+.test-feedback {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding-top: 8px;
+  overflow-wrap: anywhere;
+}
+.test-row[data-result="pass"] .test-result {
+  color: var(--ok);
+}
+.test-row[data-result="fail"] .test-result,
+.test-row[data-result="invalid"] .test-result {
+  color: var(--bad);
+}
+.test-result {
+  font-weight: 600;
+}
+.match-change,
+.failure-reason,
+.match-diagnosis {
+  font-size: 15px;
+}
+.failure-reason,
+.match-diagnosis {
+  color: var(--soft);
+}
+.match-diagnosis {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.match-preview {
+  overflow-wrap: anywhere;
+}
+.match-context {
+  white-space: pre-wrap;
+}
+.match-highlight,
+.capture-highlight {
+  padding: 2px 0;
+  background: var(--c1);
+  color: var(--ink);
+}
+.match-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  background: var(--focus);
+  vertical-align: text-bottom;
+}
+.match-preview-label {
+  color: var(--soft);
+  font-size: 15px;
+}
+.remove-example {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font-size: 24px;
+}
+.remove-example:hover {
+  background: var(--panel);
+  color: var(--text);
+}
+.capture-explorer,
+.expectation-editor {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.capture-explorer summary,
+.expectation-editor summary {
+  min-height: 36px;
+  padding: 6px 0;
+  color: var(--soft);
+  font-size: 15px;
+}
+.expectation-editor[open] {
+  display: grid;
+  gap: 8px;
+}
+.capture-explorer section,
+#extraction-form section,
+.capture-explorer > div {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+}
+.tool table {
+  width: 100%;
+}
+.tool :is(th, td) {
+  padding: 8px 16px 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.tool caption {
+  padding-bottom: 8px;
+  color: var(--soft);
+  text-align: left;
+}
+.capture-value {
+  white-space: pre-wrap;
+}
+.capture-rule {
+  min-height: 32px;
+  border: 0;
+}
+#compare-results td[data-state="yes"] {
+  color: var(--ok);
+}
+#compare-results td[data-state="no"] {
+  color: var(--bad);
+}
+
+/* Forms of the other tools */
+.text-tool form,
+.group-edit-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 12px;
+}
+.text-tool-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+#replace-form > section,
+#extraction-form > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+}
+.replace-preview {
+  display: grid;
+  gap: 16px;
+}
+.tool pre {
+  max-height: 320px;
+  overflow: auto;
+  padding: 16px;
+  background: var(--panel);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tool pre mark {
+  background: var(--c2);
+  color: var(--ink);
+}
+.diagram-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.diagram-toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.diagram-viewport {
+  max-height: 560px;
+  overflow: auto;
+  background: #ffffff;
+}
+.diagram-viewport > svg {
+  display: block;
+  max-width: none;
+}
+.diagram-viewport[data-scale="fit"] > svg {
+  width: 100%;
+  height: auto;
+}
+.diagram-viewport [data-diagram-key] {
+  cursor: pointer;
+}
+.diagram-viewport rect.scope.is-related,
+.diagram-viewport .diagram-rule.is-related > .tile {
+  stroke: #101114;
+  stroke-width: 3;
+}
+.diagram-viewport .diagram-rule:focus-visible {
+  outline: 3px solid #1467d6;
+  outline-offset: 3px;
+}
+.review-findings,
+.review-examples {
+  display: grid;
+  gap: 12px;
+}
+.review-item {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 16px;
+  background: var(--panel);
+}
+.review-message {
+  font-weight: 600;
+}
+.review-hint {
+  color: var(--soft);
+}
+.review-limitations {
+  display: grid;
+  gap: 4px;
+  color: var(--soft);
+  font-size: 15px;
+}
+.review-limitations:empty,
+.test-fixtures p:empty {
+  display: none;
+}
+
+/* Recipes */
+.recipe-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  max-width: 720px;
+}
+.recipe-filter-row > div {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+.recipe-filter-row select {
+  min-width: 0;
+}
+.replacement-result {
+  overflow-wrap: anywhere;
+}
+.recipe-filter-summary {
+  justify-content: space-between;
+  color: var(--soft);
+}
+.example-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0 24px;
+}
+.example-button {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+}
+.example-button:hover {
+  background: var(--panel);
+}
+.example-button[aria-current="true"] {
+  background: var(--text);
+  color: var(--bg);
+  padding-inline: 8px;
+}
+.example-number,
+.example-level {
+  color: var(--soft);
+  font-size: 14px;
+}
+.example-button[aria-current="true"] :is(.example-number, .example-level) {
+  color: inherit;
+}
+.example-title {
+  flex: 1;
+}
+.example-level {
+  display: block;
+}
+.example-arrow {
+  display: none;
+}
+
+.site-footer p + p {
+  padding-top: 8px;
+}
+.build-label {
+  color: var(--soft);
+}
+
+@media (min-width: 1000px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .replace-preview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .tool > summary {
+    grid-template-columns: 1fr 24px;
+  }
+  .tool > summary span {
+    grid-row: 2;
+    font-size: 15px;
+  }
+  .tool > summary::after {
+    grid-area: 1 / 2 / 3;
+  }
+  .test-row {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+  .test-row > textarea,
+  .test-feedback {
+    grid-column: 1 / -1;
+  }
+  .trace-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trace-note {
+    grid-column: 1;
+  }
+}
+@media (forced-colors: active) {
+  .rules-editor[data-colorized] #rules-input {
+    color: CanvasText;
+    caret-color: CanvasText;
+  }
+  .syntax-viewport {
+    visibility: hidden;
+  }
+}
+.trace-item > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.trace-text {
+  color: var(--soft);
+  font-size: 14px;
+}

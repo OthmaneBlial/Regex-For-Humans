@@ -10,11 +10,9 @@ import {
 } from "../index.js";
 import { escapeControls, quoteText } from "../src/display.js";
 import { LIMITS, splitLines } from "../src/parser.js";
-import {
-  PYTHON_IMPORT_NOTE,
-  parseRegexClipboard,
-  REGEX_LITERAL_INPUT_LIMIT,
-} from "../src/regex-literal.js";
+import { parseRegexClipboard, REGEX_LITERAL_INPUT_LIMIT } from "../src/regex-literal.js";
+import { runnable } from "../src/speed.js";
+import { initializeCompare } from "./compare-tool.js";
 import { copyPatternInForm } from "./copy-pattern.js";
 import { parseExpectation, readExpectation } from "./expectations.js";
 import { explanationNotes } from "./explanation-notes.js";
@@ -29,11 +27,14 @@ import {
   parseDraft,
   parseFixture,
   readFixtureLink,
+  readingFragment,
   readReadingLink,
+  shareLinkLimit,
 } from "./fixtures.js";
 import { initializeLanguage, message, setAttribute, setText } from "./i18n.js";
 import { insertRule } from "./insert-rule.js";
 import { categories, filterRecipes, levels, recipeForPrompt } from "./library.js";
+import { mountReader } from "./live-reader.js";
 import { createMarkdownReport, readingComment, readingMarkdown } from "./markdown-report.js";
 import { repairMatch, wholeInputAnchorExample, wholeInputRules } from "./match-diagnosis.js";
 import { initializePatternReport } from "./pattern-report.js";
@@ -41,7 +42,8 @@ import { initializeReplaceTool } from "./replace-tool.js";
 import { reviewExamples } from "./review-examples.js";
 import { colorKeys } from "./rosetta.js";
 import { ruleCompletions } from "./rule-completions.js";
-import { initializeSyntaxEditor } from "./syntax.js";
+import { askForStar } from "./star.js";
+import { fontOf, initializeSyntaxEditor } from "./syntax.js";
 import { TestRunError, TestRunner } from "./test-runner.js";
 import { textChanges } from "./text-change.js";
 import { inferEntry } from "./workspace-entry.js";
@@ -67,7 +69,6 @@ const ui = {
   language: requiredElement("interface-language", HTMLSelectElement),
   theme: requiredElement("interface-theme", HTMLSelectElement),
   examples: requiredElement("example-list", HTMLElement),
-  recipeCount: requiredElement("recipe-count", HTMLSpanElement),
   recipeNote: requiredElement("recipe-note", HTMLParagraphElement),
   recipeFilters: requiredElement("recipe-filters", HTMLFormElement),
   recipeSearch: requiredElement("recipe-search", HTMLInputElement),
@@ -96,12 +97,7 @@ const ui = {
   sticky: requiredElement("sticky-flag", HTMLInputElement),
   matchIndices: requiredElement("indices-flag", HTMLInputElement),
   unicodeMode: requiredElement("unicode-mode", HTMLSelectElement),
-  reverseRegex: requiredElement("reverse-regex", HTMLTextAreaElement),
-  reverseButton: requiredElement("reverse-button", HTMLButtonElement),
   reverseFeedback: requiredElement("reverse-feedback", HTMLParagraphElement),
-  reverseReading: requiredElement("reverse-reading", HTMLDivElement),
-  reverseSummary: requiredElement("reverse-reading-summary", HTMLElement),
-  reverseFragments: requiredElement("reverse-reading-fragments", HTMLOListElement),
   reverseError: requiredElement("reverse-error", HTMLButtonElement),
   output: requiredElement("regex-output", HTMLElement),
   patternChange: requiredElement("pattern-change", HTMLElement),
@@ -127,7 +123,7 @@ const ui = {
   explanationMode: requiredElement("explanation-mode", HTMLSelectElement),
   explanationHelp: requiredElement("explanation-help", HTMLParagraphElement),
   review: requiredElement("pattern-review", HTMLDetailsElement),
-  reviewCount: requiredElement("review-count", HTMLSpanElement),
+  reviewCount: requiredElement("review-count", HTMLParagraphElement),
   reviewStatus: requiredElement("review-status", HTMLParagraphElement),
   reviewFindings: requiredElement("review-findings", HTMLDivElement),
   reviewLimits: requiredElement("review-limitations", HTMLUListElement),
@@ -189,6 +185,14 @@ const updateSyntax = initializeSyntaxEditor(
 );
 setText(ui.output, message("Select a recipe or write a rule"));
 
+const workspace = requiredElement("workspace-entry", HTMLFormElement);
+const workspaceInput = requiredElement("workspace-input", HTMLTextAreaElement);
+const workspaceKind = requiredElement("workspace-kind", HTMLSelectElement);
+const workspaceOpen = requiredElement("workspace-open", HTMLButtonElement);
+const workspaceStatus = requiredElement("workspace-entry-status", HTMLParagraphElement);
+const sampleInput = requiredElement("sample-input", HTMLTextAreaElement);
+const copyLink = requiredElement("copy-link", HTMLButtonElement);
+
 const flagInputs = {
   d: ui.matchIndices,
   g: ui.global,
@@ -221,12 +225,12 @@ const exactCaseText = new Set();
 /** @type {number | null} */
 let reverseErrorPosition = null;
 const showPatternReport = initializePatternReport();
-/** @type {{ reading: import("../index.d.ts").RegexExplanation, language: string } | null} */
-let originalReading = null;
 /** @type {import("../index.d.ts").RegexExplanation | null} */
 let compiledReading = null;
 /** @type {ReturnType<typeof compile> | null} */
 let compiled = null;
+/** The regex at the top when it has no rules: tests, replacement and extraction still use it. @type {ReturnType<typeof compile> | null} */
+let direct = null;
 let lastValidPattern = "";
 /** Rosetta color key per compiled segment, in segment order. @type {string[]} */
 let segmentColors = [];
@@ -245,6 +249,7 @@ let diagramSVG = "";
 /** @type {import('../index.d.ts').AnalysisResult|null} */
 let reviewResult = null;
 let hasEdits =
+  workspaceInput.value !== "" ||
   ui.rules.value !== "" ||
   Object.values(flagInputs).some((input) => input.checked) ||
   ui.unicodeMode.value !== "u" ||
@@ -262,12 +267,12 @@ const diagnosisRunner = new TestRunner(testRunner.factory);
 const reviewRunner = new TestRunner(testRunner.factory);
 const resetExtraction = initializeExtraction(
   requiredElement("extraction-form", HTMLFormElement),
-  () => compiled,
+  () => compiled ?? direct,
   testRunner.factory,
 );
 const resetReplacement = initializeReplaceTool(
   requiredElement("replace-form", HTMLFormElement),
-  () => compiled,
+  () => compiled ?? direct,
   testRunner.factory,
   loadPatternRules,
 );
@@ -284,6 +289,17 @@ function make(tag, className = "", text) {
   if (className) node.className = className;
   if (text !== undefined) setText(node, text);
   return node;
+}
+
+/** @param {string} name @returns {HTMLDetailsElement|null} */
+const toolOf = (name) => document.querySelector(`details[data-tool="${CSS.escape(name)}"]`);
+
+/** @param {string[]} names */
+function openTool(...names) {
+  for (const name of names) {
+    const tool = toolOf(name);
+    if (tool) tool.open = true;
+  }
 }
 
 /** @param {string} rules */
@@ -459,7 +475,7 @@ function selectText(field, start, end) {
     border: "0",
     width: `${field.clientWidth}px`,
     padding: style.padding,
-    font: style.font,
+    ...fontOf(style),
     tabSize: style.tabSize,
   });
   measure.value = `${field.value.slice(0, start)}\u200b`;
@@ -738,7 +754,7 @@ function highlightSourceRow() {
     border: "0",
     width: `${ui.rules.clientWidth}px`,
     padding: style.padding,
-    font: style.font,
+    ...fontOf(style),
     tabSize: style.tabSize,
   });
   document.body.append(measure);
@@ -961,7 +977,7 @@ function fillGroupFields() {
   for (const reference of references) {
     const button = make(
       "button",
-      "secondary-button",
+      "button quiet",
       message("Reference on line {line}", { line: reference.line }),
     );
     button.type = "button";
@@ -1266,7 +1282,7 @@ function offerDiagnosis(row, sample, captureCount, kind = "mismatch") {
   const repeat = kind === "repeat";
   const trigger = make(
     "button",
-    "secondary-button",
+    "button quiet",
     message(repeat ? "Run test() twice" : "Check this mismatch"),
   );
   trigger.type = "button";
@@ -1376,7 +1392,7 @@ function offerDiagnosis(row, sample, captureCount, kind = "mismatch") {
           }),
         ),
       );
-      const apply = make("button", "secondary-button", message("Apply this change"));
+      const apply = make("button", "button quiet", message("Apply this change"));
       apply.type = "button";
       apply.addEventListener("click", () => {
         if (revision !== fixtureRevision) return;
@@ -1428,7 +1444,7 @@ function offerWholeInputAnchors(row, captureCount) {
       "The copied regex matches part of this example. Entire string mode rejects that match.",
     ),
   );
-  const check = make("button", "secondary-button", message("Check input anchors"));
+  const check = make("button", "button quiet", message("Check input anchors"));
   check.type = "button";
   const status = make("p", "");
   status.setAttribute("role", "status");
@@ -1455,7 +1471,7 @@ function offerWholeInputAnchors(row, captureCount) {
           count: results.length,
         }),
       );
-      const apply = make("button", "secondary-button", message("Add input anchors"));
+      const apply = make("button", "button quiet", message("Add input anchors"));
       apply.type = "button";
       apply.addEventListener("click", () => {
         if (revision !== fixtureRevision) return;
@@ -1483,6 +1499,7 @@ function offerWholeInputAnchors(row, captureCount) {
 
 async function updateTestResults() {
   fixtureRevision++;
+  const current = compiled ?? direct;
   diagnosisRunner.cancel();
   reviewRunner.cancel();
   ui.reviewExamples.replaceChildren();
@@ -1541,7 +1558,7 @@ async function updateTestResults() {
     ui.testSummary.dataset.state = "error";
     return;
   }
-  if (!compiled || testCases.length === 0) {
+  if (!current || testCases.length === 0) {
     const invalidRules = ui.rules.getAttribute("aria-invalid") === "true";
     testRunner.cancel();
     rows.forEach((row) => {
@@ -1549,7 +1566,7 @@ async function updateTestResults() {
       setTestResult(
         row,
         message(
-          compiled
+          current
             ? "Add an example to check the pattern"
             : invalidRules
               ? "Fix the rules to run this example"
@@ -1560,14 +1577,14 @@ async function updateTestResults() {
     setText(
       ui.testSummary,
       message(
-        compiled
+        current
           ? "Add a positive or negative example to check the pattern."
           : invalidRules
             ? "Fix the rules to run the examples."
             : "Write rules to run the examples.",
       ),
     );
-    ui.testSummary.dataset.state = !compiled && invalidRules ? "error" : "neutral";
+    ui.testSummary.dataset.state = !current && invalidRules ? "error" : "neutral";
     return;
   }
 
@@ -1578,12 +1595,14 @@ async function updateTestResults() {
   setText(ui.testSummary, message("Checking examples…"));
   ui.testSummary.dataset.state = "neutral";
   try {
-    const { source, flags } = compiled;
+    const { source, flags } = current;
     const mode = selectedMatchMode();
-    const captures = compiled.segments.flatMap((segment) =>
+    const captures = current.segments.flatMap((segment) =>
       segment.kind === "group" && segment.edge === "start" && segment.capturing ? [segment] : [],
     );
-    const required = failureRequirements(ui.rules.value, flags);
+    const required = compiled
+      ? failureRequirements(ui.rules.value, flags)
+      : { minimum: 0, literals: [] };
     const results = await testRunner.run({
       source,
       flags,
@@ -1988,10 +2007,7 @@ function applyFixture(fixture) {
     return sample;
   });
   if (fixture.format === "regex-for-humans-draft") {
-    ui.reverseRegex.value = fixture.reverseRegex;
-    ui.reverseReading.hidden = true;
     showPatternReport();
-    originalReading = null;
   }
   for (const sample of testCases) exactCaseText.add(sample.id);
   setScenarioSelection(null);
@@ -2014,7 +2030,7 @@ function pauseDraft() {
 }
 
 function draftFieldExceedsLimit() {
-  return ui.rules.value.length >= fixtureLimit || ui.reverseRegex.value.length >= fixtureLimit;
+  return ui.rules.value.length >= fixtureLimit || workspaceInput.value.length >= fixtureLimit;
 }
 
 /** @param {string} error */
@@ -2047,7 +2063,7 @@ function saveDraft() {
       rules: ui.rules.value,
       flags: currentFlags().split("").sort().join(""),
       mode: selectedMatchMode(),
-      reverseRegex: ui.reverseRegex.value,
+      reverseRegex: workspaceInput.value.slice(0, REGEX_LITERAL_INPUT_LIMIT),
       clipboardForm,
       example: new URLSearchParams(window.location.search).get("example"),
       cases: testCases.map((sample) => ({
@@ -2093,8 +2109,13 @@ function initializeDraft(preserveSavedDraft = false) {
     const restore = !hasEdits && (!requested || requested === draft.example);
     if (restore) {
       applyFixture(draft);
+      if (draft.reverseRegex && draft.reverseRegex !== workspaceInput.value) {
+        // Rules that were still being written stay as they were saved.
+        syncedInput = `${workspaceKind.value} ${draft.reverseRegex}`;
+        reader.show(draft.reverseRegex, sampleInput.value);
+      }
       setText(ui.draftStatus, message("Restored saved draft. Review the rules and examples."));
-      requiredElement("test-fixtures", HTMLDetailsElement).open = true;
+      openTool("rules", "tests", "share");
     } else setText(ui.draftStatus, message("Draft saving is enabled in this browser."));
     ui.draftSave.checked = true;
     if (!restore && hasEdits) scheduleDraft();
@@ -2119,14 +2140,14 @@ function loadSharedFixture() {
   );
   delete ui.fixtureStatus.dataset.state;
   ui.fixtureLoadLink.hidden = true;
-  requiredElement("test-fixtures", HTMLDetailsElement).open = true;
+  openTool("rules", "tests", "share");
   return true;
 }
 
 function noticeSharedLink() {
   ui.fixtureLoadLink.hidden = !window.location.hash.startsWith("#tests=");
   if (!ui.fixtureLoadLink.hidden) {
-    requiredElement("test-fixtures", HTMLDetailsElement).open = true;
+    openTool("share");
     setText(
       ui.fixtureStatus,
       message("Load the shared link to replace the current rules and examples."),
@@ -2232,9 +2253,9 @@ function hidePatternChange() {
 }
 
 function copyButtonLabel() {
-  if (clipboardForm === "constructor") return message("Copy RegExp constructor ↗");
-  if (clipboardForm === "python") return message("Copy Python string ↗");
-  return message("Copy regex ↗");
+  if (clipboardForm === "constructor") return message("Copy RegExp constructor");
+  if (clipboardForm === "python") return message("Copy Python string");
+  return message("Copy regex");
 }
 
 /** @param {boolean} [compareEdit] @param {typeof clipboardForm} [importedForm] */
@@ -2267,6 +2288,7 @@ function compileRules(compareEdit = false, importedForm) {
   copyText = undefined;
   const rules = ui.rules.value;
   renderedRules = rules;
+  if (!readingInput) direct = null;
   /** @type {CompileError|null} */
   let ruleError = null;
   if (rules.length > LIMITS.sourceLength) setText(ui.ruleCount, message("Over limit"));
@@ -2299,6 +2321,7 @@ function compileRules(compareEdit = false, importedForm) {
     setDiagnostic("");
     ui.patternReading.textContent = readCompiled(compiled)?.summary ?? "";
     renderTrace(compiled.segments);
+    showCompiled(pattern);
   } catch (error) {
     ui.patternReading.textContent = "";
     if (error instanceof CompileError && error.code !== "EMPTY_SOURCE") ruleError = error;
@@ -2312,6 +2335,11 @@ function compileRules(compareEdit = false, importedForm) {
       setDiagnostic("");
     } else {
       setText(ui.output, message("No pattern generated"));
+      if (!readingInput)
+        setText(
+          workspaceStatus,
+          message("The rules have an error. This is the last regex that worked."),
+        );
       setText(ui.flagsSummary, message("Fix the instruction shown below"));
       setCompileState("Needs a fix", "error");
       setDiagnostic(
@@ -2328,7 +2356,7 @@ function compileRules(compareEdit = false, importedForm) {
         true,
       );
       if (error instanceof CompileError) {
-        const jump = make("button", "secondary-button", message("Go to error"));
+        const jump = make("button", "button quiet", message("Go to error"));
         jump.type = "button";
         jump.addEventListener("click", () => selectLine(error.line, error.column, error.endColumn));
         ui.diagnostic.append(jump);
@@ -2336,7 +2364,7 @@ function compileRules(compareEdit = false, importedForm) {
         if (recipe) {
           const use = make(
             "button",
-            "secondary-button",
+            "button quiet",
             message("Load recipe and examples: {recipe}", { recipe: message(recipe.title) }),
           );
           use.type = "button";
@@ -2395,6 +2423,7 @@ function useScenario(scenario) {
   for (const sample of testCases)
     if (sample.expect && sample.text.length <= MAX_EXAMPLE_TEXT_LENGTH)
       exactCaseText.add(sample.id);
+  sampleInput.value = scenario.positive[0] ?? "";
   const url = new URL(window.location.href);
   url.searchParams.set("example", scenario.id);
   if (url.hash.startsWith("#tests=")) url.hash = "";
@@ -2408,9 +2437,6 @@ function useScenario(scenario) {
 
 function renderScenarioButtons() {
   ui.examples.replaceChildren();
-  ui.recipeCount.textContent = scenarios.length
-    ? `01—${String(scenarios.length).padStart(2, "0")}`
-    : "";
   const visible = filterRecipes(
     scenarios,
     ui.recipeSearch.value,
@@ -2446,7 +2472,6 @@ function renderScenarioButtons() {
     level.setAttribute("aria-hidden", "true");
     title.append(level);
     button.append(title);
-    button.append(make("span", "example-arrow", "↗"));
     button.addEventListener("click", () => useScenario(scenario));
     ui.examples.append(button);
   });
@@ -2469,64 +2494,224 @@ ui.recipeClear.addEventListener("click", () => {
   ui.recipeSearch.focus();
 });
 
-const workspace = requiredElement("workspace-entry", HTMLFormElement);
-const workspaceInput = requiredElement("workspace-input", HTMLTextAreaElement);
-const workspaceKind = requiredElement("workspace-kind", HTMLSelectElement);
-const workspaceOpen = requiredElement("workspace-open", HTMLButtonElement);
-const workspaceStatus = requiredElement("workspace-entry-status", HTMLParagraphElement);
-const recipeDrawer = requiredElement("recipe-drawer", HTMLDetailsElement);
 const workspaceLabels = {
-  regex: "Read as a JavaScript regex.",
-  rules: "Use as English rules.",
-  recipe: "Search the recipes.",
+  regex: "Edit as rules",
+  rules: "Turn these rules into a regex",
+  recipe: "Look for a recipe",
 };
-function updateWorkspaceEntry() {
-  const value = workspaceInput.value.trim();
-  const disabled = !value || workspaceInput.value.length > REGEX_LITERAL_INPUT_LIMIT;
-  workspaceOpen.disabled = disabled;
-  if (disabled) {
-    setText(workspaceStatus, value ? message("This input is too long to open.") : "");
-    return null;
-  }
-  const selected = workspaceKind.value;
-  const kind =
-    selected === "regex" || selected === "rules" || selected === "recipe"
-      ? selected
-      : inferEntry(value, currentFlags());
-  setText(workspaceStatus, message(workspaceLabels[kind]));
-  return kind;
+/** What the main field holds. @returns {keyof typeof workspaceLabels} */
+function entryKind() {
+  const chosen = workspaceKind.value;
+  if (chosen === "rules" || chosen === "recipe") return chosen;
+  return chosen === "auto" ? inferEntry(workspaceInput.value.trim(), currentFlags()) : "regex";
 }
-workspaceInput.disabled = false;
-workspaceKind.disabled = false;
-workspaceInput.addEventListener("input", updateWorkspaceEntry);
-workspaceKind.addEventListener("change", updateWorkspaceEntry);
+for (const [value, label] of [
+  ["rules", "English rules"],
+  ["recipe", "Recipe search"],
+]) {
+  const option = make("option", "", message(label));
+  option.value = value;
+  workspaceKind.append(option);
+}
+
+/** The capturing groups of a pattern that has no rules. @param {string} source */
+function captureSegments(source) {
+  const groups = [];
+  let inClass = false;
+  for (let index = 0; index < source.length; index++) {
+    if (source[index] === "\\") index++;
+    else if (source[index] === "[") inClass = true;
+    else if (source[index] === "]") inClass = false;
+    else if (source[index] === "(" && !inClass) {
+      const name = /^\(\?<([^=!>][^>]*)>/u.exec(source.slice(index))?.[1];
+      if (name || source[index + 1] !== "?")
+        groups.push({ kind: "group", edge: "start", capturing: true, name, id: groups.length });
+    }
+  }
+  return groups;
+}
+
+let readingInput = false;
+let syncTimer = 0;
+/** What the tools hold already, so the same regex is not translated twice. */
+let syncedInput = "";
+/** Give the regex of the main field to the tools, as rules when it has some. */
+function syncTools() {
+  window.clearTimeout(syncTimer);
+  const text = workspaceInput.value;
+  const { opened } = reader;
+  const key = `${workspaceKind.value} ${text}`;
+  if (!opened || key === syncedInput) return;
+  syncedInput = key;
+  hasEdits = true;
+  showPatternReport();
+  ui.reverseError.hidden = true;
+  reverseErrorPosition = null;
+  /** @type {number|undefined} */
+  let literalOffset;
+  readingInput = true;
+  try {
+    const { flavor } = opened.reading;
+    /** @type {ReturnType<typeof parseRegexClipboard>|null} */
+    let pasted = null;
+    try {
+      pasted = parseRegexClipboard(text);
+    } catch {
+      // Other languages have their own reader.
+    }
+    const native = pasted && (flavor === "javascript" || pasted.form.startsWith("python-"));
+    if (native && pasted?.form === "literal") literalOffset = pasted.offset;
+    const pattern = runnable(opened.reading);
+    if (!native && !pattern) throw new Error(opened.reading.notes.at(-1)?.message);
+    const regex =
+      native && pasted ? pasted.regex : new RegExp(pattern?.source ?? "", pattern?.flags);
+    direct = /** @type {any} */ ({
+      source: regex.source,
+      flags: regex.flags,
+      segments: captureSegments(regex.source),
+    });
+    const translated = regexToRules(regex);
+    const form = pasted?.form ?? "";
+    const clipboard =
+      form === "constructor" ? form : form.startsWith("python-") ? "python" : undefined;
+    loadPatternRules(translated.rules, translated.flags, clipboard);
+    ui.trace.scrollTop = 0;
+    ui.output.parentElement?.scrollTo({ left: 0, behavior: "instant" });
+    ui.reverseFeedback.dataset.state = "success";
+    setText(
+      ui.reverseFeedback,
+      message(translated.warning ?? "Translated. Review the rules and test your examples."),
+    );
+    ui.reverseFeedback.hidden = !translated.warning && form !== "python-named";
+  } catch (error) {
+    loadPatternRules("", currentFlags());
+    const hint = error instanceof CompileError && error.hint ? ` ${error.hint}` : "";
+    const reason =
+      error instanceof CompileError
+        ? message("Column {column}: {error}{hint}", {
+            column: error.column,
+            error: error.message,
+            hint,
+          })
+        : String(error instanceof Error ? error.message : error);
+    ui.reverseFeedback.dataset.state = "error";
+    setText(
+      ui.reverseFeedback,
+      message(
+        direct
+          ? "This regex cannot be written as rules. {reason} Tests, replacement and extraction still work."
+          : "{reason}",
+        { reason },
+      ),
+    );
+    ui.reverseFeedback.hidden = false;
+    showPatternReport(text);
+    if (
+      literalOffset !== undefined &&
+      error instanceof CompileError &&
+      error.code === "UNSUPPORTED_REGEX"
+    ) {
+      reverseErrorPosition = literalOffset + error.column;
+      ui.reverseError.hidden = false;
+    }
+  } finally {
+    readingInput = false;
+  }
+}
+
+/** The rules made a new regex: show it at the top. @param {string} pattern */
+function showCompiled(pattern) {
+  setText(workspaceStatus, "");
+  if (readingInput) return;
+  ui.reverseFeedback.hidden = true;
+  ui.reverseFeedback.textContent = "";
+  ui.reverseError.hidden = true;
+  reverseErrorPosition = null;
+  showPatternReport();
+  syncedInput = `auto ${pattern}`;
+  reader.show(pattern);
+}
+
+/** @param {ReturnType<typeof mountReader>["opened"]} opened @param {string} text */
+function onRead(opened, text) {
+  const kind = text.trim() ? entryKind() : "regex";
+  const long = text.length > REGEX_LITERAL_INPUT_LIMIT;
+  setText(workspaceOpen, message(workspaceLabels[kind]));
+  workspaceOpen.disabled = !text.trim() || long || (kind === "regex" && !opened);
+  copyLink.disabled = !opened;
+  setText(
+    workspaceStatus,
+    long
+      ? message("This input is too long to open.")
+      : text.trim() && kind !== "regex"
+        ? message(
+            kind === "rules" ? "These are English rules." : "This may be the name of a recipe.",
+          )
+        : "",
+  );
+  if (syncedInput !== `${workspaceKind.value} ${text}`) {
+    ui.reverseFeedback.hidden = true;
+    ui.reverseError.hidden = true;
+  }
+  scheduleDraft();
+  window.clearTimeout(syncTimer);
+  if (!long) syncTimer = window.setTimeout(() => syncTools(), 250);
+}
+/** @type {(text: string, values?: Record<string, string|number>) => string} */
+const say = (text, values) => message(text, values)();
+const readerRoot = requiredElement("reader", HTMLElement);
+const reader = mountReader(readerRoot, {
+  say,
+  language: ui.language.value,
+  isRegex: () => entryKind() === "regex",
+  onRead,
+});
+ui.language.addEventListener("change", () => reader.speak(ui.language.value));
+workspaceInput.addEventListener("input", () => askForStar(readerRoot, say), { once: true });
+// The first click on the example selects it, so that a paste replaces it.
+workspaceInput.addEventListener("focus", () => !hasEdits && workspaceInput.select(), {
+  once: true,
+});
+sampleInput.addEventListener("input", (event) => event.stopPropagation());
 workspaceInput.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.isComposing) {
+  if (
+    event.key === "Enter" &&
+    (event.ctrlKey || event.metaKey) &&
+    !event.shiftKey &&
+    !event.altKey &&
+    !event.isComposing
+  ) {
     event.preventDefault();
     workspace.requestSubmit();
   }
 });
 workspace.addEventListener("submit", (event) => {
   event.preventDefault();
-  const kind = updateWorkspaceEntry();
+  const kind = entryKind();
   const text = workspaceInput.value;
-  if (kind === "rules") {
+  if (text.length > REGEX_LITERAL_INPUT_LIMIT) return;
+  if (kind === "regex") {
+    syncTools();
+    // Without rules there is nothing to open; the reason is under the button.
+    if (!ui.reverseFeedback.hidden && ui.reverseFeedback.dataset.state === "error") return;
+    openTool("rules");
+    ui.trace.scrollTop = 0;
+    ui.output.parentElement?.scrollTo({ left: 0, behavior: "instant" });
+    selectText(ui.rules, 0, 0);
+  } else if (kind === "rules") {
     replaceRules(text);
     setScenarioSelection(null);
     compileRules();
+    openTool("rules");
     ui.rules.focus();
-  } else if (kind === "regex") {
-    requiredElement("reverse-translator", HTMLDetailsElement).open = true;
-    ui.reverseRegex.value = text;
-    ui.reverseButton.click();
-    if (ui.reverseRegex.getAttribute("aria-invalid") === "true") ui.reverseRegex.focus();
-  } else if (kind === "recipe") {
+  } else {
     const recipe = recipeForPrompt(scenarios, text);
     if (recipe) {
       useScenario(recipe);
+      openTool("rules", "tests");
       ui.rules.focus();
     } else {
-      recipeDrawer.open = true;
+      openTool("recipes");
       ui.recipeSearch.value = text.trim().slice(0, 128);
       ui.recipeCategory.value = "";
       ui.recipeLevel.value = "";
@@ -2535,16 +2720,28 @@ workspace.addEventListener("submit", (event) => {
     }
   }
 });
-for (const link of document.querySelectorAll(".workspace-actions a")) {
-  link.addEventListener("click", () => {
-    const target = document.getElementById(link.getAttribute("href")?.slice(1) ?? "");
-    if (target instanceof HTMLDetailsElement) target.open = true;
-    if (target === ui.recipeSearch) {
-      recipeDrawer.open = true;
-      ui.recipeSearch.focus();
-    }
-  });
-}
+copyLink.addEventListener("click", async () => {
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.hash = readingFragment(
+    workspaceInput.value,
+    sampleInput.value.slice(0, 2048),
+    reader.opened?.reading.detected === "chosen" ? workspaceKind.value : "auto",
+  );
+  try {
+    if (url.hash.length > shareLinkLimit) throw new RangeError();
+    await writeClipboard(url.href);
+    setText(copyLink, message("Copied"));
+  } catch {
+    setText(copyLink, message("Copying was blocked"));
+  }
+  window.setTimeout(() => setText(copyLink, message("Copy link")), 1600);
+});
+initializeCompare(
+  requiredElement("compare-form", HTMLFormElement),
+  () => reader.opened && { input: workspaceInput.value, flavor: reader.opened.reading.flavor },
+  () => ui.language.value,
+);
 
 document.addEventListener("input", (event) => {
   if (
@@ -2559,6 +2756,7 @@ document.addEventListener("input", (event) => {
     event.target !== ui.builderKind &&
     event.target !== ui.completionChoice &&
     event.target !== workspaceInput &&
+    event.target !== sampleInput &&
     event.target !== workspaceKind &&
     event.target !== ui.recipeSearch &&
     event.target !== ui.recipeCategory &&
@@ -3076,33 +3274,9 @@ ui.groupForm.addEventListener("submit", (event) => {
 for (const input of Object.values(flagInputs))
   input.addEventListener("change", () => compileRules(true));
 ui.unicodeMode.addEventListener("change", () => compileRules(true));
-ui.reverseRegex.addEventListener("input", () => {
-  showPatternReport();
-  scheduleDraft();
-  originalReading = null;
-  ui.reverseCopyStatus.textContent = "";
-  ui.reverseRegex.setAttribute("aria-invalid", "false");
-  ui.reverseFeedback.hidden = true;
-  ui.reverseReading.hidden = true;
-  ui.reverseFeedback.textContent = "";
-  ui.reverseError.hidden = true;
-  reverseErrorPosition = null;
-});
-ui.reverseRegex.addEventListener("keydown", (event) => {
-  if (
-    event.key !== "Enter" ||
-    !(event.ctrlKey || event.metaKey) ||
-    event.shiftKey ||
-    event.altKey ||
-    event.isComposing
-  )
-    return;
-  event.preventDefault();
-  ui.reverseButton.click();
-});
 ui.reverseError.addEventListener("click", () => {
   if (reverseErrorPosition !== null)
-    selectText(ui.reverseRegex, reverseErrorPosition, reverseErrorPosition + 1);
+    selectText(workspaceInput, reverseErrorPosition, reverseErrorPosition + 1);
 });
 /** @param {string} rules @param {string} flags @param {typeof clipboardForm} [form] */
 function loadPatternRules(rules, flags, form) {
@@ -3114,81 +3288,6 @@ function loadPatternRules(rules, flags, form) {
   compileRules(false, form);
 }
 
-ui.reverseButton.addEventListener("click", () => {
-  showPatternReport();
-  ui.reverseError.hidden = true;
-  reverseErrorPosition = null;
-  ui.reverseReading.hidden = true;
-  originalReading = null;
-  ui.reverseCopyStatus.textContent = "";
-  /** @type {number|undefined} */
-  let literalOffset;
-  try {
-    const { regex, form, offset } = parseRegexClipboard(ui.reverseRegex.value);
-    if (form === "literal") literalOffset = offset;
-    const reading = explain(regex);
-    originalReading = { reading, language: form.startsWith("python-") ? "python" : "javascript" };
-    ui.reverseSummary.textContent =
-      form === "python-named"
-        ? `${reading.summary} ${PYTHON_IMPORT_NOTE}`
-        : form === "python-raw"
-          ? `${reading.summary} Read as JavaScript.`
-          : reading.summary;
-    const fragments = document.createDocumentFragment();
-    for (const { source, meaning, depth } of reading.fragments) {
-      const row = document.createElement("li");
-      row.style.setProperty("--depth", String(Math.min(depth, 6)));
-      const code = document.createElement("code");
-      code.textContent = escapeControls(source);
-      code.dir = "ltr";
-      row.append(code, ` ${meaning}`);
-      fragments.append(row);
-    }
-    ui.reverseFragments.replaceChildren(fragments);
-    ui.reverseReading.hidden = false;
-    const translated = regexToRules(regex);
-    const clipboard =
-      form === "constructor" ? form : form.startsWith("python-") ? "python" : undefined;
-    loadPatternRules(translated.rules, translated.flags, clipboard);
-    ui.trace.scrollTop = 0;
-    ui.output.parentElement?.scrollTo({ left: 0, behavior: "instant" });
-    ui.reverseRegex.setAttribute("aria-invalid", "false");
-    ui.reverseFeedback.dataset.state = "success";
-    setText(
-      ui.reverseFeedback,
-      message(translated.warning ?? "Translated. Review the rules and test your examples."),
-    );
-    ui.reverseFeedback.hidden = false;
-    selectText(ui.rules, 0, 0);
-  } catch (error) {
-    const hint = error instanceof CompileError && error.hint ? ` ${error.hint}` : "";
-    ui.reverseRegex.setAttribute("aria-invalid", "true");
-    ui.reverseFeedback.dataset.state = "error";
-    setText(
-      ui.reverseFeedback,
-      error instanceof CompileError
-        ? message("Column {column}: {error}{hint}", {
-            column: error.column,
-            error: error.message,
-            hint,
-          })
-        : error instanceof Error
-          ? error.message
-          : String(error),
-    );
-    ui.reverseFeedback.hidden = false;
-    showPatternReport(ui.reverseRegex.value);
-    if (
-      literalOffset !== undefined &&
-      error instanceof CompileError &&
-      error.code === "UNSUPPORTED_REGEX"
-    ) {
-      reverseErrorPosition = literalOffset + error.column;
-      ui.reverseError.hidden = false;
-    }
-  }
-});
-ui.reverseButton.disabled = false;
 ui.builderKind.disabled = false;
 ui.builderInsert.disabled = false;
 ui.explanationMode.addEventListener("change", () => {
@@ -3224,14 +3323,15 @@ async function writeClipboard(text) {
 for (const panel of ["reverse", "review"]) {
   let latest = 0;
   const status = panel === "reverse" ? ui.reverseCopyStatus : ui.reviewCopyStatus;
-  const getReading = () => (panel === "reverse" ? originalReading : compiledReading);
+  const getReading = () =>
+    panel === "reverse" ? (reader.opened?.reading ?? null) : compiledReading;
   requiredElement(`${panel}-download-image`, HTMLButtonElement).addEventListener(
     "click",
     async () => {
       const current = getReading();
       if (!current) return;
       const request = ++latest;
-      const reading = "reading" in current ? current.reading : current;
+      const reading = current;
       try {
         const { readingImage } = await import("./reading-image.js");
         const image = await readingImage(
@@ -3253,8 +3353,8 @@ for (const panel of ["reverse", "review"]) {
       const current = getReading();
       if (!current) return;
       const request = ++latest;
-      const reading = "reading" in current ? current.reading : current;
-      const language = "language" in current ? current.language : ui.exportTarget.value;
+      const reading = current;
+      const language = "flavor" in current ? String(current.flavor) : ui.exportTarget.value;
       const text =
         kind === "markdown" ? readingMarkdown(reading) : readingComment(reading, language);
       setText(status, "");
@@ -3330,27 +3430,36 @@ ui.copy.addEventListener("click", async () => {
   }, 1800);
 });
 
+const parameters = new URLSearchParams(window.location.search);
+openTool(...parameters.getAll("tool"));
+if (parameters.has("example") && !parameters.has("tool")) openTool("rules", "tests");
 let loadedReading = false;
-try {
-  const sharedReading = !hasEdits && readReadingLink(window.location.hash);
-  if (sharedReading) {
-    loadedReading = true;
-    hasEdits = true;
-    workspaceInput.value = sharedReading.pattern;
-    workspaceKind.value = "regex";
-    updateWorkspaceEntry();
-    requiredElement("reverse-translator", HTMLDetailsElement).open = true;
-    ui.reverseRegex.value = sharedReading.pattern;
-    ui.reverseButton.click();
-    ui.reverseRegex.focus();
+const openReadingLink = () => {
+  const shared = readReadingLink(window.location.hash);
+  if (!shared) return false;
+  hasEdits = true;
+  setScenarioSelection(null);
+  reader.show(shared.pattern, shared.text, shared.flavor);
+  syncTools();
+  return true;
+};
+window.addEventListener("hashchange", () => {
+  try {
+    openReadingLink();
+  } catch (error) {
+    setText(workspaceStatus, String(error instanceof Error ? error.message : error));
   }
-  if (hasEdits && window.location.hash.startsWith("#tests=")) {
-    noticeSharedLink();
-    compileRules();
-  } else if (!loadedReading && !loadSharedFixture() && hasEdits) compileRules();
+});
+try {
+  loadedReading = !hasEdits && openReadingLink();
+  const shared = hasEdits && window.location.hash.startsWith("#tests=");
+  if (shared) noticeSharedLink();
+  // A regex pasted before this script was ready.
+  if (workspaceInput.value && !ui.rules.value) syncTools();
+  else if (shared || (!loadedReading && !loadSharedFixture() && hasEdits)) compileRules();
 } catch (error) {
   fixtureError(error);
-  requiredElement("test-fixtures", HTMLDetailsElement).open = true;
+  openTool("share");
   if (hasEdits) compileRules();
 }
 initializeDraft(loadedReading);
@@ -3429,19 +3538,6 @@ try {
   const scenario = scenarios.find((item) => item.id === requested) ?? scenarios[0];
   if (!scenario) throw new Error("No example recipes are available.");
   if (!hasEdits) useScenario(scenario);
-  // A linked recipe may sit below the sidebar fold or past the mobile carousel edge.
-  const current = ui.examples.querySelector('[aria-current="true"]');
-  for (let box = current?.parentElement; current && box && box !== document.body; ) {
-    const item = current.getBoundingClientRect();
-    const view = box.getBoundingClientRect();
-    const { overflowX, overflowY } = getComputedStyle(box);
-    // Centre only an item that is not already fully visible, so the sidebar keeps its brand in view.
-    if (/auto|scroll/u.test(overflowX) && (item.left < view.left || item.right > view.right))
-      box.scrollLeft += item.left - view.left - (view.width - item.width) / 2;
-    if (/auto|scroll/u.test(overflowY) && (item.top < view.top || item.bottom > view.bottom))
-      box.scrollTop += item.top - view.top - (view.height - item.height) / 2;
-    box = box.parentElement;
-  }
 } catch (error) {
   const notice = make(
     "p",

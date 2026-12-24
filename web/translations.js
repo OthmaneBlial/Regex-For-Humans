@@ -1,6 +1,195 @@
 // Each entry contains Simplified Chinese, Spanish and French; English is the key.
 /** @type {Record<string, [string, string, string]>} */
 export const translations = {
+  "Report this pattern": ["报告这个模式", "Informar de este patrón", "Signaler ce motif"],
+  "Opening GitHub sends the pattern shown below to prefill a public issue. Replace private text with a short example. Any test text stays here.":
+    [
+      "打开 GitHub 会把下面的模式发送过去，用来预填一个公开 issue。请把私人文本换成简短示例。测试文本会留在这里。",
+      "Al abrir GitHub se envía el patrón de abajo para rellenar una incidencia pública. Sustituye el texto privado por un ejemplo corto. Los textos de prueba se quedan aquí.",
+      "Ouvrir GitHub envoie le motif ci-dessous pour préremplir un ticket public. Remplacez le texte privé par un exemple court. Les textes de test restent ici.",
+    ],
+  "Pattern to send": ["要发送的模式", "Patrón que se enviará", "Motif à envoyer"],
+  "Open issue draft on GitHub": [
+    "在 GitHub 上打开 issue 草稿",
+    "Abrir borrador de incidencia en GitHub",
+    "Ouvrir un brouillon de ticket sur GitHub",
+  ],
+  "Enter a short example": [
+    "输入一个简短示例",
+    "Escribe un ejemplo corto",
+    "Saisissez un exemple court",
+  ],
+  "Your regex": ["你的正则", "Tu regex", "Votre regex"],
+  "Try a text": ["试一段文本", "Prueba un texto", "Essayez un texte"],
+  "Written for": ["适用于", "Escrita para", "Écrite pour"],
+  "Part by part": ["逐部分解释", "Parte por parte", "Partie par partie"],
+  Notes: ["说明", "Notas", "Notes"],
+  Site: ["网站", "Sitio", "Site"],
+  "Cheat sheet": ["速查表", "Hoja de referencia", "Aide-mémoire"],
+  "Regex reader": ["正则解读器", "Lector de regex", "Lecteur de regex"],
+  "Edit as rules": ["用规则编辑", "Editar como reglas", "Modifier en règles"],
+  "Turn these rules into a regex": [
+    "把这些规则变成正则",
+    "Convertir estas reglas en una regex",
+    "Transformer ces règles en regex",
+  ],
+  "Look for a recipe": ["查找配方", "Buscar una receta", "Chercher une recette"],
+  "These are English rules.": [
+    "这些是英语规则。",
+    "Son reglas en inglés.",
+    "Ce sont des règles en anglais.",
+  ],
+  "This may be the name of a recipe.": [
+    "这可能是一个配方的名称。",
+    "Puede ser el nombre de una receta.",
+    "C’est peut-être le nom d’une recette.",
+  ],
+  "The rules have an error. This is the last regex that worked.": [
+    "规则中有错误。这是上一个有效的正则。",
+    "Las reglas tienen un error. Esta es la última regex que funcionó.",
+    "Les règles contiennent une erreur. Voici la dernière regex valide.",
+  ],
+  "This regex cannot be written as rules. {reason} Tests, replacement and extraction still work.": [
+    "这个正则无法写成规则。{reason} 测试、替换和提取仍然可用。",
+    "Esta regex no se puede escribir como reglas. {reason} Las pruebas, el reemplazo y la extracción siguen funcionando.",
+    "Cette regex ne peut pas s’écrire en règles. {reason} Les tests, le remplacement et l’extraction fonctionnent toujours.",
+  ],
+  "Copy link": ["复制链接", "Copiar enlace", "Copier le lien"],
+  Copied: ["已复制", "Copiado", "Copié"],
+  "Copying was blocked": ["复制被阻止", "Se bloqueó la copia", "La copie a été bloquée"],
+  "Work on this regex": ["处理这个正则", "Trabaja con esta regex", "Travailler sur cette regex"],
+  Rules: ["规则", "Reglas", "Règles"],
+  "Edit the regex as short English rules": [
+    "用简短的英语规则编辑正则",
+    "Edita la regex con reglas cortas en inglés",
+    "Modifiez la regex avec de courtes règles en anglais",
+  ],
+  Tests: ["测试", "Pruebas", "Tests"],
+  "Keep several texts with the result you expect": [
+    "保存多段文本和你期望的结果",
+    "Guarda varios textos con el resultado que esperas",
+    "Gardez plusieurs textes avec le résultat attendu",
+  ],
+  "How the tests work": [
+    "测试的工作方式",
+    "Cómo funcionan las pruebas",
+    "Comment fonctionnent les tests",
+  ],
+  "Change what the regex finds": [
+    "修改正则找到的内容",
+    "Cambia lo que encuentra la regex",
+    "Changez ce que la regex trouve",
+  ],
+  "Turn matches into a table, CSV or JSON": [
+    "把匹配结果变成表格、CSV 或 JSON",
+    "Convierte las coincidencias en tabla, CSV o JSON",
+    "Transformez les correspondances en tableau, CSV ou JSON",
+  ],
+  "Code for nine languages": [
+    "九种语言的代码",
+    "Código para nueve lenguajes",
+    "Du code pour neuf langages",
+  ],
+  Compare: ["比较", "Comparar", "Comparer"],
+  "Find texts that two regexes treat differently": [
+    "找出两个正则结果不同的文本",
+    "Encuentra textos que dos regex tratan distinto",
+    "Trouvez les textes que deux regex traitent différemment",
+  ],
+  "The other regex": ["另一个正则", "La otra regex", "L’autre regex"],
+  "It is compared with the regex at the top of this page.": [
+    "它会与本页顶部的正则进行比较。",
+    "Se compara con la regex de la parte superior.",
+    "Elle est comparée à la regex en haut de la page.",
+  ],
+  "Enter a regex at the top and another one here.": [
+    "请在顶部输入一个正则，并在这里输入另一个。",
+    "Escribe una regex arriba y otra aquí.",
+    "Saisissez une regex en haut et une autre ici.",
+  ],
+  "Trying texts…": ["正在尝试文本…", "Probando textos…", "Essai des textes…"],
+  "an empty text": ["空文本", "un texto vacío", "un texte vide"],
+  Text: ["文本", "Texto", "Texte"],
+  Matches: ["匹配", "Coincide", "Correspond"],
+  Diagram: ["图示", "Diagrama", "Schéma"],
+  "The regex as a railroad drawing": [
+    "以铁路图显示正则",
+    "La regex como diagrama de vías",
+    "La regex en schéma ferroviaire",
+  ],
+  Groups: ["分组", "Grupos", "Groupes"],
+  "Rename groups and change what they save": [
+    "重命名分组并更改其保存的内容",
+    "Renombra grupos y cambia lo que guardan",
+    "Renommez les groupes et changez ce qu’ils gardent",
+  ],
+  "Risks, limits and boundary texts": [
+    "风险、限制和边界文本",
+    "Riesgos, límites y textos límite",
+    "Risques, limites et textes limites",
+  ],
+  "Save and share": ["保存与分享", "Guardar y compartir", "Enregistrer et partager"],
+  "Keep a draft, or send the rules and tests": [
+    "保留草稿，或发送规则和测试",
+    "Guarda un borrador o envía las reglas y las pruebas",
+    "Gardez un brouillon ou envoyez les règles et les tests",
+  ],
+  "60 tested patterns to start from": [
+    "60 个经过测试的起始模式",
+    "60 patrones probados para empezar",
+    "60 motifs testés pour commencer",
+  ],
+  Options: ["选项", "Opciones", "Options"],
+  "Source on GitHub": ["GitHub 源代码", "Código en GitHub", "Code source sur GitHub"],
+  "Works in {engines}": ["适用于 {engines}", "Funciona en {engines}", "Fonctionne en {engines}"],
+  "Detected: {engine}": ["检测到：{engine}", "Detectado: {engine}", "Détecté : {engine}"],
+  Takes: ["接受", "Acepta", "Accepte"],
+  Refuses: ["拒绝", "Rechaza", "Refuse"],
+  "It lets this in": ["它会放过", "Deja pasar", "Elle laisse passer"],
+  "Fix the regex": ["修正正则", "Corregir la regex", "Corriger la regex"],
+  "Use the faster regex": [
+    "使用更快的正则",
+    "Usar la regex más rápida",
+    "Utiliser la regex plus rapide",
+  ],
+  "Still running after one second on this text. It was stopped.": [
+    "在这段文本上运行一秒后仍未结束，已停止。",
+    "Seguía en marcha después de un segundo con este texto. Se detuvo.",
+    "Toujours en cours après une seconde sur ce texte. Elle a été arrêtée.",
+  ],
+  "No match. At character {at} it needs {part}, and finds “{met}”.": [
+    "不匹配。在第 {at} 个字符处需要{part}，但遇到“{met}”。",
+    "No coincide. En el carácter {at} necesita {part} y encuentra «{met}».",
+    "Aucune correspondance. Au caractère {at}, il faut {part}, et elle trouve « {met} ».",
+  ],
+  "No match. The text stops where it needs {part}.": [
+    "不匹配。文本在需要{part}的位置结束。",
+    "No coincide. El texto termina donde necesita {part}.",
+    "Aucune correspondance. Le texte s’arrête là où il faut {part}.",
+  ],
+  "{count} matches": ["{count} 处匹配", "{count} coincidencias", "{count} correspondances"],
+  "The whole text matches": ["整段文本匹配", "Coincide todo el texto", "Tout le texte correspond"],
+  "Matches inside the text, at character {at}": [
+    "在文本内部匹配，从第 {at} 个字符开始",
+    "Coincide dentro del texto, en el carácter {at}",
+    "Correspond dans le texte, au caractère {at}",
+  ],
+  "Matches an empty place, at character {at}": [
+    "在第 {at} 个字符处匹配空位置",
+    "Coincide con un lugar vacío, en el carácter {at}",
+    "Correspond à un endroit vide, au caractère {at}",
+  ],
+  "Was this reading useful? A star helps other people find it.": [
+    "这个解读有用吗？点一颗星可以帮助其他人找到它。",
+    "¿Te sirvió esta lectura? Una estrella ayuda a otras personas a encontrarla.",
+    "Cette lecture vous a servi ? Une étoile aide d’autres personnes à la trouver.",
+  ],
+  "Star it on GitHub": [
+    "在 GitHub 上点星",
+    "Dale una estrella en GitHub",
+    "Mettre une étoile sur GitHub",
+  ],
+  "No thanks": ["不用了", "No, gracias", "Non merci"],
   "Now matches": ["现在匹配", "Ahora coincide", "Correspond désormais"],
   "No longer matches": ["不再匹配", "Ya no coincide", "Ne correspond plus"],
   "Match changed for 1 example.": [
@@ -703,8 +892,8 @@ export const translations = {
     "Un lenguaje controlado, no una petición de texto libre.",
     "Un langage contrôlé, pas une consigne libre.",
   ],
-  "Read the syntax ↗": ["查看语法 ↗", "Consulta la sintaxis ↗", "Consultez la syntaxe ↗"],
-  "Complex examples ↗": ["复杂示例 ↗", "Ejemplos complejos ↗", "Exemples complexes ↗"],
+  "Read the syntax": ["查看语法", "Consulta la sintaxis", "Consultez la syntaxe"],
+  "Complex examples": ["复杂示例", "Ejemplos complejos", "Exemples complexes"],
   "Regex options": ["正则选项", "Opciones de regex", "Options de la regex"],
   "Ignore case": ["忽略大小写", "Ignorar mayúsculas y minúsculas", "Ignorer la casse"],
   "Dot matches newlines": [
@@ -729,10 +918,10 @@ export const translations = {
       "Cada ejemplo empieza en la posición 0. La coincidencia sticky se detiene en el primer hueco. La búsqueda muestra hasta 100 coincidencias; los indicadores global y sticky conservan estado entre llamadas a la regex copiada. Los límites de entrada siguen siendo absolutos en modo multilínea. Las cadenas finitas, propiedades Unicode de cadenas y uniones, intersecciones o restas de conjuntos anidados requieren v. Los complementos siguen las restricciones estructurales del motor nativo.",
       "Chaque exemple commence à la position 0. Le mode sticky s’arrête au premier intervalle. La recherche affiche jusqu’à 100 correspondances ; les indicateurs global et sticky conservent un état entre les appels à la regex copiée. Les ancres d’entrée restent absolues en mode multiligne. Les chaînes finies, propriétés Unicode de chaînes et unions, intersections ou soustractions d’ensembles imbriqués nécessitent v. Les compléments respectent les restrictions structurelles du moteur natif.",
     ],
-  "Already have a regex? Translate it ↙": [
-    "已有正则？转换为规则 ↙",
-    "¿Ya tienes una regex? Tradúcela ↙",
-    "Vous avez déjà une regex ? Traduisez-la ↙",
+  "Already have a regex? Translate it": [
+    "已有正则？转换为规则",
+    "¿Ya tienes una regex? Tradúcela",
+    "Vous avez déjà une regex ? Traduisez-la",
   ],
   "Paste a JavaScript regex literal such as": [
     "粘贴 JavaScript 正则字面量，例如",
@@ -1140,16 +1329,15 @@ export const translations = {
     "Mode Unicode toujours actif",
   ],
   "Copy regex": ["复制正则", "Copiar regex", "Copier la regex"],
-  "Copy regex ↗": ["复制正则 ↗", "Copiar regex ↗", "Copier la regex ↗"],
-  "Copy RegExp constructor ↗": [
-    "复制 RegExp 构造函数 ↗",
-    "Copiar constructor RegExp ↗",
-    "Copier le constructeur RegExp ↗",
+  "Copy RegExp constructor": [
+    "复制 RegExp 构造函数",
+    "Copiar constructor RegExp",
+    "Copier le constructeur RegExp",
   ],
-  "Copy Python string ↗": [
-    "复制 Python 字符串 ↗",
-    "Copiar cadena de Python ↗",
-    "Copier la chaîne Python ↗",
+  "Copy Python string": [
+    "复制 Python 字符串",
+    "Copiar cadena de Python",
+    "Copier la chaîne Python",
   ],
   "Open Python in Export to review compatibility before copying these edits.": [
     "请在导出中选择 Python，检查兼容性后再复制修改。",
@@ -1294,7 +1482,7 @@ export const translations = {
   "Diagram view": ["结构图视图", "Vista del diagrama", "Vue du diagramme"],
   "Actual size": ["实际大小", "Tamaño real", "Taille réelle"],
   "Fit overview": ["适应视图", "Vista completa ajustada", "Vue d’ensemble ajustée"],
-  "Export SVG ↗": ["导出 SVG ↗", "Exportar SVG ↗", "Exporter le SVG ↗"],
+  "Export SVG": ["导出 SVG", "Exportar SVG", "Exporter le SVG"],
   "Scrollable regex diagram": [
     "可滚动的正则结构图",
     "Diagrama de regex desplazable",
@@ -1341,11 +1529,7 @@ export const translations = {
     "Reglas que puedes inspeccionar, sin adivinar.",
     "Des règles que vous pouvez examiner, sans deviner.",
   ],
-  "Project & documentation ↗": [
-    "项目与文档 ↗",
-    "Proyecto y documentación ↗",
-    "Projet et documentation ↗",
-  ],
+  "Project & documentation": ["项目与文档", "Proyecto y documentación", "Projet et documentation"],
   "Open this panel to generate source code for the selected language.": [
     "展开此面板，为所选语言生成源码。",
     "Abre este panel para generar código en el lenguaje seleccionado.",

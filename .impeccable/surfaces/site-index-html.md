@@ -5,14 +5,10 @@ primary_target: "site/index.html"
 related_targets: ["web/index.html", "site/recipes.html"]
 ---
 
-The homepage persuades a JavaScript developer by reading the regex in front of them. The workshop supports repeated editing and testing. The recipe catalog supports finding a real example by name or category.
+The homepage persuades a developer by reading a regex in front of them. Mode: persuade. The workshop supports repeated editing and testing. Mode: operate. The other pages answer one search each, with the same live reader. Mode: read.
 
 ## Direction
 
-A dense regex opens into ordered, color-linked phrases. Each phrase shares its color with the original fragment and the characters it matched. The paste field and the working example are the first things a visitor can use. The example is live even when the opening animation is disabled.
+Color fields, described in DESIGN.md. The first screen is the regex `^https://app.example\.com$` in a band as wide as the window, its sentence, and the text `https://app-example.com`, which it lets in through one unescaped dot. Nothing else competes with the band.
 
-Use neutral graphite and white surfaces, IBM Plex Sans on the homepage, Inter in the workshop and JetBrains Mono for code. Use position, labels and underlines alongside color. Never use a paper tint or a map metaphor.
-
-The homepage pairs an Instrument Serif headline with a charcoal regex surface. It opens on a wildcard price pattern and shows that `12x34` matches. The action inside the pattern surface makes the dot literal and reruns the same test. On a wide viewport the source and test sit side by side beneath the paste field. They stack on a phone. Keep the paste field, readable pattern and test string in the first viewport. The workshop and catalog keep their own routes for longer work.
-
-Verify the actual pages in both themes and on desktop and phone. Check the keyboard path, reduced motion, a long pattern, a failed example and the first useful output.
+Look at the real pages in both themes, at 360 px, 768 px, 1440 px and 1920 px. Check the keyboard path, reduced motion, a long pattern, an invalid one and a slow one.

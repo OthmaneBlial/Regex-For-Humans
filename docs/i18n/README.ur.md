@@ -1,44 +1,119 @@
 <div dir="rtl" lang="ur">
 
-# Regex For Humans
-
-JavaScript کا ریگیکس سادہ انگریزی میں پڑھیں۔ دیکھیں کون سا حصہ آپ کے متن سے ملتا ہے، پھر اصول کے الفاظ بدل کر پیٹرن میں ترمیم کریں۔
+<div align="center">
 
 <a href="https://othmaneblial.github.io/Regex-For-Humans/">
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/hero-dark.png">
-<img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/hero-light.png" width="880" alt="Regex For Humans. Read between the slashes. The ZIP code regex is labelled in English: the whole text must be 5 digits, then optionally a dash and 4 digits.">
+<img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/hero-light.png" width="880" alt="The regex ^https://app.example\.com$ in color fields. Below it, in the same colors: the whole text must be https://app, then any character except a line break, then example.com. Below that, https://app-example.com, which it also takes.">
 </picture>
 </a>
 
-[ورکشاپ آزمائیں](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [ویب سائٹ](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [نحو](../LANGUAGE.md)
+# Regex For Humans
 
-## چھپی ہوئی غلطی پکڑیں
+**ریجیکس پیسٹ کریں اور پڑھیں کہ وہ کیا کہتا ہے**<br>
+دیکھیں کہ وہ کیا ملاتا ہے، کون سی غلطی چھپاتا ہے اور کون سا متن اسے روک دیتا ہے۔
 
-قیمت کا پیٹرن <code dir="ltr">12x34</code> سے بھی ملتا ہے۔ حقیقی اعشاری نقطہ لازم کرنے کے لیے ڈاٹ کو ایسکیپ کریں۔
+**[اپنا ریجیکس پیسٹ کریں ←](https://othmaneblial.github.io/Regex-For-Humans/)**
 
-[![بغیر ایسکیپ کیا گیا ڈاٹ 12x34 سے ملتا ہے۔ حقیقی اعشاری نقطہ درکار ہو تو یہ مثال نہیں ملتی۔](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
+[ورکشاپ](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [60 ترکیبیں](https://othmaneblial.github.io/Regex-For-Humans/recipes.html) · [چیٹ شیٹ](https://othmaneblial.github.io/Regex-For-Humans/cheat-sheet/) · [npm](https://www.npmjs.com/package/regex-for-humans)
 
-<div dir="ltr" align="left">
-
-```sh
-printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
-  npx --yes regex-for-humans --reverse -
-```
-
-</div>
-
-پورے متن میں دو بڑے ASCII حروف، ایک ہائفن اور چار ہندسے ہوتے ہیں۔
-
-<div dir="ltr" align="left">
+<sub>JavaScript، Python، PHP، Go، Java، C#، Ruby اور Rust کے لیے۔ نہ AI، نہ اکاؤنٹ، نہ ٹریکنگ۔ آپ کا پیٹرن آپ کے آلے پر ہی رہتا ہے۔</sub>
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português do Brasil](README.pt-BR.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · **اردو**
 
 </div>
 
-## ریگیکس کو واپس پڑھیں
+## چھپی ہوئی غلطی دیکھیں
 
-کوئی ایسا پیٹرن ملا جسے کوئی پڑھ نہیں سکتا؟ <code dir="ltr">regexToRules</code> معاون ریگیکس کو قابلِ ترمیم اصولوں میں بدلتا ہے، اور یہ اصول دوبارہ اسی ریگیکس میں کمپائل ہوتے ہیں۔
+پیٹرن <code dir="ltr">^https://app.example&#92;.com$</code> بظاہر ایک ہی پتے کو آنے دیتا ہے۔ یہ <code dir="ltr">https://app-example.com</code> کو بھی آنے دیتا ہے، کیونکہ پہلے نقطے کے آگے بیک سلیش نہیں اور اس کا مطلب ”کوئی بھی حرف“ ہے۔
+
+ریڈر اس نقطے کو نشان زد کرتا ہے، نکل جانے والا پتہ دکھاتا ہے اور درست ریجیکس لکھتا ہے۔ [آزمائیں](https://othmaneblial.github.io/Regex-For-Humans/)
+
+## کوئی بھی پیٹرن پڑھیں
+
+| آپ دیکھتے ہیں | مطلب |
+| --- | --- |
+| <code dir="ltr">/^(?=.&#42;&#91;A-Z])(?=.&#42;&#92;d).{8,}$/</code> | The whole text must be 8 or more characters (no line breaks); it must contain an uppercase letter (A–Z) and a digit. |
+| <code dir="ltr">/^&#92;d{5}(?:-&#92;d{4})?$/</code> | The whole text must be 5 digits, then optionally ("-", then 4 digits). |
+| <code dir="ltr">/^&#92;s+\|&#92;s+$/g</code> | Finds either one or more whitespace characters at the start of the text or one or more whitespace characters at the end of the text. |
+| <code dir="ltr">/^#(?:&#91;&#92;da-f]{3}\|&#91;&#92;da-f]{6})$/i</code> | The whole text must be "#", then (either (3 characters from 0–9 or a–f) or (6 characters from 0–9 or a–f)), ignoring case. |
+
+پیٹرن، <code dir="ltr">/literal/flags</code> یا کوڈ کی پوری سطر پیسٹ کریں۔ <code dir="ltr">re.compile(r"(?P&lt;year>&#92;d{4})&#92;Z")</code> کو Python سمجھا جاتا ہے اور Python کے اصولوں سے پڑھا جاتا ہے۔
+
+ایک مشکل مثال: <code dir="ltr">/&#92;B(?=(&#92;d{3})+(?!&#92;d))/g</code> بتاتا ہے کہ کاما کہاں آئیں گے، اور <code dir="ltr">1234567</code> بن جاتا ہے <code dir="ltr">1,234,567</code>۔
+
+## وہ متن ڈھونڈیں جو اسے روک دیتا ہے
+
+<a href="https://othmaneblial.github.io/Regex-For-Humans/redos-checker/">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/slow-dark.png">
+<img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/slow-light.png" width="880" alt="^(\w+\s?)*$ is still running after 1 second on a short row of a and an exclamation mark. The rewritten regex reads the same text in under 1 ms and gave the same answer on 1,505 test texts.">
+</picture>
+</a>
+
+<div dir="ltr" align="left">
+
+```sh
+npx regex-for-humans '/^(\w+\s?)*$/'
+```
+
+</div>
+
+یہ پیٹرن کی شکل سے اندازہ نہیں لگاتا۔ یہ ایک متن بناتا ہے، وقت کی حد کے ساتھ اس پر ریجیکس چلاتا ہے اور وہی متن آپ کو دکھاتا ہے۔ اگر تیز صورت لکھ سکے تو پہلے جانچتا ہے کہ دونوں ایک ہی چیز ڈھونڈتے ہیں۔
+
+## اپنے کوڈنگ ایجنٹ کو دیں
+
+Claude Code، Codex اور Cursor ایسے ریجیکس لکھتے ہیں جو درست لگتے ہیں۔ انہیں پہلے جانچنے دیں:
+
+<div dir="ltr" align="left">
+
+```sh
+claude mcp add regex -- npx -y regex-for-humans --mcp
+```
+
+</div>
+
+انہیں تین ٹول ملتے ہیں: ریجیکس سمجھانا، اسے متن پر آزمانا اور دو کا موازنہ کرنا۔ سرور آپ کے کمپیوٹر پر چلتا ہے اور نیٹ ورک استعمال نہیں کرتا۔ [Codex، Cursor اور دیگر کے لیے سیٹ اپ](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/MCP.md)
+
+## الفاظ سے ریجیکس لکھیں
+
+<a href="https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=invoice-number">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/rules-dark.png">
+<img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/rules-light.png" width="880" alt="You write start, INV-, between 2 and 6 digits, end. You get ^INV-\d{2,6}$, each part in the color of its rule.">
+</picture>
+</a>
+
+<details>
+<summary><b>یہ مثال کاپی کریں</b></summary>
+
+<div dir="ltr" align="left">
+
+```text
+start "INV-"
+between 2 and 6 digits
+end
+```
+
+</div>
+
+<div dir="ltr" align="left">
+
+```js
+/^INV-\d{2,6}$/u
+```
+
+</div>
+
+<code dir="ltr">INV-12</code> اور <code dir="ltr">INV-123456</code> ملتے ہیں۔ <code dir="ltr">INV-1</code> اور <code dir="ltr">INV-1234567</code> نہیں ملتے۔
+
+<code dir="ltr">between 2 and 6 digits</code> کو <code dir="ltr">between 4 and 6 digits</code> سے بدلیں۔ نئے ریجیکس میں <code dir="ltr">&#92;d{4,6}</code> ہوگا۔ [انوائس کی ترکیب کھولیں](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=invoice-number)
+
+</details>
+
+<details>
+<summary><b>ریجیکس کو واپس قواعد میں بدلیں</b></summary>
 
 <div dir="ltr" align="left">
 
@@ -62,72 +137,13 @@ end
 
 </div>
 
-موجودہ سورس کا ریڈر اصل فلیگ برقرار رکھتا ہے۔ Unicode فلیگ نہ ہو تو ورکشاپ قابلِ تدوین اصولوں کے ممکنہ اختلاف کی نشان دہی کرتی ہے۔
+</details>
 
-## اصول لکھیں، ریگیکس پائیں
+<details>
+<summary><b>جو حصے رکھنے ہیں انہیں نام دیں</b></summary>
 
-انوائس نمبر <code dir="ltr">INV-</code> سے شروع ہوتا ہے، پھر دو سے چھ ASCII ہندسے آتے ہیں۔
+یہ تاریخ کی شکل جانچتا ہے اور اس کے حصوں کو نام دیتا ہے۔ کیلنڈر کی ترکیب حدیں بھی جانچتی ہے۔
 
-<!-- example:invoice -->
-<div dir="ltr" align="left">
-
-```text
-start "INV-"
-between 2 and 6 digits
-end
-```
-
-</div>
-
-<div dir="ltr" align="left">
-
-```js
-/^INV-\d{2,6}$/u
-```
-
-</div>
-
-<code dir="ltr">INV-12</code> اور <code dir="ltr">INV-123456</code> ملتے ہیں۔ <code dir="ltr">INV-1</code> اور <code dir="ltr">INV-1234567</code> نہیں ملتے۔ <code dir="ltr">between 2 and 6 digits</code> کی جگہ <code dir="ltr">between 4 and 6 digits</code> لکھیں اور پیٹرن اور نتائج کی تبدیلی دیکھیں۔ [انوائس کی مثال کھولیں](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=invoice-number)
-
-## ناکام ملاپ کی وجہ سمجھیں
-
-<code dir="ltr">INV-1</code> آزمائیں۔ شروع کا حصہ ملتا ہے لیکن دوسرا ہندسہ نہیں ہے۔ جب وجہ کی تصدیق ہو سکے تو ورکشاپ دکھاتی ہے کہ ملاپ کہاں رکا۔
-
-## انسٹال
-
-<div dir="ltr" align="left">
-
-```sh
-npm install regex-for-humans
-```
-
-</div>
-
-<div dir="ltr" align="left">
-
-```js
-import { compile, toRegExp } from 'regex-for-humans';
-
-const result = compile('start\n3 digits\nend');
-console.log(result.source);                 // ^\d{3}$
-console.log(toRegExp(result).test('123'));  // true
-```
-
-</div>
-
-<div dir="ltr" align="left">
-
-```sh
-printf 'start "ABC"\n3 digits\nend\n' | npx --yes regex-for-humans --explain
-```
-
-</div>
-
-Node.js 22+، رن ٹائم انحصار کوئی نہیں، TypeScript اعلانات کے ساتھ ESM۔ لائبریری، [کمانڈ لائن](../CLI.md) اور ورکشاپ ایک ہی کمپائلر استعمال کرتے ہیں۔ [ورکشاپ](https://othmaneblial.github.io/Regex-For-Humans/workshop/) کو انسٹال کی ضرورت نہیں۔
-
-## جو پکڑیں اسے نام دیں
-
-<!-- captures:date -->
 <div dir="ltr" align="left">
 
 ```text
@@ -157,48 +173,89 @@ toRegExp(compile(rules)).exec('2026-10-10').groups;
 
 </div>
 
-کیپچر مقامی JavaScript گروپ ہیں۔ وہی متن دوبارہ مانگنے کے لیے <code dir="ltr">same as capture "year"</code> لکھیں۔
+</details>
 
-## ذخیرۂ الفاظ ایک نظر میں
+<details>
+<summary><b>الفاظ ایک نظر میں</b></summary>
 
-| یہ لکھیں | یہ پائیں |
+| آپ لکھتے ہیں | آپ کو ملتا ہے |
 | --- | --- |
 | <code dir="ltr">start</code> · <code dir="ltr">end</code> | <code dir="ltr">^</code> · <code dir="ltr">$</code> |
-| <code dir="ltr">3 digits</code> · <code dir="ltr">digits</code> | <code dir="ltr">\d{3}</code> · <code dir="ltr">\d+</code> |
-| <code dir="ltr">between 2 and 4 letters</code> | <code dir="ltr">[A-Za-z]{2,4}</code> |
+| <code dir="ltr">3 digits</code> · <code dir="ltr">digits</code> | <code dir="ltr">&#92;d{3}</code> · <code dir="ltr">&#92;d+</code> |
+| <code dir="ltr">between 2 and 4 letters</code> | <code dir="ltr">&#91;A-Za-z]{2,4}</code> |
 | <code dir="ltr">optional "-"</code> | <code dir="ltr">-?</code> |
-| <code dir="ltr">one of: a, b</code> | <code dir="ltr">[ab]</code> |
-| <code dir="ltr">either { "INFO" "WARN" }</code> | <code dir="ltr">(?:INFO&#124;WARN)</code> |
-| <code dir="ltr">capture "id" { … }</code> | <code dir="ltr">(?&lt;id&gt;…)</code> |
+| <code dir="ltr">one of: a, b</code> | <code dir="ltr">&#91;ab]</code> |
+| <code dir="ltr">either { "INFO" "WARN" }</code> | <code dir="ltr">(?:INFO\|WARN)</code> |
+| <code dir="ltr">capture "id" { … }</code> | <code dir="ltr">(?&lt;id>…)</code> |
 | <code dir="ltr">not followed by { "x" }</code> | <code dir="ltr">(?!x)</code> |
 
-<code dir="ltr">either { … }</code> جیسے بلاکس میں قوسین کے اندر ہر سطر پر ایک اصول ہوتا ہے۔ [زبان کی رہنمائی](../LANGUAGE.md) ہر اصول، فلیگ، Unicode کلاس، lookaround اور حد بیان کرتی ہے۔
+بلاک کا ہر قاعدہ الگ سطر میں لکھیں۔ [تمام الفاظ اور فلیگ](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/LANGUAGE.md)
 
-## کھولنے کو تیار تراکیب
+</details>
+
+## جہاں ریجیکس ملے وہیں استعمال کریں
+
+<div dir="ltr" align="left">
+
+```sh
+npm install regex-for-humans
+```
+
+</div>
+
+<div dir="ltr" align="left">
+
+```js
+import { compile, read, toRegExp } from 'regex-for-humans';
+
+read(String.raw`^\d+$`).summary;
+// The whole text must be one or more digits.
+read(String.raw`^\d+$`, { flavor: 'ruby' }).summary;
+// Finds a whole line of: one or more digits.
+
+toRegExp(compile('start\n3 digits\nend')).test('123');
+// true
+```
+
+</div>
+
+| کہاں | کیا ملتا ہے |
+| --- | --- |
+| **[براؤزر](https://othmaneblial.github.io/Regex-For-Humans/workshop/)** | پڑھنا، جانچنا، بدلنا، نکالنا، موازنہ، خاکہ اور نو زبانوں میں برآمد |
+| **[ٹرمینل](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/CLI.md)** | <code dir="ltr">npx regex-for-humans</code> کے ساتھ پیٹرن، اور چاہیں تو ایک متن |
+| **[کوڈنگ ایجنٹ](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/MCP.md)** | مقامی MCP سرور |
+| **[VS Code](https://github.com/OthmaneBlial/Regex-For-Humans/tree/main/editors/vscode)** | آٹھ زبانوں میں ریجیکس پر کرسر رکھ کر پڑھیں (فی الحال سورس سے بنانا ہوگا) |
+| **[پل ریکویسٹ](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/PULL_REQUESTS.md)** | ایک ایکشن جو ہر بدلے ریجیکس کو سمجھاتا ہے اور سست ریجیکس بتاتا ہے |
+| **[JavaScript اور TypeScript](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/ARCHITECTURE.md)** | Node.js 22 یا نئے کے لیے ESM لائبریری، بغیر انحصار کے |
+
+## جانچی ہوئی ترکیب سے شروع کریں
 
 | ترکیب | کیا جانچتی ہے |
 | --- | --- |
-| [کیلنڈر تاریخ کی تصدیق](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=calendar-date) | مہینہ 01–12، دن 01–31، سال، مہینہ اور دن کے طور پر کیپچر |
-| [IPv4 پتے کی تصدیق](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=ipv4-address) | 0 سے 255 تک چار اعداد، شروع میں صفر نہیں |
-| [24 گھنٹے کے وقت کی تصدیق](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=clock-time) | <code dir="ltr">00:00</code> سے <code dir="ltr">23:59</code> تک |
-| [SemVer 2.0 نحو کی تصدیق](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=semantic-version) | بنیادی، پری ریلیز اور بلڈ حصے |
-| [لاگ کے ٹکڑے سے نام والے فیلڈ نکالیں](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=log-fields) | سطح اور کوڈ، نام سے |
-| [دہرایا گیا لفظ پکڑیں](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=repeated-word) | ایک لفظ، پھر وہی لفظ |
+| [کیلنڈر کی تاریخ](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=calendar-date) | مہینے اور دن کی حدیں، نام والے حصے |
+| [IPv4 پتہ](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=ipv4-address) | 0 سے 255 تک چار حصے، شروع میں صفر نہیں |
+| [24 گھنٹے کا وقت](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=clock-time) | <code dir="ltr">00:00</code> سے <code dir="ltr">23:59</code> تک |
+| [سیمینٹک ورژن](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=semantic-version) | ورژن، پری ریلیز اور بلڈ |
+| [لاگ کے حصے](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=log-fields) | نام کے ساتھ درجہ اور کوڈ |
+| [دہرایا گیا لفظ](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=repeated-word) | ایک لفظ کے بعد وہی لفظ |
 
-ہر ترکیب کے ساتھ ایسی مثالیں ہیں جنہیں ملنا چاہیے اور جنہیں نہیں ملنا چاہیے، اور ایک نوٹ کہ وہ کیا نہیں جانچتی۔ [تمام تراکیب](../RECIPES.md) اور **35 قبول یا رد شدہ کیسز** والی چار [پیچیدہ مثالیں](../COMPLEX-EXAMPLES.md) دیکھیں۔
+ہر ترکیب کے ساتھ ملنے اور نہ ملنے والے متن آتے ہیں، اور یہ بھی کہ وہ کیا نہیں جانچتی۔ چار لمبی مثالیں **35 قبول یا مسترد صورتیں** شامل کرتی ہیں۔ [تمام 60 ترکیبیں](https://othmaneblial.github.io/Regex-For-Humans/recipes.html) · [لمبی مثالیں](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/COMPLEX-EXAMPLES.md)
 
-## نتیجے پر بھروسا کیوں کریں
+## یہ آپ کو کیا نہیں بتا سکتا
 
-- **متعین۔** پارسر، ماڈل نہیں: ایک جیسے اصول ہمیشہ ایک جیسا ریگیکس دیتے ہیں۔ نہ AI، نہ نیٹ ورک، نہ ٹیلی میٹری۔
-- **مقامی۔** نتیجہ ایک عام <code dir="ltr">RegExp</code> ہے؛ مطابقت کے وقت صرف انجن چلتا ہے۔ Python، Rust، Go، Java، C#، PHP اور Ruby کے [ایکسپورٹ](../LANGUAGE.md#engine-exports) انہی انجنوں سے ملائے جاتے ہیں۔
-- **حدود کے بارے میں دیانت دار۔** تراکیب بتاتی ہیں کہ وہ کیا نہیں جانچتیں۔ ورکشاپ آپ کی مثالیں وقت کی حد والے worker میں چلاتی ہے؛ نقل کیے گئے ریگیکس کو اپنے حفاظتی انتظامات چاہییں ([سیکیورٹی ماڈل](../SECURITY_MODEL.md))۔
-- **جانچا ہوا۔** ہر ترکیب اور اس README کی ہر مثال ٹیسٹ سوٹ میں دوبارہ کمپائل ہوتی ہے ([ٹیسٹنگ](../TESTING.md))۔
+- **”کوئی سست متن نہیں ملا“ ثبوت نہیں۔** اس کا مطلب صرف یہ ہے کہ بنائے گئے متن یہاں کافی تیزی سے پڑھے گئے۔
+- **جانچ JavaScript میں چلتی ہے۔** باقی سات زبانوں کے لیے یہ مساوی پیٹرن چلاتا ہے اور یہ بتا بھی دیتا ہے۔ اگر JavaScript پیٹرن نہ چلا سکے تب بھی مطلب پڑھا جا سکتا ہے۔
+- **اسے نہیں معلوم کہ آپ کیا چاہتے تھے۔** یہ بتاتا ہے کہ ریجیکس کیا کرتا ہے۔ درست ہے یا نہیں، فیصلہ آپ کا ہے۔
 
-[آرکیٹیکچر](../ARCHITECTURE.md) · [مطابقت](../COMPATIBILITY.md) · [تعاون](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/CONTRIBUTING.md) · [تبدیلیاں](../../CHANGELOG.md) · [سیکیورٹی](../../SECURITY.md) · [MIT](../../LICENSE)
+[Regex101 سے منصفانہ موازنہ](https://othmaneblial.github.io/Regex-For-Humans/regex101-alternative/) · [مطابقت](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/COMPATIBILITY.md) · [سیکیورٹی ماڈل](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/SECURITY_MODEL.md)
+
+---
 
 <div align="center">
 
-اگر یہاں کے کسی اصول نے آپ کو آنکھیں سکیڑنے سے بچایا تو ایک ⭐ دوسرے ڈویلپرز کو اسے ڈھونڈنے میں مدد دیتا ہے۔
+**کیا اس نے وہ ریجیکس سمجھایا جس پر آپ اٹکے تھے؟ [ایک ستارہ دیں](https://github.com/OthmaneBlial/Regex-For-Humans) تاکہ دوسرے بھی اسے ڈھونڈ سکیں۔**
+
+[حصہ لیں](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/CONTRIBUTING.md) · [تبدیلیاں](../../CHANGELOG.md) · [سیکیورٹی](../../SECURITY.md) · [MIT](../../LICENSE)
 
 </div>
 

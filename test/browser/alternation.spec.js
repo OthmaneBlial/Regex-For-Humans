@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("alternatives import captures, expose absent values and navigate to each choice", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const rules = page.locator("#rules-input");
@@ -24,10 +24,9 @@ test("alternatives import captures, expose absent values and navigate to each ch
   expect(await rules.evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd))).toBe(
     '"dog"',
   );
-  await page.locator("#reverse-translator summary").click();
-  await page.locator("#reverse-regex").fill("/^(?:(?<first>a)|(?<second>b))$/u");
-  await page.locator("#reverse-button").press("Enter");
-  await expect(page.locator("#reverse-regex")).toHaveAttribute("aria-invalid", "false");
+  await page.locator("#workspace-input").fill("/^(?:(?<first>a)|(?<second>b))$/u");
+  await page.locator("#workspace-open").press("Enter");
+  await expect(page.locator("#workspace-input")).toHaveAttribute("aria-invalid", "false");
   await row.locator("textarea").fill("b");
   await row.locator(".capture-match > summary").press("Enter");
   await expect(row.locator(".capture-value")).toHaveText(['"b"', "Not captured", '"b"']);
@@ -46,7 +45,7 @@ test("alternatives import captures, expose absent values and navigate to each ch
 test("alternative imports retain native capture arrays and indices in every engine", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const comparisons = await page.evaluate(async () => {
     const { compile, regexToRules } = await import("/index.js");
     const patterns = [
@@ -107,7 +106,7 @@ test("alternative imports retain native capture arrays and indices in every engi
 });
 
 test("the workshop accepts same-line word choices and checks full examples", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const editor = page.locator("#rules-input");
   await editor.fill('start\none of: "cat", "dog"\nend');
   await expect(page.locator("#regex-output")).toHaveText("/^(?:cat|dog)$/u");

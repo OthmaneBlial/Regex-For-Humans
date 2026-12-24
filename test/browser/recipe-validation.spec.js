@@ -55,10 +55,9 @@ for (const [index, payload] of invalid.entries()) {
       });
     });
     await page.route("**/product-scenarios.json*", (route) => route.fulfill({ json: payload }));
-    await page.goto("/");
+    await page.goto("/?tool=rules&tool=tests&tool=recipes");
     await expect(page.locator("#example-list")).toContainText("Example recipes could not load");
     await expect(buttons).toHaveCount(0);
-    await expect(page.locator("#recipe-count")).toHaveText("");
     await expect(editor).toHaveValue("");
     await editor.fill('start\n"Manual"\nend');
     await expect(output).toHaveText("/^Manual$/u");
@@ -93,7 +92,7 @@ test("late malformed recipes preserve edits and valid normalized boundary data l
     });
     await route.fulfill({ json: [null] });
   });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.goto("/?tool=rules&tool=tests&tool=recipes", { waitUntil: "domcontentloaded" });
   await expect.poll(() => typeof release).toBe("function");
   const editor = page.locator("#rules-input");
   await editor.fill('start\n"Manual"\nend');
@@ -130,7 +129,7 @@ test("late malformed recipes preserve edits and valid normalized boundary data l
     negative: [],
   };
   await page.route("**/product-scenarios.json*", (route) => route.fulfill({ json: [boundary] }));
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#example-list button")).toHaveCount(1);
   await expect(page.locator("#recipe-note")).toBeHidden();
   await expect(page.locator("#test-list textarea")).toHaveCount(100);

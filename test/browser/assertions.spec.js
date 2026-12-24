@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("assertions expose captures outside consuming spans, absent values and Unicode empty matches", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const rules = page.locator("#rules-input");
@@ -28,17 +28,16 @@ test("assertions expose captures outside consuming spans, absent values and Unic
   expect(await rules.evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd))).toBe(
     "preceded by {",
   );
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   await reverse.fill("/USD(?=(?<amount>\\d+))/u");
-  await page.locator("#reverse-button").press("Enter");
+  await page.locator("#workspace-open").press("Enter");
   await expect(reverse).toHaveAttribute("aria-invalid", "false");
   await expect(row.locator(".test-result")).toHaveText('✓ Matched "USD" at 0');
   await row.locator(".capture-match > summary").press("Enter");
   await expect(row.locator(".capture-value")).toHaveText(['"USD"', '"123"']);
   await expect(row.locator(".capture-span")).toHaveText(["0–3", "3–6"]);
   await reverse.fill("/(?!(?<blocked>x))a/u");
-  await page.locator("#reverse-button").press("Enter");
+  await page.locator("#workspace-open").press("Enter");
   await row.locator("textarea").fill("a");
   await expect(row.locator(".test-result")).toHaveText('✓ Matched "a" at 0');
   await row.locator(".capture-match > summary").press("Enter");
@@ -68,7 +67,7 @@ test("assertions expose captures outside consuming spans, absent values and Unic
 test("native lookaround imports preserve direction, capture arrays and indices in every browser", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const comparisons = await page.evaluate(async () => {
     const { compile, regexToRules } = await import("/index.js");
     const patterns = [

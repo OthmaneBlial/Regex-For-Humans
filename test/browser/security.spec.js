@@ -57,7 +57,7 @@ test("cold matching starts without parser modules and keeps the source budget an
 test("pathological and compiler-generated bounded regexes time out without blocking recovery", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const bounded = compile(
     ["start", ...Array(20).fill("between 1 and 1000 digits"), "end"].join("\n"),
   );
@@ -115,7 +115,7 @@ test("pathological and compiler-generated bounded regexes time out without block
 });
 
 test("worker accepts regex source expanded by Unicode escaping", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const character = "\u2028";
   const rules = `"${character.repeat(LIMITS.sourceLength - 2)}"`;
   const result = compile(rules);
@@ -159,7 +159,7 @@ test("worker accepts regex source expanded by Unicode escaping", async ({ page }
 });
 
 test("worker rejects malformed examples with stable errors", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const outcome = await page.evaluate(async () => {
     const { TestRunner } = await import("/web/test-runner.js");
     const runner = new TestRunner(() => new Worker("/web/match-worker.js", { type: "module" }));
@@ -203,7 +203,7 @@ test("worker rejects malformed examples with stable errors", async ({ page }) =>
 test("worker startup errors use the regular error code and extra payload IDs cannot cause timeouts", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const outcome = await page.evaluate(async () => {
     const { TestRunner } = await import("/web/test-runner.js");
     let blocked = true;
@@ -245,7 +245,7 @@ test("worker startup errors use the regular error code and extra payload IDs can
 });
 
 test("oversized and HTML-like rules are rejected or rendered as text", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const editor = page.getByRole("textbox", { name: "Write your rules" });
   await editor.fill(`"${"x".repeat(16_385)}"`);
   await expect(page.locator("#diagnostic")).toContainText(
@@ -259,7 +259,7 @@ test("oversized and HTML-like rules are rejected or rendered as text", async ({ 
 test("long literal explanations wrap within the trace viewport and keep source selection working", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
   const editor = page.locator("#rules-input");
   const viewport = page.viewportSize();
@@ -308,7 +308,7 @@ test("long literal explanations wrap within the trace viewport and keep source s
 });
 
 test("long unknown rules keep diagnostics within the viewport", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const editor = page.getByRole("textbox", { name: "Write your rules" });
   await editor.fill("unsupported".repeat(500));
   await expect(page.locator("#diagnostic")).toContainText("Unsupported rule");

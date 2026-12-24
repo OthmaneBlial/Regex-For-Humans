@@ -34,7 +34,7 @@ const fixture = {
 };
 
 async function ready(page) {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   await expect(page.locator("#test-summary")).not.toHaveText("Checking examples…");
   await page.locator("#test-fixtures > summary").press("Enter");
@@ -284,7 +284,7 @@ test("fixture controls and dynamic expectations localize without changing data a
     expect(report.violations).toEqual([]);
     if (testInfo.project.name === "desktop")
       await page
-        .locator(".examples-panel")
+        .locator("#tests-tool")
         .screenshot({ path: testInfo.outputPath(`fixtures-fr-320-${theme}.png`) });
   }
 });

@@ -23,15 +23,12 @@ test("UUID shape explains fixed hex groups, keeps semantic limits and round-trip
       },
     });
   });
-  await page.goto("/?example=uuid-shape");
+  await page.goto("/?example=uuid-shape&tool=rules&tool=tests&tool=recipes");
   const editor = page.locator("#rules-input");
   const output = page.locator("#regex-output");
   const sample = page.locator("#test-list textarea").first();
   const feedback = page.locator("#test-list .test-result").first();
   await expect(editor).toHaveValue(recipe.rules);
-  await expect(page.locator("#recipe-count")).toHaveText(
-    `01—${String(recipes.length).padStart(2, "0")}`,
-  );
   await expect(page.locator("#recipe-note")).toHaveText(recipe.note);
   await expect(page.locator("#test-summary")).toHaveText("13 of 13 examples behave as expected");
   await expect(page.locator("#trace-list .trace-item")).toHaveCount(11);
@@ -56,14 +53,11 @@ test("UUID shape explains fixed hex groups, keeps semantic limits and round-trip
   const literal = `/${recipe.source}/isu`;
   await page.locator("#copy-button").click();
   await expect.poll(() => page.evaluate(() => window.copiedText)).toBe(literal);
-  const reversePanel = page.locator("#reverse-translator");
-  const reverseSummary = reversePanel.locator("summary");
-  await reverseSummary.scrollIntoViewIfNeeded();
-  if (!(await reversePanel.evaluate((panel) => panel.open))) await reverseSummary.press("Enter");
-  await expect(reversePanel).toHaveJSProperty("open", true);
-  await expect(page.locator("#reverse-regex")).toBeVisible();
-  await page.locator("#reverse-regex").fill(literal);
-  await page.locator("#reverse-button").click();
+  await expect(page.locator("#workspace-input")).toBeVisible();
+  await page.locator("#workspace-input").fill("/x/u");
+  await expect(editor).toHaveValue('"x"');
+  await page.locator("#workspace-input").fill(literal);
+  await page.locator("#workspace-open").click();
   await expect(editor).toBeFocused();
   await expect(editor).toHaveValue(recipe.rules.replaceAll("hex digits", "hex digit"));
   await expect(output).toHaveText(literal);

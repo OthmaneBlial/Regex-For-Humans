@@ -1,34 +1,101 @@
-# Regex For Humans
-
-Lies einen JavaScript-RegEx in einfachem Englisch. Prüfe, welche Teile auf deinen Text passen, und ändere das Muster über die Regeln.
+<div align="center">
 
 <a href="https://othmaneblial.github.io/Regex-For-Humans/">
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/hero-dark.png">
-<img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/hero-light.png" width="880" alt="Regex For Humans. Read between the slashes. The ZIP code regex is labelled in English: the whole text must be 5 digits, then optionally a dash and 4 digits.">
+<img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/hero-light.png" width="880" alt="The regex ^https://app.example\.com$ in color fields. Below it, in the same colors: the whole text must be https://app, then any character except a line break, then example.com. Below that, https://app-example.com, which it also takes.">
 </picture>
 </a>
 
-[Werkstatt ausprobieren](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [Website](https://othmaneblial.github.io/Regex-For-Humans/) · [npm](https://www.npmjs.com/package/regex-for-humans) · [Syntax](../LANGUAGE.md)
+# Regex For Humans
 
-## Den unsichtbaren Fehler finden
+**Regex einfügen. Lesen, was er sagt**<br>
+Sieh, was er findet, welchen Fehler er versteckt und welcher Text ihn aufhängt.
 
-Der RegEx für Preise akzeptiert `12x34`. Ein maskierter Punkt verlangt das Dezimaltrennzeichen.
+**[Deinen einfügen →](https://othmaneblial.github.io/Regex-For-Humans/)**
 
-[![Der Platzhalter-Punkt akzeptiert 12x34. Ein wörtlicher Punkt lehnt diesen Text ab.](https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme-banner.svg)](https://othmaneblial.github.io/Regex-For-Humans/)
+[Werkstatt](https://othmaneblial.github.io/Regex-For-Humans/workshop/) · [60 Rezepte](https://othmaneblial.github.io/Regex-For-Humans/recipes.html) · [Spickzettel](https://othmaneblial.github.io/Regex-For-Humans/cheat-sheet/) · [npm](https://www.npmjs.com/package/regex-for-humans)
 
-```sh
-printf '%s\n' '/^[A-Z]{2}-\d{4}$/u' |
-  npx --yes regex-for-humans --reverse -
-```
-
-Der gesamte Text besteht aus zwei ASCII-Großbuchstaben, einem Bindestrich und vier Ziffern.
+<sub>Für JavaScript, Python, PHP, Go, Java, C#, Ruby und Rust. Ohne KI, ohne Konto, ohne Tracking. Dein Muster bleibt auf deinem Gerät.</sub>
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português do Brasil](README.pt-BR.md) · [日本語](README.ja.md) · **Deutsch** · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [اردو](README.ur.md)
 
-## Einen Regex zurücklesen
+</div>
 
-Ein Muster geerbt, das niemand lesen kann? `regexToRules` macht aus einem unterstützten Regex bearbeitbare Regeln, die wieder genau diesen Regex ergeben.
+## Den versteckten Fehler sehen
+
+Das Muster `^https://app.example\.com$` scheint nur eine Adresse zuzulassen. Es lässt auch `https://app-example.com` durch, denn der erste Punkt hat keinen Backslash und bedeutet „beliebiges Zeichen“.
+
+Der Leser markiert diesen Punkt, zeigt die durchgerutschte Adresse und schreibt den korrigierten Regex. [Ausprobieren](https://othmaneblial.github.io/Regex-For-Humans/)
+
+## Jedes Muster lesen
+
+| Du siehst | Er sagt |
+| --- | --- |
+| `/^(?=.*[A-Z])(?=.*\d).{8,}$/` | The whole text must be 8 or more characters (no line breaks); it must contain an uppercase letter (A–Z) and a digit. |
+| `/^\d{5}(?:-\d{4})?$/` | The whole text must be 5 digits, then optionally ("-", then 4 digits). |
+| `/^\s+\|\s+$/g` | Finds either one or more whitespace characters at the start of the text or one or more whitespace characters at the end of the text. |
+| `/^#(?:[\da-f]{3}\|[\da-f]{6})$/i` | The whole text must be "#", then (either (3 characters from 0–9 or a–f) or (6 characters from 0–9 or a–f)), ignoring case. |
+
+Füge das Muster, das `/Literal/Flags` oder die ganze Codezeile ein. `re.compile(r"(?P<year>\d{4})\Z")` wird als Python erkannt und nach den Regeln von Python gelesen.
+
+Ein härterer Fall: `/\B(?=(\d{3})+(?!\d))/g` findet, wo die Kommas hingehören, und aus `1234567` wird `1,234,567`.
+
+## Den Text finden, der ihn aufhängt
+
+<a href="https://othmaneblial.github.io/Regex-For-Humans/redos-checker/">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/slow-dark.png">
+<img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/slow-light.png" width="880" alt="^(\w+\s?)*$ is still running after 1 second on a short row of a and an exclamation mark. The rewritten regex reads the same text in under 1 ms and gave the same answer on 1,505 test texts.">
+</picture>
+</a>
+
+```sh
+npx regex-for-humans '/^(\w+\s?)*$/'
+```
+
+Er rät nicht anhand der Form des Musters. Er baut einen Text, lässt den Regex mit Zeitlimit darauf laufen und zeigt dir diesen Text. Kann er eine schnellere Fassung schreiben, prüft er zuerst, ob beide dasselbe finden.
+
+## Dem Coding-Agenten geben
+
+Claude Code, Codex und Cursor schreiben Regexe, die richtig aussehen. Lass sie vorher prüfen:
+
+```sh
+claude mcp add regex -- npx -y regex-for-humans --mcp
+```
+
+Sie bekommen drei Werkzeuge: einen Regex erklären, an Texten testen und zwei vergleichen. Der Server läuft auf deinem Rechner und hat keinen Netzzugriff. [Einrichtung für Codex, Cursor und andere](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/MCP.md)
+
+## Einen aus Wörtern schreiben
+
+<a href="https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=invoice-number">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/rules-dark.png">
+<img src="https://raw.githubusercontent.com/OthmaneBlial/Regex-For-Humans/main/site/assets/readme/rules-light.png" width="880" alt="You write start, INV-, between 2 and 6 digits, end. You get ^INV-\d{2,6}$, each part in the color of its rule.">
+</picture>
+</a>
+
+<details>
+<summary><b>Dieses Beispiel kopieren</b></summary>
+
+```text
+start "INV-"
+between 2 and 6 digits
+end
+```
+
+```js
+/^INV-\d{2,6}$/u
+```
+
+Findet `INV-12` und `INV-123456`. Lehnt `INV-1` und `INV-1234567` ab.
+
+Ändere `between 2 and 6 digits` zu `between 4 and 6 digits`. Der neue Regex enthält `\d{4,6}`. [Rechnungsrezept öffnen](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=invoice-number)
+
+</details>
+
+<details>
+<summary><b>Einen Regex in Regeln verwandeln</b></summary>
 
 ```js
 import { regexToRules } from 'regex-for-humans';
@@ -44,52 +111,13 @@ start
 end
 ```
 
-Die Leseansicht im aktuellen Quellcode behält die ursprünglichen Flags bei. Bei Mustern ohne Unicode-Flag weist die Werkstatt auf mögliche Unterschiede in den bearbeitbaren Regeln hin.
+</details>
 
-## Regeln schreiben, Regex erhalten
+<details>
+<summary><b>Teile benennen, die du behalten willst</b></summary>
 
-Eine Rechnungsnummer beginnt mit `INV-` und endet nach zwei bis sechs ASCII-Ziffern.
+Das prüft die Form eines Datums und benennt seine Felder. Das Kalenderrezept prüft auch die Bereiche.
 
-<!-- example:invoice -->
-```text
-start "INV-"
-between 2 and 6 digits
-end
-```
-
-```js
-/^INV-\d{2,6}$/u
-```
-
-`INV-12` und `INV-123456` passen. `INV-1` und `INV-1234567` werden abgelehnt. Ersetze `between 2 and 6 digits` durch `between 4 and 6 digits` und prüfe das neue Muster und die Ergebnisse. [Beispiel für Rechnungsnummern öffnen](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=invoice-number)
-
-## Einen fehlgeschlagenen Treffer verstehen
-
-Probiere `INV-1`. Das Präfix passt, aber die zweite Ziffer fehlt. Wenn sich der Abbruch belegen lässt, zeigt die Werkstatt seine Position.
-
-## Installation
-
-```sh
-npm install regex-for-humans
-```
-
-```js
-import { compile, toRegExp } from 'regex-for-humans';
-
-const result = compile('start\n3 digits\nend');
-console.log(result.source);                 // ^\d{3}$
-console.log(toRegExp(result).test('123'));  // true
-```
-
-```sh
-printf 'start "ABC"\n3 digits\nend\n' | npx --yes regex-for-humans --explain
-```
-
-Node.js 22+, keine Laufzeitabhängigkeiten, ESM mit TypeScript-Deklarationen. Bibliothek, [Kommandozeile](../CLI.md) und Werkstatt nutzen denselben Compiler. Die [Werkstatt](https://othmaneblial.github.io/Regex-For-Humans/workshop/) braucht keine Installation.
-
-## Benennen, was erfasst wird
-
-<!-- captures:date -->
 ```text
 start
 capture "year" {
@@ -111,11 +139,12 @@ toRegExp(compile(rules)).exec('2026-10-10').groups;
 // { year: '2026', month: '10', day: '10' }
 ```
 
-Erfassungen sind native JavaScript-Gruppen. Mit `same as capture "year"` wird derselbe Text noch einmal verlangt.
+</details>
 
-## Das Vokabular auf einen Blick
+<details>
+<summary><b>Die Wörter auf einen Blick</b></summary>
 
-| Schreiben | Erhalten |
+| Du sagst | Du bekommst |
 | --- | --- |
 | `start` · `end` | `^` · `$` |
 | `3 digits` · `digits` | `\d{3}` · `\d+` |
@@ -126,32 +155,64 @@ Erfassungen sind native JavaScript-Gruppen. Mit `same as capture "year"` wird de
 | `capture "id" { … }` | `(?<id>…)` |
 | `not followed by { "x" }` | `(?!x)` |
 
-Blöcke wie `either { … }` enthalten eine Regel pro Zeile zwischen den Klammern. Der [Sprachleitfaden](../LANGUAGE.md) beschreibt jede Regel, jedes Flag, Unicode-Klassen, Lookarounds und Grenzen.
+Schreibe jede Regel eines Blocks in eine eigene Zeile. [Alle Wörter und Flags](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/LANGUAGE.md)
 
-## Rezepte zum Öffnen
+</details>
 
-| Rezept | Was es prüft |
+## Dort nutzen, wo dir Regexe begegnen
+
+```sh
+npm install regex-for-humans
+```
+
+```js
+import { compile, read, toRegExp } from 'regex-for-humans';
+
+read(String.raw`^\d+$`).summary;
+// The whole text must be one or more digits.
+read(String.raw`^\d+$`, { flavor: 'ruby' }).summary;
+// Finds a whole line of: one or more digits.
+
+toRegExp(compile('start\n3 digits\nend')).test('123');
+// true
+```
+
+| Wo | Was du bekommst |
 | --- | --- |
-| [Ein Kalenderdatum prüfen](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=calendar-date) | Monat 01–12, Tag 01–31, erfasst als Jahr, Monat und Tag |
-| [Eine IPv4-Adresse prüfen](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=ipv4-address) | Vier Zahlen von 0 bis 255, ohne führende Nullen |
-| [Eine 24-Stunden-Uhrzeit prüfen](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=clock-time) | `00:00` bis `23:59` |
-| [SemVer-2.0-Syntax prüfen](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=semantic-version) | Kern, Vorabversion und Build-Teil |
-| [Benannte Felder aus einem Log lesen](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=log-fields) | Level und Code, mit Namen |
-| [Ein wiederholtes Wort finden](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=repeated-word) | Ein Wort, dann dasselbe Wort noch einmal |
+| **[Browser](https://othmaneblial.github.io/Regex-For-Humans/workshop/)** | Lesen, testen, ersetzen, extrahieren, vergleichen, zeichnen und in neun Sprachen exportieren |
+| **[Terminal](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/CLI.md)** | `npx regex-for-humans` mit einem Muster und, wenn du willst, einem Text |
+| **[Coding-Agenten](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/MCP.md)** | Ein lokaler MCP-Server |
+| **[VS Code](https://github.com/OthmaneBlial/Regex-For-Humans/tree/main/editors/vscode)** | Regexe in acht Sprachen beim Überfahren lesen (vorerst aus dem Quellcode bauen) |
+| **[Pull Requests](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/PULL_REQUESTS.md)** | Eine Action, die jeden geänderten Regex erklärt und langsame meldet |
+| **[JavaScript und TypeScript](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/ARCHITECTURE.md)** | Eine ESM-Bibliothek für Node.js 22 oder neuer, ohne Abhängigkeiten |
 
-Jedes Rezept bringt Beispiele mit, die passen und nicht passen müssen, und einen Hinweis, was es nicht prüft. Siehe [alle Rezepte](../RECIPES.md) und vier [komplexe Beispiele](../COMPLEX-EXAMPLES.md) mit **35 akzeptierten oder abgelehnten Fällen**.
+## Mit einem getesteten Rezept anfangen
 
-## Warum man dem Ergebnis trauen kann
+| Rezept | Prüft |
+| --- | --- |
+| [Kalenderdatum](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=calendar-date) | Monats- und Tagesbereiche mit benannten Feldern |
+| [IPv4-Adresse](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=ipv4-address) | Vier Felder von 0 bis 255 ohne führende Nullen |
+| [24-Stunden-Zeit](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=clock-time) | `00:00` bis `23:59` |
+| [Semantische Version](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=semantic-version) | Version, Vorabversion und Build |
+| [Protokollfelder](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=log-fields) | Stufe und Code, benannt erfasst |
+| [Wiederholtes Wort](https://othmaneblial.github.io/Regex-For-Humans/workshop/?example=repeated-word) | Ein Wort, gefolgt vom selben Wort |
 
-- **Deterministisch.** Ein Parser, kein Modell: dieselben Regeln ergeben immer denselben Regex. Keine KI, kein Netzwerk, keine Telemetrie.
-- **Nativ.** Das Ergebnis ist ein gewöhnlicher `RegExp`; beim Suchen läuft nur die Engine. [Exporte](../LANGUAGE.md#engine-exports) nach Python, Rust, Go, Java, C#, PHP und Ruby werden mit diesen Engines verglichen.
-- **Ehrlich über Grenzen.** Rezepte sagen, was sie nicht prüfen. Die Werkstatt testet Beispiele in einem zeitbegrenzten Worker; ein kopierter Regex braucht eigene Schutzmaßnahmen ([Sicherheitsmodell](../SECURITY_MODEL.md)).
-- **Getestet.** Jedes Rezept und jedes Beispiel dieses README wird von der Testsuite neu kompiliert ([Tests](../TESTING.md)).
+Jedes Rezept bringt Texte mit, die passen, und Texte, die nicht passen, und sagt, was es nicht prüft. Vier lange Beispiele ergänzen **35 angenommene oder abgelehnte Fälle**. [Alle 60 Rezepte](https://othmaneblial.github.io/Regex-For-Humans/recipes.html) · [Lange Beispiele](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/COMPLEX-EXAMPLES.md)
 
-[Architektur](../ARCHITECTURE.md) · [Kompatibilität](../COMPATIBILITY.md) · [Mitwirken](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/CONTRIBUTING.md) · [Änderungen](../../CHANGELOG.md) · [Sicherheit](../../SECURITY.md) · [MIT](../../LICENSE)
+## Was er dir nicht sagen kann
+
+- **„Kein langsamer Text gefunden“ ist kein Beweis.** Es heißt nur, dass die gebauten Texte hier schnell genug gelesen wurden.
+- **Tests laufen in JavaScript.** Für die sieben anderen Sprachen läuft ein gleichwertiges Muster, und das wird gesagt. Kann JavaScript ein Muster nicht ausführen, bleibt dir die Erklärung.
+- **Er weiß nicht, was du wolltest.** Er sagt, was der Regex tut. Ob das richtig ist, entscheidest du.
+
+[Ein fairer Vergleich mit Regex101](https://othmaneblial.github.io/Regex-For-Humans/regex101-alternative/) · [Kompatibilität](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/COMPATIBILITY.md) · [Sicherheitsmodell](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/docs/SECURITY_MODEL.md)
+
+---
 
 <div align="center">
 
-Wenn dir eine Regel hier das Zusammenkneifen der Augen erspart hat, hilft ein ⭐ anderen, das Projekt zu finden.
+**Hat er dir einen Regex erklärt, an dem du hingst? [Lass einen Stern da](https://github.com/OthmaneBlial/Regex-For-Humans), damit andere ihn finden.**
+
+[Mitmachen](https://github.com/OthmaneBlial/Regex-For-Humans/blob/main/CONTRIBUTING.md) · [Änderungen](../../CHANGELOG.md) · [Sicherheit](../../SECURITY.md) · [MIT](../../LICENSE)
 
 </div>

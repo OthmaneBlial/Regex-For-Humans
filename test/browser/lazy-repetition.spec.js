@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("lazy captures distinguish search from full matching and retain keyboard rule navigation", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const rules = page.locator("#rules-input");
@@ -28,9 +28,8 @@ test("lazy captures distinguish search from full matching and retain keyboard ru
   expect(await rules.evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd))).toBe(
     "lazy digits",
   );
-  await page.locator("#reverse-translator summary").click();
-  await page.locator("#reverse-regex").fill("/(?<optional>a)??a/u");
-  await page.locator("#reverse-button").press("Enter");
+  await page.locator("#workspace-input").fill("/(?<optional>a)??a/u");
+  await page.locator("#workspace-open").press("Enter");
   await expect(rules).toHaveValue('lazy optional capture "optional" {\n"a"\n}\n"a"');
   await row.locator("textarea").fill("aa");
   await expect(row.locator(".test-result")).toHaveText('✓ Matched "a" at 0');
@@ -50,7 +49,7 @@ test("lazy captures distinguish search from full matching and retain keyboard ru
 test("native lazy imports preserve capture arrays and indices in every browser engine", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const comparisons = await page.evaluate(async () => {
     const { compile, regexToRules } = await import("/index.js");
     const patterns = [

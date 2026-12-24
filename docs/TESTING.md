@@ -352,7 +352,6 @@ npm run build:pages
 npm run test:package
 npm run test:browser
 npm run test:compat
-npm run build:share-card
 npm run test:site
 npm audit --audit-level=moderate
 npm pack --dry-run --json

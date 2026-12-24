@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("cached scope construction checks the receiving Unicode mode without confusing literal text", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const proof = await page.evaluate(async () => {
     const { toRegExp } = await import("/index.js");
     const modes = [];
@@ -69,7 +69,7 @@ test("cached scope construction checks the receiving Unicode mode without confus
 });
 
 test("public regex construction uses each validated field once", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   await expect(page.locator("#regex-output")).toHaveText("/^ABC\\d{3}$/u");
   const result = await page.evaluate(async () => {
     const { toRegExp } = await import("/index.js");

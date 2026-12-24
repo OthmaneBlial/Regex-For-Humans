@@ -7,7 +7,7 @@ test("malformed worker replies stop pending tests and allow fresh-worker recover
 }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const outcome = await page.evaluate(async () => {
     const { TestRunner } = await import("/web/test-runner.js");
     let starts = 0;
@@ -200,7 +200,7 @@ for (const corruption of ["string", "contradictory"]) {
       window.Worker = class extends NativeWorker {
         constructor(...args) {
           super(...args);
-          window.workerStarts += 1;
+          if (!String(args[0]).includes("race-worker")) window.workerStarts += 1;
         }
         postMessage(request) {
           if (window.invalidReply)
@@ -221,7 +221,7 @@ for (const corruption of ["string", "contradictory"]) {
         }
       };
     }, corruption);
-    await page.goto("/");
+    await page.goto("/?tool=rules&tool=tests");
     await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
     const rules = await page.locator("#rules-input").inputValue();
     const pattern = await page.locator("#regex-output").textContent();
@@ -268,7 +268,7 @@ for (const corruption of ["string", "contradictory"]) {
 test("worker message decode errors retire pending and idle workers before recovery", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const outcome = await page.evaluate(async () => {
     const { TestRunner } = await import("/web/test-runner.js");
     let starts = 0;
@@ -344,7 +344,7 @@ test("worker message decode errors retire pending and idle workers before recove
 test("worker rejects nullish request data with a reply and keeps accepting valid requests", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const replies = await page.evaluate(async () => {
     const worker = new Worker("/web/match-worker.js", { type: "module" });
     const send = (data) =>
@@ -397,7 +397,7 @@ test("worker rejects nullish request data with a reply and keeps accepting valid
 test("worker validates the whole batch before running an earlier expensive example", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const bounded = compile(
     ["start", ...Array(20).fill("between 1 and 1000 digits"), "end"].join("\n"),
   );

@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { compile, exportRegex } from "../../index.js";
 
 async function openExports(page, rules) {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   const editor = page.getByRole("textbox", { name: "Write your rules", exact: true });
   await editor.fill(rules);
@@ -73,7 +73,7 @@ test("target errors locate the unsupported rule and edits invalidate stale code 
   expect(await editor.evaluate((field) => field.selectionStart)).toBeGreaterThan(
     rules.indexOf("same as capture"),
   );
-  await expect(page.getByRole("button", { name: "Copy regex ↗", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Copy regex", exact: true })).toBeEnabled();
   await page.getByLabel("Example 1 string", { exact: true }).fill("aa");
   await expect(page.locator(".test-row").first()).toContainText('Matched "aa" at 0');
   await page.getByLabel("Target language", { exact: true }).selectOption("python");

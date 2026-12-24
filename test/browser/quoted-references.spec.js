@@ -8,7 +8,7 @@ const help =
   "Complete built-in classes or references to earlier closed captures. Named references also complete inside quotes; counts stay in place. Suggestions use English syntax and must compile with the whole document. Ctrl + Space opens the list; Enter applies; Escape closes.";
 
 async function ready(page) {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   return page.locator("#rules-input");
 }

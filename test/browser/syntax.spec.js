@@ -6,7 +6,7 @@ const rules =
   '# source text <img src=x onerror=alert(1)> unfinished "\nstart\ncapture "channel" {\n  either {\n    "AA"\n    2 digits\n  }\n}\nfollowed by {\n  word boundary\n}\nend';
 
 async function ready(page) {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
 }
 
@@ -154,7 +154,7 @@ test("structured tokens preserve native editing, reject markup and follow actual
           .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
           .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
       const root = getComputedStyle(document.documentElement);
-      const backgrounds = ["--input-paper", "--rule-mark"].map((name) => {
+      const backgrounds = ["--panel", "--match"].map((name) => {
         const probe = document.createElement("span");
         probe.style.color = root.getPropertyValue(name);
         document.body.append(probe);

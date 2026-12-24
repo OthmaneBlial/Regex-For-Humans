@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { translate } from "../../web/i18n.js";
 
 test("explanation levels preserve selection, source, tests and worker state", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const rules = page.locator("#rules-input");
   await rules.fill('start\ncapture "word" {\n"A"\n}\nsame as capture "word"\nend');
   await page.locator("#test-list textarea").first().fill("AA");
@@ -24,7 +24,8 @@ test("explanation levels preserve selection, source, tests and worker state", as
     window.levelRequests = 0;
     const send = Worker.prototype.postMessage;
     Worker.prototype.postMessage = function (...args) {
-      window.levelRequests++;
+      // The reader checks speed on its own.
+      if (!args[0]?.kind) window.levelRequests++;
       return send.apply(this, args);
     };
   });
@@ -76,16 +77,15 @@ test("explanation level survives delayed recipes, reverse translation and invali
     await gate;
     await route.continue();
   });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("#reverse-button")).toBeEnabled();
+  await page.goto("/?tool=rules&tool=tests", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#interface-language")).toBeEnabled();
   await page.locator("#explanation-mode").selectOption("expert");
   release();
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   await expect(page.locator("#explanation-mode")).toHaveValue("expert");
   await expect(page.locator(".trace-note")).not.toHaveCount(0);
-  await page.locator("#reverse-translator summary").click();
-  await page.locator("#reverse-regex").fill("/(?<word>A)/iu");
-  await page.locator("#reverse-button").click();
+  await page.locator("#workspace-input").fill("/(?<word>A)/iu");
+  await page.locator("#workspace-open").click();
   await expect(page.locator("#trace-list")).toContainText('Capture #1; name: "word".');
   await expect(page.locator("#explanation-help")).toContainText("Flags: iu.");
   await page.locator("#rules-input").fill("invalid rule");
@@ -99,7 +99,7 @@ for (const mode of ["beginner", "intermediate", "expert"]) {
     test(`${locale} ${mode} explanations remain accessible in both themes at 320px`, async ({
       page,
     }) => {
-      await page.goto("/");
+      await page.goto("/?tool=rules&tool=tests");
       await page.setViewportSize({ width: 320, height: 800 });
       await page.locator("#rules-input").fill('capture "word" {\n"<img>{line}"\n}');
       await expect(page.locator("#regex-output")).toContainText("word");

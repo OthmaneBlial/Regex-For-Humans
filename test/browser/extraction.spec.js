@@ -8,7 +8,7 @@ test("extraction copies exact named fields and states the match limit", async ({
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/?example=log-fields");
   await expect(page.locator("#regex-output")).toContainText("code");
-  await page.getByRole("link", { name: "Extract", exact: true }).click();
+  await page.locator("#extract-text > summary").click();
   const tool = page.locator("#extract-text");
   const input = tool.getByRole("textbox", { name: "Text to extract from" });
   await input.fill("INFO code=200\nnoise\nWARN code=404");

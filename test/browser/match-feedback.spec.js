@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 test("the workshop compares the regex before and after a rule or flag edit", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
-  await page.goto("/?example=prefixed-identifier");
+  await page.goto("/?example=prefixed-identifier&tool=rules&tool=tests&tool=recipes");
   const editor = page.locator("#rules-input");
   const comparison = page.locator("#pattern-change");
   const before = comparison.locator("#pattern-change-before");
@@ -44,7 +44,7 @@ test("the workshop compares the regex before and after a rule or flag edit", asy
 
 test("rule edits identify examples that start or stop matching", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
-  await page.goto("/?example=prefixed-identifier");
+  await page.goto("/?example=prefixed-identifier&tool=rules&tool=tests&tool=recipes");
   const summary = page.locator("#test-summary");
   const changes = page.locator("#match-change-summary");
   const editor = page.locator("#rules-input");
@@ -86,12 +86,11 @@ test("rule edits identify examples that start or stop matching", async ({ page }
 test("both match modes report zero-based UTF-16 positions for complete, partial and empty matches", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("4 of 4 examples behave as expected");
   const mode = page.getByRole("combobox", { name: "Match mode", exact: true });
   const help =
     "Entire string requires a match covering the whole example. Search anywhere lists up to 100 nonoverlapping matches, including empty matches. Positions start at 0 and count UTF-16 code units; an emoji such as 😀 counts as two. Open a match to inspect its captures.";
-  await expect(page.locator("#match-mode-help")).toBeVisible();
   await expect(mode).toHaveAccessibleDescription(help);
   await mode.focus();
   await expect(mode).toBeFocused();
@@ -167,7 +166,7 @@ test("partial matches show a safe highlighted context while full and absent matc
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 844 });
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await page.locator("#rules-input").fill('"A"');
   const field = page.locator("#test-list textarea").first();
   const mode = page.locator("#match-mode");

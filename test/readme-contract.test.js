@@ -3,10 +3,12 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { compile, regexToRules, toRegExp } from "../index.js";
+import { compile, read, regexToRules, toRegExp } from "../index.js";
 import compatibility from "../playwright.compat.config.js";
 import workshop from "../playwright.config.js";
 import homepage from "../playwright.site.config.js";
+import { open } from "../src/read.js";
+import { mend } from "../src/traps.js";
 
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
 const recipeGuide = readFileSync(new URL("../docs/RECIPES.md", import.meta.url), "utf8");
@@ -99,17 +101,26 @@ test("README thousands-separator example finds the expected insertion points", (
   assert.equal("123".replace(pattern, ","), "123");
 });
 
-test("the README price example rejects the same string after escaping the dot", () => {
-  const demo = /The price pattern `\/(.+)\/([a-z]+)` accepts `([^`]+)`/u.exec(readme);
+test("the README address example takes the second address until its dot is escaped", () => {
+  const demo = /The pattern `(.+)` looks .+ also lets in `([^`]+)`/u.exec(readme);
   assert.ok(demo);
-  const [, source, flags, sample] = demo;
-  const regex = new RegExp(source, flags);
-  assert.equal(regex.test(sample), true);
-  const editable = regexToRules(regex);
-  assert.ok(editable.rules.split("\n").includes("any character"));
-  const edited = toRegExp(compile(editable.rules.replace("any character", '"."')));
-  assert.equal(edited.test(sample), false);
-  assert.equal(edited.test("12.34"), true);
+  const [, source, sample] = demo;
+  assert.equal(new RegExp(source).test(sample), true);
+  const { reading } = open(source);
+  assert.equal(new RegExp(mend(reading)).test(sample), false);
+  assert.equal(new RegExp(mend(reading)).test("https://app.example.com"), true);
+});
+
+test("the README library example prints what it shows", () => {
+  const shown = [
+    ...readme.matchAll(
+      /^read\(String\.raw`(.+)`(?:, \{ flavor: '(\w+)' \})?\)\.summary;\n\/\/ (.+)$/gmu,
+    ),
+  ];
+  assert.equal(shown.length, 2);
+  for (const [, source, flavor, summary] of shown)
+    assert.equal(read(source, flavor ? { flavor } : {}).summary, summary);
+  assert.equal(toRegExp(compile("start\n3 digits\nend")).test("123"), true);
 });
 
 test("README's lead demo and optional shortcut match the compiler", () => {

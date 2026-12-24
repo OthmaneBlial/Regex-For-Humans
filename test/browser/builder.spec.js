@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { languages, translate } from "../../web/i18n.js";
 
 async function ready(page) {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   await page.locator("#rule-builder summary").click();
 }
@@ -157,7 +157,7 @@ test("choosing a builder during recipe loading keeps defaults; an actual inserti
       await gate;
       await route.continue();
     });
-    await page.goto("/", { waitUntil: "commit" });
+    await page.goto("/?tool=rules&tool=tests&tool=recipes", { waitUntil: "commit" });
     await expect(page.locator("#builder-insert")).toBeEnabled();
     await page.locator("#rule-builder summary").click();
     await page.locator("#builder-kind").selectOption("class");

@@ -4,7 +4,7 @@ import { draftStorageKey } from "../../web/fixtures.js";
 import { translate } from "../../web/i18n.js";
 
 async function ready(page) {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   return page.locator("#rules-input");
 }
@@ -407,7 +407,7 @@ test("a completed rule persists in an opted-in draft, while a flag or recipe cha
 test("everyday phrasing builds the same pattern and explains optional plurals", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const editor = page.locator("#rules-input");
   await editor.fill('begins with "INV-"\n5 or more numbers\nend');
   await expect(page.locator("#regex-output")).toHaveText(String.raw`/^INV-\d{5,}$/u`);

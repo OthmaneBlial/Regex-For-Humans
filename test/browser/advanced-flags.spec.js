@@ -5,7 +5,7 @@ import { flagSets, inputs, patterns } from "../fixtures/advanced-flags-corpus.js
 test("all eight flags preserve native captures, indices and cursor state across 128 combinations", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const proof = await page.evaluate(
     async ({ flagSets, inputs, patterns }) => {
       const { compile, regexToRules, toRegExp } = await import("/index.js");
@@ -53,7 +53,7 @@ test("all eight flags preserve native captures, indices and cursor state across 
 test("worker combines requested d/g/y flags once, resets every example and respects sticky search", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const proof = await page.evaluate(async (flagSets) => {
     const { TestRunner } = await import("/web/test-runner.js");
     const runner = new TestRunner(() => new Worker("/web/match-worker.js", { type: "module" }));
@@ -121,7 +121,7 @@ test("worker combines requested d/g/y flags once, resets every example and respe
 test("the workshop shows two native test calls on one global or sticky expression", async ({
   page,
 }) => {
-  await page.goto("/?example=four-digit-pin");
+  await page.goto("/?example=four-digit-pin&tool=rules&tool=tests&tool=recipes");
   await expect(page.locator("#test-summary")).toHaveText("8 of 8 examples behave as expected");
   const row = page.locator(".test-row").first();
   const editor = page.locator("#rules-input");
@@ -158,7 +158,7 @@ test("the workshop shows two native test calls on one global or sticky expressio
 test("absolute input anchors never accept a position inside an astral character with m", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const proof = await page.evaluate(async (flagSets) => {
     const { compile, regexToRules, toRegExp } = await import("/index.js");
     let comparisons = 0;
@@ -205,7 +205,7 @@ test("workshop exposes every flag, imports options, preserves failed imports and
 }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests&tool=recipes");
   const rules = page.locator("#rules-input");
   await rules.fill('capture "x" {\nletter\n}');
   const toggles = [
@@ -227,18 +227,16 @@ test("workshop exposes every flag, imports options, preserves failed imports and
   await expect(row.locator(".capture-match > summary")).toHaveCount(1);
   await page.locator("#sticky-flag").uncheck();
   await expect(row.locator(".capture-match > summary")).toHaveCount(2);
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   await reverse.fill("/(?<x>a)/dgimsvy");
-  await page.locator("#reverse-button").press("Enter");
+  await page.locator("#workspace-open").press("Enter");
   await expect(rules).toHaveValue('capture "x" {\n"a"\n}');
   for (const id of toggles) await expect(page.locator(`#${id}`)).toBeChecked();
   await expect(page.locator("#unicode-mode")).toHaveValue("v");
   await reverse.fill("/\\1(a)/v");
-  await page.locator("#reverse-button").press("Enter");
-  await expect(reverse).toHaveAttribute("aria-invalid", "true");
-  await expect(rules).toHaveValue('capture "x" {\n"a"\n}');
-  await expect(page.locator("#regex-output")).toHaveText("/(?<x>a)/dgimsvy");
+  await page.locator("#workspace-open").press("Enter");
+  await expect(page.locator("#reverse-feedback")).toBeVisible();
+  await expect(rules).toHaveValue("");
   const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(axe.violations.map((violation) => violation.id)).toEqual([]);
   await page.setViewportSize({ width: 320, height: 800 });

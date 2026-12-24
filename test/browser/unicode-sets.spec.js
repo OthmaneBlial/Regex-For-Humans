@@ -6,7 +6,7 @@ for (let offset = 0; offset < flagSets.length; offset += 4) {
   test(`native nested v sets preserve captures and cursors: flags ${offset + 1}–${offset + 4} of 64`, async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/?tool=rules&tool=tests");
     const comparisons = await page.evaluate(
       async ({ flagSets, inputs, patterns }) => {
         const { compile, regexToRules, toRegExp } = await import("/index.js");
@@ -57,7 +57,7 @@ test("workshop imports nested set operations, rejects string complements and kee
 }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   const rules = page.locator("#rules-input");
   await rules.fill(
     'capture "value" {\ncharacter set subtraction {\none of strings: "a", "ab", ""\nstring "ab"\n}\n}',
@@ -91,9 +91,8 @@ test("workshop imports nested set operations, rejects string complements and kee
   expect(await rules.evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd))).toBe(
     "character set subtraction {",
   );
-  await page.locator("#reverse-translator summary").click();
-  await page.locator("#reverse-regex").fill("/(?<value>[[a-z]&&[^aeiou]])/dv");
-  await page.locator("#reverse-button").press("Enter");
+  await page.locator("#workspace-input").fill("/(?<value>[[a-z]&&[^aeiou]])/dv");
+  await page.locator("#workspace-open").press("Enter");
   await expect(rules).toHaveValue(
     'capture "value" {\ncharacter set intersection {\nlowercase letter\nnone of: "a", "e", "i", "o", "u"\n}\n}',
   );

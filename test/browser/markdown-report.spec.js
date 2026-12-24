@@ -32,7 +32,7 @@ const fixture = {
 };
 
 async function ready(page) {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   await expect(page.locator("#test-summary")).not.toHaveText("Checking examples…");
   await page.locator("#test-fixtures > summary").press("Enter");
@@ -204,12 +204,11 @@ test("copy reading keeps original regex flags and uses the selected comment synt
       },
     });
   });
-  await page.goto("/");
-  await page.locator("#reverse-translator summary").click();
-  const field = page.locator("#reverse-regex");
+  await page.goto("/?tool=rules&tool=tests");
+  const field = page.locator("#workspace-input");
   await field.fill(String.raw`/^\141$/`);
-  await page.locator("#reverse-button").click();
-  const reading = page.locator("#reverse-reading");
+  const reading = page.locator("#reader");
+  await reading.getByText("Part by part", { exact: true }).click();
   await reading.getByRole("button", { name: "Copy Markdown reading" }).click();
   await expect(page.locator("#reverse-copy-status")).toHaveText("Reading copied.");
   const markdown = await page.evaluate(() => window.copiedReading);
@@ -217,7 +216,6 @@ test("copy reading keeps original regex flags and uses the selected comment synt
   expect(markdown).toContain('The whole text must be "a".');
   expect(markdown).toContain("| Fragment | Meaning |");
   await field.fill(String.raw`r'^\d{4}$'`);
-  await page.locator("#reverse-button").click();
   await reading.getByRole("button", { name: "Copy code comment" }).click();
   await expect(page.locator("#reverse-copy-status")).toHaveText("Reading copied.");
   expect(await page.evaluate(() => window.copiedReading)).toBe(

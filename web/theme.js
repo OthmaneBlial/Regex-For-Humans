@@ -1,29 +1,34 @@
-const picker = document.getElementById("interface-theme");
-if (!(picker instanceof HTMLSelectElement)) throw new Error("The theme selector is missing.");
-
-const storageKey = "regex-for-humans:workshop-theme";
+// The choice made on the site and the one made here are the same choice.
+const storageKey = "regex-for-humans-theme";
+const picker = /** @type {HTMLSelectElement|null} */ (document.getElementById("interface-theme"));
 const system = window.matchMedia("(prefers-color-scheme: dark)");
-let saved = "system";
+let theme = "system";
 try {
-  saved = localStorage.getItem(storageKey) ?? "system";
+  // Before December 2026 the workshop had its own key.
+  const saved =
+    localStorage.getItem(storageKey) ?? localStorage.getItem("regex-for-humans:workshop-theme");
+  if (saved === "light" || saved === "dark") theme = saved;
 } catch {
   /* Storage is optional. */
 }
-picker.value = ["system", "light", "dark"].includes(saved) ? saved : "system";
 
 function apply() {
   document.documentElement.dataset.theme =
-    picker.value === "system" ? (system.matches ? "dark" : "light") : picker.value;
+    theme === "system" ? (system.matches ? "dark" : "light") : theme;
 }
 
 system.addEventListener("change", apply);
-picker.addEventListener("change", () => {
-  apply();
-  try {
-    localStorage.setItem(storageKey, picker.value);
-  } catch {
-    /* Storage is optional. */
-  }
-});
 apply();
-picker.disabled = false;
+if (picker) {
+  picker.value = theme;
+  picker.addEventListener("change", () => {
+    theme = picker.value;
+    apply();
+    try {
+      localStorage.setItem(storageKey, theme);
+    } catch {
+      /* Storage is optional. */
+    }
+  });
+  picker.disabled = false;
+}

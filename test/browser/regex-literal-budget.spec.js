@@ -4,7 +4,7 @@ import { REGEX_LITERAL_INPUT_LIMIT } from "../../src/regex-literal.js";
 test("outer whitespace counts toward the reverse input budget without replacing edits", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?tool=rules&tool=tests");
   await expect(page.locator("#test-list textarea")).toHaveCount(4);
   const editor = page.locator("#rules-input");
   const sample = page.locator("#test-list textarea").first();
@@ -14,8 +14,7 @@ test("outer whitespace counts toward the reverse input budget without replacing 
   await page.locator("#dot-all").check();
   await sample.fill("KEEP");
   await expect(result).toHaveText('✓ Matched "KEEP" at 0');
-  await page.locator("#reverse-translator summary").click();
-  const reverse = page.locator("#reverse-regex");
+  const reverse = page.locator("#workspace-input");
   const feedback = page.locator("#reverse-feedback");
   const literal = "/^😀$/u";
   const excess = REGEX_LITERAL_INPUT_LIMIT + 1 - literal.length;
@@ -26,11 +25,10 @@ test("outer whitespace counts toward the reverse input budget without replacing 
   ]) {
     await reverse.fill(input);
     await reverse.press("Control+Enter");
-    await expect(feedback).toHaveText(
-      "Regex input cannot exceed 16392 UTF-16 code units, including delimiters, flags and outer whitespace.",
+    await expect(page.locator("#workspace-entry-status")).toHaveText(
+      "This input is too long to open.",
     );
     await expect(reverse).toHaveValue(input);
-    await expect(reverse).toHaveAttribute("aria-invalid", "true");
     await expect(page.locator("#reverse-error")).toBeHidden();
     await expect(editor).toHaveValue('start\n"KEEP"\nend');
     await expect(page.locator("#regex-output")).toHaveText("/^KEEP$/isu");
@@ -39,9 +37,6 @@ test("outer whitespace counts toward the reverse input budget without replacing 
     await expect(page.locator("#copy-button")).toBeEnabled();
     await expect(result).toHaveText('✓ Matched "KEEP" at 0');
   }
-  await expect(page.locator("#reverse-help")).toContainText(
-    "Limit: 16,392 UTF-16 code units, including outer whitespace.",
-  );
   const boundary = `${"\u00a0".repeat(REGEX_LITERAL_INPUT_LIMIT - literal.length)}${literal}`;
   await reverse.fill(boundary);
   await reverse.press("Control+Enter");
