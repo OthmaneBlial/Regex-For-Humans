@@ -1,7 +1,7 @@
 import { FlavorError, PROFILES, translate } from "./flavors.js";
 import { LIMITS } from "./limits.js";
 import { optionsMeaning } from "./reading-words.js";
-import { describe, nativeReading } from "./regex-to-rules.js";
+import { describe, forEachAtom, nativeReading, readAll } from "./regex-to-rules.js";
 import { unwrap } from "./unwrap.js";
 import { wordingFor } from "./wording.js";
 
@@ -110,17 +110,36 @@ function detect(pattern, options, hint) {
   return { flavor: hint ?? order[0] ?? "", candidates: order, signed: signed || Boolean(hint) };
 }
 
+/** The parsed pattern behind a reading, in JavaScript syntax. `place` finds a part in the original.
+ * @typedef {import('./samples.js').Tree & {place: (start: number, end: number) => [number, number]}} OpenTree
+ */
+
 /** Read a regex written for any supported engine, bare or inside a line of code.
  * @param {string} input
- * @param {{flavor?: RegexFlavor|undefined, language?: import('../index.d.ts').ReadingLanguage|undefined}} [options]
+ * @param {import('../index.d.ts').ReadOptions} [options]
  * @returns {RegexReading}
  */
-export function read(input, { flavor: chosen, language } = {}) {
+export const read = (input, options) => open(input, options).reading;
+
+/** @param {string} input @param {import('../index.d.ts').ReadOptions} [options]
+ * @returns {{reading: RegexReading, tree: OpenTree}}
+ */
+export function open(input, options = {}) {
   if (typeof input !== "string") throw new TypeError("Expected a regex as text.");
-  if (chosen !== undefined && !FLAVORS.includes(chosen))
-    throw new RangeError(`Unknown regex flavor "${chosen}". Use one of: ${FLAVORS.join(", ")}.`);
+  const { flavor } = options;
+  if (flavor !== undefined && !FLAVORS.includes(flavor))
+    throw new RangeError(`Unknown regex flavor "${flavor}". Use one of: ${FLAVORS.join(", ")}.`);
   if (!input.trim()) throw new Error("Paste a regex first, such as `^\\d{4}$`.");
-  const { pattern, options, flavor: hint, form, offset } = unwrap(input);
+  return openPattern(unwrap(input), options);
+}
+
+/** @param {ReturnType<typeof unwrap>} found @param {import('../index.d.ts').ReadOptions} options
+ * @returns {{reading: RegexReading, tree: OpenTree}}
+ */
+export function openPattern(
+  { pattern, options, flavor: hint, form, offset },
+  { flavor: chosen, language },
+) {
   if (pattern.length > LIMITS.sourceLength)
     throw new Error(`A regex cannot exceed ${LIMITS.sourceLength} UTF-16 code units.`);
   const words = wordingFor(language);
@@ -159,12 +178,20 @@ export function read(input, { flavor: chosen, language } = {}) {
     const names = new RegExp(`${pattern}|`, regex.flags).exec("");
     const count = (names?.length ?? 1) - 1;
     return {
-      ...base,
-      flags,
-      summary,
-      fragments,
-      notes: [],
-      javascript: { source: pattern, flags, captures: captureList(pattern, count) },
+      reading: {
+        ...base,
+        flags,
+        summary,
+        fragments,
+        notes: [],
+        javascript: { source: pattern, flags, captures: captureList(pattern, count) },
+      },
+      tree: {
+        atoms: readAll(pattern, flags, nativeReading(pattern, flags)),
+        source: pattern,
+        flags,
+        place: (start, end) => [start, end],
+      },
     };
   }
 
@@ -206,7 +233,17 @@ export function read(input, { flavor: chosen, language } = {}) {
     }
   }
   const { label } = PROFILES[flavor];
-  return {
+  const atoms = readAll(translated.read, translated.readFlags);
+  forEachAtom(atoms, translated.adjust);
+  const tree = {
+    atoms,
+    source: translated.read,
+    flags: translated.readFlags,
+    /** @type {OpenTree['place']} */
+    place: (start, end) => [starts[start] ?? pattern.length, ends[end - 1] ?? 0],
+  };
+  /** @type {RegexReading} */
+  const result = {
     ...base,
     flags: translated.options,
     summary: reading.summary,
@@ -225,6 +262,7 @@ export function read(input, { flavor: chosen, language } = {}) {
     })),
     javascript,
   };
+  return { reading: result, tree };
 }
 
 /** Name the captures of a native pattern, in order. @param {string} pattern @param {number} count */

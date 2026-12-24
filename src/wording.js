@@ -79,11 +79,21 @@
  * @property {(group: string) => string} again
  * @property {Record<string, string>} special
  * @property {Record<string, (label: string, syntax: string) => string>} notes
+ * @property {{slow: (length: string, time: number|null, long: boolean) => string, partly: string, cause: (part: string) => string, measured: string, fixed: (texts: string, time: number) => string, noFix: string, safe: (attacks: number) => string, linear: (label: string) => string, unknown: string}} speed
+ * @property {{same: (texts: string) => string, different: (count: number) => string, unknown: string}} compare
  */
 
 /** @param {string[]} items @param {string} word @param {string} [comma] */
 const list = (items, word, comma = ", ") =>
   items.length < 2 ? items.join("") : `${items.slice(0, -1).join(comma)}${word}${items.at(-1)}`;
+
+/** @param {number} milliseconds */
+const duration = (milliseconds) =>
+  milliseconds >= 1000
+    ? `${(milliseconds / 1000).toFixed(1)} s`
+    : milliseconds < 1
+      ? "< 1 ms"
+      : `${Math.round(milliseconds)} ms`;
 
 /** @type {Wording} */
 const en = {
@@ -330,6 +340,29 @@ const en = {
     "flag n": "plain groups are not captured",
     "flag a": "\\d, \\w and \\s match ASCII only",
     "flag other": "another engine option",
+  },
+  speed: {
+    slow: (length, time, long) =>
+      time === null
+        ? `${long ? "Slow on long texts" : "Slow"}: on a text of ${length} characters, this regex was still running after 1 second.`
+        : `${long ? "Slow on long texts" : "Slow"}: a text of ${length} characters keeps this regex busy for ${duration(time)}.`,
+    cause: (part) => `The cause is ${part}: the engine tries the same characters again and again.`,
+    measured: "Measured in JavaScript. The time in your own engine can differ.",
+    fixed: (texts, time) =>
+      `This version found the same thing in ${texts} test texts, and reads the slow text in ${duration(time)}.`,
+    partly: "It is faster, but a longer text can still slow it down.",
+    noFix:
+      "No tested fix found. Make neighbouring repeated parts unable to match the same characters, or limit the length of the text.",
+    safe: (attacks) =>
+      `No slow text found: ${attacks} attacks tried, up to 25,000 characters. This is a test, not a proof.`,
+    linear: (label) =>
+      `${label} reads any text in a time that grows with its length, so this regex cannot freeze it.`,
+    unknown: "The speed of this regex could not be tested here.",
+  },
+  compare: {
+    same: (texts) => `No difference found in ${texts} test texts. This is a test, not a proof.`,
+    different: (count) => `${count === 1 ? "1 text shows" : `${count} texts show`} a difference.`,
+    unknown: "These two regexes could not be compared here.",
   },
   notes: {
     notSupported: (label, syntax) => `${label} does not support ${syntax}.`,
@@ -627,6 +660,32 @@ const fr = {
     "flag a": "\\d, \\w et \\s se limitent à l’ASCII",
     "flag other": "une autre option du moteur",
   },
+  speed: {
+    slow: (length, time, long) =>
+      time === null
+        ? `${long ? "Lente sur les longs textes" : "Lente"} : sur un texte de ${length} caractères, cette regex tournait encore après 1 seconde.`
+        : `${long ? "Lente sur les longs textes" : "Lente"} : un texte de ${length} caractères occupe cette regex pendant ${duration(time)}.`,
+    cause: (part) =>
+      `La cause est ${part} : le moteur essaie encore et encore les mêmes caractères.`,
+    measured: "Mesuré en JavaScript. Le temps peut différer dans ton moteur.",
+    fixed: (texts, time) =>
+      `Cette version trouve la même chose dans ${texts} textes de test et lit le texte lent en ${duration(time)}.`,
+    partly: "Elle est plus rapide, mais un texte plus long peut encore la ralentir.",
+    noFix:
+      "Aucune correction testée. Fais en sorte que deux parties répétées voisines n’acceptent pas les mêmes caractères, ou limite la longueur du texte.",
+    safe: (attacks) =>
+      `Aucun texte lent trouvé : ${attacks} attaques essayées, jusqu’à 25 000 caractères. C’est un test, pas une preuve.`,
+    linear: (label) =>
+      `${label} lit tout texte en un temps proportionnel à sa longueur : cette regex ne peut pas le bloquer.`,
+    unknown: "La vitesse de cette regex n’a pas pu être testée ici.",
+  },
+  compare: {
+    same: (texts) =>
+      `Aucune différence trouvée dans ${texts} textes de test. C’est un test, pas une preuve.`,
+    different: (count) =>
+      `${count === 1 ? "1 texte montre" : `${count} textes montrent`} une différence.`,
+    unknown: "Ces deux regex n’ont pas pu être comparées ici.",
+  },
   notes: {
     notSupported: (label, syntax) => `${label} n’accepte pas ${syntax}.`,
     lateFlags: (label, syntax) => `${label} n’accepte ${syntax} qu’au début du motif.`,
@@ -922,6 +981,31 @@ const es = {
     "flag a": "\\d, \\w y \\s solo aceptan ASCII",
     "flag other": "otra opción del motor",
   },
+  speed: {
+    slow: (length, time, long) =>
+      time === null
+        ? `${long ? "Lenta con textos largos" : "Lenta"}: con un texto de ${length} caracteres, esta regex seguía en marcha tras 1 segundo.`
+        : `${long ? "Lenta con textos largos" : "Lenta"}: un texto de ${length} caracteres ocupa esta regex durante ${duration(time)}.`,
+    cause: (part) => `La causa es ${part}: el motor prueba los mismos caracteres una y otra vez.`,
+    measured: "Medido en JavaScript. El tiempo puede variar en tu motor.",
+    fixed: (texts, time) =>
+      `Esta versión encuentra lo mismo en ${texts} textos de prueba y lee el texto lento en ${duration(time)}.`,
+    partly: "Es más rápida, pero un texto más largo aún puede frenarla.",
+    noFix:
+      "No hay una corrección probada. Haz que las partes repetidas vecinas no acepten los mismos caracteres, o limita la longitud del texto.",
+    safe: (attacks) =>
+      `Ningún texto lento encontrado: ${attacks} ataques probados, hasta 25 000 caracteres. Es una prueba, no una demostración.`,
+    linear: (label) =>
+      `${label} lee cualquier texto en un tiempo proporcional a su longitud, así que esta regex no puede bloquearlo.`,
+    unknown: "No se pudo medir aquí la velocidad de esta regex.",
+  },
+  compare: {
+    same: (texts) =>
+      `Ninguna diferencia encontrada en ${texts} textos de prueba. Es una prueba, no una demostración.`,
+    different: (count) =>
+      `${count === 1 ? "1 texto muestra" : `${count} textos muestran`} una diferencia.`,
+    unknown: "Estas dos regex no se pudieron comparar aquí.",
+  },
   notes: {
     notSupported: (label, syntax) => `${label} no admite ${syntax}.`,
     lateFlags: (label, syntax) => `${label} solo admite ${syntax} al inicio del patrón.`,
@@ -1175,6 +1259,27 @@ const zh = {
     "flag n": "普通括号不捕获",
     "flag a": "\\d、\\w 和 \\s 只匹配 ASCII",
     "flag other": "其他引擎选项",
+  },
+  speed: {
+    slow: (length, time, long) =>
+      time === null
+        ? `${long ? "长文本上很慢" : "很慢"}：在一段 ${length} 个字符的文本上，这个正则运行 1 秒后仍未结束。`
+        : `${long ? "长文本上很慢" : "很慢"}：一段 ${length} 个字符的文本让这个正则运行了 ${duration(time)}。`,
+    cause: (part) => `原因是 ${part}：引擎会反复尝试相同的字符。`,
+    measured: "在 JavaScript 中测得，你的引擎用时可能不同。",
+    fixed: (texts, time) =>
+      `这个版本在 ${texts} 段测试文本中结果相同，读取慢文本只需 ${duration(time)}。`,
+    partly: "它更快了，但更长的文本仍可能让它变慢。",
+    noFix: "没有找到经过测试的修复。请让相邻的重复部分不能匹配相同的字符，或限制文本长度。",
+    safe: (attacks) =>
+      `没有发现慢文本：尝试了 ${attacks} 种攻击，最长 25,000 个字符。这是测试，不是证明。`,
+    linear: (label) => `${label} 读取文本的时间与长度成正比，这个正则不会让它卡死。`,
+    unknown: "这里无法测试这个正则的速度。",
+  },
+  compare: {
+    same: (texts) => `在 ${texts} 段测试文本中没有发现差异。这是测试，不是证明。`,
+    different: (count) => `${count} 段文本显示出差异。`,
+    unknown: "这里无法比较这两个正则。",
   },
   notes: {
     notSupported: (label, syntax) => `${label} 不支持 ${syntax}。`,

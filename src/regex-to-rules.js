@@ -1181,9 +1181,3 @@ export function readAll(
   if (end !== source.length) unsupported("The regex contains unsupported syntax.", end);
   return atoms;
 }
-
-/** Parse a native pattern for tools that build example texts. @param {RegExp} regex */
-export function readAtoms(regex) {
-  const { source, flags } = nativeRegexInfo(regex);
-  return { atoms: readAll(source, flags, nativeReading(source, flags)), source, flags };
-}

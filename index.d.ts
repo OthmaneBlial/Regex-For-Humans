@@ -271,6 +271,41 @@ export type RegexFlavor =
   | "csharp"
   | "ruby"
   | "rust";
+export interface SpeedReport {
+  /** "ok" and "unknown" are not proofs: only texts that were tried count. */
+  status: "slow" | "ok" | "linear" | "unknown";
+  /** The slow text, and how it is built: prefix, then repeat × count, then suffix. */
+  text?: string;
+  build?: { prefix: string; repeat: string; count: number; suffix: string };
+  /** Null when the regex was still running after one second. */
+  milliseconds?: number | null;
+  /** The part of the original pattern that causes it. */
+  part?: { start: number; end: number; source: string };
+  /** A version that found the same thing in every test text and is fast on the slow one. */
+  fix?: {
+    source: string;
+    /** The pasted line of code with the pattern replaced. */
+    input?: string;
+    texts: number;
+    milliseconds: number;
+    /** False when a longer text can still be slow. */
+    complete: boolean;
+  };
+  messages: string[];
+}
+
+export interface RegexComparison {
+  status: "different" | "same" | "unknown";
+  /** How many texts both regexes read. */
+  tried: number;
+  differences: {
+    text: string;
+    left: { index: number; value: string } | null;
+    right: { index: number; value: string } | null;
+  }[];
+  messages: string[];
+}
+
 export interface ReadOptions extends ExplainOptions {
   /** Read the pattern for this engine instead of detecting it. */
   flavor?: RegexFlavor | undefined;
