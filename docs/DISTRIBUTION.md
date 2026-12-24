@@ -8,7 +8,8 @@ On 24 December 2026 tag `v0.2.0` was set on `e8bd828` and [released on GitHub](h
 
 - 639 Node tests, the package check and 870 Chrome checks passed at `65e9b72`.
 - The Firefox and WebKit run at the same commit had 544 passes, 3 passes on a retry and 1 failure. An emoji before thousands of hard spaces froze Safari. `e8bd828` fixes it, and the failing files then passed in both browsers.
-- 37 site checks passed with that fix.
+- The full Firefox and WebKit run was not repeated after the fix.
+- 37 site checks passed with that fix. `npm audit` ran after the release.
 - The library, CLI and README did not change between the two commits.
 
 | File | Bytes | SHA-256 |
