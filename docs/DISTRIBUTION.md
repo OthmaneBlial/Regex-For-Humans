@@ -21,7 +21,7 @@ Both files are in `artifacts/release-0.2.0/`. The archive downloaded from GitHub
 
 GitHub built Pages commit [4729dae](https://github.com/OthmaneBlial/OthmaneBlial.github.io/commit/4729dae661e6366606b1f267b31ace0dc93c3cba). All 208 public files matched the build. The site is served from the `master` branch of that repository. A first push went to `main`, which nothing serves. IndexNow accepted 69 addresses.
 
-npm still serves 0.1.0, because this computer is not signed in to npm.
+npm serves that same archive as `latest`. `npx` ran it from an empty cache, and its MCP server answered.
 
 ## Plain English readings
 
