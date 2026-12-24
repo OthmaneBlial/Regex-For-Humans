@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="264" viewBox="0 0 880 264" role="img" aria-labelledby="title desc">
+<title id="title">One dot changes what a price regex matches</title>
+<desc id="desc">The wildcard price pattern matches 12x34. Escaping the dot makes it require a decimal point. The edited regex rejects 12x34 and still matches 12.34.</desc>
+<style>
+.paper{fill:#fff}.edge{fill:none;stroke:#e3e5ee;stroke-width:2}.ink{fill:#0c0e16}.ink2{fill:#444b5f}.ink3{fill:#5f667a}
+.blue{fill:#5a43ef}.wash{fill:#eeebfe}.brace{fill:none;stroke:#5a43ef;stroke-width:1.6}.span{fill:none;stroke:#5f667a;stroke-width:1}
+.sc{letter-spacing:.08em}
+.c1{fill:#1a56bd;stroke:#1a56bd}.c2{fill:#924600;stroke:#924600}.c3{fill:#0b693e;stroke:#0b693e}.c4{fill:#aa2059;stroke:#aa2059}
+.c5{fill:#745800;stroke:#745800}.c6{fill:#08626b;stroke:#08626b}.c7{fill:#652ec4;stroke:#652ec4}.c8{fill:#a33208;stroke:#a33208}.ca{fill:#503ae0;stroke:#503ae0}
+.t-c1{fill:#1a56bd}.t-c2{fill:#924600}.t-c3{fill:#0b693e}.t-c4{fill:#aa2059}.t-c5{fill:#745800}.t-c6{fill:#08626b}.t-c7{fill:#652ec4}.t-c8{fill:#a33208}.t-ca{fill:#503ae0}
+.w-c1{fill:#e5edfc}.w-c2{fill:#faecdf}.w-c3{fill:#e2f3ea}.w-c4{fill:#f9e6ee}.w-c5{fill:#f5eed7}.w-c6{fill:#e1f2f4}.w-c7{fill:#eee7fa}.w-c8{fill:#fae9e2}.w-ca{fill:#ebe8fd}
+@media (prefers-color-scheme:dark){
+.paper{fill:#0a0b10}.edge{stroke:#242836}.ink{fill:#eef0f6}.ink2{fill:#b0b6c6}.ink3{fill:#8189a0}
+.blue{fill:#9d8cff}.wash{fill:#1f1c38}.brace{stroke:#9d8cff}.span{stroke:#5f667a}
+.c1{fill:#7db5ff;stroke:#7db5ff}.c2{fill:#ffb26b;stroke:#ffb26b}.c3{fill:#7fe3a9;stroke:#7fe3a9}.c4{fill:#ff93b8;stroke:#ff93b8}
+.c5{fill:#f5d76e;stroke:#f5d76e}.c6{fill:#6fe1ea;stroke:#6fe1ea}.c7{fill:#c8a6ff;stroke:#c8a6ff}.c8{fill:#ff9f80;stroke:#ff9f80}.ca{fill:#9d8cff;stroke:#9d8cff}
+.t-c1{fill:#7db5ff}.t-c2{fill:#ffb26b}.t-c3{fill:#7fe3a9}.t-c4{fill:#ff93b8}.t-c5{fill:#f5d76e}.t-c6{fill:#6fe1ea}.t-c7{fill:#c8a6ff}.t-c8{fill:#ff9f80}.t-ca{fill:#9d8cff}
+.w-c1{fill:#192338}.w-c2{fill:#2d2219}.w-c3{fill:#182a22}.w-c4{fill:#2e1c26}.w-c5{fill:#2b2718}.w-c6{fill:#16292d}.w-c7{fill:#231d36}.w-c8{fill:#2e1f1b}.w-ca{fill:#1f1c38}
+}
+</style>
+<style>
+@media (prefers-reduced-motion:no-preference) {
+  .proof-dot { animation:emphasize 7s ease-out infinite; }
+}
+@keyframes emphasize {
+  0%,20%,100% { opacity:1; }
+  10% { opacity:.62; }
+}
+</style>
+<rect class="paper" width="880" height="264"/>
+<rect class="edge" x="1" y="1" width="878" height="262"/>
+<text x="30" y="61" font-size="42" class="ink" font-style="italic" font-family="Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif">One dot changes the match</text>
+<line class="span" x1="30" x2="850" y1="96" y2="96"/>
+<line class="span" x1="440" x2="440" y1="110" y2="245.52"/>
+<text x="30" y="133.1" font-size="24" class="ink2" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">Wildcard dot</text>
+<text x="30" y="177.76" font-size="33" class="ink" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">/^\d+<tspan class="t-c2 proof-dot">.</tspan>\d{2}$/u</text>
+<text x="30" y="228.57999999999998" font-size="25" class="ink" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">12x34 <tspan class="t-c3" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">Matches</tspan></text>
+<text x="456.5" y="133.1" font-size="24" class="ink2" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">Literal dot</text>
+<text x="456.5" y="177.76" font-size="33" class="ink" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">/^\d+<tspan class="t-c2 proof-dot">\.</tspan>\d{2}$/u</text>
+<text x="456.5" y="228.57999999999998" font-size="25" class="ink" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">12x34 <tspan class="t-c4" font-family="'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif">No match</tspan></text>
+
+</svg>

@@ -225,6 +225,8 @@ test("copy reading keeps original regex flags and uses the selected comment synt
   await page.locator("#language-export summary").click();
   await page.locator("#export-target").selectOption("ruby");
   await page.locator("#pattern-review summary").click();
+  // The rules follow the field after a short pause.
+  await expect(page.locator("#review-reading")).toHaveText("The whole text must be 4 digits.");
   await page.locator("#review-copy-comment").click();
   await expect(page.locator("#review-copy-status")).toHaveText("Reading copied.");
   expect(await page.evaluate(() => window.copiedReading)).toMatch(/^# The whole text must be/u);

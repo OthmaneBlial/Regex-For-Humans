@@ -312,6 +312,8 @@ function replaceRules(rules) {
   }
   const focused = document.activeElement;
   const { selectionStart, selectionEnd, selectionDirection, scrollTop, scrollLeft } = ui.rules;
+  const other = focused instanceof HTMLTextAreaElement && focused !== ui.rules ? focused : null;
+  const [start, end] = other ? [other.selectionStart, other.selectionEnd] : [0, 0];
   // Native history can replay the last edited field even after focus moves to the rules.
   const ignoreInput = (/** @type {Event} */ event) => event.stopImmediatePropagation();
   document.addEventListener("input", ignoreInput, true);
@@ -340,6 +342,8 @@ function replaceRules(rules) {
     ui.rules.scrollTop = scrollTop;
     ui.rules.scrollLeft = scrollLeft;
     if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
+    // Undo and redo above can replay the edit of the other field and move its caret.
+    other?.setSelectionRange(start, end);
     if (focused !== ui.rules && document.activeElement === ui.rules) ui.rules.blur();
   } finally {
     document.removeEventListener("input", ignoreInput, true);

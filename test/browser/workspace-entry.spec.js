@@ -57,3 +57,15 @@ test("rules written behind a closed tool never land in the field being used", as
   await expect(page.locator("#rules-input")).toHaveValue(/^start\n/u);
   await expect(other).toHaveValue(String.raw`^\d+\.\d{2}$`);
 });
+
+test("rules that arrive late leave the selection of the field alone", async ({ page }) => {
+  await page.goto("/?tool=rules");
+  const field = page.locator("#workspace-input");
+  await field.click();
+  await field.press("ControlOrMeta+a");
+  await page.keyboard.insertText(String.raw`/^\d{4}$/`);
+  await field.press("ControlOrMeta+a");
+  await expect(page.locator("#rules-input")).toHaveValue("start\n4 digit\nend");
+  await page.keyboard.insertText("/^a$/");
+  await expect(field).toHaveValue("/^a$/");
+});
